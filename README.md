@@ -44,6 +44,8 @@ Telegram ulanishida ishlaydi, shuning uchun alohida skript va alohida sessiya ke
 python -m apexbot.setup_forwarder    # havolalar va manzil kanalni so'raydi, settings.json ga yozadi
 ./run.sh
 ```
+**Izohlar (comment):** `setup_forwarder` izohlarni ham so'raydi. Yoqilsa, manba postlari ostidagi yangi izohlar sizning nusxa postingiz ostiga yoziladi (izohga javoblar ham bog'lanadi). Standart — faqat admin izohlari (kanal nomidan yoki anonim admin); `"comments_from": "all"` — hamma izohlar. Shartlar: manzil kanalda izohlar (muhokama guruhi) yoqilgan bo'lsin; bot hisobi manba muhokama guruhiga avtomatik qo'shiladi (`"join_discussion": false` bilan o'chiriladi). Reklama filtri izohlarga ham ishlaydi; faqat bot ishlay boshlagandan keyin nusxalangan postlarning izohlari ko'chiriladi.
+
 Havolalar faqat telefondagi `settings.json` da turadi. O'chirish: `setup_forwarder` ni ishga tushirib, birinchi savolga bo'sh Enter.
 Eski javob bog'lanishlarini saqlash uchun: `cp ~/telegram-forwarder/telegram_message_map.sqlite3 message_map.sqlite3`.
 

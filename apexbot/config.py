@@ -26,7 +26,8 @@ DEFAULTS = {
     "dry_balance": 1000.0,       # dry rejimda Binance'ga ulanib bo'lmasa ishlatiladigan shartli balans
     "notify": "me",
     # Boshqa kanallardan nusxalash (python -m apexbot.setup_forwarder bilan sozlanadi)
-    "forwarder": {"enabled": False, "sources": [], "request_join": "", "destination": ""},
+    "forwarder": {"enabled": False, "sources": [], "request_join": "", "destination": "",
+                  "copy_comments": False, "comments_from": "admins", "join_discussion": True},
 }
 
 

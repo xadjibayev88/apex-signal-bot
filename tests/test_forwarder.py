@@ -114,3 +114,38 @@ def test_ad_skipped_and_signal_copied_without_cta_line(store):
 
 def test_clean_signal_text():
     assert clean_signal_text(JTO).endswith("Стоп: 0.3202")
+
+
+# ---- izohlar ----
+from apexbot.forwarder import comment_allowed
+
+
+class KwClient(FakeClient):
+    async def _send(self, kind, dest, payload, **kw):
+        self.next_id += 1
+        self.sent.append((kind, dest, payload, kw.get("reply_to"), kw.get("comment_to")))
+        return NS(id=self.next_id)
+
+
+def test_comment_goes_under_copied_post_and_reply_to_comment_threads(store):
+    c = KwClient()
+    assert run(copy_message(c, "kanal", msg(50, "TP1 olindi"), -200, "guruh", store, comment_to=777, thread_destination="guruhim")) == 101
+    assert c.sent[0] == ("text", "kanal", "TP1 olindi", None, 777)
+    assert run(copy_message(c, "kanal", msg(51, "TP2", reply_to=50), -200, "guruh", store, comment_to=777, thread_destination="guruhim")) == 102
+    assert c.sent[1] == ("text", "guruhim", "TP2", 101, None)
+
+
+def test_comment_ad_filtered(store):
+    c = KwClient()
+    assert run(copy_message(c, "kanal", msg(52, "Bonus uchun bybit da ro'yxatdan o'ting"), -200, "g", store, block_ads=True, comment_to=1)) is None
+    assert c.sent == []
+
+
+def test_comment_author_filter():
+    admin_as_channel = NS(from_id=NS(channel_id=10))
+    anonymous_admin = NS(from_id=NS(channel_id=20))
+    user = NS(from_id=NS(user_id=5))
+    assert comment_allowed(admin_as_channel, 10, 20, "admins")
+    assert comment_allowed(anonymous_admin, 10, 20, "admins")
+    assert not comment_allowed(user, 10, 20, "admins")
+    assert comment_allowed(user, 10, 20, "all")

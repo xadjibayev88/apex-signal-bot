@@ -105,8 +105,12 @@ async def resolve_source(client, link: str, submit_join_request: bool):
 
 
 async def copy_message(client, destination, message, source_chat_id: int, source_title: str,
-                       store: MessageMapStore, chat_protected: bool = False, block_ads: bool = False):
-    """Bitta xabarni nusxalaydi. Qaytaradi: manzil xabar ID yoki None (tashlab ketilgan)."""
+                       store: MessageMapStore, chat_protected: bool = False, block_ads: bool = False,
+                       comment_to: int | None = None, thread_destination=None):
+    """Bitta xabarni nusxalaydi. Qaytaradi: manzil xabar ID yoki None (tashlab ketilgan).
+
+    Izoh (comment) uchun: comment_to — manzil kanaldagi post ID (izoh shu postning muhokamasiga yoziladi);
+    thread_destination — manzilning muhokama guruhi (izohga javob bo'lsa, nusxalangan izohga ulanadi)."""
     from telethon import errors, types
 
     from .parser import SignalError, parse_signal
@@ -136,12 +140,19 @@ async def copy_message(client, destination, message, source_chat_id: int, source
                 log.info("Reklama filtri: id=%s (%s) o'tkazilmadi (%s)", mid, source_title, reason)
                 return None
 
+    if parent is not None and thread_destination is not None:   # izohga javob: muhokama guruhida nusxaga ulanadi
+        target, where = thread_destination, {"reply_to": parent}
+    elif comment_to is not None:                                # post ostidagi izoh
+        target, where = destination, {"comment_to": comment_to}
+    else:
+        target, where = destination, {"reply_to": parent}
+
     async def send(ents=entities):
         if media and not isinstance(media, types.MessageMediaWebPage):
-            return await client.send_file(destination, media, caption=text, formatting_entities=ents, reply_to=parent)
+            return await client.send_file(target, media, caption=text, formatting_entities=ents, **where)
         if not text:
             return None
-        return await client.send_message(destination, text, formatting_entities=ents, reply_to=parent, link_preview=True)
+        return await client.send_message(target, text, formatting_entities=ents, link_preview=True, **where)
 
     async def send_safely():
         """Bezakli matn (maxsus emoji va h.k.) rad etilsa, oddiy matn bilan qayta yuboradi."""
@@ -222,6 +233,88 @@ async def attach(client, fcfg: dict, db_path: Path) -> list[str]:
 
     for src in sources:
         client.add_event_handler(on_new, events.NewMessage(chats=src))
+    if fcfg.get("copy_comments", False):
+        report += await attach_comments(client, fcfg, sources, destination, store, lock)
     report.append(f"nusxalash yoqildi: {len(sources)} manba -> manzil kanal"
                   + (" (reklama filtri yoqilgan)" if fcfg.get("block_ads", True) else ""))
+    return report
+
+
+# ---------------- Izohlarni (comment) ko'chirish ----------------
+async def linked_group(client, channel):
+    """Kanalning muhokama guruhi (izohlar shu yerda turadi) yoki None."""
+    from telethon.tl.functions.channels import GetFullChannelRequest
+    full = await client(GetFullChannelRequest(channel))
+    linked = getattr(full.full_chat, "linked_chat_id", None)
+    if not linked:
+        return None
+    return next((c for c in full.chats if c.id == linked), None) or await client.get_entity(linked)
+
+
+def comment_allowed(message, source_channel_id: int, group_id: int, comments_from: str) -> bool:
+    """"admins" (standart): faqat kanal nomidan yoki anonim admin yozgan izohlar; "all": hammasi."""
+    if comments_from == "all":
+        return True
+    peer = getattr(message, "from_id", None)
+    channel_id = getattr(peer, "channel_id", None)
+    return peer is None or channel_id in (source_channel_id, group_id)
+
+
+async def attach_comments(client, fcfg: dict, sources, destination, store: MessageMapStore, lock) -> list[str]:
+    """Manba postlar ostidagi izohlarni manzil postning izohlariga ko'chiradi."""
+    from telethon import events, utils
+    from telethon.tl.functions.channels import JoinChannelRequest
+
+    report = []
+    dest_group = await linked_group(client, destination)
+    if dest_group is None:
+        return ["izohlar ko'chirilmaydi: manzil kanalda izohlar (muhokama guruhi) yoqilmagan"]
+    comments_from = fcfg.get("comments_from", "admins")
+    top_cache: dict[tuple[int, int], int | None] = {}   # (guruh, guruhdagi post nusxasi) -> kanal post ID
+
+    for src in sources:
+        title = getattr(src, "title", "manba")
+        try:
+            group = await linked_group(client, src)
+        except Exception as e:  # noqa: BLE001
+            report.append(f"{title}: izohlar guruhi aniqlanmadi ({type(e).__name__})")
+            continue
+        if group is None:
+            report.append(f"{title}: kanalda izohlar yo'q")
+            continue
+        if getattr(group, "left", False) and fcfg.get("join_discussion", True):
+            try:
+                await client(JoinChannelRequest(group))
+            except Exception as e:  # noqa: BLE001
+                report.append(f"{title}: izohlar guruhiga qo'shilib bo'lmadi ({type(e).__name__})")
+                continue
+        src_id, group_peer_id = utils.get_peer_id(src), utils.get_peer_id(group)
+
+        async def on_comment(event, src_id=src_id, group=group, group_peer_id=group_peer_id, title=title, src=src):
+            m = event.message
+            if getattr(m, "fwd_from", None) and getattr(m.fwd_from, "channel_post", None):
+                return  # bu kanal postining guruhdagi avtomatik nusxasi, izoh emas
+            rt = getattr(m, "reply_to", None)
+            if rt is None:
+                return  # guruhdagi oddiy suhbat, post ostidagi izoh emas
+            if not comment_allowed(m, src.id, group.id, comments_from):
+                return
+            top = getattr(rt, "reply_to_top_id", None) or rt.reply_to_msg_id
+            key = (group_peer_id, top)
+            if key not in top_cache:
+                head = await client.get_messages(group, ids=top)
+                fwd = getattr(head, "fwd_from", None) if head else None
+                top_cache[key] = getattr(fwd, "channel_post", None) if fwd else None
+            post_id = top_cache[key]
+            dest_post = store.get(src_id, post_id) if post_id else None
+            if dest_post is None:
+                return  # post nusxalanmagan (masalan reklama yoki eski post): izohi ham kerak emas
+            async with lock:
+                await copy_message(client, destination, m, group_peer_id, f"{title} izohi", store,
+                                   chat_protected=bool(getattr(group, "noforwards", False)),
+                                   block_ads=bool(fcfg.get("block_ads", True)),
+                                   comment_to=dest_post, thread_destination=dest_group)
+
+        client.add_event_handler(on_comment, events.NewMessage(chats=group))
+        report.append(f"{title}: izohlar ko'chiriladi ({'hammasi' if comments_from == 'all' else 'faqat admin izohlari'})")
     return report

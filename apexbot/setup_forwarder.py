@@ -27,7 +27,10 @@ def main() -> None:
         dest = input("Manzil kanal (masalan @kanalim): ").strip()
         req = input("Admin tasdig'i kerak bo'lgan manba raqami (yo'q bo'lsa bo'sh Enter): ").strip()
         request_join = sources[int(req) - 1] if req.isdigit() and 1 <= int(req) <= len(sources) else ""
-        cfg["forwarder"] = {"enabled": True, "sources": sources, "request_join": request_join, "destination": dest}
+        comments = input("Postlar ostidagi izohlar ham ko'chirilsinmi? (1 = faqat admin izohlari, 2 = hamma izohlar, Enter = yo'q): ").strip()
+        cfg["forwarder"] = {"enabled": True, "sources": sources, "request_join": request_join, "destination": dest,
+                            "copy_comments": comments in ("1", "2"), "comments_from": "all" if comments == "2" else "admins",
+                            "join_discussion": True}
         print(f"Saqlandi: {len(sources)} manba -> {dest}")
     path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
 
