@@ -1,0 +1,10 @@
+<article class="card pos reveal">
+ <div class="top">{{ coin(t.symbol) }}<div style="flex:1;min-width:0"><b>{{ coin_base(t.symbol) }}</b> <span class="pill {{ t.side|lower }}">{{ t.side }} {{ t.leverage }}x</span> <span class="pill {{ 'live' if t.mode=='live' else 'paper' }}">{{ t.mode }}</span>
+  <div class="muted small">{{ t.status }}{% if t.note %} · {{ t.note }}{% endif %}</div></div>
+  <div class="pnl"><div class="v num {{ 'up' if t.pnl>=0 else 'down' }}">{{ '%+.2f'|format(t.pnl) }}</div><div class="small num {{ 'up' if t.pnl>=0 else 'down' }}">{{ '%+.1f'|format(t.pnl_pct) }}%</div></div></div>
+ <div class="kv"><div><div class="k">Kirish</div><div class="v num">{{ t.entry_price|px }}</div></div><div><div class="k">Joriy</div><div class="v num">{{ t.last_price|px }}</div></div>
+  <div><div class="k">Stop</div><div class="v num">{{ t.stop|px }}</div></div><div><div class="k">Marja</div><div class="v num">{{ t.margin|money }}</div></div></div>
+ <div class="bar"><span style="width:{{ (t.tp_hit / (t.targets|length) * 100) if t.targets else 0 }}%"></span></div>
+ <div class="foot" style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="muted small">TP {{ t.tp_hit }}/{{ t.targets|length }} · {{ t.created|ago }}</span>
+ {% if t.status=='open' %}<form class="inline" method="post" action="/trades/{{ t.id }}/close"><button class="btn ghost sm">Yopish</button></form>{% endif %}</div>
+</article>

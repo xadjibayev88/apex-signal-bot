@@ -1,9 +1,12 @@
 {% extends "base.html" %}{% block content %}
-<h1 class="reveal">Admin <span class="gtext">panel</span></h1><div class="grid g4" style="margin-bottom:16px">
-<div class="card stat reveal"><div class="k">Foydalanuvchilar</div><div class="v">{{ counts.users }}</div></div>
-<div class="card stat reveal"><div class="k">Faol botlar</div><div class="v">{{ counts.bots }}</div></div>
-<div class="card stat reveal"><div class="k">Ochiq pozitsiyalar</div><div class="v">{{ counts.open }}</div></div>
-<div class="card stat reveal"><div class="k">Real savdo</div><div class="v">{{ 'YOQILGAN' if live_enabled() else 'o\'chiq' }}</div></div></div>
-<div class="card reveal"><div class="tbl"><table><tr><th>#</th><th>Email</th><th>Ism</th><th>Admin</th><th>Virtual balans</th><th>Ro'yxatdan</th></tr>
-{% for u in users %}<tr><td>{{ u.id }}</td><td>{{ u.email }}</td><td>{{ u.name }}</td><td>{{ 'ha' if u.is_admin }}</td><td>{{ u.paper_balance|money }}</td><td class="muted">{{ u.created.strftime('%d.%m.%Y') }}</td></tr>{% endfor %}</table></div></div>
+<h1 class="reveal">Admin <span class="gtext">panel</span></h1>
+<div class="grid g2m g4">
+<div class="card stat reveal"><div class="k">Foydalanuvchilar</div><div class="v num">{{ counts.users }}</div><div class="ln"></div></div>
+<div class="card stat s2 reveal"><div class="k">Faol botlar</div><div class="v num">{{ counts.bots }}</div><div class="ln"></div></div>
+<div class="card stat s3 reveal"><div class="k">Ochiq pozitsiyalar</div><div class="v num">{{ counts.open }}</div><div class="ln"></div></div>
+<div class="card stat s4 reveal"><div class="k">Real savdo</div><div class="v">{{ 'YOQIQ' if live_enabled() else 'o\'chiq' }}</div><div class="ln"></div></div></div>
+<div class="head"><h2>Foydalanuvchilar</h2><a href="/signals">Signal e'lon qilish →</a></div>
+<div class="card list reveal" style="padding:0">{% for u in users %}<div class="item"><span class="avatar" style="width:36px;height:36px;font-size:14px">{{ (u.name or u.email)[:1]|upper }}</span>
+<div class="name"><b>{{ u.name or u.email }}</b><div class="s">{{ u.email }} · {{ u.created.strftime('%d.%m.%Y') }}</div></div>
+<div class="px num small">{{ u.paper_balance|money }}</div>{% if u.is_admin %}<span class="pill paper">admin</span>{% endif %}</div>{% endfor %}</div>
 {% endblock %}

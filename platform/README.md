@@ -34,3 +34,9 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 python -m pytest tests
 ```
+
+## Brend (`brand/`)
+- `logo.svg`, `app-icon-1024.png`, `logo-sheet.png` — logotip: "A" harfi = o'sayotgan bozor + cho'qqidagi signal nuqtasi.
+- `banner-wide.png` (1600×900 @2x) va `banner-story.png` (1080×1920 @2x) — `banner.html?f=wide|story` dan Playwright bilan chiqariladi.
+  Kompozitsiya prompt-motion kutubxonasidagi #49 "Sahi trading terminal reveal" g'oyasidan olingan.
+- Tanga belgilari: `app/static/coins/` — web3icons (MIT) va cryptocurrency-icons (CC0); topilmaganlariga harfli gradient doira.

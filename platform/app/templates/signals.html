@@ -1,20 +1,28 @@
 {% extends "base.html" %}{% block content %}
-<h1 class="reveal">Signal <span class="gtext">natijalari</span></h1>
-<div class="grid g4" style="margin-bottom:16px">
-<div class="card stat reveal"><div class="k">Jami</div><div class="v" data-count="{{ stats.total }}">{{ stats.total }}</div><div class="bar"></div></div>
-<div class="card stat s2 reveal"><div class="k">Yopilgan</div><div class="v">{{ stats.closed }}</div><div class="bar"></div></div>
-<div class="card stat s3 reveal"><div class="k">Target olingan</div><div class="v">{{ '%.0f'|format(stats.winrate) }}%</div><div class="bar"></div></div>
-<div class="card stat s4 reveal"><div class="k">O'rtacha natija</div><div class="v {{ 'up' if stats.avg>=0 else 'down' }}">{{ '%+.1f'|format(stats.avg) }}%</div><div class="bar"></div></div></div>
-{% if user and user.is_admin %}<div class="card ring reveal" style="margin-bottom:18px"><h2>Yangi signal e'lon qilish</h2>
-<form method="post" action="/admin/signals"><div class="row">
-<div><label>Juftlik</label><input name="symbol" placeholder="BTC yoki BTCUSDT" required></div>
-<div><label>Yo'nalish</label><select name="side"><option>LONG</option><option>SHORT</option></select></div>
-<div><label>Yelka (ma'lumot uchun)</label><input name="leverage" type="number" min="1" max="20" value="5"></div></div>
-<div class="row"><div><label>Kirish (bo'sh = bozor narxi)</label><input name="entry" type="number" step="any" value="0"></div>
-<div><label>Targetlar</label><input name="targets" required placeholder="0.345, 0.352, 0.360"></div>
-<div><label>Stop</label><input name="stop" type="number" step="any" required></div></div>
+<div class="reveal" style="display:flex;align-items:end;justify-content:space-between;gap:10px">
+<h1>Signal<span class="gtext">lar</span></h1><span class="live-dot" style="margin-bottom:18px">jonli</span></div>
+<div class="grid g2m g4" style="margin-bottom:6px">
+<div class="card stat reveal"><div class="k">Jami</div><div class="v num" data-count="{{ stats.total }}">{{ stats.total }}</div><div class="ln"></div></div>
+<div class="card stat s2 reveal"><div class="k">Yopilgan</div><div class="v num">{{ stats.closed }}</div><div class="ln"></div></div>
+<div class="card stat s3 reveal"><div class="k">Target olingan</div><div class="v num">{{ '%.0f'|format(stats.winrate) }}%</div><div class="ln"></div></div>
+<div class="card stat s4 reveal"><div class="k">O'rtacha natija</div><div class="v num {{ 'up' if stats.avg>=0 else 'down' }}">{{ '%+.1f'|format(stats.avg) }}%</div><div class="ln"></div></div></div>
+<div class="head"><div class="chips" data-filter>
+<button class="chip on" data-f="all">Barchasi</button><button class="chip" data-f="open">Ochiq</button><button class="chip" data-f="closed">Yopilgan</button></div>
+{% if user and user.is_admin %}<button class="btn soft sm" data-open="publish">{{ icon('plus') }}Signal</button>{% endif %}</div>
+<div class="grid g2" data-list>
+{% for g in signals %}{% include "_signal_card.html" %}{% else %}<div class="card empty">{{ icon('signal') }}<div>Hali signal yo'q. Signal e'lon qilinishi bilan shu yerda paydo bo'ladi.</div></div>{% endfor %}</div>
+<p class="muted small" style="margin-top:14px">Natija e'lon paytidagi narxdan, signal yelkasi bilan, marjaga nisbatan hisoblanadi (komissiyasiz).</p>
+{% if user and user.is_admin %}
+<dialog class="sheet" id="publish"><div class="sheet-panel"><div class="grab"></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Yangi signal</h2><button class="iconbtn roundglass" data-close>{{ icon('x') }}</button></div>
+<form method="post" action="/admin/signals">
+<label>Juftlik</label><input name="symbol" placeholder="BTC yoki BTCUSDT" required autocapitalize="characters">
+<label>Yo'nalish</label><div class="seg"><label><input type="radio" name="side" value="LONG" checked>LONG ↑</label><label class="s"><input type="radio" name="side" value="SHORT">SHORT ↓</label></div>
+<div class="row"><div><label>Kirish (0 = bozor)</label><input name="entry" type="number" step="any" value="0" inputmode="decimal"></div>
+<div><label>Stop</label><input name="stop" type="number" step="any" required inputmode="decimal"></div></div>
+<label>Targetlar</label><input name="targets" required placeholder="0.345, 0.352, 0.360" inputmode="decimal">
+<label>Yelka</label><div class="range"><input type="range" name="leverage" min="1" max="20" value="5" data-lev><span class="levbadge num" data-lev-out>5x</span></div>
 <label>Izoh</label><textarea name="note" rows="2" maxlength="1000"></textarea>
-<p class="warn">E'lon qilinganda signal barcha faol botlarda darhol bozor narxida ochiladi va natijasi shu jadvalda ochiq ko'rsatiladi.</p>
-<button class="btn soft">E'lon qilish</button></form></div>{% endif %}
-<div class="card reveal">{% include "_signals.html" %}<p class="muted" style="margin-top:10px">Natija har bir signal bo'yicha e'lon paytidagi narxdan, signal yelkasi bilan, marjaga nisbatan hisoblanadi (komissiyasiz).</p></div>
+<p class="warn">E'lon qilinganda signal barcha faol botlarda darhol bozor narxida ochiladi.</p>
+<button class="btn soft block lg">{{ icon('signal') }}E'lon qilish</button></form></div></dialog>{% endif %}
 {% endblock %}

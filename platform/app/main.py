@@ -12,6 +12,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import func, select
+from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import engine as eng
@@ -37,22 +38,89 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title=APP_NAME, lifespan=lifespan, docs_url=None, redoc_url=None)
 app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY, same_site="lax",
                    https_only=os.environ.get("RAILWAY_ENVIRONMENT") is not None, max_age=14 * 24 * 3600)
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 templates = Jinja2Templates(directory=BASE / "templates")
 import base64 as _b64
-GLASS_MAP = "data:image/png;base64," + _b64.b64encode((BASE / "static" / "glass-map.png").read_bytes()).decode()
-templates.env.globals.update(APP_NAME=APP_NAME, live_enabled=eng.live_enabled, GLASS_MAP=GLASS_MAP)
-templates.env.filters["money"] = lambda v: f"{v:,.2f}".replace(",", " ")
+import json as _json
+import re as _re
+from datetime import datetime as _dt, timezone as _tz
+
+from markupsafe import Markup, escape
+
+
+def _data_uri(name: str) -> str:
+    return "data:image/png;base64," + _b64.b64encode((BASE / "static" / "glass" / name).read_bytes()).decode()
+
+
+GLASS = {k: _data_uri(f"{k}.png") for k in ("pill", "card", "round")}
+COINS = _json.loads((BASE / "static" / "coins" / "index.json").read_text())
+
+
+def coin_base(symbol: str) -> str:
+    b = symbol.upper()
+    b = b[:-4] if b.endswith("USDT") else b
+    return _re.sub(r"^1000+", "", b) or b
+
+
+def coin(symbol: str, size: str = "") -> Markup:
+    """Tanga belgisi: haqiqiy logotip, bo'lmasa harfli gradient doira."""
+    b = coin_base(symbol)
+    cls = f"coin {size}".strip()
+    if b.lower() in COINS:
+        return Markup(f'<span class="{cls}"><img src="/static/coins/{escape(b.lower())}.svg" alt="{escape(b)}" loading="lazy"></span>')
+    return Markup(f'<span class="{cls} letter" data-coin="{escape(b)}">{escape(b[:3])}</span>')
+
+
+def icon(name: str, cls: str = "") -> Markup:
+    return Markup(f'<svg class="i {escape(cls)}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+                  f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-{escape(name)}"/></svg>')
+
+
+def ago(t) -> str:
+    if not t:
+        return ""
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=_tz.utc)
+    sec = int((_dt.now(_tz.utc) - t).total_seconds())
+    if sec < 60:
+        return "hozir"
+    if sec < 3600:
+        return f"{sec // 60} daq oldin"
+    if sec < 86400:
+        return f"{sec // 3600} soat oldin"
+    return f"{sec // 86400} kun oldin"
+
+
+def ladder(side: str, entry: float, stop: float, targets: list, price: float | None) -> dict:
+    """Stop → kirish → targetlar shkalasi (0–100%). SHORT uchun teskari yo'nalish."""
+    lo, hi = stop, targets[-1] if targets else entry
+    span = (hi - lo) or 1.0
+    pos = lambda v: max(0.0, min(100.0, (v - lo) / span * 100))
+    return {"entry": pos(entry), "targets": [pos(t) for t in targets],
+            "price": pos(price) if price else None}
+
+
 def _px(v):
     if not v:
         return "0"
     if v < 1:
-        return f"{v:.4g}"
+        import math
+        return f"{v:.{max(4, 3 - math.floor(math.log10(v)))}f}".rstrip("0")
     out = f"{v:,.{4 if v < 100 else 2}f}".replace(",", " ")
     return out.rstrip("0").rstrip(".")
 
 
-templates.env.filters["px"] = _px
+def _compact(v: float) -> str:
+    for div, suf in ((1e9, " mlrd"), (1e6, " mln"), (1e3, " ming")):
+        if v >= div:
+            return f"{v / div:.1f}{suf}"
+    return f"{v:.0f}"
+
+
+templates.env.globals.update(APP_NAME=APP_NAME, live_enabled=eng.live_enabled, GLASS=GLASS, coin=coin, icon=icon,
+                             coin_base=coin_base, ladder=ladder)
+templates.env.filters.update(money=lambda v: f"{v:,.2f}".replace(",", " "), px=_px, ago=ago, compact=_compact)
 
 
 def db():
@@ -126,9 +194,12 @@ def market_rows(limit: int = 40) -> list[dict]:
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request, user=Depends(current_user), s=Depends(db)):
     if user:
-        return RedirectResponse("/dashboard", status_code=303)
+        return RedirectResponse("/signals", status_code=303)
     signals = list(s.scalars(select(Signal).order_by(Signal.id.desc()).limit(6)))
-    return render(request, "landing.html", None, markets=market_rows(8), signals=signals, stats=signal_stats(s))
+    refs = {t.signal_id: t for t in s.scalars(select(Trade).where(Trade.mode == "reference",
+                                                                  Trade.signal_id.in_([g.id for g in signals] or [0])))}
+    return render(request, "landing.html", None, markets=market_rows(10), signals=signals, refs=refs,
+                  stats=signal_stats(s))
 
 
 # ------------------------------------------------------------------ auth
@@ -195,18 +266,20 @@ def dashboard(request: Request, user=Depends(require_user), s=Depends(db)):
     trades = list(s.scalars(select(Trade).where(Trade.user_id == user.id).order_by(Trade.id.desc()).limit(50)))
     bots = list(s.scalars(select(Bot).where(Bot.user_id == user.id)))
     signals = list(s.scalars(select(Signal).order_by(Signal.id.desc()).limit(5)))
-    return render(request, "dashboard.html", user, trades=trades, bots=bots, signals=signals,
+    refs = {t.signal_id: t for t in s.scalars(select(Trade).where(Trade.mode == "reference",
+                                                                  Trade.signal_id.in_([g.id for g in signals] or [0])))}
+    return render(request, "dashboard.html", user, trades=trades, bots=bots, signals=signals, refs=refs,
                   sm=user_summary(s, user))
 
 
 @app.get("/markets", response_class=HTMLResponse)
 def markets(request: Request, user=Depends(current_user)):
-    return render(request, "markets.html", user, markets=market_rows(60))
+    return render(request, "markets.html", user, markets=market_rows(120))
 
 
 @app.get("/api/markets")
 def api_markets():
-    return market_rows(60)
+    return market_rows(120)
 
 
 @app.get("/api/price/{symbol}")
@@ -220,7 +293,12 @@ def api_price(symbol: str):
 @app.get("/trade", response_class=HTMLResponse)
 def trade_page(request: Request, symbol: str = "BTCUSDT", user=Depends(require_user), s=Depends(db)):
     keys = list(s.scalars(select(ApiKey).where(ApiKey.user_id == user.id)))
-    return render(request, "trade.html", user, symbol=symbol.upper(), keys=keys, markets=market_rows(20))
+    symbol = symbol.upper().strip()
+    symbol = symbol if symbol.endswith("USDT") else symbol + "USDT"
+    rows = market_rows(400)
+    mk = next((r for r in rows if r["symbol"] == symbol), None)
+    return render(request, "trade.html", user, symbol=symbol, keys=keys, mk=mk, markets=rows[:12],
+                  sm=user_summary(s, user))
 
 
 @app.post("/trade")
@@ -383,7 +461,9 @@ def signal_stats(s) -> dict:
 @app.get("/signals", response_class=HTMLResponse)
 def signals_page(request: Request, user=Depends(current_user), s=Depends(db)):
     sigs = list(s.scalars(select(Signal).order_by(Signal.id.desc()).limit(100)))
-    return render(request, "signals.html", user, signals=sigs, stats=signal_stats(s))
+    refs = {t.signal_id: t for t in s.scalars(select(Trade).where(Trade.mode == "reference",
+                                                                  Trade.signal_id.in_([g.id for g in sigs] or [0])))}
+    return render(request, "signals.html", user, signals=sigs, refs=refs, stats=signal_stats(s))
 
 
 @app.post("/admin/signals")

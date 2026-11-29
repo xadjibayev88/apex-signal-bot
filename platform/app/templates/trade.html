@@ -1,23 +1,23 @@
 {% extends "base.html" %}{% block content %}
-<h1 class="reveal">Yangi <span class="gtext">pozitsiya</span></h1><div class="grid g2">
-<div class="card ring reveal"><form method="post" action="/trade" id="tf">
-<div class="row"><div><label>Juftlik</label><input name="symbol" id="sym" value="{{ symbol }}" required></div>
-<div><label>Joriy narx</label><input id="price" readonly></div></div>
-<label>Yo'nalish</label><div class="seg"><label><input type="radio" name="side" value="LONG" checked><span>LONG ↑</span></label><label class="s"><input type="radio" name="side" value="SHORT"><span>SHORT ↓</span></label></div>
-<div class="row"><div><label>Marja (USDT)</label><input name="margin" type="number" step="any" min="1" value="100" required></div>
-<div><label>Yelka</label><input name="leverage" type="number" min="1" max="20" value="5" required></div></div>
-<div class="row"><div><label>Stop-loss narxi</label><input name="stop" type="number" step="any" required></div>
-<div><label>Targetlar (vergul bilan)</label><input name="targets" placeholder="masalan 65000, 66000, 67000" required></div></div>
-<label>Rejim</label><select name="mode"><option value="paper">Paper — virtual balans</option>
-{% if live_enabled() and keys %}<option value="live">LIVE — Binance hisobim (haqiqiy pul)</option>{% endif %}</select>
-{% if not live_enabled() %}<p class="warn">Real savdo hozircha serverda o'chirilgan. Hamma savdolar virtual balansda bajariladi.</p>{% endif %}
-<p class="muted" id="calc"></p>
-<div style="margin-top:12px"><button class="btn block lg">Pozitsiya ochish</button></div></form>
-<p class="warn" style="margin-top:12px">Stop har doim majburiy. Targetlar ulushlarga bo'linadi (3 ta target: 50/30/20%), TP1 dan keyin stop kirish narxiga ko'chadi.</p></div>
-<div class="card reveal"><h2>Bozor</h2>{% include "_markets.html" %}</div></div>
-<script>
-const sym=document.getElementById('sym'),pr=document.getElementById('price'),f=document.getElementById('tf'),calc=document.getElementById('calc');let last=0;
-async function upd(){try{const r=await fetch('/api/price/'+encodeURIComponent((sym.value.toUpperCase().endsWith('USDT')?sym.value:sym.value+'USDT').toUpperCase()));const j=await r.json();last=j.price||0;pr.value=last?last:'—';show()}catch(e){}}
-function show(){const m=+f.margin.value,l=+f.leverage.value,st=+f.stop.value;if(!last||!m||!l){calc.textContent='';return}const n=m*l,q=n/last;let s=`Pozitsiya hajmi: ${n.toFixed(2)} USDT (${q.toPrecision(5)} coin).`;if(st){const risk=Math.abs(last-st)*q;s+=` Stop urilsa zarar ≈ ${risk.toFixed(2)} USDT (${(risk/m*100).toFixed(1)}% marja).`}calc.textContent=s}
-sym.addEventListener('change',upd);f.addEventListener('input',show);upd();setInterval(upd,5000);
-</script>{% endblock %}
+<form method="post" action="/trade" id="tf">
+<div class="card reveal" style="display:flex;align-items:center;gap:14px;padding:16px">{{ coin(symbol,'lg') }}
+ <div style="flex:1;min-width:0"><input name="symbol" id="sym" value="{{ symbol }}" required autocapitalize="characters" style="background:none;border:0;box-shadow:none;padding:0;font-size:20px;font-weight:800">
+ <div class="muted small">Perpetual · USDT-M</div></div>
+ <div style="text-align:right"><div class="num" style="font-size:20px;font-weight:800" id="price">{{ mk.price|px if mk else '—' }}</div>
+ {% if mk %}<div class="num small {{ 'up' if mk.change>=0 else 'down' }}">{{ '%+.2f'|format(mk.change) }}%</div>{% endif %}</div></div>
+<div class="chips reveal" style="margin:12px 0 4px">{% for m in markets[:10] %}<a class="chip {{ 'on' if m.symbol==symbol }}" href="/trade?symbol={{ m.symbol }}">{{ coin(m.symbol,'sm') }}{{ coin_base(m.symbol) }}</a>{% endfor %}</div>
+<div class="card ring reveal" style="margin-top:10px">
+<div class="seg"><label><input type="radio" name="side" value="LONG" checked>LONG ↑</label><label class="s"><input type="radio" name="side" value="SHORT">SHORT ↓</label></div>
+<label>Marja (USDT) <span class="muted" style="float:right">Bo'sh: {{ sm.available|money }}</span></label>
+<input name="margin" type="number" step="any" min="1" value="100" required inputmode="decimal" data-bal="{{ sm.available }}">
+<div class="chips" style="margin-top:10px">{% for p in (5,10,25,50) %}<button type="button" class="chip" data-pct="{{ p }}">{{ p }}%</button>{% endfor %}</div>
+<label>Yelka</label><div class="range"><input type="range" name="leverage" min="1" max="20" value="5" data-lev><span class="levbadge num" data-lev-out>5x</span></div>
+<div class="row"><div><label>Stop-loss</label><input name="stop" type="number" step="any" required inputmode="decimal" placeholder="majburiy"></div>
+<div><label>Targetlar</label><input name="targets" required placeholder="TP1, TP2, TP3" inputmode="decimal"></div></div>
+<label>Rejim</label><select name="mode"><option value="paper">Paper — virtual balans</option>{% if live_enabled() and keys %}<option value="live">LIVE — Binance (haqiqiy pul)</option>{% endif %}</select>
+<div class="levels" style="margin-top:14px" id="calc"><div><div class="k">Hajm</div><div class="v num" data-o="n">—</div></div><div><div class="k">Coin</div><div class="v num" data-o="q">—</div></div><div><div class="k">Stopda zarar</div><div class="v num down" data-o="r">—</div></div></div>
+{% if not live_enabled() %}<p class="warn" style="margin-top:12px">Real savdo hozircha o'chirilgan — hamma savdolar virtual balansda.</p>{% endif %}
+<button class="btn block lg" style="margin-top:14px" id="go">{{ icon('zap') }}Pozitsiya ochish</button>
+<p class="muted small" style="margin:10px 2px 0">Stop har doim majburiy. 3 ta target 50/30/20% bo'linadi, TP1 dan keyin stop kirish narxiga ko'chadi.</p>
+</div></form>
+{% endblock %}

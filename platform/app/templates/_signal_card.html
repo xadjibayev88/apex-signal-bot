@@ -1,0 +1,23 @@
+{% set t = refs.get(g.id) if refs else None %}{% set price = t.last_price if t else None %}
+{% set L = ladder(g.side, g.entry, g.stop, g.targets, price) %}{% set hit = t.tp_hit if t else (g.status[2:]|int if g.status.startswith('tp') else 0) %}
+<article class="card sig reveal" data-status="{{ 'closed' if g.closed else 'open' }}">
+ <div class="top">{{ coin(g.symbol, 'lg') }}
+  <div class="ttl"><div class="sym">{{ coin_base(g.symbol) }}<span class="muted small" style="font-weight:600">/USDT</span><span class="pill {{ g.side|lower }}">{{ g.side }} {{ g.leverage }}x</span></div>
+   <div class="meta">#{{ g.id }} · {{ g.created|ago }}</div></div>
+  <div class="res">{% if g.closed %}{% if g.status.startswith('tp') %}<span class="pill win">TP{{ hit }} ✓</span>{% elif g.status=='stopped' %}<span class="pill loss">STOP</span>{% else %}<span class="pill">yopildi</span>{% endif %}
+   {% else %}<span class="pill open">{{ 'TP' ~ hit if hit else 'Ochiq' }}</span>{% endif %}
+   <div class="v num {{ 'up' if g.result_pct>=0 else 'down' }}">{{ '%+.1f'|format(g.result_pct) }}%</div></div>
+ </div>
+ <div class="ladder" aria-hidden="true">
+  <i class="s"></i><span class="lb" style="left:0">SL</span>
+  <i class="e" style="left:{{ L.entry }}%"></i><span class="lb" style="left:{{ L.entry }}%">Kirish</span>
+  {% for x in L.targets %}<i class="t {{ 'hit' if loop.index <= hit }}" style="left:{{ x }}%"></i>{% if loop.last %}<span class="lb" style="left:{{ x }}%">TP{{ loop.index }}</span>{% endif %}{% endfor %}
+  {% if L.price is not none and not g.closed %}<b class="now" style="left:{{ L.price }}%"></b>{% endif %}
+ </div>
+ <div class="levels"><div><div class="k">Kirish</div><div class="v num">{{ g.entry|px }}</div></div>
+  <div><div class="k">Stop</div><div class="v num down">{{ g.stop|px }}</div></div>
+  <div><div class="k">Joriy</div><div class="v num">{{ (price or g.entry)|px }}</div></div></div>
+ <div class="tgts">{% for x in g.targets %}<span class="tgt {{ 'hit' if loop.index <= hit }}">{% if loop.index <= hit %}✓{% endif %} TP{{ loop.index }} <span class="num">{{ x|px }}</span></span>{% endfor %}</div>
+ {% if g.note %}<div class="note">{{ g.note }}</div>{% endif %}
+ {% if user and user.is_admin and not g.closed %}<div class="foot"><span class="muted small">Admin</span><form class="inline" method="post" action="/admin/signals/{{ g.id }}/close"><button class="btn ghost sm">Signalni yopish</button></form></div>{% endif %}
+</article>

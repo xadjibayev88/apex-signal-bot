@@ -1,32 +1,36 @@
 {% extends "base.html" %}{% block content %}
-{% if markets %}<div class="ticker reveal"><div class="track">{% for _ in range(2) %}{% for m in markets %}<span>{{ m.symbol[:-4] }} <span class="muted">{{ m.price|px }}</span> <span class="{{ 'up' if m.change>=0 else 'down' }}">{{ '%+.2f'|format(m.change) }}%</span></span>{% endfor %}{% endfor %}</div></div>{% endif %}
+{% if markets %}<div class="ticker"><div class="track">{% for _ in range(2) %}{% for m in markets %}<span>{{ coin(m.symbol,'sm') }}{{ coin_base(m.symbol) }} <span class="muted num">{{ m.price|px }}</span> <span class="num {{ 'up' if m.change>=0 else 'down' }}">{{ '%+.2f'|format(m.change) }}%</span></span>{% endfor %}{% endfor %}</div></div>{% endif %}
 <section class="hero">
-<div class="reveal"><span class="eyebrow"><span class="dot">Jonli</span> USDT-M Futures · 24/7 botlar</span>
-<h1 class="display">Savdoni <span class="gtext">botlarga</span><br>topshiring</h1>
-<p>Signallarni avtomatik kuzating, o'z botingizni sozlang va avval virtual 10&nbsp;000&nbsp;USDT bilan xavfsiz sinab ko'ring.</p>
-<div class="cta"><a class="btn lg" href="/signup">Bepul boshlash →</a><a class="btn ghost lg" href="/signals">Signal natijalari</a></div></div>
-<div class="orb-wrap reveal" aria-hidden="true"><div class="orb"></div><div class="orb-glass"></div>
-<div class="orb-card lg a"><span class="lg-r"></span><span class="lg-t"></span><span class="lg-s"></span><div class="k">Target olingan</div><div class="v gtext">{{ '%.0f'|format(stats.winrate) }}%</div></div>
-<div class="orb-card lg b"><span class="lg-r"></span><span class="lg-t"></span><span class="lg-s"></span><div class="k">Jami signallar</div><div class="v gtext soft">{{ stats.total }}</div></div></div>
-</section>
-<div class="grid g4">
-<div class="card stat reveal"><div class="k">Jami signallar</div><div class="v" data-count="{{ stats.total }}">{{ stats.total }}</div><div class="bar"></div></div>
-<div class="card stat s2 reveal"><div class="k">Yopilgan</div><div class="v" data-count="{{ stats.closed }}">{{ stats.closed }}</div><div class="bar"></div></div>
-<div class="card stat s3 reveal"><div class="k">Target olingan</div><div class="v" data-count="{{ stats.winrate }}" data-suf="%">{{ '%.0f'|format(stats.winrate) }}%</div><div class="bar"></div></div>
-<div class="card stat s4 reveal"><div class="k">O'rtacha natija (marjaga)</div><div class="v {{ 'up' if stats.avg>=0 else 'down' }}" data-count="{{ stats.avg }}" data-dec="1" data-pre="{{ '+' if stats.avg>=0 }}" data-suf="%">{{ '%+.1f'|format(stats.avg) }}%</div><div class="bar"></div></div></div>
-<div class="section-title reveal"><h2>Pulingizni qanday <span class="gtext">taqsimlaysiz</span></h2><span class="muted">Bot har signalda shu qoidaga amal qiladi</span></div>
-<div class="palette reveal"><div class="p60"><div class="n">90<small>%</small></div><div class="t">Balansning tegilmaydigan qismi<br><span class="muted">xavfsizlik yostig'i</span></div></div>
-<div class="p30"><div class="n">5–10<small>%</small></div><div class="t">Bir savdo uchun marja</div></div>
-<div class="p10"><div class="n">1<small>×</small></div><div class="t">Majburiy stop</div></div></div>
-<div class="section-title reveal"><h2>Nimalar bor</h2></div>
-<div class="grid g3">
-<div class="card hover feature reveal"><div class="ic">⚡</div><h2>Signal-botlar</h2><p>Signal e'lon qilinishi bilan botingiz uni o'z sozlamalaringiz bilan soniyalar ichida ochadi.</p></div>
-<div class="card hover feature reveal"><div class="ic">🧪</div><h2>Virtual savdo</h2><p>10 000 USDT virtual balans. Haqiqiy narxlar, haqiqiy natija, pul xavfisiz.</p></div>
-<div class="card hover feature reveal"><div class="ic">🛡️</div><h2>Xavf nazorati</h2><p>Majburiy stop, TP1 dan keyin zararsiz rejim, kunlik zarar limiti va pozitsiyalar chegarasi.</p></div>
-<div class="card hover feature reveal"><div class="ic">🔐</div><h2>Shifrlangan kalitlar</h2><p>API kalitlar shifrlanadi. Pul yechish ruxsati bor kalit umuman qabul qilinmaydi.</p></div>
-<div class="card hover feature reveal"><div class="ic">📊</div><h2>Ochiq natijalar</h2><p>Har bir signalning natijasi — target yoki stop — jadvalda hammaga ko'rinadi.</p></div>
-<div class="card hover feature reveal"><div class="ic">🎯</div><h2>Bo'lib olinadigan targetlar</h2><p>Foyda 50/30/20 ulushda bosqichma-bosqich olinadi.</p></div></div>
-<div class="grid g2" style="margin-top:18px">
-<div class="card reveal"><h2>Bozor</h2>{% include "_markets.html" %}</div>
-<div class="card ring reveal"><h2>So'nggi signallar</h2><div class="tbl"><table>{% for g in signals %}<tr><td><span class="sym"><span class="coin" data-coin="{{ g.symbol }}">{{ g.symbol[:3] }}</span>{{ g.symbol }}</span></td><td><span class="pill {{ g.side|lower }}">{{ g.side }}</span></td><td class="muted">{{ g.status }}</td><td class="{{ 'up' if g.result_pct>=0 else 'down' }}">{{ '%+.1f'|format(g.result_pct) }}%</td></tr>{% else %}<tr><td class="muted">Hali signal yo'q.</td></tr>{% endfor %}</table></div></div></div>
+<div class="reveal"><span class="eyebrow pillglass"><span class="live-dot">Jonli</span> Kripto futures signallari</span>
+<h1 class="display">Signal keldi —<br><span class="gtext">bot ochdi.</span></h1>
+<p>Professional treyding signallari, ularni soniyalar ichida ochadigan botlar va har bir natija ochiq jadvalda. Avval virtual 10&nbsp;000&nbsp;USDT bilan sinab ko'ring.</p>
+<div class="cta"><a class="btn lg" href="/signup">{{ icon('zap') }}Bepul boshlash</a><a class="btn ghost lg" href="/signals">{{ icon('signal') }}Signallarni ko'rish</a></div></div>
+<div class="orb-stage reveal" aria-hidden="true"><div class="orb"></div><div class="orb-glass"></div><img class="logo-in" src="/static/brand/mark.svg" alt="">
+{% set g0 = signals[0] if signals else None %}
+<div class="float a glass clear">{% if g0 %}<div class="k" style="display:flex;align-items:center;gap:6px">{{ coin(g0.symbol,'sm') }}{{ coin_base(g0.symbol) }} · {{ g0.side }}</div><div class="v num {{ 'up' if g0.result_pct>=0 else 'down' }}">{{ '%+.1f'|format(g0.result_pct) }}%</div>{% else %}<div class="k">Target olingan</div><div class="v gtext">{{ '%.0f'|format(stats.winrate) }}%</div>{% endif %}</div>
+<div class="float b glass clear"><div class="k">Jami signallar</div><div class="v gtext soft num">{{ stats.total }}</div></div>
+<div class="float c pillglass" style="border-radius:99px;padding:8px 12px">{{ coin('BTCUSDT','sm') }}{{ coin('ETHUSDT','sm') }}{{ coin('SOLUSDT','sm') }}<span class="small" style="font-weight:800">+120</span></div>
+</div></section>
+<div class="grid g2m g4">
+<div class="card stat reveal"><div class="k">Jami signallar</div><div class="v num" data-count="{{ stats.total }}">{{ stats.total }}</div><div class="ln"></div></div>
+<div class="card stat s2 reveal"><div class="k">Yopilgan</div><div class="v num">{{ stats.closed }}</div><div class="ln"></div></div>
+<div class="card stat s3 reveal"><div class="k">Target olingan</div><div class="v num">{{ '%.0f'|format(stats.winrate) }}%</div><div class="ln"></div></div>
+<div class="card stat s4 reveal"><div class="k">O'rtacha natija</div><div class="v num {{ 'up' if stats.avg>=0 else 'down' }}">{{ '%+.1f'|format(stats.avg) }}%</div><div class="ln"></div></div></div>
+<div class="head reveal"><h2>So'nggi signallar</h2><a href="/signals">Hammasi →</a></div>
+<div class="grid g2">{% for g in signals[:4] %}{% include "_signal_card.html" %}{% else %}<div class="card empty">{{ icon('signal') }}<div>Birinchi signal tez orada.</div></div>{% endfor %}</div>
+<div class="head reveal"><h2>Pulni qanday <span class="gtext">taqsimlaymiz</span></h2></div>
+<div class="palette reveal"><div class="p60 card"><div class="n">90<small>%</small></div><div class="t">Tegilmaydigan qism<br><span class="muted">xavfsizlik yostig'i</span></div></div>
+<div class="p30"><div class="n">5–10<small>%</small></div><div class="t">Bir savdoga marja</div></div><div class="p10"><div class="n">1<small>×</small></div><div class="t">Majburiy stop</div></div></div>
+<div class="head reveal"><h2>Nega ApexTrade</h2></div>
+<div class="grid g2">
+<div class="card feat reveal"><div class="ic">{{ icon('zap') }}</div><div><h3>Signal → bot, soniyalarda</h3><p>Signal e'lon qilinishi bilan botingiz uni sizning hajm, yelka va limitlaringiz bilan ochadi.</p></div></div>
+<div class="card feat reveal"><div class="ic s">{{ icon('flask') }}</div><div><h3>Virtual savdo</h3><p>10 000 USDT virtual balans. Haqiqiy narxlar, pul xavfisiz.</p></div></div>
+<div class="card feat reveal"><div class="ic d">{{ icon('shield') }}</div><div><h3>Xavf nazorati</h3><p>Majburiy stop, TP1 dan keyin zararsiz rejim, kunlik zarar limiti.</p></div></div>
+<div class="card feat reveal"><div class="ic">{{ icon('target') }}</div><div><h3>Bosqichli foyda</h3><p>Targetlar 50/30/20 ulushda olinadi, natija shkalada ko'rinadi.</p></div></div>
+<div class="card feat reveal"><div class="ic s">{{ icon('lock') }}</div><div><h3>Shifrlangan kalitlar</h3><p>Pul yechish ruxsati bor API kalit umuman qabul qilinmaydi.</p></div></div>
+<div class="card feat reveal"><div class="ic d">{{ icon('chart') }}</div><div><h3>Ochiq statistika</h3><p>Har bir signalning natijasi hammaga ko'rinadi — yashirish yo'q.</p></div></div></div>
+<div class="head reveal"><h2>Bozor</h2><a href="/markets">Hammasi →</a></div>
+<div class="reveal">{% set markets = markets[:6] %}{% include "_market_list.html" %}</div>
+<div class="card ring reveal" style="margin-top:18px;text-align:center;padding:26px 18px"><img src="/static/brand/mark.svg" alt="" style="width:64px;height:64px;border-radius:20px;margin:0 auto 12px">
+<h2 style="font-size:22px">Bugun boshlang</h2><p class="muted" style="margin:0 0 16px">Ro'yxatdan o'tish 30 soniya. Karta kerak emas.</p><a class="btn lg block" href="/signup">Hisob yaratish</a></div>
 {% endblock %}
