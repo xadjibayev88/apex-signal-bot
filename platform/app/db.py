@@ -1,0 +1,138 @@
+"""Ma'lumotlar bazasi: Railway'da Postgres (DATABASE_URL), lokalda SQLite."""
+from __future__ import annotations
+
+import os
+from datetime import datetime, timezone
+
+from sqlalchemy import (JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, create_engine)
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
+
+
+def _url() -> str:
+    url = os.environ.get("DATABASE_URL", "sqlite:///./apex.db")
+    if url.startswith("postgres://"):
+        url = "postgresql://" + url[len("postgres://"):]
+    if url.startswith("postgresql://"):
+        url = "postgresql+psycopg://" + url[len("postgresql://"):]
+    return url
+
+
+URL = _url()
+engine = create_engine(URL, pool_pre_ping=True,
+                       connect_args={"check_same_thread": False} if URL.startswith("sqlite") else {})
+Session = sessionmaker(engine, expire_on_commit=False)
+
+
+def now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class User(Base):
+    __tablename__ = "users"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(80), default="")
+    password_hash: Mapped[str] = mapped_column(String(255))
+    is_admin: Mapped[bool] = mapped_column(Boolean, default=False)
+    paper_balance: Mapped[float] = mapped_column(Float, default=10000.0)
+    created: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    keys: Mapped[list["ApiKey"]] = relationship(back_populates="user", cascade="all, delete-orphan")
+    bots: Mapped[list["Bot"]] = relationship(back_populates="user", cascade="all, delete-orphan")
+
+
+class ApiKey(Base):
+    """Binance API kaliti. Kalit va secret shifrlangan holda saqlanadi; pul yechish ruxsati bo'lgan kalit qabul qilinmaydi."""
+    __tablename__ = "api_keys"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    label: Mapped[str] = mapped_column(String(60), default="Binance")
+    key_enc: Mapped[str] = mapped_column(Text)
+    secret_enc: Mapped[str] = mapped_column(Text)
+    key_hint: Mapped[str] = mapped_column(String(12), default="")
+    testnet: Mapped[bool] = mapped_column(Boolean, default=True)
+    created: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    user: Mapped[User] = relationship(back_populates="keys")
+
+
+class Bot(Base):
+    """Signal-bot: admin e'lon qilgan signallarni foydalanuvchi sozlamalari bilan ochadi."""
+    __tablename__ = "bots"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    name: Mapped[str] = mapped_column(String(60), default="Signal bot")
+    mode: Mapped[str] = mapped_column(String(10), default="paper")   # paper | live
+    api_key_id: Mapped[int | None] = mapped_column(ForeignKey("api_keys.id"), nullable=True)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    size_pct: Mapped[float] = mapped_column(Float, default=5.0)      # balansning % i marja sifatida
+    leverage: Mapped[int] = mapped_column(Integer, default=5)
+    max_positions: Mapped[int] = mapped_column(Integer, default=3)
+    max_daily_loss_pct: Mapped[float] = mapped_column(Float, default=10.0)
+    breakeven_after_tp1: Mapped[bool] = mapped_column(Boolean, default=True)
+    created: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    user: Mapped[User] = relationship(back_populates="bots")
+
+
+class Signal(Base):
+    __tablename__ = "signals"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    symbol: Mapped[str] = mapped_column(String(30))
+    side: Mapped[str] = mapped_column(String(5))            # LONG | SHORT
+    entry: Mapped[float] = mapped_column(Float)
+    targets: Mapped[list] = mapped_column(JSON)
+    stop: Mapped[float] = mapped_column(Float)
+    leverage: Mapped[int] = mapped_column(Integer, default=5)
+    note: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(20), default="open")  # open | tp1..tpN | stopped | closed
+    result_pct: Mapped[float] = mapped_column(Float, default=0.0)    # yelka bilan, marjaga nisbatan
+    created: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    closed: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Trade(Base):
+    __tablename__ = "trades"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True, nullable=True)
+    bot_id: Mapped[int | None] = mapped_column(ForeignKey("bots.id"), nullable=True)
+    signal_id: Mapped[int | None] = mapped_column(ForeignKey("signals.id"), nullable=True)
+    mode: Mapped[str] = mapped_column(String(10), default="paper")   # paper | live | reference
+    symbol: Mapped[str] = mapped_column(String(30))
+    side: Mapped[str] = mapped_column(String(5))
+    leverage: Mapped[int] = mapped_column(Integer, default=1)
+    entry_price: Mapped[float] = mapped_column(Float)
+    qty: Mapped[float] = mapped_column(Float)          # boshlang'ich miqdor
+    qty_open: Mapped[float] = mapped_column(Float)     # hali ochiq qismi
+    margin: Mapped[float] = mapped_column(Float)
+    stop: Mapped[float] = mapped_column(Float)
+    targets: Mapped[list] = mapped_column(JSON)        # [[narx, ulush], ...]
+    tp_hit: Mapped[int] = mapped_column(Integer, default=0)
+    breakeven_after_tp1: Mapped[bool] = mapped_column(Boolean, default=True)
+    status: Mapped[str] = mapped_column(String(20), default="open")  # open | closed | error
+    realized_pnl: Mapped[float] = mapped_column(Float, default=0.0)
+    fees: Mapped[float] = mapped_column(Float, default=0.0)
+    last_price: Mapped[float] = mapped_column(Float, default=0.0)
+    note: Mapped[str] = mapped_column(Text, default="")
+    created: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    closed: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    @property
+    def unrealized(self) -> float:
+        if self.status != "open" or not self.last_price:
+            return 0.0
+        sign = 1 if self.side == "LONG" else -1
+        return (self.last_price - self.entry_price) * self.qty_open * sign
+
+    @property
+    def pnl(self) -> float:
+        return self.realized_pnl - self.fees + self.unrealized
+
+    @property
+    def pnl_pct(self) -> float:
+        return self.pnl / self.margin * 100 if self.margin else 0.0
+
+
+def init_db() -> None:
+    Base.metadata.create_all(engine)

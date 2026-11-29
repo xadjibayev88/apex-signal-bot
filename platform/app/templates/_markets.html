@@ -1,0 +1,3 @@
+<div class="tbl"><table><tr><th>Juftlik</th><th>Narx</th><th>24s</th><th>Hajm (USDT)</th><th></th></tr>
+{% for m in markets %}<tr><td><b>{{ m.symbol }}</b></td><td>{{ m.price|px }}</td><td class="{{ 'up' if m.change>=0 else 'down' }}">{{ '%+.2f'|format(m.change) }}%</td><td class="muted">{{ '{:,.0f}'.format(m.volume).replace(',', ' ') }}</td><td><a href="/trade?symbol={{ m.symbol }}">Savdo</a></td></tr>
+{% else %}<tr><td colspan="5" class="muted">Bozor ma'lumotlari hozir mavjud emas.</td></tr>{% endfor %}</table></div>

@@ -1,0 +1,341 @@
+"""Savdo dvigateli: pozitsiya ochish (paper / live), narxlarni kuzatish, stop va targetlarni ishlatish.
+
+Paper rejimda birjaga hech narsa yuborilmaydi: narx Binance'ning ochiq API'sidan olinadi, hisob virtual balansda.
+Live rejim faqat LIVE_TRADING_ENABLED=1 bo'lsa va foydalanuvchi kaliti ulangan bo'lsa ishlaydi.
+"""
+from __future__ import annotations
+
+import logging
+import os
+import threading
+import time
+from datetime import datetime, timezone
+from decimal import Decimal
+
+from sqlalchemy import func, select
+
+from .binance import Binance, ExchangeError
+from .db import ApiKey, Bot, Session, Signal, Trade, User, now
+from .security import decrypt
+from .sizing import SizeError, d, floor_step, round_tick, split_targets
+
+log = logging.getLogger("apex.engine")
+
+FEE = 0.0004            # Binance Futures taker komissiyasi (taxminan)
+LIQ_BUFFER = 0.9        # marjaning 90% yo'qolsa paper pozitsiya likvidatsiya qilinadi
+TICK_SECONDS = int(os.environ.get("ENGINE_TICK_SECONDS", "5"))
+MAX_LEVERAGE = int(os.environ.get("MAX_LEVERAGE", "20"))
+
+public = Binance()       # kalitsiz: faqat ochiq narxlar
+
+
+class TradeError(ValueError):
+    pass
+
+
+def live_enabled() -> bool:
+    return os.environ.get("LIVE_TRADING_ENABLED", "0") == "1"
+
+
+def default_split(n: int) -> list[float]:
+    return {1: [100], 2: [60, 40], 3: [50, 30, 20], 4: [40, 30, 20, 10]}.get(n) or [round(100 / n, 4)] * n
+
+
+def validate(side: str, price: float, stop: float, targets: list[float], leverage: int) -> list[float]:
+    """Mantiqiy tekshiruv. Targetlar tartiblangan holda qaytadi."""
+    if side not in ("LONG", "SHORT"):
+        raise TradeError("yo'nalish LONG yoki SHORT bo'lishi kerak")
+    if not 1 <= leverage <= MAX_LEVERAGE:
+        raise TradeError(f"yelka 1 dan {MAX_LEVERAGE} gacha")
+    if not targets:
+        raise TradeError("kamida bitta target kerak")
+    if side == "LONG":
+        if stop >= price:
+            raise TradeError("LONG: stop joriy narxdan past bo'lishi kerak")
+        if any(t <= price for t in targets):
+            raise TradeError("LONG: narx allaqachon target(lar)dan o'tgan yoki target narxdan past")
+        targets = sorted(targets)
+    else:
+        if stop <= price:
+            raise TradeError("SHORT: stop joriy narxdan yuqori bo'lishi kerak")
+        if any(t >= price for t in targets):
+            raise TradeError("SHORT: narx allaqachon target(lar)dan o'tgan yoki target narxdan yuqori")
+        targets = sorted(targets, reverse=True)
+    if abs(price - stop) / price * leverage >= LIQ_BUFFER:
+        raise TradeError("stop likvidatsiya narxidan keyin turibdi: yelkani kamaytiring yoki stopni yaqinlashtiring")
+    return targets
+
+
+# ---------------------------------------------------------------- ochish
+def open_trade(s, *, user: User | None, symbol: str, side: str, leverage: int, stop: float,
+               targets: list[float], mode: str, size_pct: float | None = None, margin: float | None = None,
+               bot: Bot | None = None, signal: Signal | None = None, price: float | None = None) -> Trade:
+    symbol = symbol.upper().strip()
+    if not symbol.endswith("USDT"):
+        symbol += "USDT"
+    try:
+        price = price or public.mark_price(symbol)
+    except ExchangeError as e:
+        raise TradeError(f"{symbol} narxini olib bo'lmadi: {e}") from None
+    targets = validate(side, price, stop, targets, leverage)
+    split = default_split(len(targets))
+    tg = [[t, w] for t, w in zip(targets, split)]
+    common = dict(user_id=user.id if user else None, bot_id=bot.id if bot else None,
+                  signal_id=signal.id if signal else None, symbol=symbol, side=side, leverage=leverage,
+                  stop=stop, targets=tg, last_price=price,
+                  breakeven_after_tp1=bot.breakeven_after_tp1 if bot else True)
+
+    if mode == "reference":
+        m = 100.0
+        t = Trade(mode="reference", entry_price=price, qty=m * leverage / price, qty_open=m * leverage / price,
+                  margin=m, **common)
+        s.add(t)
+        return t
+
+    if mode == "paper":
+        if user is None:
+            raise TradeError("foydalanuvchi yo'q")
+        m = margin if margin is not None else user.paper_balance * (size_pct or 5) / 100
+        if m <= 0 or m > user.paper_balance:
+            raise TradeError(f"virtual balans yetarli emas (bor: {user.paper_balance:.2f} USDT)")
+        qty = m * leverage / price
+        fee = qty * price * FEE
+        user.paper_balance -= m + fee
+        t = Trade(mode="paper", entry_price=price, qty=qty, qty_open=qty, margin=m, fees=fee, **common)
+        s.add(t)
+        return t
+
+    if mode == "live":
+        return _open_live(s, user, bot, common, size_pct, margin, price)
+    raise TradeError("noma'lum rejim")
+
+
+def _client_for(key: ApiKey) -> Binance:
+    x = Binance(decrypt(key.key_enc), decrypt(key.secret_enc), testnet=key.testnet)
+    x.sync_time()
+    return x
+
+
+def _open_live(s, user, bot, common, size_pct, margin, price) -> Trade:
+    if not live_enabled():
+        raise TradeError("real savdo serverda o'chirilgan (LIVE_TRADING_ENABLED=0)")
+    key = s.get(ApiKey, bot.api_key_id) if bot and bot.api_key_id else None
+    if key is None and user is not None:
+        key = s.scalars(select(ApiKey).where(ApiKey.user_id == user.id).order_by(ApiKey.id.desc())).first()
+    if key is None:
+        raise TradeError("live rejim uchun Binance API kaliti ulanmagan")
+    symbol, side, lev = common["symbol"], common["side"], common["leverage"]
+    t = Trade(mode="live", entry_price=price, qty=0, qty_open=0, margin=0, status="error", **common)
+    s.add(t)
+    try:
+        x = _client_for(key)
+        rules = x.rules(symbol)
+        if rules is None:
+            raise TradeError(f"{symbol} Binance Futures'da yo'q")
+        if x.hedge_mode():
+            raise TradeError("Binance'da Hedge Mode yoqilgan — One-way Mode'ga o'tkazing")
+        if any(p["symbol"] == symbol for p in x.positions()):
+            raise TradeError(f"{symbol} bo'yicha pozitsiya allaqachon ochiq")
+        bal = x.balance()
+        m = margin if margin is not None else bal * (size_pct or 5) / 100
+        if m <= 0 or m > bal:
+            raise TradeError(f"Binance balansi yetarli emas ({bal:.2f} USDT)")
+        qty = floor_step(d(m * lev / price), rules.step)
+        if qty < rules.min_qty or qty * d(price) < rules.min_notional:
+            raise TradeError(f"hajm juda kichik: {qty}")
+        x.set_margin_type(symbol, "ISOLATED")
+        x.set_leverage(symbol, lev)
+        open_side, close_side = ("BUY", "SELL") if side == "LONG" else ("SELL", "BUY")
+        res = x.market(symbol, open_side, qty)
+        fill = float(res.get("avgPrice") or price) or price
+        try:
+            x.conditional(symbol, close_side, "STOP_MARKET", round_tick(d(common["stop"]), rules.tick), close_position=True)
+        except ExchangeError as e:  # stopsiz pozitsiya qoldirilmaydi
+            x.cancel_all(symbol)
+            x.market(symbol, close_side, qty, reduce_only=True)
+            raise TradeError(f"stop qo'yilmadi, pozitsiya darhol yopildi: {e}") from None
+        parts = split_targets(qty, len(common["targets"]), [w for _, w in common["targets"]], rules, fill)
+        tp_errors = []
+        for (tp, _), part in zip(common["targets"], parts):
+            if part > 0:
+                try:
+                    x.conditional(symbol, close_side, "TAKE_PROFIT_MARKET", round_tick(d(tp), rules.tick), qty=part)
+                except ExchangeError as e:
+                    tp_errors.append(str(e))
+        t.entry_price, t.qty, t.qty_open, t.margin = fill, float(qty), float(qty), float(qty) * fill / lev
+        t.fees = float(qty) * fill * FEE
+        t.status = "open"
+        t.note = ("TP xatolari: " + "; ".join(tp_errors)) if tp_errors else ""
+    except (TradeError, ExchangeError, SizeError, ValueError) as e:
+        t.note = str(e)
+    return t
+
+
+# ---------------------------------------------------------------- signal tarqatish
+def broadcast_signal(s, sig: Signal) -> dict:
+    """Signalni barcha faol botlarga yuboradi. Natija: {'opened': n, 'skipped': [...]}"""
+    out = {"opened": 0, "skipped": []}
+    try:
+        price = public.mark_price(sig.symbol)
+    except ExchangeError as e:
+        raise TradeError(f"narx olinmadi: {e}") from None
+    open_trade(s, user=None, symbol=sig.symbol, side=sig.side, leverage=sig.leverage, stop=sig.stop,
+               targets=list(sig.targets), mode="reference", signal=sig, price=price)
+    for bot in s.scalars(select(Bot).where(Bot.active.is_(True))):
+        reason = bot_block_reason(s, bot)
+        if reason:
+            out["skipped"].append(f"{bot.user.email}/{bot.name}: {reason}")
+            continue
+        lev = min(bot.leverage, MAX_LEVERAGE)
+        try:
+            t = open_trade(s, user=bot.user, bot=bot, signal=sig, symbol=sig.symbol, side=sig.side, leverage=lev,
+                           stop=sig.stop, targets=list(sig.targets), mode=bot.mode, size_pct=bot.size_pct,
+                           price=price if bot.mode == "paper" else None)
+            if t.status == "open":
+                out["opened"] += 1
+            else:
+                out["skipped"].append(f"{bot.user.email}/{bot.name}: {t.note}")
+        except TradeError as e:
+            out["skipped"].append(f"{bot.user.email}/{bot.name}: {e}")
+    return out
+
+
+def bot_block_reason(s, bot: Bot) -> str:
+    n_open = s.scalar(select(func.count()).select_from(Trade).where(Trade.bot_id == bot.id, Trade.status == "open"))
+    if n_open >= bot.max_positions:
+        return f"ochiq pozitsiyalar limiti ({bot.max_positions})"
+    start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    lost = s.scalar(select(func.coalesce(func.sum(Trade.realized_pnl - Trade.fees), 0.0))
+                    .where(Trade.bot_id == bot.id, Trade.closed >= start)) or 0.0
+    base = bot.user.paper_balance if bot.mode == "paper" else 0
+    if base and lost < 0 and -lost / base * 100 >= bot.max_daily_loss_pct:
+        return f"kunlik zarar limiti ({bot.max_daily_loss_pct}%)"
+    return ""
+
+
+# ---------------------------------------------------------------- yopish va kuzatish
+def _close_part(s, t: Trade, qty: float, price: float) -> None:
+    sign = 1 if t.side == "LONG" else -1
+    qty = min(qty, t.qty_open)
+    pnl = (price - t.entry_price) * qty * sign
+    fee = qty * price * FEE if t.mode != "reference" else 0.0
+    t.realized_pnl += pnl
+    t.fees += fee
+    t.qty_open -= qty
+    if t.mode == "paper" and t.user_id:
+        u = s.get(User, t.user_id)
+        u.paper_balance += t.margin * qty / t.qty + pnl - fee
+    if t.qty_open <= t.qty * 1e-9:
+        t.qty_open = 0.0
+        t.status = "closed"
+        t.closed = now()
+
+
+def close_trade(s, t: Trade, price: float | None = None, note: str = "qo'lda yopildi") -> None:
+    if t.status != "open":
+        return
+    if t.mode == "live":
+        key = s.get(ApiKey, s.get(Bot, t.bot_id).api_key_id) if t.bot_id else None
+        if key is None:
+            key = s.scalars(select(ApiKey).where(ApiKey.user_id == t.user_id)).first()
+        x = _client_for(key)
+        x.cancel_all(t.symbol)
+        pos = [p for p in x.positions() if p["symbol"] == t.symbol]
+        if pos:
+            amt = abs(d(pos[0]["positionAmt"]))
+            x.market(t.symbol, "SELL" if t.side == "LONG" else "BUY", amt, reduce_only=True)
+    price = price or public.mark_price(t.symbol)
+    _close_part(s, t, t.qty_open, price)
+    t.note = (t.note + "; " if t.note else "") + note
+    t.last_price = price
+
+
+def apply_price(s, t: Trade, price: float) -> None:
+    """Bitta narx bo'yicha stop / likvidatsiya / targetlarni tekshiradi (paper va reference uchun)."""
+    t.last_price = price
+    long = t.side == "LONG"
+    remaining_margin = t.margin * t.qty_open / t.qty if t.qty else 0
+    if t.unrealized <= -remaining_margin * LIQ_BUFFER:
+        _close_part(s, t, t.qty_open, price)
+        t.note = "likvidatsiya"
+        return
+    if (long and price <= t.stop) or (not long and price >= t.stop):
+        _close_part(s, t, t.qty_open, t.stop)
+        t.note = "stop (zararsiz)" if t.tp_hit and t.breakeven_after_tp1 else "stop"
+        return
+    while t.status == "open" and t.tp_hit < len(t.targets):
+        tp, weight = t.targets[t.tp_hit]
+        if (long and price >= tp) or (not long and price <= tp):
+            last = t.tp_hit == len(t.targets) - 1
+            _close_part(s, t, t.qty_open if last else t.qty * weight / 100, tp)
+            t.tp_hit += 1
+            t.note = f"TP{t.tp_hit}"
+            if t.tp_hit == 1 and t.breakeven_after_tp1:
+                t.stop = t.entry_price
+        else:
+            break
+
+
+def _sync_signal(s, t: Trade) -> None:
+    sig = s.get(Signal, t.signal_id)
+    if sig is None:
+        return
+    sig.result_pct = round(t.pnl_pct, 2)
+    if t.tp_hit:
+        sig.status = f"tp{t.tp_hit}"          # kamida bitta target olingan (qolgani zararsiz stopda yopilgan bo'lishi mumkin)
+    elif t.status == "closed":
+        sig.status = "stopped" if ("stop" in t.note or "likvid" in t.note) else "closed"
+    if t.status == "closed":
+        sig.closed = t.closed
+
+
+def tick() -> None:
+    with Session() as s:
+        trades = list(s.scalars(select(Trade).where(Trade.status == "open")))
+        if not trades:
+            return
+        try:
+            prices = public.all_mark_prices()
+        except ExchangeError as e:
+            log.warning("narxlar olinmadi: %s", e)
+            return
+        live_by_key: dict[int, list[Trade]] = {}
+        for t in trades:
+            p = prices.get(t.symbol)
+            if p is None:
+                continue
+            if t.mode == "live":
+                t.last_price = p
+                kid = s.get(Bot, t.bot_id).api_key_id if t.bot_id else None
+                if kid:
+                    live_by_key.setdefault(kid, []).append(t)
+                continue
+            apply_price(s, t, p)
+            if t.mode == "reference":
+                _sync_signal(s, t)
+        for kid, group in live_by_key.items():  # Binance'da yopilgan pozitsiyalarni belgilash
+            try:
+                syms = {p["symbol"] for p in _client_for(s.get(ApiKey, kid)).positions()}
+            except (ExchangeError, ValueError) as e:
+                log.warning("live pozitsiyalar olinmadi: %s", e)
+                continue
+            for t in group:
+                if t.symbol not in syms:
+                    _close_part(s, t, t.qty_open, t.last_price)
+                    t.note = (t.note + "; " if t.note else "") + "Binance'da yopildi (natija taxminiy)"
+        s.commit()
+
+
+def _loop(stop: threading.Event) -> None:
+    while not stop.is_set():
+        try:
+            tick()
+        except Exception:  # dvigatel to'xtab qolmasin
+            log.exception("engine tick xato")
+        stop.wait(TICK_SECONDS)
+
+
+def start_engine() -> threading.Event:
+    stop = threading.Event()
+    threading.Thread(target=_loop, args=(stop,), daemon=True, name="engine").start()
+    return stop

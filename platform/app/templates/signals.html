@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block content %}
+<h1>Signallar</h1>
+<div class="grid g4" style="margin-bottom:16px">
+<div class="card stat"><div class="k">Jami</div><div class="v">{{ stats.total }}</div></div>
+<div class="card stat"><div class="k">Yopilgan</div><div class="v">{{ stats.closed }}</div></div>
+<div class="card stat"><div class="k">Target olingan</div><div class="v">{{ '%.0f'|format(stats.winrate) }}%</div></div>
+<div class="card stat"><div class="k">O'rtacha natija</div><div class="v {{ 'up' if stats.avg>=0 else 'down' }}">{{ '%+.1f'|format(stats.avg) }}%</div></div></div>
+{% if user and user.is_admin %}<div class="card" style="margin-bottom:16px"><h2>Yangi signal e'lon qilish</h2>
+<form method="post" action="/admin/signals"><div class="row">
+<div><label>Juftlik</label><input name="symbol" placeholder="BTC yoki BTCUSDT" required></div>
+<div><label>Yo'nalish</label><select name="side"><option>LONG</option><option>SHORT</option></select></div>
+<div><label>Yelka (ma'lumot uchun)</label><input name="leverage" type="number" min="1" max="20" value="5"></div></div>
+<div class="row"><div><label>Kirish (bo'sh = bozor narxi)</label><input name="entry" type="number" step="any" value="0"></div>
+<div><label>Targetlar</label><input name="targets" required placeholder="0.345, 0.352, 0.360"></div>
+<div><label>Stop</label><input name="stop" type="number" step="any" required></div></div>
+<label>Izoh</label><textarea name="note" rows="2" maxlength="1000"></textarea>
+<p class="warn">E'lon qilinganda signal barcha faol botlarda darhol bozor narxida ochiladi va natijasi shu jadvalda ochiq ko'rsatiladi.</p>
+<button class="btn">E'lon qilish</button></form></div>{% endif %}
+<div class="card">{% include "_signals.html" %}<p class="muted" style="margin-top:10px">Natija har bir signal bo'yicha e'lon paytidagi narxdan, signal yelkasi bilan, marjaga nisbatan hisoblanadi (komissiyasiz).</p></div>
+{% endblock %}

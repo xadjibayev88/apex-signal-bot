@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block content %}
+<div class="card" style="max-width:420px;margin:40px auto">
+{% if mode=='signup' %}<h1>Ro'yxatdan o'tish</h1><form method="post" action="/signup">
+<label>Ism</label><input name="name" maxlength="80">
+<label>Email</label><input name="email" type="email" required>
+<label>Parol (kamida 8 belgi)</label><input name="password" type="password" minlength="8" required>
+<label class="check" style="margin-top:14px"><input type="checkbox" name="agree" value="1" required> Futures savdosi yuqori xavfli ekanini va signallar moliyaviy maslahat emasligini tushunaman</label>
+<div style="margin-top:16px"><button class="btn" style="width:100%">Hisob yaratish</button></div></form>
+<p class="muted">Hisobingiz bormi? <a href="/login">Kirish</a></p>
+{% else %}<h1>Kirish</h1><form method="post" action="/login">
+<label>Email</label><input name="email" type="email" required>
+<label>Parol</label><input name="password" type="password" required>
+<div style="margin-top:16px"><button class="btn" style="width:100%">Kirish</button></div></form>
+<p class="muted">Hisob yo'qmi? <a href="/signup">Ro'yxatdan o'tish</a></p>{% endif %}
+</div>{% endblock %}

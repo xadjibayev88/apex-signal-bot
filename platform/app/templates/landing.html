@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block content %}
+<section class="hero"><h1>Kripto futures savdosi<br><span class="up">botlar va signallar</span> bilan</h1>
+<p>Signallarni avtomatik kuzating, o'z botingizni sozlang va avval virtual 10&nbsp;000&nbsp;USDT bilan xavfsiz sinab ko'ring.</p>
+<a class="btn" href="/signup">Bepul boshlash</a> <a class="btn ghost" href="/signals">Signal natijalari</a></section>
+<div class="grid g4" style="margin-bottom:24px">
+<div class="card stat"><div class="k">Jami signallar</div><div class="v">{{ stats.total }}</div></div>
+<div class="card stat"><div class="k">Yopilgan</div><div class="v">{{ stats.closed }}</div></div>
+<div class="card stat"><div class="k">Target olingan</div><div class="v">{{ '%.0f'|format(stats.winrate) }}%</div></div>
+<div class="card stat"><div class="k">O'rtacha natija (marjaga)</div><div class="v {{ 'up' if stats.avg>=0 else 'down' }}">{{ '%+.1f'|format(stats.avg) }}%</div></div></div>
+<div class="grid g2"><div class="card"><h2>Bozor</h2>{% include "_markets.html" %}</div>
+<div class="card"><h2>So'nggi signallar</h2><div class="tbl"><table>{% for g in signals %}<tr><td><b>{{ g.symbol }}</b></td><td><span class="pill {{ g.side|lower }}">{{ g.side }}</span></td><td>{{ g.status }}</td><td class="{{ 'up' if g.result_pct>=0 else 'down' }}">{{ '%+.1f'|format(g.result_pct) }}%</td></tr>{% else %}<tr><td class="muted">Hali signal yo'q.</td></tr>{% endfor %}</table></div></div></div>
+{% endblock %}

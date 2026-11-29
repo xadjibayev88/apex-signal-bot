@@ -1,0 +1,22 @@
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{{ APP_NAME }}{% endblock %}</title><link rel="stylesheet" href="/static/style.css"></head><body>
+<header class="top"><div class="wrap">
+<a class="logo" href="/">Apex<span>Trade</span></a>
+<nav>{% set p = request.url.path %}
+<a href="/markets" class="{{ 'on' if p=='/markets' }}">Bozor</a>
+<a href="/signals" class="{{ 'on' if p=='/signals' }}">Signallar</a>
+{% if user %}<a href="/dashboard" class="{{ 'on' if p=='/dashboard' }}">Kabinet</a>
+<a href="/trade" class="{{ 'on' if p=='/trade' }}">Savdo</a>
+<a href="/bots" class="{{ 'on' if p=='/bots' }}">Botlar</a>
+<a href="/keys" class="{{ 'on' if p=='/keys' }}">API kalitlar</a>
+{% if user.is_admin %}<a href="/admin" class="{{ 'on' if p=='/admin' }}">Admin</a>{% endif %}{% endif %}
+</nav><div class="right">
+{% if user %}<span class="muted">{{ user.name or user.email }}</span><form class="inline" method="post" action="/logout"><button class="btn ghost sm">Chiqish</button></form>
+{% else %}<a class="btn ghost sm" href="/login">Kirish</a><a class="btn sm" href="/signup">Ro'yxatdan o'tish</a>{% endif %}
+</div></div></header>
+<main><div class="wrap">
+{% if flash %}<div class="flash {{ flash.kind }}">{{ flash.msg }}</div>{% endif %}
+{% block content %}{% endblock %}
+</div></main>
+<footer><div class="wrap">Kripto futures savdosi yuqori xavfli: kiritilgan mablag'ning hammasini yo'qotish mumkin. Signallar moliyaviy maslahat emas. O'tgan natijalar kelajakdagi foydani kafolatlamaydi.</div></footer>
+</body></html>
