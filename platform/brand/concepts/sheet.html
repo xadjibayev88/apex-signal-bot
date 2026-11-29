@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0;font-family:"Inter Tight",sans-serif;color:#F2F3F8}
+#c{width:1600px;padding:40px;background:radial-gradient(100% 70% at 30% 0%,#1d1840,#0A0A14 65%);display:grid;grid-template-columns:repeat(3,1fr);gap:22px;box-sizing:border-box}
+h1{grid-column:1/-1;margin:0 0 6px;font-size:40px;letter-spacing:-.03em}h1 span{color:#8C92AC;font-size:20px;font-weight:600;margin-left:12px}
+.card{border-radius:28px;padding:26px;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 50%,rgba(255,255,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.06)}
+.top{display:flex;align-items:center;gap:22px}.big{width:170px;height:170px;border-radius:24%;box-shadow:0 26px 60px -18px rgba(0,255,135,.4)}
+.sm{display:flex;flex-direction:column;gap:14px;align-items:center}.sm img{border-radius:24%}
+.lt{background:#EFE9E0;border-radius:16px;padding:10px;display:flex;gap:10px;align-items:center}
+.n{font-size:13px;font-weight:800;color:#00FF87;letter-spacing:.12em}.t{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:4px 0 6px}
+.d{color:#C9CCDA;font-size:15px;line-height:1.45;margin:0}
+.word{display:flex;align-items:center;gap:10px;margin-top:16px;font-weight:800;font-size:22px;letter-spacing:-.02em}.word img{width:34px;height:34px;border-radius:24%}
+.word b{background:linear-gradient(115deg,#00FF87,#60EFFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cur{opacity:.9}.cur .n{color:#8C92AC}</style></head><body><div id="c">
+<h1>ApexTrade — logo g'oyalari <span>katta · ilova belgisi · favicon · yorug' fon</span></h1>
+</div><script>
+const L=[['0','../../app/static/brand/mark.svg','Hozirgi','"A" + grafik + signal to\'lqinlari. Taqqoslash uchun.'],
+['1','1-pulse.svg','Puls A','Narx chizig\'i tekis yuradi, cho\'qqiga ko\'tarilib A harfini chizadi. Ichida kichik puls — bozorning yurak urishi. Eng sodda va esda qoladigan.'],
+['2','2-candles.svg','Sham cho\'qqisi','Beshta sham tog\' cho\'qqisini hosil qiladi: chapda o\'sish (yashil), o\'ngda tushish (to\'q sariq). "Apex" = cho\'qqi. Treyder darhol taniydi.'],
+['3','3-orb.svg','Signal shari','Ethereal Aura uslubidagi Liquid Glass shar, ichida yuqoriga o\'q. Eng "premium", ilova belgisi sifatida juda ko\'zga tashlanadi.'],
+['4','4-monogram.svg','AT monogramma','A harfining tepasi T qopqog\'i, o\'rtasida antenna — Apex + Trade bitta belgida. Jiddiy, fintech uslubi.'],
+['5','5-chevrons.svg','Uch pog\'ona','Uchta ko\'tarilayotgan chevron: signal kuchi va o\'sish bir vaqtda. Harakatda (animatsiya) eng chiroyli ochiladi.'],
+['6','6-swoosh.svg','Svush A','A harfini kesib o\'tuvchi Velvet lenta — pastdan yuqoriga trend. Dinamik, sport/energiya kayfiyati.']];
+document.getElementById('c').insertAdjacentHTML('beforeend',L.map(([n,s,t,d])=>`<div class="card ${n==='0'?'cur':''}"><div class="top"><img class="big" src="${s}"><div class="sm"><img src="${s}" width="64"><img src="${s}" width="32"><img src="${s}" width="18"></div><div class="lt"><img src="${s}" width="46" style="border-radius:24%"></div></div>
+<div class="n" style="margin-top:18px">${n==='0'?'HOZIRGI':'G\'OYA '+n}</div><div class="t">${t}</div><p class="d">${d}</p><div class="word"><img src="${s}">Apex<b>Trade</b></div></div>`).join(''));
+</script></body></html>
