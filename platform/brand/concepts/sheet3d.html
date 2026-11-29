@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0;font-family:"Inter Tight",sans-serif;color:#F2F3F8}
+#c{width:1600px;padding:44px;box-sizing:border-box;background:radial-gradient(90% 60% at 20% 0%,#231a4a,#0A0A14 60%),#0A0A14;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+h1{grid-column:1/-1;margin:0;font-size:42px;letter-spacing:-.03em}h1 span{display:block;font-size:19px;color:#8C92AC;font-weight:600;letter-spacing:0;margin-top:6px}
+.card{border-radius:32px;padding:28px;display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:center;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 50%,rgba(255,255,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.06)}
+.hero{width:280px;height:280px;filter:drop-shadow(0 30px 50px rgba(0,255,135,.18))}
+.n{font-size:13px;font-weight:800;letter-spacing:.14em;color:#00FF87}.t{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:4px 0 8px}.d{color:#C9CCDA;font-size:15.5px;line-height:1.45;margin:0 0 16px}
+.sizes{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.sizes img{border-radius:50%}
+.light{background:#EFE9E0;border-radius:18px;padding:10px 14px;display:flex;align-items:center;gap:10px;color:#0A0A14;font-weight:800;font-size:19px;letter-spacing:-.02em}
+.light b{color:#0F9E99}.word{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.02em;margin-top:14px}
+.word b{background:linear-gradient(115deg,#00FF87,#60EFFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rec{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:800;color:#03130C;background:linear-gradient(115deg,#00FF87,#60EFFF);letter-spacing:.02em;vertical-align:middle}</style></head><body><div id="c">
+<h1>ApexTrade — Liquid Glass logo g'oyalari<span>Doira shakl · A harfi · haqiqiy 3D shisha (Three.js). A = ikki shisha oyoq + yuqoriga ko'tarilgan narx grafigi + cho'qqidagi signal nuqtasi.</span></h1>
+</div><script>
+const L=[['3d-1-glass-coin.png','Shisha tanga','Qalin shisha kripto-tanga, ichida neon A. Chetida gravyura halqasi. Dribbble\'dagi "Glass Coin" konseptidan ilhomlangan — kripto ilovasi ekani darhol seziladi.'],
+['3d-2-aura-orb.png','Aura shari','Tiniq iridescent shisha shar ichida suzib turgan A. Ethereal Aura palitrasi sharda sinib aks etadi. Eng "premium" va jonli — animatsiyada sekin aylantirish mumkin.'],
+['3d-3-orbit-ring.png','Orbita halqasi','A harfi atrofida shisha orbita halqasi, unda signal nuqtasi aylanadi. "Signal" va "global bozor" g\'oyasi — loading animatsiyasi uchun ideal.'],
+['3d-4-layered-glass.png','Qatlamli shisha','Apple iOS 26 Icon Composer uslubi: yorqin gradient asos ustida muzli (frosted) shisha disk va oq A. Eng toza, ilova belgisi sifatida eng yaxshi o\'qiladi.']];
+document.getElementById('c').insertAdjacentHTML('beforeend',L.map(([s,t,d],i)=>`<div class="card"><img class="hero" src="${s}"><div><div class="n">G'OYA ${i+1}${i===1?'<span class="rec">TAVSIYA</span>':''}</div><div class="t">${t}</div><p class="d">${d}</p>
+<div class="sizes"><img src="${s}" width="96"><img src="${s}" width="56"><img src="${s}" width="32"><img src="${s}" width="18"><div class="light"><img src="${s}" width="40" style="border-radius:50%">Apex<b>Trade</b></div></div>
+<div class="word"><img src="${s}" width="40" style="border-radius:50%">Apex<b>Trade</b></div></div></div>`).join(''));
+</script></body></html>
