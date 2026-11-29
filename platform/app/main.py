@@ -39,9 +39,20 @@ app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY, same_site="lax",
                    https_only=os.environ.get("RAILWAY_ENVIRONMENT") is not None, max_age=14 * 24 * 3600)
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 templates = Jinja2Templates(directory=BASE / "templates")
-templates.env.globals.update(APP_NAME=APP_NAME, live_enabled=eng.live_enabled)
+import base64 as _b64
+GLASS_MAP = "data:image/png;base64," + _b64.b64encode((BASE / "static" / "glass-map.png").read_bytes()).decode()
+templates.env.globals.update(APP_NAME=APP_NAME, live_enabled=eng.live_enabled, GLASS_MAP=GLASS_MAP)
 templates.env.filters["money"] = lambda v: f"{v:,.2f}".replace(",", " ")
-templates.env.filters["px"] = lambda v: f"{v:.8f}".rstrip("0").rstrip(".") if v and v < 1 else f"{v:,.4f}".rstrip("0").rstrip(".").replace(",", " ")
+def _px(v):
+    if not v:
+        return "0"
+    if v < 1:
+        return f"{v:.4g}"
+    out = f"{v:,.{4 if v < 100 else 2}f}".replace(",", " ")
+    return out.rstrip("0").rstrip(".")
+
+
+templates.env.filters["px"] = _px
 
 
 def db():

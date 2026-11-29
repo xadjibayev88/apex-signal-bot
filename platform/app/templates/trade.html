@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block content %}
-<h1>Savdo</h1><div class="grid g2">
-<div class="card"><form method="post" action="/trade" id="tf">
+<h1 class="reveal">Yangi <span class="gtext">pozitsiya</span></h1><div class="grid g2">
+<div class="card ring reveal"><form method="post" action="/trade" id="tf">
 <div class="row"><div><label>Juftlik</label><input name="symbol" id="sym" value="{{ symbol }}" required></div>
 <div><label>Joriy narx</label><input id="price" readonly></div></div>
 <label>Yo'nalish</label><div class="seg"><label><input type="radio" name="side" value="LONG" checked><span>LONG ↑</span></label><label class="s"><input type="radio" name="side" value="SHORT"><span>SHORT ↓</span></label></div>
@@ -12,9 +12,9 @@
 {% if live_enabled() and keys %}<option value="live">LIVE — Binance hisobim (haqiqiy pul)</option>{% endif %}</select>
 {% if not live_enabled() %}<p class="warn">Real savdo hozircha serverda o'chirilgan. Hamma savdolar virtual balansda bajariladi.</p>{% endif %}
 <p class="muted" id="calc"></p>
-<div style="margin-top:12px"><button class="btn" style="width:100%">Pozitsiya ochish</button></div></form>
+<div style="margin-top:12px"><button class="btn block lg">Pozitsiya ochish</button></div></form>
 <p class="warn" style="margin-top:12px">Stop har doim majburiy. Targetlar ulushlarga bo'linadi (3 ta target: 50/30/20%), TP1 dan keyin stop kirish narxiga ko'chadi.</p></div>
-<div class="card"><h2>Bozor</h2>{% include "_markets.html" %}</div></div>
+<div class="card reveal"><h2>Bozor</h2>{% include "_markets.html" %}</div></div>
 <script>
 const sym=document.getElementById('sym'),pr=document.getElementById('price'),f=document.getElementById('tf'),calc=document.getElementById('calc');let last=0;
 async function upd(){try{const r=await fetch('/api/price/'+encodeURIComponent((sym.value.toUpperCase().endsWith('USDT')?sym.value:sym.value+'USDT').toUpperCase()));const j=await r.json();last=j.price||0;pr.value=last?last:'—';show()}catch(e){}}

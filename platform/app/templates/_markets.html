@@ -1,3 +1,5 @@
-<div class="tbl"><table><tr><th>Juftlik</th><th>Narx</th><th>24s</th><th>Hajm (USDT)</th><th></th></tr>
-{% for m in markets %}<tr><td><b>{{ m.symbol }}</b></td><td>{{ m.price|px }}</td><td class="{{ 'up' if m.change>=0 else 'down' }}">{{ '%+.2f'|format(m.change) }}%</td><td class="muted">{{ '{:,.0f}'.format(m.volume).replace(',', ' ') }}</td><td><a href="/trade?symbol={{ m.symbol }}">Savdo</a></td></tr>
+<div class="tbl"><table data-live-markets><tr><th>Juftlik</th><th>Narx</th><th>24s</th><th>Hajm</th><th></th></tr>
+{% for m in markets %}<tr data-sym="{{ m.symbol }}"><td><span class="sym"><span class="coin" data-coin="{{ m.symbol }}">{{ m.symbol[:3] }}</span>{{ m.symbol[:-4] }}<span class="muted" style="font-weight:500">/USDT</span></span></td>
+<td class="p" data-v="{{ m.price }}">{{ m.price|px }}</td><td class="c {{ 'up' if m.change>=0 else 'down' }}">{{ '%+.2f'|format(m.change) }}%</td>
+<td class="muted">{{ '{:,.0f}'.format(m.volume/1e6).replace(',', ' ') }} mln</td><td><a class="btn ghost sm" href="/trade?symbol={{ m.symbol }}">Savdo</a></td></tr>
 {% else %}<tr><td colspan="5" class="muted">Bozor ma'lumotlari hozir mavjud emas.</td></tr>{% endfor %}</table></div>

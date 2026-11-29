@@ -1,13 +1,13 @@
 {% extends "base.html" %}{% block content %}
-<h1>Binance API kalitlar</h1><div class="grid g2">
-<div class="card"><h2>Ulangan kalitlar</h2>{% for k in keys %}<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><div><b>{{ k.label }}</b> <span class="muted">{{ k.key_hint }}</span> {% if k.testnet %}<span class="pill">testnet</span>{% else %}<span class="pill live">real</span>{% endif %}</div>
+<h1 class="reveal">Binance <span class="gtext">API kalitlar</span></h1><div class="grid g2">
+<div class="card reveal"><h2>Ulangan kalitlar</h2>{% for k in keys %}<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><div><b>{{ k.label }}</b> <span class="muted">{{ k.key_hint }}</span> {% if k.testnet %}<span class="pill">testnet</span>{% else %}<span class="pill live">real</span>{% endif %}</div>
 <form class="inline" method="post" action="/keys/{{ k.id }}/delete"><button class="btn ghost sm">Olib tashlash</button></form></div>{% else %}<p class="muted">Kalit ulanmagan.</p>{% endfor %}</div>
-<div class="card"><h2>Kalit qo'shish</h2>
+<div class="card ring reveal"><h2>Kalit qo'shish</h2>
 <p class="warn">Binance'da kalit yaratayotganda faqat <b>Enable Futures</b> belgilang. <b>Enable Withdrawals</b> yoqilgan kalit qabul qilinmaydi. Kalitni IP bo'yicha cheklash tavsiya etiladi. Kalitlar serverda shifrlangan holda saqlanadi.</p>
 <form method="post" action="/keys" autocomplete="off">
 <label>Nomi</label><input name="label" value="Binance" maxlength="60">
 <label>API Key</label><input name="api_key" required autocomplete="off">
 <label>Secret Key</label><input name="api_secret" type="password" required autocomplete="new-password">
 <label class="check" style="margin-top:12px"><input type="checkbox" name="testnet" value="1" checked> Testnet kaliti (testnet.binancefuture.com)</label>
-<div style="margin-top:14px"><button class="btn">Tekshirish va ulash</button></div></form></div></div>
+<div style="margin-top:14px"><button class="btn block">Tekshirish va ulash</button></div></form></div></div>
 {% endblock %}

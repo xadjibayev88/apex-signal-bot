@@ -1,7 +1,7 @@
 <div class="tbl"><table><tr><th>Juftlik</th><th>Rejim</th><th>Yo'nalish</th><th>Kirish</th><th>Joriy</th><th>Stop</th><th>TP</th><th>Marja</th><th>PnL</th><th>Holat</th><th></th></tr>
 {% for t in trades %}<tr>
-<td><b>{{ t.symbol }}</b> <span class="muted">{{ t.leverage }}x</span></td>
-<td><span class="pill {{ 'live' if t.mode=='live' }}">{{ t.mode }}</span></td>
+<td><span class="sym"><span class="coin" data-coin="{{ t.symbol }}">{{ t.symbol[:3] }}</span>{{ t.symbol }} <span class="muted" style="font-weight:500">{{ t.leverage }}x</span></span></td>
+<td><span class="pill {{ 'live' if t.mode=='live' else 'paper' }}">{{ t.mode }}</span></td>
 <td><span class="pill {{ t.side|lower }}">{{ t.side }}</span></td>
 <td>{{ t.entry_price|px }}</td><td>{{ t.last_price|px }}</td><td>{{ t.stop|px }}</td>
 <td>{{ t.tp_hit }}/{{ t.targets|length }}</td><td>{{ t.margin|money }}</td>

@@ -1,6 +1,6 @@
 <div class="tbl"><table><tr><th>#</th><th>Juftlik</th><th>Yo'nalish</th><th>Kirish</th><th>Targetlar</th><th>Stop</th><th>Yelka</th><th>Holat</th><th>Natija</th><th>Sana</th>{% if user and user.is_admin %}<th></th>{% endif %}</tr>
 {% for g in signals %}<tr>
-<td class="muted">{{ g.id }}</td><td><b>{{ g.symbol }}</b></td><td><span class="pill {{ g.side|lower }}">{{ g.side }}</span></td>
+<td class="muted">{{ g.id }}</td><td><span class="sym"><span class="coin" data-coin="{{ g.symbol }}">{{ g.symbol[:3] }}</span>{{ g.symbol }}</span></td><td><span class="pill {{ g.side|lower }}">{{ g.side }}</span></td>
 <td>{{ g.entry|px }}</td><td>{% for t in g.targets %}{{ t|px }}{% if not loop.last %}, {% endif %}{% endfor %}</td><td>{{ g.stop|px }}</td><td>{{ g.leverage }}x</td>
 <td>{{ g.status }}</td><td class="{{ 'up' if g.result_pct>=0 else 'down' }}">{{ '%+.1f'|format(g.result_pct) }}%</td>
 <td class="muted">{{ g.created.strftime('%d.%m %H:%M') }}</td>

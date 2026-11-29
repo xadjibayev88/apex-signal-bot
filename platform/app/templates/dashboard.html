@@ -1,13 +1,13 @@
 {% extends "base.html" %}{% block content %}
-<h1>Kabinet</h1>
+<h1 class="reveal">Kabinet <span class="pill paper" style="vertical-align:middle">paper</span></h1>
 <div class="grid g4" style="margin-bottom:16px">
-<div class="card stat"><div class="k">Virtual kapital</div><div class="v">{{ sm.equity|money }} <span class="muted" style="font-size:14px">USDT</span></div></div>
-<div class="card stat"><div class="k">Bo'sh balans</div><div class="v">{{ sm.available|money }}</div></div>
-<div class="card stat"><div class="k">Ochiq PnL</div><div class="v {{ 'up' if sm.unrealized>=0 else 'down' }}">{{ '%+.2f'|format(sm.unrealized) }}</div></div>
-<div class="card stat"><div class="k">Yopilgan savdolar / g'alaba</div><div class="v">{{ sm.closed }} · {{ '%.0f'|format(sm.winrate) }}%</div></div></div>
-<div class="card" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Pozitsiyalar va tarix</h2>
+<div class="card ring stat reveal"><div class="k">Virtual kapital</div><div class="v"><span data-count="{{ sm.equity }}" data-dec="2">{{ sm.equity|money }}</span> <small>USDT</small></div><div class="bar"></div></div>
+<div class="card stat s2 reveal"><div class="k">Bo'sh balans</div><div class="v" data-count="{{ sm.available }}" data-dec="2">{{ sm.available|money }}</div><div class="bar"></div></div>
+<div class="card stat s3 reveal"><div class="k">Ochiq PnL</div><div class="v {{ 'up' if sm.unrealized>=0 else 'down' }}">{{ '%+.2f'|format(sm.unrealized) }}</div><div class="bar"></div></div>
+<div class="card stat s4 reveal"><div class="k">Yopilgan savdolar / g'alaba</div><div class="v">{{ sm.closed }} <small>·</small> {{ '%.0f'|format(sm.winrate) }}%</div><div class="bar"></div></div></div>
+<div class="card reveal" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Pozitsiyalar va tarix</h2>
 <div><a class="btn sm" href="/trade">+ Yangi savdo</a> <form class="inline" method="post" action="/paper/reset"><button class="btn ghost sm">Virtual balansni tiklash</button></form></div></div>
 {% include "_trades.html" %}</div>
-<div class="grid g2"><div class="card"><h2>Botlarim</h2>{% for b in bots %}<div style="padding:6px 0"><b>{{ b.name }}</b> <span class="pill {{ 'live' if b.mode=='live' }}">{{ b.mode }}</span> <span class="muted">{{ 'faol' if b.active else 'to\'xtatilgan' }} · {{ b.size_pct }}% · {{ b.leverage }}x</span></div>{% else %}<p class="muted">Bot yo'q. <a href="/bots">Signal-bot yarating</a> — signallar avtomatik ochiladi.</p>{% endfor %}</div>
-<div class="card"><h2>So'nggi signallar</h2>{% for g in signals %}<div style="padding:4px 0"><b>{{ g.symbol }}</b> <span class="pill {{ g.side|lower }}">{{ g.side }}</span> <span class="muted">{{ g.status }}</span> <span class="{{ 'up' if g.result_pct>=0 else 'down' }}">{{ '%+.1f'|format(g.result_pct) }}%</span></div>{% else %}<p class="muted">Hali signal yo'q.</p>{% endfor %}</div></div>
+<div class="grid g2"><div class="card hover reveal"><h2>Botlarim</h2>{% for b in bots %}<div style="padding:6px 0"><b>{{ b.name }}</b> <span class="pill {{ 'live' if b.mode=='live' else 'paper' }}">{{ b.mode }}</span> <span class="muted">{{ 'faol' if b.active else 'to\'xtatilgan' }} · {{ b.size_pct }}% · {{ b.leverage }}x</span></div>{% else %}<p class="muted">Bot yo'q. <a href="/bots">Signal-bot yarating</a> — signallar avtomatik ochiladi.</p>{% endfor %}</div>
+<div class="card ring reveal"><h2>So'nggi signallar</h2>{% for g in signals %}<div style="padding:4px 0"><b>{{ g.symbol }}</b> <span class="pill {{ g.side|lower }}">{{ g.side }}</span> <span class="muted">{{ g.status }}</span> <span class="{{ 'up' if g.result_pct>=0 else 'down' }}">{{ '%+.1f'|format(g.result_pct) }}%</span></div>{% else %}<p class="muted">Hali signal yo'q.</p>{% endfor %}</div></div>
 {% endblock %}

@@ -1,9 +1,9 @@
 {% extends "base.html" %}{% block content %}
-<h1>Admin</h1><div class="grid g4" style="margin-bottom:16px">
-<div class="card stat"><div class="k">Foydalanuvchilar</div><div class="v">{{ counts.users }}</div></div>
-<div class="card stat"><div class="k">Faol botlar</div><div class="v">{{ counts.bots }}</div></div>
-<div class="card stat"><div class="k">Ochiq pozitsiyalar</div><div class="v">{{ counts.open }}</div></div>
-<div class="card stat"><div class="k">Real savdo</div><div class="v">{{ 'YOQILGAN' if live_enabled() else 'o\'chiq' }}</div></div></div>
-<div class="card"><div class="tbl"><table><tr><th>#</th><th>Email</th><th>Ism</th><th>Admin</th><th>Virtual balans</th><th>Ro'yxatdan</th></tr>
+<h1 class="reveal">Admin <span class="gtext">panel</span></h1><div class="grid g4" style="margin-bottom:16px">
+<div class="card stat reveal"><div class="k">Foydalanuvchilar</div><div class="v">{{ counts.users }}</div></div>
+<div class="card stat reveal"><div class="k">Faol botlar</div><div class="v">{{ counts.bots }}</div></div>
+<div class="card stat reveal"><div class="k">Ochiq pozitsiyalar</div><div class="v">{{ counts.open }}</div></div>
+<div class="card stat reveal"><div class="k">Real savdo</div><div class="v">{{ 'YOQILGAN' if live_enabled() else 'o\'chiq' }}</div></div></div>
+<div class="card reveal"><div class="tbl"><table><tr><th>#</th><th>Email</th><th>Ism</th><th>Admin</th><th>Virtual balans</th><th>Ro'yxatdan</th></tr>
 {% for u in users %}<tr><td>{{ u.id }}</td><td>{{ u.email }}</td><td>{{ u.name }}</td><td>{{ 'ha' if u.is_admin }}</td><td>{{ u.paper_balance|money }}</td><td class="muted">{{ u.created.strftime('%d.%m.%Y') }}</td></tr>{% endfor %}</table></div></div>
 {% endblock %}
