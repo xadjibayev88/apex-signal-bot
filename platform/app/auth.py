@@ -21,7 +21,11 @@ import urllib.request
 log = logging.getLogger("apex.auth")
 
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
-BOT_TOKEN = os.environ.get("LOGIN_BOT_TOKEN", "").strip()  # alohida bot: kanal boti (TELEGRAM_BOT_TOKEN) bilan getUpdates to'qnashmasin
+# Kirish boti. LOGIN_USE_CHANNEL_BOT=1 bo'lsa kanal boti (TELEGRAM_BOT_TOKEN) ishlatiladi:
+# u holda boshqa hech qanday dastur shu botdan getUpdates o'qimasligi kerak.
+BOT_TOKEN = (os.environ.get("LOGIN_BOT_TOKEN") or (os.environ.get("TELEGRAM_BOT_TOKEN", "")
+             if os.environ.get("LOGIN_USE_CHANNEL_BOT") == "1" else "")).strip()
+PUBLIC_URL = os.environ.get("PUBLIC_URL", "").rstrip("/")
 BOT_USERNAME = os.environ.get("LOGIN_BOT_USERNAME", "").strip().lstrip("@")
 CODE_TTL = 600
 MAX_AGE = 86400
@@ -152,7 +156,7 @@ def take_login(code: str) -> dict | None:
 
 
 def _tg(method: str, **params) -> dict:
-    data = {k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in params.items()}
+    data = {k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in params.items() if v is not None}
     return _http_json(f"https://api.telegram.org/bot{BOT_TOKEN}/{method}", data, timeout=40)
 
 
@@ -177,8 +181,16 @@ def handle_update(upd: dict, send=None) -> None:
                  reply_markup={"inline_keyboard": [[{"text": "✅ Tasdiqlash va kirish", "callback_data": "tgl:" + code}]]})
         else:
             on_notify(int(msg["from"]["id"]), True)
-            send("sendMessage", chat_id=chat, text="👋 ApexTrader botiga xush kelibsiz. Saytdagi «Telegram orqali kirish» tugmasi shu yerga olib keladi.\n\n"
-                 "Hisobingiz Telegram bilan bog'langan bo'lsa, yangi signallar shu yerga keladi. To'xtatish: /stop")
+            name = (msg.get("from") or {}).get("first_name") or "treyder"
+            kb = {"inline_keyboard": [[{"text": "📲 ApexTrader ilovasini ochish", "web_app": {"url": PUBLIC_URL + "/login"}}],
+                                      [{"text": "📊 Signallar", "url": PUBLIC_URL + "/signals"},
+                                       {"text": "⭐ Premium", "url": PUBLIC_URL + "/premium"}],
+                                      [{"text": "✉️ Aloqa", "url": "https://t.me/ApexTrader_Uz"}]]} if PUBLIC_URL else None
+            send("sendMessage", chat_id=chat, reply_markup=kb, text=(
+                f"👋 Salom, {name}!\n\n⛰ ApexTrader — kripto futures signallari va avtomatik signal-botlar.\n\n"
+                "📲 Ilovani pastdagi tugma bilan oching: hisobingizga Telegram orqali avtomatik kirasiz.\n"
+                "🔔 Yangi signallar shu botga keladi. O'chirish: /stop, yoqish: /start_signals\n\n"
+                "⚠️ Signallar moliyaviy maslahat emas."))
         return
     if msg and str(msg.get("text", "")).strip() in ("/stop", "/start_signals"):
         on = msg["text"].strip() == "/start_signals"
@@ -230,9 +242,27 @@ def _poll(stop: threading.Event) -> None:
             stop.wait(5)
 
 
+def setup_bot() -> None:
+    """Bot nomini aniqlaydi, menyu tugmasini (Mini App) va buyruqlarni o'rnatadi."""
+    global BOT_USERNAME
+    try:
+        me = _tg("getMe").get("result", {})
+        BOT_USERNAME = BOT_USERNAME or me.get("username", "")
+        _tg("setMyCommands", commands=[{"command": "start", "description": "Ilovani ochish"},
+                                       {"command": "start_signals", "description": "Signal xabarlarini yoqish"},
+                                       {"command": "stop", "description": "Signal xabarlarini o'chirish"}])
+        if PUBLIC_URL:
+            _tg("setChatMenuButton", menu_button={"type": "web_app", "text": "Ilova",
+                                                  "web_app": {"url": PUBLIC_URL + "/login"}})
+        log.info("login bot: @%s", BOT_USERNAME)
+    except Exception as e:
+        log.warning("bot setup: %s", e)
+
+
 def start_bot() -> threading.Event | None:
     if not BOT_TOKEN or os.environ.get("LOGIN_BOT_POLLING", "1") == "0":
         return None
+    threading.Thread(target=setup_bot, daemon=True, name="tg-setup").start()
     stop = threading.Event()
     threading.Thread(target=_poll, args=(stop,), daemon=True, name="tg-login").start()
     return stop
