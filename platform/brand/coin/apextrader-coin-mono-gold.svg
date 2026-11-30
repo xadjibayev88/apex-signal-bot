@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<circle cx="512" cy="512" r="440" fill="#FFD60A"/><circle cx="512" cy="512" r="410" fill="#0A0A0C"/>
+<circle cx="512" cy="512" r="392" fill="none" stroke="#FFD60A" stroke-width="6"/>
+<polygon points="140,625 322,430 372,470 548,212 632,410 660,402 722,552 770,505 868,632" fill="#FFD60A"/>
+<g fill="none" stroke="#0A0A0C" stroke-width="8" stroke-linejoin="round"><polygon points="548,212 372,470 492,340"/>
+<polygon points="548,212 492,340 520,470"/>
+<polygon points="548,212 520,470 585,505"/>
+<polygon points="548,212 585,505 632,410"/>
+<polygon points="632,410 660,402 585,505"/>
+<polygon points="660,402 722,552 585,505"/>
+<polygon points="322,430 372,470 290,600"/>
+<polygon points="322,430 290,600 140,625"/>
+<polygon points="372,470 400,565 290,600"/>
+<polygon points="372,470 520,470 400,565"/>
+<polygon points="492,340 372,470 520,470"/>
+<polygon points="520,470 585,505 655,610"/>
+<polygon points="585,505 722,552 655,610"/>
+<polygon points="722,552 770,505 655,610"/>
+<polygon points="722,552 868,632 770,505"/></g>
+<rect x="140" y="626" width="728" height="10" fill="#0A0A0C"/>
+</svg>

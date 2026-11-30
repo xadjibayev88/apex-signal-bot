@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#050507}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+const Q=new URLSearchParams(location.search),C=+(Q.get('c')||1),S=1024;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(S,S);
+R.toneMapping=THREE.AgXToneMapping;R.toneMappingExposure=1.25;R.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#050507');
+const cam=new THREE.PerspectiveCamera(26,1,.1,100);cam.position.set(0,0,15.5);
+// studio muhiti: qora xona + oq softbokslar (faqat oq-kulrang aks)
+const env=new THREE.Scene();env.background=new THREE.Color('#020203');
+const box=(w,h,x,y,z,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(1,1,1).multiplyScalar(i),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);env.add(m)};
+box(10,3,-5,7,6,4);box(9,2,0,10,9,.9);box(3,9,8,0,5,2.2);box(12,2,0,-8,4,.8);box(4,4,-8,-2,-6,1.2);box(6,1,4,6,-6,1.5);
+const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(env,.015).texture;
+// shisha orqasidagi juda xira to'r (sinish ko'rinsin, rang qo'shmasin)
+function gridTex(){const cv=document.createElement('canvas');cv.width=cv.height=1024;const g=cv.getContext('2d');g.fillStyle='#08080b';g.fillRect(0,0,1024,1024);
+ const gr=g.createRadialGradient(512,430,0,512,512,620);gr.addColorStop(0,'#1d1f26');gr.addColorStop(1,'#08080b');g.fillStyle=gr;g.fillRect(0,0,1024,1024);
+ g.strokeStyle='rgba(255,255,255,.07)';g.lineWidth=2;for(let i=0;i<=1024;i+=64){g.beginPath();g.moveTo(i,0);g.lineTo(i,1024);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(1024,i);g.stroke()}
+ const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t}
+const back=(r,z)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(r,128),new THREE.MeshBasicMaterial({map:gridTex()}));m.position.z=z;scene.add(m);return m};
+const glass=(o={})=>new THREE.MeshPhysicalMaterial({color:'#ffffff',transmission:1,thickness:.8,roughness:.02,ior:1.5,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1.6,specularIntensity:1,...o});
+// minimal A: ikki oyoq (Λ), ko'ndalangsiz; cho'qqida yagona aksent nuqta
+function legShape(x1,y1,x2,y2,w){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),nx=-dy/L*w/2,ny=dx/L*w/2;const s=new THREE.Shape();s.moveTo(x1+nx,y1+ny);s.lineTo(x2+nx,y2+ny);s.lineTo(x2-nx,y2-ny);s.lineTo(x1-nx,y1-ny);s.closePath();return s}
+function lambda(){const s=new THREE.Shape();s.moveTo(-1.1,-1.25);s.lineTo(0,1.25);s.lineTo(1.1,-1.25);s.lineTo(.66,-1.25);s.lineTo(0,.25);s.lineTo(-.66,-1.25);s.closePath();return s}
+function A({mat,depth=.4}){const g=new THREE.Group();const m=new THREE.Mesh(new THREE.ExtrudeGeometry(lambda(),{depth,bevelEnabled:true,bevelThickness:.06,bevelSize:.045,bevelSegments:10}),mat);m.position.z=-depth/2;g.add(m);return g}
+const dot=(r=.13,c='#00FF87')=>{const g=new THREE.Group();const m=new THREE.Mesh(new THREE.SphereGeometry(r,48,32),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(1.4),toneMapped:false}));g.add(m);
+ const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');const gr=x.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,'rgba(0,255,135,.55)');gr.addColorStop(1,'rgba(0,255,135,0)');x.fillStyle=gr;x.fillRect(0,0,256,256);
+ const h=new THREE.Mesh(new THREE.PlaneGeometry(r*9,r*9),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));h.position.z=-.01;g.add(h);return g};
+const white=new THREE.MeshPhysicalMaterial({color:'#f4f5f7',roughness:.25,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:1});
+const chrome=new THREE.MeshPhysicalMaterial({color:"#e9ebef",metalness:.9,roughness:.28,envMapIntensity:2.2,clearcoat:1,clearcoatRoughness:.05});
+const frost=new THREE.MeshPhysicalMaterial({color:'#ffffff',transmission:1,roughness:.45,thickness:.4,ior:1.5,envMapIntensity:1.2});
+const disc=(r,h,mat)=>{const prof=[];const b=Math.min(h*.5,.3);prof.push(new THREE.Vector2(0,-h/2));for(let i=0;i<=20;i++){const a=-Math.PI/2+i/20*Math.PI;prof.push(new THREE.Vector2(r-b+Math.cos(a)*b,Math.sin(a)*h/2))}prof.push(new THREE.Vector2(0,h/2));
+ const m=new THREE.Mesh(new THREE.LatheGeometry(prof,160),mat);m.rotation.x=Math.PI/2;return m};
+if(C===1){ // Tiniq linza: qalin tiniq shisha disk, ichida oq A
+ back(2.7,-1.2);const d=disc(2.6,.8,glass({thickness:1.1}));scene.add(d);
+ const a=A({mat:white,depth:.12});a.scale.setScalar(.78);a.position.z=-.55;scene.add(a);
+ const p=dot(.12);p.position.set(0,1.25*.78+.3,.5);scene.add(p);scene.rotation.set(-.08,.14,0);
+}
+if(C===2){ // Tutun shisha tanga + xrom A
+ const d=disc(2.6,.7,glass({color:'#3a3d45',thickness:1.4,attenuationColor:new THREE.Color('#1b1c21'),attenuationDistance:.9,roughness:.04}));scene.add(d);back(2.5,-.6);
+ const a=A({mat:chrome,depth:.3});a.scale.setScalar(.72);a.position.z=.42;scene.add(a);
+ const p=dot(.11);p.position.set(0,1.25*.72+.3,.5);scene.add(p);scene.rotation.set(-.1,.18,0);
+}
+if(C===3){ // Qora matte doira + tiniq shisha A (to'rni sindiradi)
+ const base=disc(2.6,.35,new THREE.MeshPhysicalMaterial({color:'#0c0c10',roughness:.55,clearcoat:.6,clearcoatRoughness:.3}));base.position.z=-.5;scene.add(base);
+ const bg=back(2.45,-.3);const a=A({mat:glass({thickness:2.2,ior:1.75,envMapIntensity:3,attenuationColor:new THREE.Color("#cfd3dc"),attenuationDistance:2.5}),depth:.7});a.scale.setScalar(.8);a.position.z=.25;scene.add(a);
+ const p=dot(.12);p.position.set(0,1.25*.8+.3,.4);scene.add(p);scene.rotation.set(-.12,.2,0);
+}
+if(C===4){ // Ingichka tiniq shisha halqa + oq Λ
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(2.3,.2,64,240),glass({thickness:.6,envMapIntensity:2}));scene.add(ring);
+ const a=A({mat:white,depth:.3});a.scale.setScalar(.7);a.position.y=-.08;scene.add(a);
+ const p=dot(.11);p.position.set(0,1.25*.7+.22,.3);scene.add(p);scene.rotation.set(-.1,.22,0);
+}
+const k=new THREE.DirectionalLight('#ffffff',1.6);k.position.set(-4,6,6);scene.add(k);
+R.render(scene,cam);R.render(scene,cam);window.done=true;
+</script></body></html>

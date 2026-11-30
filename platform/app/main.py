@@ -1,0 +1,679 @@
+"""ApexTrader — veb ilova (FastAPI + server tomonda chiziladigan sahifalar)."""
+from __future__ import annotations
+
+import logging
+import os
+import time
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from sqlalchemy import func, select
+from starlette.middleware.gzip import GZipMiddleware
+from starlette.middleware.sessions import SessionMiddleware
+
+from . import billing as bl
+from . import engine as eng
+from .binance import Binance, ExchangeError
+from .db import ApiKey, Bot, Order, Receipt, Session, Signal, Trade, User, init_db
+from .security import SECRET_KEY, check_password, encrypt, hash_password
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+BASE = Path(__file__).parent
+ADMIN_EMAILS = {e.strip().lower() for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip()}
+APP_NAME = os.environ.get("APP_NAME", "ApexTrader")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    stop = eng.start_engine() if os.environ.get("ENGINE_DISABLED") != "1" else None
+    yield
+    if stop:
+        stop.set()
+
+
+app = FastAPI(title=APP_NAME, lifespan=lifespan, docs_url=None, redoc_url=None)
+app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY, same_site="lax",
+                   https_only=os.environ.get("RAILWAY_ENVIRONMENT") is not None, max_age=14 * 24 * 3600)
+app.add_middleware(GZipMiddleware, minimum_size=1000)
+app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
+templates = Jinja2Templates(directory=BASE / "templates")
+import base64 as _b64
+import json as _json
+import re as _re
+from datetime import datetime as _dt, timezone as _tz
+
+from markupsafe import Markup, escape
+
+
+def _data_uri(name: str) -> str:
+    return "data:image/png;base64," + _b64.b64encode((BASE / "static" / "glass" / name).read_bytes()).decode()
+
+
+GLASS = {k: _data_uri(f"{k}.png") for k in ("pill", "card", "round")}
+COINS = _json.loads((BASE / "static" / "coins" / "index.json").read_text())
+
+
+def coin_base(symbol: str) -> str:
+    b = symbol.upper()
+    b = b[:-4] if b.endswith("USDT") else b
+    return _re.sub(r"^1000+", "", b) or b
+
+
+def coin(symbol: str, size: str = "") -> Markup:
+    """Tanga belgisi: haqiqiy logotip, bo'lmasa harfli gradient doira."""
+    b = coin_base(symbol)
+    cls = f"coin {size}".strip()
+    if b.lower() in COINS:
+        return Markup(f'<span class="{cls}"><img src="/static/coins/{escape(b.lower())}.svg" alt="{escape(b)}" loading="lazy"></span>')
+    return Markup(f'<span class="{cls} letter" data-coin="{escape(b)}">{escape(b[:3])}</span>')
+
+
+def icon(name: str, cls: str = "") -> Markup:
+    return Markup(f'<svg class="i {escape(cls)}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+                  f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-{escape(name)}"/></svg>')
+
+
+def ago(t) -> str:
+    if not t:
+        return ""
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=_tz.utc)
+    sec = int((_dt.now(_tz.utc) - t).total_seconds())
+    if sec < 60:
+        return "hozir"
+    if sec < 3600:
+        return f"{sec // 60} daq oldin"
+    if sec < 86400:
+        return f"{sec // 3600} soat oldin"
+    return f"{sec // 86400} kun oldin"
+
+
+def ladder(side: str, entry: float, stop: float, targets: list, price: float | None) -> dict:
+    """Stop → kirish → targetlar shkalasi (0–100%). SHORT uchun teskari yo'nalish."""
+    lo, hi = stop, targets[-1] if targets else entry
+    span = (hi - lo) or 1.0
+    pos = lambda v: max(0.0, min(100.0, (v - lo) / span * 100))
+    return {"entry": pos(entry), "targets": [pos(t) for t in targets],
+            "price": pos(price) if price else None}
+
+
+def _px(v):
+    if not v:
+        return "0"
+    if v < 1:
+        import math
+        return f"{v:.{max(4, 3 - math.floor(math.log10(v)))}f}".rstrip("0")
+    out = f"{v:,.{4 if v < 100 else 2}f}".replace(",", " ")
+    return out.rstrip("0").rstrip(".")
+
+
+def _compact(v: float) -> str:
+    for div, suf in ((1e9, " mlrd"), (1e6, " mln"), (1e3, " ming")):
+        if v >= div:
+            return f"{v / div:.1f}{suf}"
+    return f"{v:.0f}"
+
+
+def group_card(n: str) -> str:
+    d = _re.sub(r"\D", "", n or "")
+    return _re.sub(r"(.{4})(?=.)", r"\1 ", d) if len(d) >= 12 else (n or "").strip()
+
+
+def card_brand(n: str, kind: str) -> str:
+    d = _re.sub(r"\D", "", n or "")
+    if _re.match(r"^(8600|5614)", d):
+        return "UZCARD"
+    if d.startswith("9860"):
+        return "HUMO"
+    if d.startswith("4"):
+        return "VISA"
+    if _re.match(r"^(5[1-5]|2[2-7])", d):
+        return "MASTERCARD"
+    return "VISA" if kind == "visa" else "KARTA"
+
+
+templates.env.globals.update(group_card=group_card, card_brand=card_brand)
+templates.env.globals.update(APP_NAME=APP_NAME, live_enabled=eng.live_enabled, paper_enabled=eng.paper_enabled, GLASS=GLASS, coin=coin, icon=icon,
+                             coin_base=coin_base, ladder=ladder)
+templates.env.filters.update(money=lambda v: f"{v:,.2f}".replace(",", " "), px=_px, ago=ago, compact=_compact)
+
+
+def db():
+    with Session() as s:
+        yield s
+
+
+def current_user(request: Request, s=Depends(db)) -> User | None:
+    uid = request.session.get("uid")
+    return s.get(User, uid) if uid else None
+
+
+def require_user(user: User | None = Depends(current_user)) -> User:
+    if user is None:
+        raise HTTPException(status_code=303, headers={"Location": "/login"})
+    return user
+
+
+def require_admin(user: User = Depends(require_user)) -> User:
+    if not user.is_admin:
+        raise HTTPException(status_code=403, detail="Faqat admin uchun")
+    return user
+
+
+def render(request: Request, name: str, user: User | None, **ctx):
+    flash = request.session.pop("flash", None)
+    if "plan" not in ctx:
+        with Session() as s2:
+            ctx["plan"] = bl.active_plan(s2, s2.get(User, user.id) if user else None)
+    return templates.TemplateResponse(request, name, {"user": user, "flash": flash, **ctx})
+
+
+def back(request: Request, url: str, msg: str = "", kind: str = "ok"):
+    if msg:
+        request.session["flash"] = {"msg": msg, "kind": kind}
+    return RedirectResponse(url, status_code=303)
+
+
+def _floats(text: str) -> list[float]:
+    return [float(x) for x in text.replace(";", " ").replace(",", " ").split() if x.strip()]
+
+
+# ------------------------------------------------------------------ umumiy
+@app.get("/health")
+def health():
+    return {"ok": True}
+
+
+@app.get("/health/binance")
+def health_binance():
+    t0 = time.time()
+    try:
+        price = eng.public.mark_price("BTCUSDT")
+        return {"ok": True, "btc": price, "ms": int((time.time() - t0) * 1000)}
+    except ExchangeError as e:
+        return JSONResponse({"ok": False, "error": str(e)}, status_code=502)
+
+
+_tick_cache: dict = {"t": 0, "data": []}
+
+
+def market_rows(limit: int = 40) -> list[dict]:
+    if time.time() - _tick_cache["t"] > 15:
+        try:
+            rows = [r for r in eng.public.tickers_24h() if r["symbol"].endswith("USDT")]
+            rows.sort(key=lambda r: float(r["quoteVolume"]), reverse=True)
+            _tick_cache.update(t=time.time(), data=rows)
+        except ExchangeError:
+            pass
+    return [{"symbol": r["symbol"], "price": float(r["lastPrice"]), "change": float(r["priceChangePercent"]),
+             "volume": float(r["quoteVolume"])} for r in _tick_cache["data"][:limit]]
+
+
+@app.get("/", response_class=HTMLResponse)
+def home(request: Request, user=Depends(current_user), s=Depends(db)):
+    if user:
+        return RedirectResponse("/signals", status_code=303)
+    signals = list(s.scalars(select(Signal).order_by(Signal.id.desc()).limit(6)))
+    refs = {t.signal_id: t for t in s.scalars(select(Trade).where(Trade.mode == "reference",
+                                                                  Trade.signal_id.in_([g.id for g in signals] or [0])))}
+    return render(request, "landing.html", None, markets=market_rows(10), signals=signals, refs=refs,
+                  stats=signal_stats(s))
+
+
+# ------------------------------------------------------------------ auth
+@app.get("/signup", response_class=HTMLResponse)
+def signup_page(request: Request, user=Depends(current_user)):
+    return render(request, "auth.html", user, mode="signup")
+
+
+@app.post("/signup")
+def signup(request: Request, email: str = Form(...), password: str = Form(...), name: str = Form(""),
+           agree: str = Form(""), s=Depends(db)):
+    email = email.strip().lower()
+    if "@" not in email or len(email) > 255:
+        return back(request, "/signup", "Email noto'g'ri", "err")
+    if len(password) < 8:
+        return back(request, "/signup", "Parol kamida 8 belgi bo'lsin", "err")
+    if not agree:
+        return back(request, "/signup", "Xavf haqidagi ogohlantirishga rozilik bering", "err")
+    if s.scalar(select(User).where(User.email == email)):
+        return back(request, "/signup", "Bu email bilan hisob bor", "err")
+    first = (s.scalar(select(func.count()).select_from(User)) or 0) == 0
+    u = User(email=email, name=name.strip()[:80], password_hash=hash_password(password),
+             is_admin=first or email in ADMIN_EMAILS)
+    s.add(u)
+    s.commit()
+    request.session["uid"] = u.id
+    return back(request, "/signals", "Xush kelibsiz! Bepul signallar ochiq. Premium signallar uchun obuna bo'ling.")
+
+
+@app.get("/login", response_class=HTMLResponse)
+def login_page(request: Request, user=Depends(current_user)):
+    return render(request, "auth.html", user, mode="login")
+
+
+@app.post("/login")
+def login(request: Request, email: str = Form(...), password: str = Form(...), s=Depends(db)):
+    u = s.scalar(select(User).where(User.email == email.strip().lower()))
+    if not u or not check_password(password, u.password_hash):
+        return back(request, "/login", "Email yoki parol noto'g'ri", "err")
+    request.session["uid"] = u.id
+    return back(request, "/dashboard")
+
+
+@app.post("/logout")
+def logout(request: Request):
+    request.session.clear()
+    return RedirectResponse("/", status_code=303)
+
+
+# ------------------------------------------------------------------ kabinet
+def user_summary(s, u: User) -> dict:
+    open_trades = list(s.scalars(select(Trade).where(Trade.user_id == u.id, Trade.status == "open")))
+    closed = list(s.scalars(select(Trade).where(Trade.user_id == u.id, Trade.status == "closed")))
+    wins = sum(1 for t in closed if t.pnl > 0)
+    return {"open": len(open_trades), "locked": sum(t.margin * t.qty_open / t.qty for t in open_trades if t.qty),
+            "unrealized": sum(t.unrealized for t in open_trades), "realized": sum(t.pnl for t in closed),
+            "closed": len(closed), "winrate": wins / len(closed) * 100 if closed else 0.0}
+
+
+@app.get("/dashboard", response_class=HTMLResponse)
+def dashboard(request: Request, user=Depends(require_user), s=Depends(db)):
+    trades = list(s.scalars(select(Trade).where(Trade.user_id == user.id).order_by(Trade.id.desc()).limit(50)))
+    bots = list(s.scalars(select(Bot).where(Bot.user_id == user.id)))
+    signals = list(s.scalars(select(Signal).order_by(Signal.id.desc()).limit(5)))
+    refs = {t.signal_id: t for t in s.scalars(select(Trade).where(Trade.mode == "reference",
+                                                                  Trade.signal_id.in_([g.id for g in signals] or [0])))}
+    return render(request, "dashboard.html", user, trades=trades, bots=bots, signals=signals, refs=refs,
+                  sm=user_summary(s, user))
+
+
+@app.get("/markets", response_class=HTMLResponse)
+def markets(request: Request, user=Depends(current_user)):
+    return render(request, "markets.html", user, markets=market_rows(120))
+
+
+@app.get("/api/markets")
+def api_markets():
+    return market_rows(120)
+
+
+@app.get("/api/price/{symbol}")
+def api_price(symbol: str):
+    try:
+        return {"symbol": symbol.upper(), "price": eng.public.mark_price(symbol.upper())}
+    except ExchangeError as e:
+        return JSONResponse({"error": str(e)}, status_code=404)
+
+
+@app.get("/trade", response_class=HTMLResponse)
+def trade_page(request: Request, symbol: str = "BTCUSDT", user=Depends(require_user), s=Depends(db)):
+    keys = list(s.scalars(select(ApiKey).where(ApiKey.user_id == user.id)))
+    symbol = symbol.upper().strip()
+    symbol = symbol if symbol.endswith("USDT") else symbol + "USDT"
+    rows = market_rows(400)
+    mk = next((r for r in rows if r["symbol"] == symbol), None)
+    return render(request, "trade.html", user, symbol=symbol, keys=keys, mk=mk, markets=rows[:12],
+                  sm=user_summary(s, user))
+
+
+@app.post("/trade")
+def trade_submit(request: Request, symbol: str = Form(...), side: str = Form(...), leverage: int = Form(5),
+                 margin: float = Form(...), stop: float = Form(...), targets: str = Form(...),
+                 mode: str = Form("live"), user=Depends(require_user), s=Depends(db)):
+    url = f"/trade?symbol={symbol.upper()}"
+    if mode not in ("paper", "live") or (mode == "paper" and not eng.paper_enabled()):
+        return back(request, url, "Rejim noto'g'ri", "err")
+    try:
+        t = eng.open_trade(s, user=user, symbol=symbol, side=side.upper(), leverage=leverage, stop=stop,
+                           targets=_floats(targets), mode=mode, margin=margin)
+    except (eng.TradeError, ValueError) as e:
+        s.rollback()
+        return back(request, url, f"Pozitsiya ochilmadi: {e}", "err")
+    s.commit()
+    if t.status != "open":
+        return back(request, "/dashboard", f"Pozitsiya ochilmadi: {t.note}", "err")
+    return back(request, "/dashboard", f"{t.symbol} {t.side} ochildi @ {t.entry_price}")
+
+
+@app.post("/trades/{tid}/close")
+def trade_close(request: Request, tid: int, user=Depends(require_user), s=Depends(db)):
+    t = s.get(Trade, tid)
+    if not t or t.user_id != user.id:
+        raise HTTPException(404)
+    try:
+        eng.close_trade(s, t)
+        s.commit()
+    except (ExchangeError, ValueError) as e:
+        s.rollback()
+        return back(request, "/dashboard", f"Yopilmadi: {e}", "err")
+    return back(request, "/dashboard", f"{t.symbol} yopildi. Natija: {t.pnl:+.2f} USDT")
+
+
+@app.post("/paper/reset")
+def paper_reset(request: Request, user=Depends(require_user), s=Depends(db)):
+    if not eng.paper_enabled():
+        raise HTTPException(404)
+    if s.scalar(select(func.count()).select_from(Trade).where(Trade.user_id == user.id, Trade.mode == "paper",
+                                                              Trade.status == "open")):
+        return back(request, "/dashboard", "Avval ochiq virtual pozitsiyalarni yoping", "err")
+    user.paper_balance = 10000.0
+    s.commit()
+    return back(request, "/dashboard", "Virtual balans 10 000 USDT ga qaytarildi")
+
+
+# ------------------------------------------------------------------ botlar
+@app.get("/bots", response_class=HTMLResponse)
+def bots_page(request: Request, user=Depends(require_user), s=Depends(db)):
+    bots = list(s.scalars(select(Bot).where(Bot.user_id == user.id)))
+    keys = list(s.scalars(select(ApiKey).where(ApiKey.user_id == user.id)))
+    stats = {}
+    for b in bots:
+        ts = list(s.scalars(select(Trade).where(Trade.bot_id == b.id)))
+        closed = [t for t in ts if t.status == "closed"]
+        stats[b.id] = {"open": sum(t.status == "open" for t in ts), "closed": len(closed),
+                       "pnl": sum(t.pnl for t in ts), "wins": sum(t.pnl > 0 for t in closed)}
+    return render(request, "bots.html", user, bots=bots, keys=keys, stats=stats)
+
+
+@app.post("/bots")
+def bot_save(request: Request, bot_id: int = Form(0), name: str = Form("Signal bot"), mode: str = Form("live"),
+             api_key_id: int = Form(0), size_pct: float = Form(5), leverage: int = Form(5),
+             max_positions: int = Form(3), max_daily_loss_pct: float = Form(10),
+             breakeven_after_tp1: str = Form(""), user=Depends(require_user), s=Depends(db)):
+    if mode not in ("paper", "live") or (mode == "paper" and not eng.paper_enabled()):
+        return back(request, "/bots", "Rejim noto'g'ri", "err")
+    if mode == "live" and not api_key_id:
+        return back(request, "/bots", "Live bot uchun API kalitni tanlang", "err")
+    if not (0.5 <= size_pct <= 50 and 1 <= leverage <= eng.MAX_LEVERAGE and 1 <= max_positions <= 20
+            and 1 <= max_daily_loss_pct <= 50):
+        return back(request, "/bots", f"Sozlamalar chegaradan tashqari (yelka max {eng.MAX_LEVERAGE}, hajm 0.5–50%)", "err")
+    key = s.get(ApiKey, api_key_id) if api_key_id else None
+    if key and key.user_id != user.id:
+        raise HTTPException(404)
+    b = s.get(Bot, bot_id) if bot_id else Bot(user_id=user.id)
+    if b.user_id != user.id:
+        raise HTTPException(404)
+    b.name, b.mode, b.api_key_id = name.strip()[:60] or "Signal bot", mode, key.id if key else None
+    b.size_pct, b.leverage, b.max_positions, b.max_daily_loss_pct = size_pct, leverage, max_positions, max_daily_loss_pct
+    b.breakeven_after_tp1 = bool(breakeven_after_tp1)
+    s.add(b)
+    s.commit()
+    return back(request, "/bots", "Bot saqlandi")
+
+
+@app.post("/bots/{bid}/toggle")
+def bot_toggle(request: Request, bid: int, user=Depends(require_user), s=Depends(db)):
+    b = s.get(Bot, bid)
+    if not b or b.user_id != user.id:
+        raise HTTPException(404)
+    b.active = not b.active
+    s.commit()
+    return back(request, "/bots", "Bot yoqildi" if b.active else "Bot to'xtatildi")
+
+
+@app.post("/bots/{bid}/delete")
+def bot_delete(request: Request, bid: int, user=Depends(require_user), s=Depends(db)):
+    b = s.get(Bot, bid)
+    if not b or b.user_id != user.id:
+        raise HTTPException(404)
+    if s.scalar(select(func.count()).select_from(Trade).where(Trade.bot_id == bid, Trade.status == "open")):
+        return back(request, "/bots", "Botning ochiq pozitsiyalari bor — avval ularni yoping", "err")
+    b.active = False  # tarix saqlanadi: bot faqat o'chiriladi
+    b.name = (b.name + " (arxiv)")[:60]
+    s.commit()
+    return back(request, "/bots", "Bot arxivlandi")
+
+
+# ------------------------------------------------------------------ API kalitlar
+@app.get("/keys", response_class=HTMLResponse)
+def keys_page(request: Request, user=Depends(require_user), s=Depends(db)):
+    keys = list(s.scalars(select(ApiKey).where(ApiKey.user_id == user.id)))
+    return render(request, "keys.html", user, keys=keys)
+
+
+@app.post("/keys")
+def key_add(request: Request, label: str = Form("Binance"), api_key: str = Form(...), api_secret: str = Form(...),
+            testnet: str = Form(""), user=Depends(require_user), s=Depends(db)):
+    api_key, api_secret, is_test = api_key.strip(), api_secret.strip(), bool(testnet)
+    if not (20 <= len(api_key) <= 128 and 20 <= len(api_secret) <= 128):
+        return back(request, "/keys", "Kalit formati noto'g'ri", "err")
+    x = Binance(api_key, api_secret, testnet=is_test)
+    try:
+        x.sync_time()
+        bal = x.balance()
+        if not is_test and x.withdrawals_enabled():
+            return back(request, "/keys", "Bu kalitda PUL YECHISH ruxsati yoqilgan. Xavfsizlik uchun bunday kalit qabul "
+                                          "qilinmaydi: Binance'da faqat 'Futures' ruxsati bilan yangi kalit yarating.", "err")
+    except ExchangeError as e:
+        return back(request, "/keys", f"Kalit tekshiruvdan o'tmadi: {e}", "err")
+    s.add(ApiKey(user_id=user.id, label=label.strip()[:60] or "Binance", key_enc=encrypt(api_key),
+                 secret_enc=encrypt(api_secret), key_hint=api_key[:4] + "…" + api_key[-4:], testnet=is_test))
+    s.commit()
+    return back(request, "/keys", f"Kalit ulandi. Futures balansi: {bal:.2f} USDT")
+
+
+@app.post("/keys/{kid}/delete")
+def key_delete(request: Request, kid: int, user=Depends(require_user), s=Depends(db)):
+    k = s.get(ApiKey, kid)
+    if not k or k.user_id != user.id:
+        raise HTTPException(404)
+    if s.scalar(select(func.count()).select_from(Bot).where(Bot.api_key_id == kid, Bot.active.is_(True))):
+        return back(request, "/keys", "Bu kalit faol botda ishlatilmoqda — avval botni to'xtating", "err")
+    for b in s.scalars(select(Bot).where(Bot.api_key_id == kid)):
+        b.api_key_id = None
+    s.delete(k)  # foydalanuvchi o'z kalitini olib tashlashi kerak bo'ladi (xavfsizlik)
+    s.commit()
+    return back(request, "/keys", "Kalit olib tashlandi. Binance'da ham uni o'chirib qo'ying.")
+
+
+# ------------------------------------------------------------------ signallar
+def signal_stats(s) -> dict:
+    closed = list(s.scalars(select(Signal).where(Signal.closed.is_not(None))))
+    wins = sum(1 for x in closed if x.status.startswith("tp"))
+    return {"total": s.scalar(select(func.count()).select_from(Signal)) or 0, "closed": len(closed),
+            "winrate": wins / len(closed) * 100 if closed else 0.0,
+            "avg": sum(x.result_pct for x in closed) / len(closed) if closed else 0.0}
+
+
+@app.get("/signals", response_class=HTMLResponse)
+def signals_page(request: Request, user=Depends(current_user), s=Depends(db)):
+    sigs = list(s.scalars(select(Signal).order_by(Signal.id.desc()).limit(100)))
+    refs = {t.signal_id: t for t in s.scalars(select(Trade).where(Trade.mode == "reference",
+                                                                  Trade.signal_id.in_([g.id for g in sigs] or [0])))}
+    return render(request, "signals.html", user, signals=sigs, refs=refs, stats=signal_stats(s))
+
+
+@app.post("/admin/signals")
+def signal_publish(request: Request, symbol: str = Form(...), side: str = Form(...), entry: float = Form(0),
+                   targets: str = Form(...), stop: float = Form(...), leverage: int = Form(5), note: str = Form(""),
+                   premium: str = Form(""), user=Depends(require_admin), s=Depends(db)):
+    symbol = symbol.upper().strip()
+    symbol = symbol if symbol.endswith("USDT") else symbol + "USDT"
+    try:
+        tg = _floats(targets)
+        price = eng.public.mark_price(symbol)
+        tg = eng.validate(side.upper(), price, stop, tg, leverage)
+    except (eng.TradeError, ValueError, ExchangeError) as e:
+        return back(request, "/signals", f"Signal e'lon qilinmadi: {e}", "err")
+    sig = Signal(symbol=symbol, side=side.upper(), entry=entry or price, targets=tg, stop=stop,
+                 leverage=leverage, note=note.strip()[:1000], premium=bool(premium))
+    s.add(sig)
+    s.flush()
+    try:
+        res = eng.broadcast_signal(s, sig)
+    except eng.TradeError as e:
+        s.rollback()
+        return back(request, "/signals", f"Signal e'lon qilinmadi: {e}", "err")
+    s.commit()
+    msg = f"{'Premium' if sig.premium else 'Bepul'} signal e'lon qilindi. {res['opened']} ta botda ochildi."
+    if res["skipped"]:
+        msg += " O'tkazib yuborildi: " + "; ".join(res["skipped"][:5])
+    return back(request, "/signals", msg)
+
+
+@app.post("/admin/signals/{sid}/close")
+def signal_close(request: Request, sid: int, user=Depends(require_admin), s=Depends(db)):
+    sig = s.get(Signal, sid)
+    if not sig:
+        raise HTTPException(404)
+    errors = []
+    for t in s.scalars(select(Trade).where(Trade.signal_id == sid, Trade.status == "open")):
+        try:
+            eng.close_trade(s, t, note="signal muallifi yopdi")
+        except (ExchangeError, ValueError) as e:
+            errors.append(str(e))
+    ref = s.scalar(select(Trade).where(Trade.signal_id == sid, Trade.mode == "reference"))
+    if ref:
+        eng._sync_signal(s, ref)
+    if sig.closed is None:
+        sig.closed = eng.now()
+    s.commit()
+    return back(request, "/signals", "Signal yopildi" + (f" (xatolar: {'; '.join(errors[:3])})" if errors else ""))
+
+
+@app.get("/admin", response_class=HTMLResponse)
+def admin_page(request: Request, user=Depends(require_admin), s=Depends(db)):
+    users = list(s.scalars(select(User).order_by(User.id.desc()).limit(200)))
+    counts = {"users": len(users), "bots": s.scalar(select(func.count()).select_from(Bot).where(Bot.active.is_(True))),
+              "open": s.scalar(select(func.count()).select_from(Trade).where(Trade.status == "open", Trade.user_id.is_not(None)))}
+    review = list(s.scalars(select(Order).where(Order.status == "review").order_by(Order.id.desc()).limit(100)))
+    paid = list(s.scalars(select(Order).where(Order.status == "paid").order_by(Order.id.desc()).limit(30)))
+    counts["premium"] = sum(1 for u in users if bl.is_premium(s, u) and not u.is_admin)
+    counts["revenue"] = s.scalar(select(func.coalesce(func.sum(Order.amount_usd), 0.0)).where(Order.status == "paid")) or 0.0
+    return render(request, "admin.html", user, users=users, counts=counts, review=review, paid=paid, plans=bl.PLANS)
+
+
+# ------------------------------------------------------------------ Premium obuna va to'lovlar
+@app.get("/premium", response_class=HTMLResponse)
+def premium_page(request: Request, paid: int = 0, user=Depends(current_user), s=Depends(db)):
+    order = s.get(Order, paid) if paid and user else None
+    if order and order.user_id != user.id:
+        order = None
+    mine = list(s.scalars(select(Order).where(Order.user_id == user.id).order_by(Order.id.desc()).limit(5))) if user else []
+    return render(request, "premium.html", user, billing=bl.plans_payload(), order=order, orders=mine, plans=bl.PLANS)
+
+
+@app.post("/premium/order")
+def premium_order(request: Request, plan: str = Form(...), provider: str = Form(...), user=Depends(require_user), s=Depends(db)):
+    try:
+        _, url = bl.create_order(s, user, plan, provider, str(request.base_url))
+    except bl.BillingError as e:
+        s.rollback()
+        return back(request, "/premium", str(e), "err")
+    s.commit()
+    return RedirectResponse(url, status_code=303)
+
+
+@app.post("/premium/card")
+async def premium_card(request: Request, plan: str = Form(...), kind: str = Form("card"), receipt: UploadFile = File(...),
+                       user=Depends(require_user), s=Depends(db)):
+    data = await receipt.read(3_000_001)
+    mime = (receipt.content_type or "").lower()
+    if len(data) > 3_000_000 or not data:
+        return back(request, "/premium", "Chek 3 MB gacha bo'lsin", "err")
+    import base64 as b64
+    uri = f"data:{mime};base64,{b64.b64encode(data).decode()}"
+    try:
+        o = bl.create_card_order(s, user, plan, uri, kind)
+    except bl.BillingError as e:
+        s.rollback()
+        return back(request, "/premium", str(e), "err")
+    s.commit()
+    return back(request, f"/premium?paid={o.id}", "Chek yuborildi. Admin tekshirgach, Premium avtomatik yoqiladi.")
+
+
+@app.get("/admin/receipts/{oid}")
+def receipt_view(oid: int, user=Depends(require_admin), s=Depends(db)):
+    r = s.get(Receipt, oid)
+    if not r:
+        raise HTTPException(404)
+    head, b64data = r.data.split(",", 1)
+    import base64 as b64
+    from fastapi.responses import Response
+    return Response(b64.b64decode(b64data), media_type=head[5:].split(";")[0],
+                    headers={"Content-Security-Policy": "default-src 'none'; img-src 'self' data:", "X-Content-Type-Options": "nosniff"})
+
+
+@app.post("/admin/orders/{oid}/{decision}")
+def order_decide(request: Request, oid: int, decision: str, user=Depends(require_admin), s=Depends(db)):
+    if decision not in ("approve", "reject"):
+        raise HTTPException(404)
+    ok = bl.decide_order(s, oid, decision == "approve")
+    s.commit()
+    if not ok:
+        return back(request, "/admin", "Buyurtma topilmadi yoki allaqachon ko'rib chiqilgan", "err")
+    return back(request, "/admin", f"#{oid} {'tasdiqlandi — Premium yoqildi' if decision == 'approve' else 'rad etildi'}")
+
+
+@app.post("/api/billing/payme")
+async def payme_endpoint(request: Request, s=Depends(db)):
+    try:
+        body = await request.json()
+    except ValueError:
+        body = {}
+    rid = body.get("id") if isinstance(body, dict) else None
+    if not bl.payme_authorized(request.headers.get("authorization")):
+        return JSONResponse({"id": rid, "error": bl.PAYME_AUTH_ERROR})
+    try:
+        out = bl.payme(s, str(body.get("method", "")), body.get("params") or {})
+        s.commit()
+    except Exception:  # noqa: BLE001
+        s.rollback()
+        logging.getLogger("apex").exception("payme")
+        out = {"error": bl.PAYME_INTERNAL_ERROR}
+    return JSONResponse({"id": rid, **out})
+
+
+async def _click(request: Request, s, action: int):
+    form = await request.form()
+    out = bl.click(s, {k: str(v) for k, v in form.items()}, action)
+    s.commit()
+    return JSONResponse(out)
+
+
+@app.post("/api/billing/click/prepare")
+async def click_prepare(request: Request, s=Depends(db)):
+    return await _click(request, s, 0)
+
+
+@app.post("/api/billing/click/complete")
+async def click_complete(request: Request, s=Depends(db)):
+    return await _click(request, s, 1)
+
+
+@app.post("/api/billing/paynet")
+@app.post("/uws")
+async def paynet_endpoint(request: Request, s=Depends(db)):
+    """Paynet UWS: Basic Auth (xato bo'lsa HTTP 401, tanasiz), faqat Paynet IP'laridan."""
+    ip = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip() or (request.client.host if request.client else "")
+    if not bl.paynet_ip_ok(ip):
+        return JSONResponse({"jsonrpc": "2.0", "id": None, "error": {"code": 601, "message": "Access denied"}}, status_code=403)
+    if not bl.paynet_authorized(request.headers.get("authorization")):
+        from fastapi.responses import Response
+        return Response(status_code=401)
+    try:
+        body = await request.json()
+    except ValueError:
+        return JSONResponse({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}})
+    if not isinstance(body, dict) or "method" not in body:
+        return JSONResponse({"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid request"}})
+    rid = body.get("id")
+    try:
+        out = bl.paynet(s, str(body.get("method")), body.get("params") or {})
+        s.commit()
+    except Exception:  # noqa: BLE001
+        s.rollback()
+        logging.getLogger("apex").exception("paynet")
+        out = {"error": {"code": 102, "message": "System error"}}
+    return JSONResponse({"jsonrpc": "2.0", "id": rid, **out})
+
+
+@app.exception_handler(403)
+async def forbidden(request: Request, exc):
+    return HTMLResponse("<h1>403</h1><p>Ruxsat yo'q.</p><a href='/'>Bosh sahifa</a>", status_code=403)

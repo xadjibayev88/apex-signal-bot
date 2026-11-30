@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <circle cx="256" cy="256" r="236" fill="#FFD60A"/>
+  <!-- orqa tog' tizmasi -->
+  <path d="M64 352 L150 238 L192 286 L256 112 L326 262 L368 214 L448 352 Z" fill="#0E1A2B"/>
+  <!-- old yashil qirralar -->
+  <path d="M138 352 L226 262 L268 310 L326 250 L404 352 Z" fill="#2ECC71"/>
+  <path d="M268 310 L326 250 L404 352 L300 352 Z" fill="#1E9E57"/>
+  <path d="M138 352 L226 262 L250 290 L196 352 Z" fill="#27B864"/>
+  <!-- cho'qqi qalpog'i (teal) -->
+  <path d="M256 112 L222 196 L244 186 L258 210 L274 182 L296 200 Z" fill="#1FB5A8"/>
+  <path d="M256 112 L222 196 L244 186 L258 210 Z" fill="#5EEAD4"/>
+  <!-- yuqoriga o'sish chizig'i (o'ng qiyalik bo'ylab) -->
+  <path d="M300 336 L336 300 L356 316 L398 268" fill="none" stroke="#FFD60A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M378 266 L400 266 L400 288" fill="none" stroke="#FFD60A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

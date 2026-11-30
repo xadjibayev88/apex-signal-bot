@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block content %}
+<div class="reveal" style="display:flex;align-items:end;justify-content:space-between;gap:10px"><h1 data-scramble>Signal-<span class="gtext">botlar</span></h1>
+<button class="btn sm" data-open="newbot" style="margin-bottom:16px">{{ icon('plus') }}Yangi bot</button></div>
+<p class="muted reveal" style="margin-top:-6px">Bot har bir signalni sizning sozlamalaringiz bilan avtomatik ochadi.</p>
+<div class="grid g2">{% for b in bots %}{% set st = stats[b.id] %}
+<article class="card reveal" style="padding:18px">
+ <div style="display:flex;align-items:center;gap:12px"><span class="roundglass" style="width:48px;height:48px;border-radius:16px;display:grid;place-items:center">{{ icon('bot') }}</span>
+  <div style="flex:1;min-width:0"><b style="font-size:16px">{{ b.name }}</b><div class="muted small">{{ b.size_pct }}% balans · {{ b.leverage }}x · max {{ b.max_positions }} · limit {{ b.max_daily_loss_pct }}%/kun</div></div>
+  <form method="post" action="/bots/{{ b.id }}/toggle"><label class="switch" style="margin:0"><input type="checkbox" {{ 'checked' if b.active }} onchange="this.form.submit()" aria-label="Botni yoqish"><span></span></label></form></div>
+ <div class="levels" style="margin-top:14px"><div><div class="k">Ochiq</div><div class="v num">{{ st.open }}</div></div><div><div class="k">Yopilgan</div><div class="v num">{{ st.closed }}</div></div>
+  <div><div class="k">PnL</div><div class="v num {{ 'up' if st.pnl>=0 else 'down' }}">{{ '%+.2f'|format(st.pnl) }}</div></div></div>
+ <div style="display:flex;gap:8px;align-items:center;margin-top:12px"><span class="pill {{ 'live' if b.mode=='live' else 'paper' }}">{{ b.mode }}</span>{% if b.breakeven_after_tp1 %}<span class="pill">TP1 → zararsiz</span>{% endif %}
+  <span style="flex:1"></span><form class="inline" method="post" action="/bots/{{ b.id }}/delete"><button class="btn ghost sm">Arxivlash</button></form></div>
+</article>{% else %}
+<div class="card empty reveal">{{ icon('bot') }}<div>Hali bot yo'q.</div><button class="btn" data-open="newbot" style="margin-top:12px">Birinchi botni yaratish</button></div>{% endfor %}</div>
+<dialog class="sheet" id="newbot"><div class="sheet-panel"><div class="grab"></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Yangi bot</h2><button class="iconbtn roundglass" data-close type="button">{{ icon('x') }}</button></div>
+<form method="post" action="/bots">
+<label>Nomi</label><input name="name" value="Signal bot" maxlength="60">
+<input type="hidden" name="mode" value="live">
+{% if not live_enabled() %}<p class="warn">Avto-savdo serverda hali yoqilmagan.</p>{% endif %}<label>Binance API kalit</label><select name="api_key_id"><option value="0">—</option>{% for k in keys %}<option value="{{ k.id }}">{{ k.label }} {{ k.key_hint }}{% if k.testnet %} (testnet){% endif %}</option>{% endfor %}</select>{% if not keys %}<p class="muted small" style="margin:6px 2px 0"><a href="/keys">Kalit ulash →</a></p>{% endif %}
+<label>Hajm — balansning %</label><div class="range"><input type="range" name="size_pct" min="1" max="25" step="0.5" value="5" data-range data-suffix="%"><span class="levbadge num" data-out>5%</span></div>
+<label>Yelka</label><div class="range"><input type="range" name="leverage" min="1" max="20" value="5" data-lev><span class="levbadge num" data-lev-out>5x</span></div>
+<div class="row"><div><label>Max pozitsiya</label><input name="max_positions" type="number" min="1" max="20" value="3" inputmode="numeric"></div>
+<div><label>Kunlik zarar limiti %</label><input name="max_daily_loss_pct" type="number" min="1" max="50" value="10" inputmode="decimal"></div></div>
+<label class="check"><input type="checkbox" name="breakeven_after_tp1" value="1" checked> TP1 olingandan keyin stopni kirish narxiga ko'chirish</label>
+<button class="btn block lg" style="margin-top:16px">{{ icon('bot') }}Botni yaratish</button></form></div></dialog>
+{% endblock %}

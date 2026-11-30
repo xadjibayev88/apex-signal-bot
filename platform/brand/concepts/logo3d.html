@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#07070f}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+const Q=new URLSearchParams(location.search), C=+(Q.get('c')||1), S=+(Q.get('s')||1024);
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(S,S);R.setPixelRatio(1);
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(R.domElement);
+const scene=new THREE.Scene();const cam=new THREE.PerspectiveCamera(30,1,.1,100);cam.position.set(0,0,13.5);
+// ---- muhit: rangli yorug' bo'laklar (shishada aks etadi)
+const env=new THREE.Scene();env.background=new THREE.Color('#06060c');
+const blob=(c,x,y,z,s,i=1)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(s,24,16),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i)}));m.position.set(x,y,z);env.add(m)};
+blob('#00FF87',-6,4,4,2.2,3);blob('#60EFFF',6,5,2,2,3);blob('#C5A3FF',5,-5,3,2.2,2.5);blob('#F2995D',-6,-4,2,1.8,2.2);blob('#A83B89',-2,-7,-4,2,1);blob('#ffffff',0,8,6,1.6,6);blob('#ffffff',-3,2,9,.8,8);
+const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(env,.02).texture;
+// ---- fon: aura gradient tekstura
+function auraTex(stops,clear=false){const cv=document.createElement('canvas');cv.width=cv.height=512;const g=cv.getContext('2d');if(!clear){g.fillStyle='#07070f';g.fillRect(0,0,512,512)}
+ for(const [x,y,r,c,a] of stops){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=a;g.fillStyle=gr;g.fillRect(0,0,512,512)}
+ const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t}
+const back=(tex,r=3.6,z=-1.6)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(r,96),new THREE.MeshBasicMaterial({map:tex}));m.position.z=z;scene.add(m);return m};
+// ---- A harfi shakli
+function aShape(){const s=new THREE.Shape();const P=[[-1.05,-1.2],[-.2,1.22],[.2,1.22],[1.05,-1.2],[.6,-1.2],[.42,-.66],[-.42,-.66],[-.6,-1.2]];
+ s.moveTo(...P[0]);P.slice(1).forEach(p=>s.lineTo(...p));s.lineTo(...P[0]);
+ const h=new THREE.Path();h.moveTo(-.27,-.28);h.lineTo(0,.5);h.lineTo(.27,-.28);h.lineTo(-.27,-.28);s.holes.push(h);return s}
+const aGeo=(depth=.45,bev=.09)=>{const g=new THREE.ExtrudeGeometry(aShape(),{depth,bevelEnabled:true,bevelThickness:bev,bevelSize:bev*.8,bevelSegments:8,curveSegments:12});g.center();return g};
+const glow=(c1,c2)=>{const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');const gr=g.createLinearGradient(0,256,256,0);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.fillRect(0,0,256,256);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t};
+const glass=(o={})=>new THREE.MeshPhysicalMaterial({color:'#ffffff',transmission:1,thickness:.6,roughness:.03,ior:1.4,metalness:0,clearcoat:1,clearcoatRoughness:.03,iridescence:.35,iridescenceIOR:1.3,specularIntensity:1,envMapIntensity:1.4,attenuationColor:new THREE.Color('#ffffff'),attenuationDistance:40,...o});
+const neonA=(c1='#00FF87',c2='#60EFFF',depth=.35)=>{const t=glow(c1,c2);const m=new THREE.Mesh(aGeo(depth,.07),new THREE.MeshPhysicalMaterial({map:t,emissiveMap:t,emissive:'#ffffff',emissiveIntensity:.55,roughness:.2,clearcoat:1}));
+ // UV ni xy bo'yicha
+ const p=m.geometry.attributes.position,uv=m.geometry.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(p.getX(i)+1.2)/2.4,(p.getY(i)+1.3)/2.6);uv.needsUpdate=true;return m};
+function leg(x1,y1,x2,y2,w){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),nx=-dy/L*w/2,ny=dx/L*w/2;const sh=new THREE.Shape();
+ sh.moveTo(x1+nx,y1+ny);sh.lineTo(x2+nx,y2+ny);sh.lineTo(x2-nx,y2-ny);sh.lineTo(x1-nx,y1-ny);sh.lineTo(x1+nx,y1+ny);return sh}
+function brandA({legMat,legMat2,chartColor='#ffffff',depth=.5,orb=true}){const g=new THREE.Group();
+ const opt={depth,bevelEnabled:true,bevelThickness:.1,bevelSize:.09,bevelSegments:10,curveSegments:8};
+ const l=new THREE.Mesh(new THREE.ExtrudeGeometry(leg(-1.05,-1.25,.04,1.2,.5),opt),legMat);
+ const r=new THREE.Mesh(new THREE.ExtrudeGeometry(leg(-.02,1.2,1.0,-1.25,.34),opt),legMat2||legMat);
+ [l,r].forEach(m=>{const p=m.geometry.attributes.position,uv=m.geometry.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(p.getX(i)+1.2)/2.4,(p.getY(i)+1.3)/2.6);uv.needsUpdate=true;m.position.z=-depth/2;g.add(m)});
+ const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.95,-.62,0),new THREE.Vector3(-.45,-.18,0),new THREE.Vector3(-.05,-.46,0),new THREE.Vector3(.42,-.02,0),new THREE.Vector3(.98,.42,0)],false,'catmullrom',.2);
+ const nm=new THREE.MeshBasicMaterial({color:new THREE.Color(chartColor).multiplyScalar(1.15),toneMapped:false});
+ const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,120,.085,20,false),nm);tube.position.z=depth/2+.18;g.add(tube);
+ const end=curve.getPoint(1),tan=curve.getTangent(1);const cone=new THREE.Mesh(new THREE.ConeGeometry(.2,.36,32),nm);cone.position.copy(end).add(tan.clone().multiplyScalar(.1));cone.position.z=depth/2+.18;
+ cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),tan);g.add(cone);
+ const cap=new THREE.Mesh(new THREE.SphereGeometry(.085,20,16),nm);cap.position.set(-.95,-.62,depth/2+.18);g.add(cap);
+ if(orb){const o=new THREE.Mesh(new THREE.SphereGeometry(.2,32,24),new THREE.MeshBasicMaterial({color:new THREE.Color('#FFB7C5').multiplyScalar(1.3),toneMapped:false}));o.position.set(0,1.42,.1);g.add(o);
+  const halo=new THREE.Mesh(new THREE.CircleGeometry(.6,48),new THREE.MeshBasicMaterial({map:auraTex([[256,256,256,'#FFB7C5',1]],true),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));halo.position.set(0,1.42,.05);g.add(halo)}
+ return g}
+const neonMat=(c1,c2)=>{const t=glow(c1,c2);return new THREE.MeshPhysicalMaterial({map:t,emissiveMap:t,emissive:'#ffffff',emissiveIntensity:.55,roughness:.12,clearcoat:1,clearcoatRoughness:.05,toneMapped:false})};
+const key=new THREE.DirectionalLight('#ffffff',2.2);key.position.set(-3,5,6);scene.add(key);const rim=new THREE.DirectionalLight('#C5A3FF',2);rim.position.set(4,-3,-2);scene.add(rim);
+scene.add(new THREE.AmbientLight('#404060',.6));
+const T=auraTex([[120,120,300,'#00FF87',.95],[400,120,280,'#60EFFF',.9],[400,410,300,'#C193C3',1],[110,420,260,'#F2995D',.9],[256,256,200,'#5A3FD0',.6]]);
+if(C===1){ // Shisha tanga
+ back(T,2.5,-.55);
+ const prof=[];const r=2.55,h=.42,b=.32;prof.push(new THREE.Vector2(0,-h));for(let i=0;i<=16;i++){const a=-Math.PI/2+i/16*Math.PI;prof.push(new THREE.Vector2(r-b+Math.cos(a)*b,Math.sin(a)*h))}prof.push(new THREE.Vector2(0,h));
+ const coin=new THREE.Mesh(new THREE.LatheGeometry(prof,128),glass({thickness:.9,iridescence:.5}));coin.rotation.x=Math.PI/2;scene.add(coin);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(2.25,.03,16,160),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.35}));ring.position.z=.45;scene.add(ring);
+ const a=brandA({legMat:neonMat('#00FF87','#60EFFF'),legMat2:neonMat('#60EFFF','#C5A3FF'),depth:.25,orb:true});a.scale.setScalar(.88);a.position.z=0;scene.add(a);
+ scene.rotation.set(-.12,.22,0);
+}
+if(C===2){ // Aura shari
+ back(auraTex([[150,130,260,'#00FF87',1],[380,150,250,'#60EFFF',.9],[360,390,260,'#C193C3',1],[140,380,240,'#F2995D',.95],[256,256,160,'#A83B89',.7]]),2.3,-.3);
+ const sph=new THREE.Mesh(new THREE.SphereGeometry(2.45,128,96),glass({thickness:.5,iridescence:.8,iridescenceIOR:1.6}));scene.add(sph);
+ const a=brandA({legMat:neonMat('#00FF87','#60EFFF'),legMat2:neonMat('#C5A3FF','#FFB7C5'),chartColor:'#ffffff',depth:.4});a.scale.setScalar(.8);a.rotation.y=-.25;scene.add(a);
+}
+if(C===3){ // Orbita halqasi
+ back(T,2.0,-1.2);
+ const tor=new THREE.Mesh(new THREE.TorusGeometry(2.05,.36,64,200),glass({thickness:1.4,iridescence:.6}));tor.rotation.x=.18;scene.add(tor);
+ const a=brandA({legMat:neonMat('#00FF87','#60EFFF'),legMat2:neonMat('#C5A3FF','#FFB7C5'),chartColor:'#ffffff',depth:.3,orb:false});a.scale.setScalar(.78);scene.add(a);
+ const dot=new THREE.Mesh(new THREE.SphereGeometry(.2,32,24),new THREE.MeshBasicMaterial({color:new THREE.Color('#FFB7C5').multiplyScalar(1.6)}));dot.position.set(1.42,1.42,1.25);dot.scale.setScalar(.85);scene.add(dot);
+ scene.rotation.set(-.08,.18,0);
+}
+if(C===4){ // Qatlamli shisha (Apple Icon Composer uslubi)
+ const bt=auraTex([[110,100,320,'#00FF87',1],[420,110,300,'#60EFFF',1],[420,420,320,'#C193C3',1],[100,430,280,'#F2995D',1],[256,256,160,'#5A3FD0',.8]]);
+ const base=new THREE.Mesh(new THREE.CircleGeometry(2.6,128),new THREE.MeshBasicMaterial({map:bt,toneMapped:false}));base.position.z=-.7;scene.add(base);
+ const disc=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,.5,128,1,false),glass({roughness:.32,thickness:1.2,iridescence:.3}));disc.rotation.x=Math.PI/2;disc.position.z=-.2;scene.add(disc);
+ const a=brandA({legMat:new THREE.MeshPhysicalMaterial({color:'#ffffff',emissive:'#ffffff',emissiveIntensity:.7,roughness:.1,clearcoat:1}),legMat2:new THREE.MeshPhysicalMaterial({color:'#f2ecff',emissive:'#ffffff',emissiveIntensity:.55,roughness:.1,clearcoat:1}),chartColor:'#0A0A14',depth:.35,orb:true});
+ a.scale.setScalar(.8);a.position.z=.5;scene.add(a);
+ const sh=new THREE.Mesh(new THREE.CircleGeometry(1.4,64),new THREE.MeshBasicMaterial({map:auraTex([[256,256,256,'#000000',.9]],true),transparent:true,depthWrite:false}));sh.position.set(.15,-.2,.12);scene.add(sh);
+ scene.rotation.set(-.1,.16,0);
+}
+R.render(scene,cam);R.render(scene,cam);window.done=true;
+</script></body></html>

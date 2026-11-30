@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block content %}
+<div class="card ring auth mesh reveal" style="padding:24px 20px"><img class="logo-big" src="/static/brand/mark.svg" alt="">
+{% if mode=='signup' %}<h1 style="text-align:center">Hisob <span class="gtext">yaratish</span></h1><p class="muted" style="text-align:center;margin:-6px 0 8px">Bepul signallar darhol ochiladi</p>
+<form method="post" action="/signup">
+<label>Ism</label><input name="name" maxlength="80" autocomplete="name">
+<label>Email</label><input name="email" type="email" required autocomplete="email" inputmode="email">
+<label>Parol (kamida 8 belgi)</label><input name="password" type="password" minlength="8" required autocomplete="new-password">
+<label class="check"><input type="checkbox" name="agree" value="1" required> Futures savdosi yuqori xavfli ekanini va signallar moliyaviy maslahat emasligini tushunaman</label>
+<button class="btn block lg" style="margin-top:18px">Hisob yaratish</button></form>
+<p class="muted" style="text-align:center;margin-bottom:0">Hisobingiz bormi? <a href="/login">Kirish</a></p>
+{% else %}<h1 style="text-align:center">Xush <span class="gtext">kelibsiz</span></h1>
+<form method="post" action="/login">
+<label>Email</label><input name="email" type="email" required autocomplete="email" inputmode="email">
+<label>Parol</label><input name="password" type="password" required autocomplete="current-password">
+<button class="btn block lg" style="margin-top:18px">Kirish</button></form>
+<p class="muted" style="text-align:center;margin-bottom:0">Hisob yo'qmi? <a href="/signup">Ro'yxatdan o'tish</a></p>{% endif %}
+</div>{% endblock %}

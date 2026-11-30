@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% block content %}
+<div class="bento">
+<div class="card hero-bal b-hero mesh reveal">
+ {% if plan.premium %}<div class="k">Obuna <span class="pill prem">★ Premium</span></div>
+ <div class="big">Premium</div>
+ <div class="small muted">{% if plan.expires_at %}{{ plan.expires_at.strftime('%d.%m.%Y') }} gacha{% else %}Admin hisobi{% endif %}</div>
+ {% else %}<div class="k">Obuna <span class="pill">Bepul</span></div>
+ <div class="big">Bepul</div>
+ <div class="small muted">Premium signallar uchun obuna bo'ling — $19/oydan</div>{% endif %}
+ <div class="acts">
+  <a class="act" href="/premium"><span class="roundglass">★</span>{{ 'Uzaytirish' if plan.premium else 'Premium' }}</a>
+  <a class="act" href="/signals"><span class="roundglass">{{ icon('signal') }}</span>Signallar</a>
+  <a class="act" href="/bots"><span class="roundglass">{{ icon('bot') }}</span>Botlar</a>
+ </div>
+</div>
+<div class="card stat reveal"><div class="k">Ochiq pozitsiya</div><div class="v num" data-odo>{{ sm.open }}</div><div class="ln"></div></div>
+<div class="card stat s2 reveal"><div class="k">Natija (USDT)</div><div class="v num {{ 'up' if sm.realized>=0 else 'down' }}" data-odo>{{ '%+.2f'|format(sm.realized) }}</div><div class="ln"></div></div>
+<div class="card stat s3 reveal"><div class="k">Savdolar</div><div class="v num" data-odo>{{ sm.closed }}</div><div class="ln"></div></div>
+<div class="card stat s4 reveal"><div class="k">G'alaba</div><div class="v num" data-odo>{{ '%.0f'|format(sm.winrate) }}%</div><div class="ln"></div></div>
+</div>
+{% set opens = trades|selectattr('status','equalto','open')|list %}{% set hist = trades|rejectattr('status','equalto','open')|list %}
+<div class="head"><h2>Ochiq pozitsiyalar <span class="muted">{{ opens|length }}</span></h2><a href="/trade">+ Yangi</a></div>{% if opens %}<p class="swipe-hint">← yopish uchun kartani chapga suring</p>{% endif %}
+<div class="grid g2">{% for t in opens %}<div class="swipe reveal"><form class="under" method="post" action="/trades/{{ t.id }}/close"><button>{{ icon('x') }}Yopish</button></form>{% include "_position.html" %}</div>{% else %}<div class="card empty">{{ icon('chart') }}<div>Ochiq pozitsiya yo'q.</div><a class="btn sm" href="/trade" style="margin-top:12px">Savdo ochish</a></div>{% endfor %}</div>
+<div class="head"><h2>So'nggi signallar</h2><a href="/signals">Hammasi →</a></div>
+<div class="grid g2">{% for g in signals[:2] %}{% include "_signal_card.html" %}{% else %}<div class="card empty">Hali signal yo'q.</div>{% endfor %}</div>
+<div class="head"><h2>Botlarim</h2><a href="/bots">Boshqarish →</a></div>
+<div class="card list reveal" style="padding:0">{% for b in bots %}<a class="item" href="/bots"><span class="roundglass" style="width:40px;height:40px;border-radius:14px;display:grid;place-items:center">{{ icon('bot') }}</span>
+<div class="name"><b>{{ b.name }}</b><div class="s">{{ b.size_pct }}% · {{ b.leverage }}x · max {{ b.max_positions }}</div></div>
+<span class="pill {{ 'live' if b.mode=='live' else 'paper' }}">{{ b.mode }}</span><span class="pill {{ 'open' if b.active }}">{{ 'faol' if b.active else 'pauza' }}</span></a>
+{% else %}<div class="empty">{{ icon('bot') }}<div>Bot yo'q — signal-bot yarating, signallar avtomatik ochiladi.</div><a class="btn sm" href="/bots" style="margin-top:12px">Bot yaratish</a></div>{% endfor %}</div>
+{% if hist %}<div class="head"><h2>Tarix</h2></div><div class="grid g2">{% for t in hist[:10] %}{% include "_position.html" %}{% endfor %}</div>{% endif %}
+<div class="card list reveal" style="padding:0;margin-top:18px">
+<a class="item" href="/keys">{{ icon('key') }}<div class="name"><b>Binance API kalitlar</b><div class="s">Real savdo uchun ulash</div></div>›</a>
+{% if user.is_admin %}<a class="item" href="/admin">{{ icon('admin') }}<div class="name"><b>Admin panel</b><div class="s">Foydalanuvchilar va statistika</div></div>›</a>{% endif %}
+<form method="post" action="/logout" style="display:contents"><button class="item" style="width:100%;background:none;border:0;font:inherit;text-align:left;cursor:pointer;color:var(--down)">{{ icon('out') }}<div class="name"><b>Chiqish</b></div></button></form></div>
+{% endblock %}

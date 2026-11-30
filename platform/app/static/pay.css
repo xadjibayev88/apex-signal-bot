@@ -1,0 +1,106 @@
+/* To'lov oynasi — GoTopic / Voila "Super" sahifasi uslubida (plan-card, btn-pay, shisha karta, chek yuklash). */
+.super-hero{text-align:center;padding:8px 0 4px}
+.super-hero .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.1em;padding:5px 12px;border-radius:999px;color:#1a0f24;background:linear-gradient(115deg,#FFB7C5,#C5A3FF)}
+.super-hero h1{margin:14px 0 6px}
+.super-hero p{margin:0 auto;max-width:440px;color:var(--muted)}
+
+/* Tariflar */
+.plan-grid{display:grid;gap:8px;grid-template-columns:repeat(3,1fr);margin:18px 0 14px}
+.plan-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:18px 6px 14px;border-radius:18px;margin:0;
+  border:1.5px solid var(--line2);background:rgba(255,255,255,.05);color:var(--text);cursor:pointer;text-align:center;transition:transform .35s var(--spring),box-shadow .3s,border-color .3s,background .3s}
+.plan-card input{position:absolute;opacity:0;pointer-events:none}
+.plan-card:has(input:checked){border-color:transparent;background:linear-gradient(var(--panel-solid),var(--panel-solid)) padding-box,linear-gradient(115deg,#00FF87,#60EFFF,#C5A3FF) border-box;
+  box-shadow:0 0 0 3px rgba(96,239,255,.14),0 14px 34px -14px rgba(0,255,135,.45);transform:translateY(-2px)}
+:root[data-theme=light] .plan-card:has(input:checked){background:linear-gradient(#fff,#fff) padding-box,linear-gradient(115deg,#0F9E99,#3BB6C9,#8D5FD3) border-box}
+.plan-card .plan-name{font-size:14px;font-weight:800;color:var(--text2)}
+.plan-card .plan-price{font-size:26px;font-weight:900;letter-spacing:-.03em;line-height:1.1}
+.plan-card .plan-price small{font-size:12px;font-weight:700;color:var(--muted)}
+.plan-card .plan-sub{font-size:11px;color:var(--muted);line-height:1.3}
+.plan-card .plan-tag{position:absolute;top:-9px;right:6px;font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:8px;color:#fff;background:#ef4444}
+.plan-card .plan-pop{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10px;font-weight:900;padding:2px 8px;border-radius:8px;color:#03130C;background:linear-gradient(115deg,#00FF87,#60EFFF)}
+@media(max-width:380px){.plan-card .plan-price{font-size:22px}}
+
+/* Imkoniyatlar */
+.super-perks{list-style:none;margin:16px 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.super-perks li{display:flex;gap:12px;align-items:center}
+.super-perks li>span{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.08);font-size:19px;flex:none}
+.super-perks li div{display:flex;flex-direction:column}
+.super-perks b{font-size:14.5px}.super-perks small{color:var(--muted);font-size:12.5px}
+.super-perks em{margin-left:auto;font-style:normal;font-weight:800;font-size:12px;color:var(--up)}
+.super-perks li.free em{color:var(--muted)}
+
+/* To'lov tugmalari */
+.pay-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-pay{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:12px 10px;border-radius:16px;font:800 14.5px "Inter Tight",sans-serif;color:#fff;
+  border:1px solid rgba(255,255,255,.2);cursor:pointer;text-align:center;line-height:1.15;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 24px -12px rgba(0,0,0,.6);transition:transform .25s var(--spring),filter .2s}
+.btn-pay:active{transform:scale(.97)}.btn-pay:hover{filter:brightness(1.08)}
+.btn-pay .lg{font-size:17px;font-weight:900;letter-spacing:-.01em}
+.btn-pay.payme{background:linear-gradient(120deg,#16c3c3,#1b8de0)}
+.btn-pay.click{background:linear-gradient(120deg,#2f80ff,#4c3bff)}
+.btn-pay.paynet{background:linear-gradient(120deg,#13b35a,#0a8f6d)}
+.btn-pay.card{background:linear-gradient(135deg,#0ea5e9,#8A6CFF)}
+.btn-pay.visa{background:linear-gradient(135deg,#1a1f71,#2b4bd8)}
+.btn-pay .app{display:block;font-size:10.5px;font-weight:700;opacity:.85}
+.super-fine{font-size:12px;text-align:center;color:var(--muted);margin:12px 0 0}
+.review-note{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);font-size:13.5px;margin:10px 0}
+.review-note.ok{background:rgba(0,255,135,.1);border-color:rgba(0,255,135,.4)}
+.review-note.bad{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.4)}
+.review-note .i{flex:none}
+.order-no{font:900 28px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-align:center;padding:12px;border-radius:14px;background:var(--field);box-shadow:inset 0 0 0 1px var(--line2);margin:8px 0}
+
+/* Karta orqali to'lash oynasi */
+.card-pay{text-align:left}
+.card-pay h2{display:flex;align-items:center;gap:8px}
+.card-steps{margin:8px 0 0;padding-left:20px;display:grid;gap:14px;font-size:14px;color:var(--text2)}
+.card-steps b{color:var(--text)}
+
+/* Shisha karta (Glass → tilt) */
+.gcard-stage{position:relative;margin:10px 0 4px;padding:16px 6px 22px;border-radius:22px;background:#0d1338;overflow:hidden;isolation:isolate;perspective:900px}
+.gcard-blob{position:absolute;width:72%;aspect-ratio:1;border-radius:50%;opacity:.95;z-index:-1;will-change:transform;animation:gb-drift 9s ease-in-out infinite alternate}
+.gcard-blob.b1{background:radial-gradient(closest-side,#6d5dfc,transparent);left:-14%;top:-30%}
+.gcard-blob.b2{background:radial-gradient(closest-side,#00d4a0,transparent);right:-20%;bottom:-44%;width:60%;animation-duration:11s;animation-delay:-4s}
+.gcard-blob.b3{background:radial-gradient(closest-side,#e04bd6,transparent);right:4%;top:-42%;width:52%;opacity:.7;animation-duration:13s;animation-delay:-7s}
+@keyframes gb-drift{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(14%,10%,0) scale(1.08)}100%{transform:translate3d(-8%,16%,0) scale(.94)}}
+.gcard{--rx:6deg;--ry:-10deg;--gx:30%;position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:14px;width:min(100%,340px);aspect-ratio:1.586;margin:0 auto;padding:16px 18px;
+  border-radius:18px;border:1px solid rgba(255,255,255,.34);color:#fff;text-align:left;cursor:pointer;overflow:hidden;font:inherit;
+  background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,.07) 55%,rgba(255,255,255,.14));
+  box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 22px 40px -14px rgba(0,0,0,.55);
+  transform:rotateX(var(--rx)) rotateY(var(--ry));transform-style:preserve-3d;will-change:transform;
+  transition:transform .5s cubic-bezier(.2,.8,.2,1);animation:gc-in .9s cubic-bezier(.2,.9,.25,1.15) both,gc-float 6s ease-in-out 1s infinite}
+.gcard.touching{animation:none;transition-duration:.12s}
+@keyframes gc-in{from{opacity:0;transform:translateY(26px) rotateX(38deg) rotateY(-18deg) scale(.86)}}
+@keyframes gc-float{0%,100%{transform:rotateX(6deg) rotateY(-10deg) translateY(0)}50%{transform:rotateX(-3deg) rotateY(9deg) translateY(-4px)}}
+.gcard-shine{position:absolute;inset:-40% -60%;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.34) 48%,rgba(255,255,255,.06) 54%,transparent 62%);transform:translateX(-60%);animation:gc-shine 4.6s ease-in-out 1.1s infinite;pointer-events:none}
+.gcard.touching .gcard-shine{animation:none;transform:translateX(calc(var(--gx) - 50%))}
+@keyframes gc-shine{0%,55%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+.gcard-top,.gcard-bottom{position:relative;display:flex;align-items:center;gap:10px}
+.gcard-chip{width:36px;height:26px;border-radius:6px;background:linear-gradient(135deg,#ffe08a,#f3b33d 60%,#d68f1e);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);position:relative}
+.gcard-chip::after{content:"";position:absolute;inset:6px 9px;border:1px solid rgba(120,70,0,.35);border-radius:3px}
+.gcard-nfc{opacity:.85;width:22px;height:22px}
+.gcard-amount{margin-left:auto;font-weight:800;font-size:13px;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3)}
+.gcard-number{position:relative;display:flex;justify-content:space-between;font:700 clamp(17px,5.4vw,21px)/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.06em;text-shadow:0 1px 8px rgba(0,0,0,.3)}
+.gcard-number span{display:inline-block;animation:gc-num .6s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(.35s + var(--gi) * .08s)}
+@keyframes gc-num{from{opacity:0;transform:translateY(10px);filter:blur(3px)}}
+.gcard-bottom{justify-content:space-between;align-items:flex-end}
+.gcard-owner{display:flex;flex-direction:column;gap:2px;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.gcard-owner small{font-size:10px;font-weight:700;opacity:.7;letter-spacing:.08em}
+.gcard-brand{font:900 italic 15px "Inter Tight",sans-serif;letter-spacing:.04em;opacity:.95}
+.gcard-copy{position:absolute;left:50%;bottom:-1px;transform:translate(-50%,100%);white-space:nowrap;font-size:11px;font-weight:800;padding:3px 10px;border-radius:10px 10px 0 0;background:rgba(255,255,255,.2);transition:transform .3s cubic-bezier(.2,.9,.3,1.3),background .3s}
+.gcard:hover .gcard-copy,.gcard:focus-visible .gcard-copy,.gcard.copied .gcard-copy{transform:translate(-50%,0)}
+.gcard.copied .gcard-copy{background:#22c55e}.gcard.copied{border-color:rgba(134,239,172,.8)}
+
+/* Chek yuklash */
+.rdrop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-height:110px;margin-top:8px;padding:16px;border-radius:16px;
+  border:1.5px dashed var(--line2);background:rgba(255,255,255,.04);color:var(--text2);font-weight:700;font-size:14px;cursor:pointer;text-align:center;transition:border-color .25s,background .25s}
+.rdrop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.rdrop .i{width:28px;height:28px;color:var(--up2)}
+.rdrop small{font-weight:500;color:var(--muted);font-size:12px}
+.rdrop.over{border-color:var(--up2);background:rgba(96,239,255,.08)}
+.rdrop.has{border-style:solid;border-color:#34d399;background:rgba(52,211,153,.08);color:#6ee7b7}
+.rdrop img.prev{max-height:120px;border-radius:10px;box-shadow:0 8px 20px -8px rgba(0,0,0,.6)}
+.sendbtn{width:100%;height:58px;margin-top:14px;border:0;border-radius:999px;font:800 16px "Inter Tight",sans-serif;color:#03130C;cursor:pointer;
+  background:linear-gradient(115deg,#00FF87,#60EFFF);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 12px 28px -12px rgba(0,255,135,.6);transition:transform .25s var(--spring),opacity .2s}
+.sendbtn:disabled{opacity:.45;cursor:not-allowed}.sendbtn:active:not(:disabled){transform:scale(.98)}
+.sendbtn.busy{pointer-events:none;opacity:.8}
+@media(prefers-reduced-motion:reduce){.gcard,.gcard-blob,.gcard-shine,.gcard-number span{animation:none!important}}
+.pay-buttons>:last-child:nth-child(odd){grid-column:1/-1}

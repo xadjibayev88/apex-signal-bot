@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="reveal" data-scramble>API <span class="gtext">kalitlar</span></h1>
+<div class="card list reveal" style="padding:0">{% for k in keys %}<div class="item">{{ icon('key') }}<div class="name"><b>{{ k.label }}</b><div class="s num">{{ k.key_hint }}</div></div>
+<span class="pill {{ 'paper' if k.testnet else 'live' }}">{{ 'testnet' if k.testnet else 'real' }}</span>
+<form class="inline" method="post" action="/keys/{{ k.id }}/delete"><button class="btn ghost sm">O'chirish</button></form></div>
+{% else %}<div class="empty">{{ icon('key') }}<div>Kalit ulanmagan.</div></div>{% endfor %}</div>
+<div class="card ring reveal" style="margin-top:14px"><h2>Kalit qo'shish</h2>
+<p class="warn">Binance'da kalit yaratishda faqat <b>Enable Futures</b> belgilang. <b>Withdrawals</b> yoqilgan kalit qabul qilinmaydi. Kalitlar serverda shifrlangan holda saqlanadi.</p>
+<form method="post" action="/keys" autocomplete="off">
+<label>Nomi</label><input name="label" value="Binance" maxlength="60">
+<label>API Key</label><input name="api_key" required autocomplete="off" spellcheck="false">
+<label>Secret Key</label><input name="api_secret" type="password" required autocomplete="new-password">
+<label class="check"><input type="checkbox" name="testnet" value="1" checked> Testnet kaliti (testnet.binancefuture.com)</label>
+<button class="btn block lg" style="margin-top:16px">{{ icon('shield') }}Tekshirish va ulash</button></form></div>
+{% endblock %}

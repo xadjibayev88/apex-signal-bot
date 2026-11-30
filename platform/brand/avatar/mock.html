@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0;font-family:Inter,sans-serif}#c{display:flex;gap:24px;padding:24px;background:#2a2a2e;width:1480px;box-sizing:border-box;flex-wrap:wrap}
+.col{width:345px}.h{color:#fff;font-weight:700;font-size:20px;margin:0 0 10px}
+.tg{border-radius:18px;overflow:hidden}.tg.d{background:#17212b;color:#fff}.tg.l{background:#fff;color:#000}
+.row{display:flex;gap:12px;align-items:center;padding:9px 14px}.row img,.row .av{width:54px;height:54px;border-radius:50%;flex:none}
+.row b{font-size:15.5px}.row p{margin:2px 0 0;font-size:14px;opacity:.6}.sel{background:#2b5278}.l .sel{background:#e9f2fb}
+.ig{background:#000;color:#fff;border-radius:18px;padding:18px;display:flex;gap:18px;align-items:center;margin-top:12px}
+.ig .ring{padding:4px;border-radius:50%;background:conic-gradient(#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75)}.ig .ring img{width:84px;height:84px;border-radius:50%;border:3px solid #000;display:block}
+.ig b{font-size:17px}.ig p{margin:3px 0 0;font-size:13px;opacity:.7}
+.big{display:flex;gap:16px;align-items:center;margin-top:12px}.big img{width:160px;height:160px;border-radius:50%}.big .t{color:#ddd;font-size:15px}
+</style></head><body><div id="c"></div><script>
+const V=[['D-gold-coin.png','D · Oltin tanga','Yaltiroq oltin tanga, ichida qora-zumrad tog\'. Kripto-tanga ko\'rinishi, har fonda porlaydi.'],
+['E-neon.png','E · Neon tog\'','Qora fonda sariq-yashil neon tog\' va o\'sish o\'qi. Qorong\'i rejimda eng ko\'p ko\'zga tashlanadi.'],
+['F-emerald.png','F · Zumrad ikonka','Yorqin zumrad fon, oq tog\', sariq cho\'qqi va o\'q. App Store ikonkalari uslubi.'],
+['G-glass-yellow.png','G · Sariq + shisha tog\'','Sariq fonda shisha doira ichida tog\'. Asl logongizning zamonaviy davomi.']];
+const others=`<div class="row"><div class="av" style="background:#5a8dee"></div><div><b>Do'stlar guruhi</b><p>Rasm</p></div></div><div class="row"><div class="av" style="background:#e1a34a"></div><div><b>Yangiliklar</b><p>Bugun bozorda...</p></div></div>`;
+document.getElementById('c').innerHTML=V.map(([s,t,d])=>`<div class="col"><div class="h">${t}</div>
+<div class="tg d">${others}<div class="row"><img src="${s}"><div><b>APEXTRADER</b><p>XAU/USD: yangi signal 📈</p></div></div></div>
+<div class="tg l" style="margin-top:12px"><div class="row"><img src="${s}"><div><b>APEXTRADER</b><p>XAU/USD: yangi signal 📈</p></div></div>${others}</div>
+<div class="ig"><div class="ring"><img src="${s}"></div><div><b>apextrader_uz</b><p>Treyding · Forex · Kripto</p></div></div>
+<div class="big"><img src="${s}"><div class="t">${d}</div></div></div>`).join('');
+</script></body></html>
