@@ -10,6 +10,7 @@ import { installLiveTick } from './engine/liveTick';
 import './styles.css';
 import './apex.css';
 import { initTheme } from './engine/theme';
+import { initI18n } from './i18n';
 
 initTheme();
 installSheetDrag();
@@ -29,7 +30,7 @@ try {
   /* e'tiborsiz */
 }
 
-createRoot(document.getElementById('root')!).render(
+void initI18n().catch(() => undefined).then(() => createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <StoreProvider>
       <AccountProvider>
@@ -40,7 +41,7 @@ createRoot(document.getElementById('root')!).render(
       </AccountProvider>
     </StoreProvider>
   </StrictMode>,
-);
+));
 
 declare const __BUILD__: string;
 

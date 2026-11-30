@@ -176,3 +176,13 @@ html[data-theme='light'] .neg { color: #e11d58; }
 .wl-quick button, .wl-methods button { border: 1.5px solid var(--line); background: var(--surface-2); color: var(--text); border-radius: 999px; padding: 8px 13px; font: 700 13px var(--font); }
 .wl-quick button.on, .wl-methods button.on { background: var(--grad); color: var(--on-primary); border-color: transparent; }
 .wl-step { margin: 4px 0 -4px; font-size: 13.5px; }
+
+.prem-free { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 0; cursor: pointer; padding: 14px; border-radius: var(--r-item); color: var(--text); background: linear-gradient(120deg, color-mix(in srgb, var(--success) 22%, transparent), color-mix(in srgb, var(--teal) 18%, transparent)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--success) 45%, transparent); animation: prem-free-pulse 2.6s ease-in-out infinite; }
+.prem-free > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.prem-free small { color: var(--muted); font-size: 12.5px; }
+.prem-free-ico { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; flex: none; background: var(--success); color: #062016; }
+@keyframes prem-free-pulse { 50% { box-shadow: inset 0 0 0 1.5px var(--success), 0 0 22px -6px var(--success); } }
+.plan-old { color: var(--muted); font-weight: 700; font-size: 14px; }
+.wl-terms-link { display: flex; align-items: center; gap: 8px; border: 0; background: var(--surface-2); color: var(--primary); font: 800 15px var(--font); padding: 14px; border-radius: var(--r-item); text-align: left; }
+.wl-terms-list { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5; margin: 4px 0; }
+

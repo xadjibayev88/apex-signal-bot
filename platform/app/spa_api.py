@@ -42,7 +42,7 @@ def _ms(dt) -> int | None:
 def _billing() -> dict:
     p = bl.plans_payload()
     plans = [{"id": x["id"], "name": x["name"], "label": x["label"], "uzs": x["uzs"], "usd": x["usd"], "days": x["days"],
-              "period": x["period"], "perMonth": x["per_month"], "save": x["save"]} for x in p["plans"]]
+              "period": x["period"], "perMonth": x["per_month"], "save": x["save"], "oldUsd": x.get("old_usd")} for x in p["plans"]]
     return {"plans": plans, "providers": p["providers"], "usdRate": p["usd_rate"], "card": p["card"],
             "visa": p["visa"], "visauzs": p["visauzs"], "telegram": False,
             "usdt": {k: v for k, v in (("trc20", bl.env("PAY_USDT_TRC20")), ("bep20", bl.env("PAY_USDT_BEP20"))) if v}}

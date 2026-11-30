@@ -311,6 +311,14 @@ export function SuperPage({ onClose, onStats }: { onClose?: () => void; onStats?
       <SuperFlow />
       <div className="super-badge">PREMIUM</div>
       <KineticTitle lines={['Premium', 'signallar —', 'birinchi bo‘lib.']} />
+      <button type="button" className="prem-free" onClick={() => (location.hash = '#/wallet')}>
+        <span className="prem-free-ico"><Ic name="gift" size={22} /></span>
+        <span>
+          <b>Balansni to'ldirsangiz — Premium va avto-bot bepul!</b>
+          <small>Premium sotib olmasdan: balansni to'ldiring, signallar va avto-savdo o'zi ishlaydi</small>
+        </span>
+        <Ic name="arrow" size={18} />
+      </button>
 
       {anchor && sel && (
         <div className="price-anchor">
@@ -330,9 +338,10 @@ export function SuperPage({ onClose, onStats }: { onClose?: () => void; onStats?
             return (
               <button key={p.id} type="button" role="radio" aria-checked={plan === p.id} className={`plan-card ${plan === p.id ? 'on' : ''} ${p.id === 'quarter' ? 'popular' : ''}`} onClick={() => setPlan(p.id)}>
                 {p.id === 'quarter' && <span className="plan-pop">Ommabop</span>}
-                {(off > 0 || p.save > 0) && <span className="plan-tag">−{off || p.save}%</span>}
+                {(() => { const d = p.oldUsd && p.oldUsd > p.usd ? Math.round((1 - p.usd / p.oldUsd) * 100) : off || p.save; return d > 0 ? <span className="plan-tag">−{d}%</span> : null; })()}
                 <b className="plan-name">{p.label ?? p.name}</b>
                 {p.oldUzs && p.oldUzs > p.uzs ? <s className="plan-old">{fmt(p.oldUzs)}</s> : null}
+                {p.oldUsd && p.oldUsd > p.usd ? <s className="plan-old">${p.oldUsd}</s> : null}
                 <span className="plan-price">
                   <RollNumber value={p.usd} format={(n) => `$${n}`} />
                 </span>

@@ -13,7 +13,7 @@ export interface AccountUser {
 export type PlanId = 'month' | 'quarter' | 'year';
 export interface PayCard { number: string; owner: string; bank: string }
 export interface BillingInfo {
-  plans: { id: PlanId; name: string; label?: string; uzs: number; usd: number; oldUzs?: number; days: number; period: string; perMonth: number; save: number }[];
+  plans: { id: PlanId; name: string; label?: string; uzs: number; usd: number; oldUsd?: number | null; oldUzs?: number; days: number; period: string; perMonth: number; save: number }[];
   providers: ('payme' | 'click' | 'paynet' | 'card' | 'visa' | 'visauzs' | 'usdt_trc20' | 'usdt_bep20')[];
   usdt?: { trc20?: string; bep20?: string };
   anchor?: { label: string; uzs: number };

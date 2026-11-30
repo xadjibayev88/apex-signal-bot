@@ -50,10 +50,10 @@ def signup(c, email):
 def test_prices_and_page(env):
     c, main = env
     from app import billing as bl
-    assert [bl.price_usd(p) for p in ("month", "quarter", "year")] == [19, 49, 149]
-    assert bl.price_uzs("month") == 243_000
+    assert [bl.price_usd(p) for p in ("month", "quarter", "year")] == [9, 19, 89]
+    assert bl.price_uzs("month") == 115_000
     r = c.get("/premium")
-    assert r.status_code == 200 and "$19" in r.text and "$49" in r.text and "$149" in r.text
+    assert r.status_code == 200 and "$9" in r.text and "$19" in r.text and "$89" in r.text
 
 
 def test_premium_signal_locked_for_free_user(env):
@@ -79,7 +79,7 @@ def test_card_receipt_approve_grants_premium(env):
     assert r.status_code == 303
     with main.Session() as s:
         o = s.query(main.Order).one()
-        assert o.status == "review" and o.amount_usd == 19
+        assert o.status == "review" and o.amount_usd == 9
     c.post("/logout")
     c.post("/login", data={"email": "admin@x.uz", "password": "parol12345"})
     assert "Tekshiriladigan cheklar" in c.get("/admin").text
@@ -102,7 +102,7 @@ def test_payme_flow(env):
     auth = {"Authorization": "Basic " + base64.b64encode(b"Paycom:pk").decode()}
     call = lambda method, params: c.post("/api/billing/payme", json={"id": 1, "method": method, "params": params}, headers=auth).json()
     assert c.post("/api/billing/payme", json={"id": 1, "method": "CheckPerformTransaction", "params": {}}).json()["error"]["code"] == -32504
-    amount = 49 * 12800 // 1000 * 1000 * 100
+    amount = 19 * 12800 // 1000 * 1000 * 100
     assert call("CheckPerformTransaction", {"amount": 1, "account": {"order_id": "1"}})["error"]["code"] == -31001
     assert call("CheckPerformTransaction", {"amount": amount, "account": {"order_id": "1"}})["result"]["allow"]
     assert call("CreateTransaction", {"id": "abc", "time": int(__import__("time").time() * 1000), "amount": amount, "account": {"order_id": "1"}})["result"]["state"] == 1
@@ -121,7 +121,7 @@ def test_click_flow_and_bad_sign(env):
     c.post("/logout")
     signup(c, "k@x.uz")
     c.post("/premium/order", data={"plan": "year", "provider": "click"}, follow_redirects=False)
-    amt = str(149 * 12800 // 1000 * 1000)
+    amt = str(89 * 12800 // 1000 * 1000)
     base = {"click_trans_id": "77", "service_id": "11", "merchant_trans_id": "1", "amount": amt, "action": "0", "sign_time": "t"}
     bad = c.post("/api/billing/click/prepare", data={**base, "sign_string": "x"}).json()
     assert bad["error"] == -1
@@ -173,7 +173,7 @@ def test_paynet_flow(env):
     auth = {"Authorization": "Basic " + base64.b64encode(b"apex:secret-pw").decode()}
     rpc = lambda m, p: c.post("/api/billing/paynet", json={"jsonrpc": "2.0", "id": 7, "method": m, "params": p}, headers=auth).json()
     assert c.post("/api/billing/paynet", json={"jsonrpc": "2.0", "id": 1, "method": "GetInformation", "params": {}}).status_code == 401
-    amount = 19 * 12800 // 1000 * 1000 * 100
+    amount = 9 * 12800 // 1000 * 1000 * 100
     assert rpc("GetInformation", {"serviceId": 999, "fields": {"order_id": "1"}})["error"]["code"] == 305
     assert rpc("GetInformation", {"serviceId": 555, "fields": {"order_id": "99"}})["error"]["code"] == 302
     info = rpc("GetInformation", {"serviceId": 555, "fields": {"order_id": "1"}})
@@ -233,7 +233,7 @@ def test_visa_uzs_separate_method(env, monkeypatch):
            files={"receipt": ("chek.png", base64.b64decode(PNG.split(",")[1]), "image/png")})
     with main.Session() as s:
         o = s.query(main.Order).one()
-        assert o.provider == "visauzs" and o.status == "review" and o.amount_uzs == 243_000
+        assert o.provider == "visauzs" and o.status == "review" and o.amount_uzs == 115_000
     c.post("/logout")
     c.post("/login", data={"email": "admin@x.uz", "password": "parol12345"})
     assert "Visa (so'm)" in c.get("/admin").text or "Visa (so&#39;m)" in c.get("/admin").text

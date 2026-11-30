@@ -26,7 +26,7 @@ def c(tmp_path, monkeypatch):
 def test_me_register_login(c):
     cl, main = c
     me = cl.get("/api/me").json()
-    assert me["user"] is None and me["billing"]["plans"][0]["usd"] == 19 and "card" in me["billing"]["providers"]
+    assert me["user"] is None and me["billing"]["plans"][0]["usd"] == 9 and "card" in me["billing"]["providers"]
     assert me["auth"]["telegramBot"] == "apex_bot"
     assert cl.post("/api/auth/register", json={"email": "a@b.uz", "password": "short"}).status_code == 400
     assert cl.post("/api/auth/register", json={"email": "a@b.uz", "password": "12345678", "name": "Ali"}).json()["ok"]

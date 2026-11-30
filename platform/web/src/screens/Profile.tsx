@@ -14,6 +14,8 @@ import { Avatar, AvatarPicker } from '../components/Avatar';
 import { accountApi, useAccount } from '../state/account';
 import { fmtPx, load, sign, useBalance } from '../state/data';
 import { AuthScreen } from './Auth';
+import { LANGUAGES, LANG_EVENT, currentLang, type Lang } from '../i18n';
+import { chooseLanguage } from '../i18n/choose';
 
 /** t.me havolasi: Telegram ichida — Telegram'ning o'zida, brauzerda — yangi oynada. */
 function openTg(e: React.MouseEvent<HTMLAnchorElement>) {
@@ -66,6 +68,7 @@ export function Profile({ onPremium }: { onPremium: () => void }) {
 
       <h2 className="section-title">Sozlamalar</h2>
       <div className="settings">
+        <LanguageSetting />
         <ThemeSetting />
         {liquidGlassSupported() && (
           <label className="setting">
@@ -359,6 +362,27 @@ function TelegramSetting() {
         </div>
       )}
     </div>
+  );
+}
+
+function LanguageSetting() {
+  const [lang, setL] = useState<Lang>(() => currentLang());
+  useEffect(() => {
+    const on = (e: Event) => setL((e as CustomEvent<Lang>).detail);
+    window.addEventListener(LANG_EVENT, on);
+    return () => window.removeEventListener(LANG_EVENT, on);
+  }, []);
+  const cur = LANGUAGES.find((l) => l.id === lang) ?? LANGUAGES[0];
+  return (
+    <Folder className="setting-folder lang-folder" icon={<Ic name="globe" size={22} />} title="Ilova tili" summary={<span data-no-i18n>{cur.flag} {cur.name}</span>}>
+      {LANGUAGES.map((l) => (
+        <button key={l.id} type="button" role="radio" aria-checked={lang === l.id} className={`lang-chip ${lang === l.id ? 'on' : ''}`} onClick={() => void chooseLanguage(l.id)} data-no-i18n>
+          <span className="lang-flag">{l.flag}</span>
+          <b>{l.name}</b>
+          {lang === l.id && <span className="lang-tick">✓</span>}
+        </button>
+      ))}
+    </Folder>
   );
 }
 

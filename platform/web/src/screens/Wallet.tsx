@@ -158,20 +158,35 @@ const TERMS = [
 function Terms({ onOk }: { onOk: () => void }) {
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
   return (
     <div className="page wl-page">
       <Hero />
       <section className="panel wl-terms">
-        <h3><Ic name="shield" size={20} /> Foydalanish shartlari</h3>
-        <ol>{TERMS.map((t) => <li key={t}>{t}</li>)}</ol>
+        <h3><Ic name="shield" size={20} /> Boshlashdan oldin</h3>
+        <p className="muted">Balans umumiy hisobda avto-bot orqali savdo qilinadi. Savdo yuqori xavfli — foyda kafolatlanmaydi.</p>
+        <button type="button" className="wl-terms-link" onClick={() => setOpen(true)}>
+          <Ic name="book" size={18} /> Foydalanish shartlari <Ic name="arrow" size={16} />
+        </button>
         <label className={`authx-consent ${agree ? 'on' : ''}`}>
-          <span><b>Shartlarni o'qidim va roziman</b><small>Savdo xavfini tushunaman va o'z ixtiyorim bilan foydalanaman</small></span>
+          <span><b>Shartlarni o'qidim va roziman</b></span>
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
         </label>
         <button type="button" className="btn btn-primary btn-lg" disabled={!agree || busy} onClick={async () => { setBusy(true); await accountApi('wallet/terms', { method: 'POST', body: '{}' }); onOk(); }}>
           Davom etish
         </button>
       </section>
+      {open && createPortal(
+        <div className="modal-back" onClick={() => setOpen(false)}>
+          <div className="sheet wl-sheet" onClick={(e) => e.stopPropagation()}>
+            <h3><Ic name="shield" size={20} /> Foydalanish shartlari</h3>
+            <ol className="wl-terms-list">{TERMS.map((t) => <li key={t}>{t}</li>)}</ol>
+            <button type="button" className="btn btn-primary btn-lg" onClick={() => { setAgree(true); setOpen(false); }}>O'qidim va roziman</button>
+            <button type="button" className="btn btn-text" onClick={() => setOpen(false)}>Yopish</button>
+          </div>
+        </div>,
+        document.body,
+      )}
     </div>
   );
 }

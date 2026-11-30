@@ -25,9 +25,9 @@ from .db import Order, Receipt, Subscription, User
 log = logging.getLogger("apex.billing")
 
 PLANS = {
-    "month": {"id": "month", "name": "Premium — 1 oy", "label": "1 oy", "days": 30, "usd": 19.0, "period": "oy"},
-    "quarter": {"id": "quarter", "name": "Premium — 3 oy", "label": "3 oy", "days": 90, "usd": 49.0, "period": "3 oy"},
-    "year": {"id": "year", "name": "Premium — 1 yil", "label": "1 yil", "days": 365, "usd": 149.0, "period": "yil"},
+    "month": {"id": "month", "name": "Premium — 1 oy", "label": "1 oy", "days": 30, "usd": 9.0, "old_usd": 19.0, "period": "oy"},
+    "quarter": {"id": "quarter", "name": "Premium — 3 oy", "label": "3 oy", "days": 90, "usd": 19.0, "old_usd": 49.0, "period": "3 oy"},
+    "year": {"id": "year", "name": "Premium — 1 yil", "label": "1 yil", "days": 365, "usd": 89.0, "old_usd": 149.0, "period": "yil"},
 }
 PAYME_TIMEOUT_MS = 12 * 3600_000
 RECEIPT_RE = re.compile(r"^data:(image/(png|jpe?g|webp|heic)|application/pdf);base64,[A-Za-z0-9+/=]+$")
