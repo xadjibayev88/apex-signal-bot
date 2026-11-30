@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import re
 import logging
 import os
 import secrets
@@ -190,6 +191,53 @@ def is_admin_tg(tg_id: int) -> bool:  # main.py almashtiradi
     return False
 
 
+def admin_chats() -> list[int]:  # main.py almashtiradi
+    return []
+
+
+SUP_TAG = "#aloqa"
+SUP_HELLO = ("✉️ Savolingizni shu yerga yozing — matn yoki rasm (chek, skrinshot).\n"
+             "Xabaringiz adminga boradi, javob shu botga keladi.")
+
+
+def _support_in(send, msg: dict) -> bool:
+    """Foydalanuvchi xabari → adminlarga (#aloqa <id> belgisi bilan). Admin «Reply» qilsa — javob egasiga."""
+    frm = msg.get("from") or {}
+    uid, chat = int(frm.get("id", 0)), msg["chat"]["id"]
+    if msg.get("chat", {}).get("type") != "private" or not uid:
+        return False
+    rep = msg.get("reply_to_message") or {}
+    if is_admin_tg(uid) and rep:
+        m = re.search(SUP_TAG + r" (\d+)", (rep.get("text") or "") + (rep.get("caption") or ""))
+        if not m:
+            return False
+        to = int(m.group(1))
+        if msg.get("text"):
+            r = send("sendMessage", chat_id=to, text="✉️ Admin javobi:\n\n" + msg["text"])
+        else:
+            r = send("copyMessage", chat_id=to, from_chat_id=chat, message_id=msg["message_id"])
+        ok = bool((r or {}).get("ok", True))
+        send("sendMessage", chat_id=chat, reply_to_message_id=msg["message_id"],
+             text="✅ Javob yuborildi" if ok else "⚠️ Yuborilmadi — foydalanuvchi botni to'xtatgan bo'lishi mumkin")
+        return True
+    if is_admin_tg(uid):
+        return False
+    admins = admin_chats()
+    if not admins:
+        send("sendMessage", chat_id=chat, text="⚠️ Hozir admin ulanmagan. Birozdan keyin qayta yozing.")
+        return True
+    who = " ".join(x for x in (frm.get("first_name"), frm.get("last_name")) if x) or "Foydalanuvchi"
+    head = f"💬 {who}" + (f" (@{frm['username']})" if frm.get("username") else "") + f"\n{SUP_TAG} {uid}"
+    for a in admins:
+        if msg.get("text"):
+            send("sendMessage", chat_id=a, text=f"{head}\n\n{msg['text']}\n\n↩️ Javob berish: shu xabarga «Reply» qiling")
+        else:
+            send("copyMessage", chat_id=a, from_chat_id=chat, message_id=msg["message_id"],
+                 caption=f"{head}\n\n{msg.get('caption') or ''}\n\n↩️ Javob: «Reply» qiling".strip())
+    send("sendMessage", chat_id=chat, text="✅ Xabaringiz adminga yuborildi. Javob shu botga keladi.")
+    return True
+
+
 def _user_of(frm: dict) -> dict:
     return {"id": int(frm["id"]), "name": " ".join(x for x in (frm.get("first_name"), frm.get("last_name")) if x),
             "username": frm.get("username", ""), "photo": ""}
@@ -201,6 +249,9 @@ def handle_update(upd: dict, send=None) -> None:
     if msg and str(msg.get("text", "")).startswith("/start"):
         arg = msg["text"].split(maxsplit=1)[1] if " " in msg["text"] else ""
         chat = msg["chat"]["id"]
+        if arg in ("aloqa", "support"):
+            send("sendMessage", chat_id=chat, text=SUP_HELLO)
+            return
         if arg.startswith("login_"):
             code = arg[6:]
             if login_status(code) != "pending":
@@ -222,6 +273,9 @@ def handle_update(upd: dict, send=None) -> None:
     if msg and str(msg.get("text", "")).strip() == "/id":
         send("sendMessage", chat_id=msg["chat"]["id"], text=f"🆔 Telegram ID: {msg['from']['id']}")
         return
+    if msg and str(msg.get("text", "")).strip() in ("/aloqa", "/support", "/help"):
+        send("sendMessage", chat_id=msg["chat"]["id"], text=SUP_HELLO)
+        return
     if msg and str(msg.get("text", "")).strip() == "/admin":
         _send_admin(send, msg["chat"]["id"], int(msg["from"]["id"]))
         return
@@ -234,7 +288,13 @@ def handle_update(upd: dict, send=None) -> None:
         send("sendMessage", chat_id=msg["chat"]["id"],
              text="🔔 Signal xabarnomalari yoqildi." if on else "🔕 Signal xabarnomalari o'chirildi. Qayta yoqish: /start_signals")
         return
+    if msg and not str(msg.get("text", "")).startswith("/") and _support_in(send, msg):
+        return
     cb = upd.get("callback_query")
+    if cb and cb.get("data") == "sup:open":
+        send("answerCallbackQuery", callback_query_id=cb["id"])
+        send("sendMessage", chat_id=int(cb["from"]["id"]), text=SUP_HELLO)
+        return
     if cb and cb.get("data") in ("set:open", "set:notify", "adm:open", "adm:receipts"):
         tg_id, chat = int(cb["from"]["id"]), cb["message"]["chat"]["id"] if cb.get("message") else int(cb["from"]["id"])
         mid = cb["message"]["message_id"] if cb.get("message") else None
@@ -296,7 +356,7 @@ def app_keyboard() -> dict | None:
     return {"inline_keyboard": [
         [{"text": "📲 Ilovani ochish", "web_app": app("/#/signals")}],
         [{"text": "📊 Natijalar", "web_app": app("/#/stats")}, {"text": "⭐ Premium", "web_app": app("/#/premium")}],
-        [{"text": "⚙️ Sozlamalar", "callback_data": "set:open"}, {"text": "✉️ Aloqa", "url": "https://t.me/ApexTrader_Uz"}],
+        [{"text": "⚙️ Sozlamalar", "callback_data": "set:open"}, {"text": "✉️ Aloqa", "callback_data": "sup:open"}],
     ]}
 
 
@@ -385,6 +445,7 @@ def setup_bot() -> None:
         BOT_USERNAME = BOT_USERNAME or me.get("username", "")
         _tg("setMyCommands", commands=[{"command": "start", "description": "Ilovani ochish"},
                                        {"command": "settings", "description": "Sozlamalar: signal xabarlari"},
+                                       {"command": "aloqa", "description": "Admin bilan aloqa"},
                                        {"command": "admin", "description": "Admin panel (faqat admin)"},
                                        {"command": "start_signals", "description": "Signal xabarlarini yoqish"},
                                        {"command": "stop", "description": "Signal xabarlarini o'chirish"}])
@@ -395,7 +456,7 @@ def setup_bot() -> None:
         _tg("setMyDescription", description=(
             "⛰ ApexTrader — kripto futures signallari\n\n📊 Kuniga 3–4 ta saralangan bepul signal\n⭐ Premium signallar\n"
             "🔔 Yangi signal shu botga keladi\n\n"
-            "Boshlash uchun «Start» ni bosing 👇\n\n✉️ Aloqa: @ApexTrader_Uz"))
+            "Boshlash uchun «Start» ni bosing 👇\n\n✉️ Savol bo'lsa — shu botga yozing, admin javob beradi."))
         log.info("login bot: @%s", BOT_USERNAME)
     except Exception as e:
         log.warning("bot setup: %s", e)

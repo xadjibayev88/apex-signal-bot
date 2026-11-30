@@ -863,7 +863,7 @@ def _order_from_tg(tg_id: int, oid: int, approve: bool) -> str | None:
             return "ℹ️ Allaqachon ko'rib chiqilgan"
         if o and o.user.telegram_id:
             au.send_many([o.user.telegram_id], "⭐ To'lovingiz tasdiqlandi! Premium yoqildi." if approve
-                         else "❌ To'lov cheki tasdiqlanmadi. Savol bo'lsa: @ApexTrader_Uz")
+                         else "❌ To'lov cheki tasdiqlanmadi. Savol bo'lsa — shu botga yozing")
         return "✅ Tasdiqlandi — Premium yoqildi" if approve else "❌ Rad etildi"
 
 
@@ -909,6 +909,14 @@ au.resend_receipts = _resend_receipts
 bl.receipt_hook = _receipt_to_admins
 au.on_order = _order_from_tg
 au.is_admin_tg = _is_admin_tg
+
+
+def _support_admins() -> list[int]:
+    with Session() as s:
+        return _admin_tg_ids(s)
+
+
+au.admin_chats = _support_admins
 
 
 @app.post("/admin/signals")
@@ -1224,8 +1232,8 @@ def _wallet_from_tg(tg_id: int, tx_id: int, approve: bool) -> str | None:
     if uid:
         msg = ((f"✅ Balansingiz ${amt:g} ga to'ldirildi. Balans: ${bal:.2f}. Premium va avto-savdo faol." if kind == "deposit"
                 else f"✅ ${amt:g} yechib olindi va o'tkazildi. Balans: ${bal:.2f}.") if approve
-               else ("❌ To'ldirish cheki tasdiqlanmadi. Savol: @ApexTrader_Uz" if kind == "deposit"
-                     else "❌ Yechib olish so'rovi rad etildi. Savol: @ApexTrader_Uz"))
+               else ("❌ To'ldirish cheki tasdiqlanmadi. Savol bo'lsa — shu botga yozing" if kind == "deposit"
+                     else "❌ Yechib olish so'rovi rad etildi. Savol bo'lsa — shu botga yozing"))
         au.send_many([uid], msg)
     return ("✅ Tasdiqlandi" if approve else "❌ Rad etildi")
 

@@ -263,7 +263,7 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
           </form>
 
           <p className="authx-legal">
-            <a href="https://t.me/ApexTrader_Uz" target="_blank" rel="noreferrer">Aloqa</a>
+            <a href="https://t.me/ApexTrade_Uz_bot?start=aloqa" target="_blank" rel="noreferrer">Aloqa</a>
             <i aria-hidden="true">·</i>
             <span>Signallar moliyaviy maslahat emas</span>
             {onSkip && (

@@ -167,3 +167,26 @@ def test_balance_api(env, monkeypatch):
     d = c.get("/api/balance").json()
     assert d["ok"] and d["equity"] == 105.0 and d["positions"][0]["side"] == "LONG"
     assert "Binance hisobini ulash</h2>" not in c.get("/keys").text
+
+
+def test_support_relay_user_to_admin_and_back(monkeypatch):
+    from app import auth as au
+    monkeypatch.setattr(au, "admin_chats", lambda: [900])
+    monkeypatch.setattr(au, "is_admin_tg", lambda i: i == 900)
+    sent = []
+    send = lambda m, **kw: sent.append((m, kw)) or {"ok": True}  # noqa: E731
+    au.handle_update({"message": {"message_id": 5, "chat": {"id": 42, "type": "private"},
+                                  "from": {"id": 42, "first_name": "Ali"}, "text": "Salom, to'lov qildim"}}, send)
+    to_admin = [kw for m, kw in sent if kw.get("chat_id") == 900]
+    assert to_admin and "#aloqa 42" in to_admin[0]["text"] and "to'lov qildim" in to_admin[0]["text"]
+    assert any(kw.get("chat_id") == 42 and "yuborildi" in kw["text"] for _, kw in sent)
+    sent.clear()
+    au.handle_update({"message": {"message_id": 7, "chat": {"id": 900, "type": "private"}, "from": {"id": 900},
+                                  "text": "Tasdiqlandi", "reply_to_message": {"text": to_admin[0]["text"]}}}, send)
+    assert ("sendMessage", {"chat_id": 42, "text": "✉️ Admin javobi:\n\nTasdiqlandi"}) in sent
+
+
+def test_contact_button_is_callback():
+    from app import auth as au
+    rows = au.app_keyboard() or {"inline_keyboard": []}
+    assert not any("ApexTrader_Uz" in str(b.get("url", "")) for r in rows["inline_keyboard"] for b in r)

@@ -95,7 +95,7 @@ export function Profile({ onPremium }: { onPremium: () => void }) {
           />
         </label>
       </div>
-      <p className="legal-links muted">Futures savdosi yuqori xavfli. Signallar moliyaviy maslahat emas. Aloqa: <a href="https://t.me/ApexTrader_Uz" target="_blank" rel="noreferrer" onClick={openTg}>@ApexTrader_Uz</a></p>
+      <p className="legal-links muted">Futures savdosi yuqori xavfli. Signallar moliyaviy maslahat emas. Aloqa: <a href="https://t.me/ApexTrade_Uz_bot?start=aloqa" target="_blank" rel="noreferrer" onClick={openTg}>@ApexTrade_Uz_bot</a></p>
       {auth && <AuthScreen initial="login" onDone={() => setAuth(false)} onSkip={() => setAuth(false)} />}
     </div>
   );
