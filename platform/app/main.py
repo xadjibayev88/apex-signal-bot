@@ -947,13 +947,47 @@ def admin_page(request: Request, user=Depends(require_admin), s=Depends(db)):
 
 
 # ------------------------------------------------------------------ Premium obuna va to'lovlar
+def premium_stats(s, user: User) -> dict:
+    """Premium foydalanuvchi uchun: signallar natijasi (davrlar bo'yicha, PnL) va o'z savdolari."""
+    from datetime import timedelta
+    closed = list(s.scalars(select(Signal).where(Signal.closed.is_not(None)).order_by(Signal.closed)))
+    nowt = _dt.now(_tz.utc)
+
+    def aware(t):
+        return t.replace(tzinfo=_tz.utc) if t.tzinfo is None else t
+
+    def period(days):
+        rows = [g for g in closed if days is None or aware(g.closed) >= nowt - timedelta(days=days)]
+        w = [g for g in rows if g.result_pct > 0.0001]
+        lo = [g for g in rows if g.result_pct < -0.0001]
+        tot = sum(g.result_pct for g in rows)
+        return {"n": len(rows), "w": len(w), "l": len(lo), "wr": round(len(w) / len(rows) * 100) if rows else 0,
+                "sum": round(tot, 1), "usd": round(tot * 30 / 100, 2),   # har signalga $30 marja bilan
+                "best": round(max((g.result_pct for g in rows), default=0), 1),
+                "worst": round(min((g.result_pct for g in rows), default=0), 1)}
+    eq, cur = [], 0.0
+    for g in closed[-60:]:
+        cur += g.result_pct
+        eq.append(round(cur, 2))
+    pts = ""
+    if len(eq) > 1:
+        lo_, hi_ = min(eq + [0]), max(eq + [0])
+        span = (hi_ - lo_) or 1
+        pts = " ".join(f"{i / (len(eq) - 1) * 300:.1f},{80 - (v - lo_) / span * 76 - 2:.1f}" for i, v in enumerate(eq))
+    return {"periods": {"day": period(1), "week": period(7), "month": period(30), "all": period(None)},
+            "recent": list(reversed(closed[-8:])), "spark": pts, "spark_up": (eq[-1] if eq else 0) >= 0,
+            "open": s.scalar(select(func.count()).select_from(Signal).where(Signal.closed.is_(None))) or 0,
+            "mine": user_summary(s, user)}
+
+
 @app.get("/premium", response_class=HTMLResponse)
 def premium_page(request: Request, paid: int = 0, user=Depends(current_user), s=Depends(db)):
     order = s.get(Order, paid) if paid and user else None
     if order and order.user_id != user.id:
         order = None
     mine = list(s.scalars(select(Order).where(Order.user_id == user.id).order_by(Order.id.desc()).limit(5))) if user else []
-    return render(request, "premium.html", user, billing=bl.plans_payload(), order=order, orders=mine, plans=bl.PLANS,
+    pstats = premium_stats(s, user) if user and bl.is_premium(s, user) and request.query_params.get("buy") != "1" else None
+    return render(request, "premium.html", user, billing=bl.plans_payload(), order=order, orders=mine, plans=bl.PLANS, pstats=pstats,
                   paynet_link=bl.paynet_link(order) if order is not None and order.provider == "paynet" else "",
                   paynet_stores={"ios": bl.PAYNET_APP_STORE, "android": bl.PAYNET_PLAY_STORE})
 

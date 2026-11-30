@@ -9,10 +9,24 @@
     $$('[data-theme-toggle] use').forEach(u => u.setAttribute('href', light ? '#i-moon' : '#i-sun'));
     if (meta) meta.content = light ? '#EFE9E0' : '#0A0A14';
   };
-  $$('[data-theme-toggle]').forEach(b => b.addEventListener('click', () => {
-    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
-    try { localStorage.setItem('apex-theme', root.dataset.theme); } catch (e) {}
-    paintTheme();
+  // Rejim almashishi: yangi ko'rinish bosilgan nuqtadan aylana bo'lib kengayadi (videodagidek)
+  $$('[data-theme-toggle]').forEach(b => b.addEventListener('click', e => {
+    const flip = () => {
+      root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+      try { localStorage.setItem('apex-theme', root.dataset.theme); } catch (err) {}
+      paintTheme();
+    };
+    if (!document.startViewTransition || reduce) { flip(); return; }
+    const r = b.getBoundingClientRect();
+    const x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top + r.height / 2;
+    const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.classList.add('theme-vt');
+    const vt = document.startViewTransition(flip);
+    vt.ready.then(() => {
+      root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+        { duration: 650, easing: 'cubic-bezier(.65,0,.35,1)', pseudoElement: '::view-transition-new(root)' });
+    }).catch(() => {});
+    vt.finished.finally(() => root.classList.remove('theme-vt'));
   }));
   paintTheme();
 

@@ -95,3 +95,19 @@ dialog.sheet::backdrop{opacity:var(--sheet-dim,1)}
   box-shadow:inset 0 1.5px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.7),0 18px 40px -20px rgba(10,10,20,.25)!important}
 .tabbar .slider{background:rgba(255,255,255,.10)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.12)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 :root[data-theme=light] .tabbar .slider{background:rgba(255,255,255,.75)!important}
+
+/* Rejim almashishi: aylana bilan ochilish (sahifa o'tish animatsiyasi bu vaqtda o'chadi) */
+html.theme-vt::view-transition-old(root),html.theme-vt::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.theme-vt::view-transition-old(root){z-index:1}html.theme-vt::view-transition-new(root){z-index:2}
+html.theme-vt .tabbar,html.theme-vt .appbar{view-transition-name:none}
+
+/* ===== Premium: savdo statistikasi ===== */
+.pst-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pst-tabs{margin:8px 0 12px}
+.pst-card[hidden]{display:none}
+.pst-big{font-size:44px;font-weight:800;letter-spacing:-.03em;margin:4px 0 2px}
+.pst-spark{width:100%;height:80px;margin:10px 0 2px;display:block}
+.pst-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 14px;margin-top:14px}
+.pst-grid b{font-size:17px}
+.pst-mine{margin-top:12px}
+.pill.loss{color:var(--down);background:color-mix(in srgb,var(--down) 16%,transparent)}

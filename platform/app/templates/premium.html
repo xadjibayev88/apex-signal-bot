@@ -1,4 +1,44 @@
 {% extends "base.html" %}{% block content %}
+{% if pstats and not order %}{% set P = pstats.periods %}
+<section class="pst reveal">
+ <div class="pst-head"><span class="chip">★ PREMIUM FAOL</span>
+  <span class="muted small">{% if plan.expires_at %}{{ plan.expires_at.strftime('%d.%m.%Y') }} gacha · <a href="/premium?buy=1" data-reload>uzaytirish</a>{% else %}Admin hisobi{% endif %}</span></div>
+ <h1 style="margin:10px 0 4px">Savdo <span class="gtext">statistikasi</span></h1>
+ <div class="chips pst-tabs" data-pst>{% for k, lbl in [('day','Kun'),('week','Hafta'),('month','Oy'),('all','Hammasi')] %}<button type="button" class="chip {{ 'on' if k=='week' }}" data-k="{{ k }}">{{ lbl }}</button>{% endfor %}</div>
+ {% for k, st in P.items() %}<div class="card pst-card" data-pane="{{ k }}" {% if k != 'week' %}hidden{% endif %}>
+  <div class="k">Signallar natijasi (PnL, marjaga nisbatan)</div>
+  <div class="pst-big num {{ 'up' if st.sum >= 0 else 'down' }}">{{ '%+.1f'|format(st.sum) }}%</div>
+  <div class="muted small">Har signalga $30 bilan kirilganda: <b class="num {{ 'up' if st.usd >= 0 else 'down' }}">{{ '%+.2f'|format(st.usd) }} $</b></div>
+  {% if k == 'all' and pstats.spark %}<svg class="pst-spark" viewBox="0 0 300 80" preserveAspectRatio="none"><polyline points="{{ pstats.spark }}" fill="none" stroke="{{ '#00FF87' if pstats.spark_up else '#F2995D' }}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>{% endif %}
+  <div class="pst-grid">
+   <div><div class="k">Signallar</div><b class="num">{{ st.n }}</b></div>
+   <div><div class="k">✅ Foyda / ❌ Zarar</div><b class="num"><span class="up">{{ st.w }}</span> / <span class="down">{{ st.l }}</span></b></div>
+   <div><div class="k">Win rate</div><b class="num">{{ st.wr }}%</b></div>
+   <div><div class="k">Eng yaxshi / yomon</div><b class="num"><span class="up">{{ '%+.1f'|format(st.best) }}</span> / <span class="down">{{ '%+.1f'|format(st.worst) }}</span>%</b></div>
+  </div>
+ </div>{% endfor %}
+ <div class="card pst-mine">
+  <div class="k">Sizning savdolaringiz (USDT)</div>
+  <div class="pst-grid">
+   <div><div class="k">Yopilgan PnL</div><b class="num {{ 'up' if pstats.mine.realized >= 0 else 'down' }}">{{ '%+.2f'|format(pstats.mine.realized) }}</b></div>
+   <div><div class="k">Ochiq PnL</div><b class="num {{ 'up' if pstats.mine.unrealized >= 0 else 'down' }}">{{ '%+.2f'|format(pstats.mine.unrealized) }}</b></div>
+   <div><div class="k">Savdolar</div><b class="num">{{ pstats.mine.closed }} <small class="muted">· ochiq {{ pstats.mine.open }}</small></b></div>
+   <div><div class="k">Win rate</div><b class="num">{{ '%.0f'|format(pstats.mine.winrate) }}%</b></div>
+  </div>
+ </div>
+ {% if pstats.recent %}<div class="head"><h2>So'nggi natijalar</h2><span class="muted small">ochiq: {{ pstats.open }}</span></div>
+ <div class="card list" style="padding:0">{% for g in pstats.recent %}<div class="item">{{ coin(g.symbol) }}
+  <div class="name"><b>{{ coin_base(g.symbol) }} <small class="muted">{{ g.side }} · {{ g.leverage }}x{% if g.premium %} · ★{% endif %}</small></b><div class="s">{{ g.closed|ago }}</div></div>
+  <span class="pill {{ 'win' if g.result_pct > 0 else ('loss' if g.result_pct < 0 else '') }} num">{{ '%+.1f'|format(g.result_pct) }}%</span></div>{% endfor %}</div>{% endif %}
+</section>
+<script>
+(() => { const box = document.querySelector('[data-pst]'); if (!box) return;
+  box.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return;
+    box.querySelectorAll('[data-k]').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('[data-pane]').forEach(p => { p.hidden = p.dataset.pane !== b.dataset.k; }); });
+})();
+</script>
+{% else %}
 <div class="super-hero reveal">
  <span class="chip">★ APEXTRADER PREMIUM</span>
  <h1 data-scramble>Pullik <span class="gtext">signallar</span></h1>
@@ -95,6 +135,7 @@
  <button class="sendbtn" disabled>Chekni yuborish</button>
 </form></div></dialog>{% endif %}{% endfor %}
 
+{% endif %}
 {% if orders %}<div class="head"><h2>Mening to'lovlarim</h2></div>
 <div class="card list reveal" style="padding:0">{% for o in orders %}<div class="item"><div class="name"><b>#{{ o.id }} · {{ plans[o.plan].label }}</b><div class="s">{{ o.provider }} · ${{ '%g'|format(o.amount_usd) }} · {{ o.created|ago }}</div></div>
 <span class="pill {{ 'win' if o.status=='paid' else ('open' if o.status in ('review','pending') else '') }}">{{ {'paid':"to'landi",'review':'tekshirilmoqda','pending':'kutilmoqda','rejected':'rad etildi','cancelled':'bekor'}[o.status] }}</span></div>{% endfor %}</div>{% endif %}
