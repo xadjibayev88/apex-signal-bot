@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<circle cx="256" cy="256" r="256" fill="#FFD60A"/>
+<!-- A = tog': ikki oyoq cho'qqida uchrashadi, ko'ndalang chiziq o'rnida o'sish o'qi -->
+<path d="M106 392 L256 104 L406 392 L338 392 L256 230 L174 392 Z" fill="#0B0F14"/>
+<path d="M150 332 L224 290 L262 314 L352 250" fill="none" stroke="#FFD60A" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M150 332 L224 290 L262 314 L352 250" fill="none" stroke="#00C853" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M310 246 L358 246 L358 294" fill="none" stroke="#00C853" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
