@@ -1,4 +1,4 @@
-"""Apex Trade — veb ilova (FastAPI + server tomonda chiziladigan sahifalar)."""
+"""ApexTrader — veb ilova (FastAPI + server tomonda chiziladigan sahifalar)."""
 from __future__ import annotations
 
 import logging
@@ -23,7 +23,7 @@ from .security import SECRET_KEY, check_password, encrypt, hash_password
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 BASE = Path(__file__).parent
 ADMIN_EMAILS = {e.strip().lower() for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip()}
-APP_NAME = os.environ.get("APP_NAME", "Apex Trade")
+APP_NAME = os.environ.get("APP_NAME", "ApexTrader")
 
 
 @asynccontextmanager
