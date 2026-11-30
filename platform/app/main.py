@@ -139,7 +139,7 @@ def card_brand(n: str, kind: str) -> str:
         return "VISA"
     if _re.match(r"^(5[1-5]|2[2-7])", d):
         return "MASTERCARD"
-    return "VISA" if kind == "visa" else "KARTA"
+    return "VISA" if kind in ("visa", "visauzs") else "KARTA"
 
 
 templates.env.globals.update(group_card=group_card, card_brand=card_brand)

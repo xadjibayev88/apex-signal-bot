@@ -1,0 +1,33 @@
+name: ApexTrader platform image
+
+# platform/ o'zgarganda Docker image yig'ib, ghcr.io/xadjibayev88/apex-trader ga joylaydi (Railway shu image'dan deploy qiladi).
+on:
+  push:
+    branches: [ccr-f6cc7195-cf5hsn]
+    paths: ["platform/**", ".github/workflows/platform-image.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: platform
+          push: true
+          tags: |
+            ghcr.io/xadjibayev88/apex-trader:latest
+            ghcr.io/xadjibayev88/apex-trader:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.description=ApexTrader web platform
