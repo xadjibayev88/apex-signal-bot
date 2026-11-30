@@ -19,7 +19,7 @@ for name, cls in mk.ALL.items():
     except (ExchangeError, KeyError, IndexError, TypeError, ValueError) as e:
         print(f"FAIL {name:16} {type(e).__name__}: {e}")
 try:
-    caps = mk.top_by_market_cap(280)
+    caps = mk.top_by_market_cap(500)
     print("caps", len(caps), caps[:12])
 except (ExchangeError, KeyError, TypeError) as e:
     print("caps FAIL", e)

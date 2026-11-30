@@ -207,7 +207,7 @@ class PublicMarket:
 
 
 # ---------------------------------------------------------------- top-200 (kapitalizatsiya)
-def top_by_market_cap(n: int = 250) -> list[str]:
+def top_by_market_cap(n: int = 500) -> list[str]:
     """Tanga belgilari kapitalizatsiya tartibida. CMC kaliti bo'lsa CoinMarketCap, aks holda CoinGecko."""
     key = os.environ.get("CMC_API_KEY", "")
     if key:
@@ -218,7 +218,7 @@ def top_by_market_cap(n: int = 250) -> list[str]:
         except (ExchangeError, KeyError, TypeError) as e:
             log.warning("CoinMarketCap: %s", e)
     out: list[str] = []
-    for page in (1, 2):
+    for page in (1, 2, 3):
         data = http_json("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc"
                          f"&per_page=250&page={page}")
         out += [c["symbol"].upper() for c in data]
@@ -264,7 +264,7 @@ class Universe:
         if not tickers:
             return self.symbols
         try:
-            caps = self.caps_fn(self.size + 80)
+            caps = self.caps_fn(max(self.size * 2 + 100, 500))   # birjada yo'qlari ko'p: chuqurroq ro'yxat
             syms = build_universe(caps, tickers, self.size)
             src = "market-cap"
         except (ExchangeError, KeyError, TypeError) as e:
