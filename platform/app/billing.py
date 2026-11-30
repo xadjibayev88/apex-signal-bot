@@ -209,6 +209,8 @@ def create_card_order(s, user: User, plan: str, receipt: str, kind: str) -> Orde
     s.flush()
     s.add(Receipt(order_id=o.id, data=receipt))
     notify_admin(f"🧾 Yangi chek: #{o.id} · {user.email} · {PLANS[plan]['label']} · ${o.amount_usd:g} ({kind}). Admin panelda tasdiqlang.")
+    if receipt_hook:
+        receipt_hook(o.id)
     return o
 
 
@@ -220,6 +222,9 @@ def decide_order(s, order_id: int, approve: bool) -> bool:
         return grant(s, o)
     o.status = "rejected"
     return True
+
+
+receipt_hook = None   # main.py: chekni Telegram botdagi adminlarga rasm va tugmalar bilan yuboradi
 
 
 def notify_admin(text: str) -> None:

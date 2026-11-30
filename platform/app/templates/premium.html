@@ -59,9 +59,9 @@
 {% if not user %}<a class="sendbtn" href="/signup" style="display:grid;place-items:center;text-decoration:none">Ro'yxatdan o'tish va davom etish</a>
 {% elif billing.providers %}
 <div class="pay-buttons reveal">
- {% if 'payme' in billing.providers %}<button name="provider" value="payme" class="btn-pay payme"><span><span class="lg">Payme</span><span class="app">ilovada to'lash</span></span></button>{% endif %}
- {% if 'click' in billing.providers %}<button name="provider" value="click" class="btn-pay click"><span><span class="lg">Click</span><span class="app">ilovada to'lash</span></span></button>{% endif %}
- {% if 'paynet' in billing.providers %}<button name="provider" value="paynet" class="btn-pay paynet"><span><span class="lg">Paynet</span><span class="app">ilovada to'lash</span></span></button>{% endif %}
+ {% if 'payme' in billing.providers %}<button name="provider" value="payme" class="btn-pay payme"><span><span class="lg">Payme</span><span class="app">ilovada to'lash</span></span></button>{% else %}<button type="button" class="btn-pay payme soon" disabled><span><span class="lg">Payme</span><span class="app">tez orada</span></span></button>{% endif %}
+ {% if 'click' in billing.providers %}<button name="provider" value="click" class="btn-pay click"><span><span class="lg">Click</span><span class="app">ilovada to'lash</span></span></button>{% else %}<button type="button" class="btn-pay click soon" disabled><span><span class="lg">Click</span><span class="app">tez orada</span></span></button>{% endif %}
+ {% if 'paynet' in billing.providers %}<button name="provider" value="paynet" class="btn-pay paynet"><span><span class="lg">Paynet</span><span class="app">ilovada to'lash</span></span></button>{% else %}<button type="button" class="btn-pay paynet soon" disabled><span><span class="lg">Paynet</span><span class="app">tez orada</span></span></button>{% endif %}
  {% if 'card' in billing.providers %}<button type="button" class="btn-pay card" data-open="cardsheet">{{ icon('wallet') }} Karta orqali<br>(Uzcard / Humo)</button>{% endif %}
  {% if 'visauzs' in billing.providers %}<button type="button" class="btn-pay visauzs" data-open="visauzssheet">Visa karta<br>(so'm)</button>{% endif %}
  {% if 'visa' in billing.providers %}<button type="button" class="btn-pay visa" data-open="visasheet">🌐 Visa / Mastercard<br>(dollar)</button>{% endif %}

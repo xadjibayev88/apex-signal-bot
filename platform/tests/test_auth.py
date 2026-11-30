@@ -101,3 +101,26 @@ def test_json_login_and_email_check(env):
     assert c.post("/login", data={"email": "a@b.uz", "password": "12345678"},
                   headers={"Accept": "application/json"}).json()["ok"]
     assert "Yana salom" in c.get("/login").text or c.get("/login", follow_redirects=False).status_code == 303
+
+
+def test_receipt_decision_from_bot(env, monkeypatch):
+    c, auth, main = env
+    with main.Session() as s:
+        admin = main.User(email="a@x.uz", name="Admin", is_admin=True, telegram_id=900)
+        buyer = main.User(email="b@x.uz", name="Ali", telegram_id=901)
+        s.add_all([admin, buyer])
+        s.commit()
+        o = main.Order(user_id=buyer.id, plan="month", provider="card", amount_usd=19, amount_uzs=243200, status="review")
+        s.add(o)
+        s.commit()
+        oid = o.id
+    monkeypatch.setattr(auth, "send_many", lambda *a, **k: None)
+    sent = []
+    cb = lambda frm: {"callback_query": {"id": "q", "data": f"ord:a:{oid}", "from": {"id": frm},  # noqa: E731
+                                         "message": {"chat": {"id": frm}, "message_id": 3, "caption": "chek"}}}
+    auth.handle_update(cb(901), send=lambda m, **k: sent.append((m, k)))
+    assert sent[-1][1]["show_alert"] is True          # oddiy foydalanuvchi tasdiqlay olmaydi
+    auth.handle_update(cb(900), send=lambda m, **k: sent.append((m, k)))
+    assert "Tasdiqlandi" in sent[-1][1]["caption"]
+    with main.Session() as s:
+        assert s.get(main.Order, oid).status == "paid"

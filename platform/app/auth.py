@@ -160,6 +160,32 @@ def _tg(method: str, **params) -> dict:
     return _http_json(f"https://api.telegram.org/bot{BOT_TOKEN}/{method}", data, timeout=40)
 
 
+def _tg_file(method: str, field: str, filename: str, blob: bytes, mime: str, **params) -> dict:
+    """multipart/form-data bilan rasm yoki hujjat yuborish (faqat standart kutubxona)."""
+    bnd = "apx" + secrets.token_hex(12)
+    parts = []
+    for k, v in params.items():
+        if v is None:
+            continue
+        v = json.dumps(v) if isinstance(v, (dict, list)) else str(v)
+        parts.append(f'--{bnd}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
+    parts.append(f'--{bnd}\r\nContent-Disposition: form-data; name="{field}"; filename="{filename}"\r\n'
+                 f'Content-Type: {mime}\r\n\r\n'.encode() + blob + b"\r\n")
+    body = b"".join(parts) + f"--{bnd}--\r\n".encode()
+    req = urllib.request.Request(f"https://api.telegram.org/bot{BOT_TOKEN}/{method}", data=body,
+                                 headers={"Content-Type": f"multipart/form-data; boundary={bnd}"})
+    with urllib.request.urlopen(req, timeout=40) as r:
+        return json.loads(r.read().decode())
+
+
+def on_order(tg_id: int, oid: int, approve: bool) -> str | None:  # main.py almashtiradi; None = admin emas
+    return None
+
+
+def is_admin_tg(tg_id: int) -> bool:  # main.py almashtiradi
+    return False
+
+
 def _user_of(frm: dict) -> dict:
     return {"id": int(frm["id"]), "name": " ".join(x for x in (frm.get("first_name"), frm.get("last_name")) if x),
             "username": frm.get("username", ""), "photo": ""}
@@ -189,6 +215,12 @@ def handle_update(upd: dict, send=None) -> None:
                 "🔔 Yangi signallar shu botga keladi. O'chirish: /stop, yoqish: /start_signals\n\n"
                 "⚠️ Signallar moliyaviy maslahat emas."))
         return
+    if msg and str(msg.get("text", "")).strip() == "/admin":
+        ok = is_admin_tg(int(msg["from"]["id"]))
+        send("sendMessage", chat_id=msg["chat"]["id"], text=(
+            "✅ Siz ApexTrader adminisiz. To'lov cheklari shu botga rasm va «Tasdiqlash / Rad etish» tugmalari bilan keladi."
+            if ok else "Bu Telegram hisobi admin hisobiga ulanmagan. Ilovada admin hisob bilan kiring → Kabinet → «Telegramni ulash»."))
+        return
     if msg and str(msg.get("text", "")).strip() in ("/stop", "/start_signals"):
         on = msg["text"].strip() == "/start_signals"
         on_notify(int(msg["from"]["id"]), on)
@@ -196,6 +228,15 @@ def handle_update(upd: dict, send=None) -> None:
              text="🔔 Signal xabarnomalari yoqildi." if on else "🔕 Signal xabarnomalari o'chirildi. Qayta yoqish: /start_signals")
         return
     cb = upd.get("callback_query")
+    if cb and str(cb.get("data", "")).startswith("ord:"):
+        _, act, oid = (cb["data"].split(":") + ["", ""])[:3]
+        res = on_order(int(cb["from"]["id"]), int(oid) if oid.isdigit() else 0, act == "a")
+        send("answerCallbackQuery", callback_query_id=cb["id"], text=res or "Faqat admin uchun", show_alert=res is None)
+        if res and cb.get("message"):
+            m = cb["message"]
+            send("editMessageCaption", chat_id=m["chat"]["id"], message_id=m["message_id"],
+                 caption=(m.get("caption") or "") + "\n\n" + res, reply_markup={"inline_keyboard": []})
+        return
     if cb and str(cb.get("data", "")).startswith("tgl:"):
         ok = confirm_login(cb["data"][4:], _user_of(cb["from"]))
         send("answerCallbackQuery", callback_query_id=cb["id"], text="Tasdiqlandi ✅" if ok else "Havola eskirgan")

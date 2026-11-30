@@ -398,6 +398,9 @@ def auth_tg_check(request: Request, code: str = "", s=Depends(db)):
     if me and not me.telegram_id and not s.scalar(select(User).where(User.telegram_id == tg["id"])):
         me.telegram_id, me.tg_notify = tg["id"], True  # kirgan foydalanuvchi Telegramni bog'ladi
         s.commit()
+        if me.is_admin:  # kutib turgan cheklar darhol botga keladi
+            for o in s.scalars(select(Order).where(Order.status == "review")):
+                _receipt_to_admins(o.id)
         return {"status": "ok", "linked": True, "redirect": "/dashboard", "name": me.name, "initial": (me.name or me.email)[:1].upper()}
     u = _social_user(s, tg=tg)
     request.session["uid"] = u.id
@@ -670,6 +673,80 @@ def _tg_notify(tg_id: int, on: bool) -> None:
 
 
 au.on_notify = _tg_notify
+
+PROVIDER_LABEL = {"card": "Uzcard/Humo", "visauzs": "Visa (so'm)", "visa": "Visa/Mastercard ($)"}
+
+
+def _admin_tg_ids(s) -> list[int]:
+    return [u.telegram_id for u in s.scalars(select(User).where(User.is_admin.is_(True), User.telegram_id.is_not(None)))]
+
+
+def _receipt_to_admins(oid: int) -> None:
+    """Yangi chekni Telegram bilan ulangan adminlarga rasm/PDF va «Tasdiqlash / Rad etish» tugmalari bilan yuboradi."""
+    if not au.BOT_TOKEN:
+        return
+
+    def run():
+        import time as _t
+        for _ in range(10):  # chek yaratilgan tranzaksiya commit bo'lishini kutish
+            with Session() as s0:
+                if s0.get(Receipt, oid):
+                    break
+            _t.sleep(1)
+        with Session() as s:
+            o, r = s.get(Order, oid), s.get(Receipt, oid)
+            ids = _admin_tg_ids(s)
+            if not o or not r or not ids:
+                return
+            plan = bl.PLANS.get(o.plan, {}).get("label", o.plan)
+            who = o.user.name or o.user.email
+            if o.user.email.endswith("@telegram.local") and o.user.telegram_id:
+                who += f" (tg id {o.user.telegram_id})"
+            caption = (f"🧾 Yangi chek #{o.id}\n⭐ {plan} · ${o.amount_usd:g} · {o.amount_uzs:,} so'm\n"
+                       f"💳 {PROVIDER_LABEL.get(o.provider, o.provider)}\n👤 {who}").replace(",", " ")
+            head, _, b64 = r.data.partition(",")
+            mime = head[5:].split(";")[0] or "image/jpeg"
+            try:
+                blob = _b64.b64decode(b64)
+            except ValueError:
+                blob = b""
+        kb = {"inline_keyboard": [[{"text": "✅ Tasdiqlash", "callback_data": f"ord:a:{oid}"},
+                                   {"text": "❌ Rad etish", "callback_data": f"ord:r:{oid}"}]]}
+        for cid in ids:
+            try:
+                if mime.startswith("image/") and blob:
+                    au._tg_file("sendPhoto", "photo", "chek." + mime.split("/")[1], blob, mime, chat_id=cid, caption=caption, reply_markup=kb)
+                else:
+                    au._tg_file("sendDocument", "document", "chek.pdf", blob, mime, chat_id=cid, caption=caption, reply_markup=kb)
+            except Exception as e:  # noqa: BLE001
+                logging.getLogger("apex").warning("chek adminga yuborilmadi: %s", e)
+    import threading
+    threading.Thread(target=run, daemon=True, name="receipt").start()
+
+
+def _order_from_tg(tg_id: int, oid: int, approve: bool) -> str | None:
+    with Session() as s:
+        if tg_id not in _admin_tg_ids(s):
+            return None
+        o = s.get(Order, oid)
+        ok = bl.decide_order(s, oid, approve)
+        s.commit()
+        if not ok:
+            return "ℹ️ Allaqachon ko'rib chiqilgan"
+        if o and o.user.telegram_id:
+            au.send_many([o.user.telegram_id], "⭐ To'lovingiz tasdiqlandi! Premium yoqildi." if approve
+                         else "❌ To'lov cheki tasdiqlanmadi. Savol bo'lsa: @ApexTrader_Uz")
+        return "✅ Tasdiqlandi — Premium yoqildi" if approve else "❌ Rad etildi"
+
+
+def _is_admin_tg(tg_id: int) -> bool:
+    with Session() as s:
+        return tg_id in _admin_tg_ids(s)
+
+
+bl.receipt_hook = _receipt_to_admins
+au.on_order = _order_from_tg
+au.is_admin_tg = _is_admin_tg
 
 
 @app.post("/admin/signals")

@@ -29,8 +29,8 @@
 /* ===== Telefon: tezlik uchun shisha xiraligi faqat appbar/tabbar'da ===== */
 @media (pointer:coarse),(max-width:820px){
   .glass,.card,.chip,.seg,.btn.ghost,.pillglass,.roundglass,.glass.clear,.orb-glass,.ax-card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-  .card,.glass{background:linear-gradient(160deg,rgba(40,48,88,.80),rgba(16,18,36,.86) 60%,rgba(22,30,58,.84))!important}
-  :root[data-theme=light] .card,:root[data-theme=light] .glass{background:linear-gradient(160deg,rgba(255,255,255,.94),rgba(246,247,252,.9))!important}
+  .card:not(.btn-pay),.glass{background:linear-gradient(160deg,rgba(40,48,88,.80),rgba(16,18,36,.86) 60%,rgba(22,30,58,.84))!important}
+  :root[data-theme=light] .card:not(.btn-pay),:root[data-theme=light] .glass{background:linear-gradient(160deg,rgba(255,255,255,.94),rgba(246,247,252,.9))!important}
   .ax-card{background:linear-gradient(160deg,rgba(44,52,96,.86),rgba(16,18,36,.92))!important}
   .scene .rib,.aurora,.grain{display:none!important}
   .scene{background:radial-gradient(90% 50% at 0% 0%,rgba(197,163,255,.30),transparent 60%),radial-gradient(80% 45% at 100% 30%,rgba(96,239,255,.16),transparent 60%),
@@ -45,3 +45,6 @@ html.tg .appbar{display:none}
 html.tg main{padding-top:calc(var(--tg-content-top,0px) + 8px)}
 html.tg footer{display:none}
 html.tg body{overscroll-behavior:none}
+
+.btn-pay.card{background:linear-gradient(135deg,#0ea5e9,#8A6CFF)!important;color:#fff!important;padding:12px 10px!important}
+.btn-pay.soon{opacity:.45;filter:saturate(.6);cursor:not-allowed}
