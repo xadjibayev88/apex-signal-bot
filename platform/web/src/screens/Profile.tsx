@@ -234,15 +234,33 @@ function AutoTrade({ onDelete, busyDel }: { onDelete: () => void; busyDel: boole
 function KeySheet({ onClose }: { onClose: () => void }) {
   const [k, setK] = useState('');
   const [s, setS] = useState('');
-  const [test, setTest] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const paste = async (set: (v: string) => void) => {
+  // Nusxa olingan matnni qo'yish: brauzer ruxsati bo'lsa — darhol; Telegram ichida ruxsat bo'lmasa
+  // maydon fokuslanadi va telefonning o'z «Joylash» menyusi ochiladi.
+  const paste = async (set: (v: string) => void, id: string) => {
+    setErr(null);
     try {
-      set((await navigator.clipboard.readText()).trim());
+      const t = (await navigator.clipboard.readText()).trim();
+      if (t) return set(t);
     } catch {
-      setErr("Bosib turing → «Qo'yish» (Paste)");
+      /* ruxsat yo'q */
     }
+    const tg = (window as unknown as { Telegram?: { WebApp?: { readTextFromClipboard?: (cb: (t: string | null) => void) => void } } }).Telegram?.WebApp;
+    if (tg?.readTextFromClipboard) {
+      const got = await new Promise<string | null>((ok) => {
+        try {
+          tg.readTextFromClipboard!((t) => ok(t));
+          setTimeout(() => ok(null), 1200);
+        } catch {
+          ok(null);
+        }
+      });
+      if (got && got.trim()) return set(got.trim());
+    }
+    const el = document.getElementById(id) as HTMLInputElement | null;
+    el?.focus();
+    setErr("Maydonni bosib turing va «Joylash / Вставить» ni tanlang");
   };
   const openBinance = () => {
     const https = 'https://app.binance.com/';
@@ -255,7 +273,7 @@ function KeySheet({ onClose }: { onClose: () => void }) {
   const save = async () => {
     setBusy(true);
     setErr(null);
-    const r = await accountApi<{ message?: string }>('keys', { method: 'POST', body: JSON.stringify({ apiKey: k, apiSecret: s, testnet: test }) });
+    const r = await accountApi<{ message?: string }>('keys', { method: 'POST', body: JSON.stringify({ apiKey: k.trim(), apiSecret: s.trim() }) });
     setBusy(false);
     if (!r.ok) return setErr(r.body.message ?? "Ulab bo'lmadi");
     await load('balance');
@@ -271,18 +289,22 @@ function KeySheet({ onClose }: { onClose: () => void }) {
           <li>API Key va Secret Key ni nusxalab, pastga qo'ying.</li>
         </ol>
         <button type="button" className="btn btn-pay bn-open" onClick={openBinance}>Binance ilovasini ochish ↗</button>
-        <label className="ga-field">
-          <span>API Key</span>
-          <span className="bn-paste"><input value={k} onChange={(e) => setK(e.target.value)} autoComplete="off" spellCheck={false} /><button type="button" className="btn btn-ghost small" onClick={() => void paste(setK)}>Qo'yish</button></span>
-        </label>
-        <label className="ga-field">
-          <span>Secret Key</span>
-          <span className="bn-paste"><input type="password" value={s} onChange={(e) => setS(e.target.value)} autoComplete="new-password" spellCheck={false} /><button type="button" className="btn btn-ghost small" onClick={() => void paste(setS)}>Qo'yish</button></span>
-        </label>
-        <label className="setting bn-test">
-          <span>Testnet kaliti (sinov)</span>
-          <input type="checkbox" checked={test} onChange={(e) => setTest(e.target.checked)} />
-        </label>
+        <div className="bn-fields">
+          <label className="bn-field" htmlFor="bn-k">
+            <span>API Key</span>
+            <span className="bn-row">
+              <input id="bn-k" value={k} onChange={(e) => setK(e.target.value)} placeholder="API Key ni qo'ying" autoComplete="off" autoCapitalize="off" spellCheck={false} />
+              <button type="button" className="bn-paste-btn" onClick={() => void paste(setK, 'bn-k')}><Ic name="receipt" size={16} /> Qo'yish</button>
+            </span>
+          </label>
+          <label className="bn-field" htmlFor="bn-s">
+            <span>Secret Key</span>
+            <span className="bn-row">
+              <input id="bn-s" type="password" value={s} onChange={(e) => setS(e.target.value)} placeholder="Secret Key ni qo'ying" autoComplete="new-password" autoCapitalize="off" spellCheck={false} />
+              <button type="button" className="bn-paste-btn" onClick={() => void paste(setS, 'bn-s')}><Ic name="receipt" size={16} /> Qo'yish</button>
+            </span>
+          </label>
+        </div>
         {err && <p className="auth-error">{err}</p>}
         <button type="button" className="btn btn-primary btn-lg" disabled={busy || k.length < 20 || s.length < 20} onClick={() => void save()}>
           {busy ? 'Tekshirilmoqda…' : 'Tekshirish va ulash'}
