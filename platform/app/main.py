@@ -15,6 +15,7 @@ from sqlalchemy import func, select
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
+from . import analysis as an
 from . import auth as au
 from . import billing as bl
 from .autosig import routes as autosig_routes
@@ -441,6 +442,29 @@ def api_markets():
     return market_rows(200)
 
 
+def _norm_sym(symbol: str) -> str:
+    symbol = _re.sub(r"[^A-Z0-9]", "", symbol.upper())[:20] or "BTCUSDT"
+    return symbol if symbol.endswith("USDT") else symbol + "USDT"
+
+
+@app.get("/chart", response_class=HTMLResponse)
+def chart_page(request: Request, symbol: str = "BTCUSDT", tf: str = "1h", user=Depends(current_user)):
+    symbol = _norm_sym(symbol)
+    tf = tf if tf in an.TFS else "1h"
+    rows = market_rows(200)
+    mk = next((r for r in rows if r["symbol"] == symbol), None)
+    return render(request, "chart.html", user, symbol=symbol, tf=tf, tfs=an.TFS, mk=mk,
+                  syms=[r["symbol"] for r in rows])
+
+
+@app.get("/api/chart")
+def api_chart(symbol: str = "BTCUSDT", tf: str = "1h"):
+    try:
+        return an.get(eng.public, _norm_sym(symbol), tf)
+    except (ExchangeError, ValueError, KeyError, IndexError) as e:
+        return JSONResponse({"error": f"Grafik ochilmadi: {e}"}, status_code=502)
+
+
 @app.get("/api/price/{symbol}")
 def api_price(symbol: str):
     try:
@@ -634,12 +658,7 @@ def _tg_signal(s, sig: Signal) -> None:
     """Telegram bilan bog'langan foydalanuvchilarga signal (Premium signal faqat obunachilarga)."""
     users = list(s.scalars(select(User).where(User.telegram_id.is_not(None), User.tg_notify.is_(True))))
     ids = [u.telegram_id for u in users if not sig.premium or bl.is_premium(s, u)]
-    arrow = "🟢 LONG" if sig.side == "LONG" else "🔴 SHORT"
-    tps = "\n".join(f"🎯 TP{i}: {_px(t)}" for i, t in enumerate(sig.targets, 1))
-    text = (f"{'⭐ PREMIUM ' if sig.premium else ''}SIGNAL · {sig.symbol.replace('USDT', '/USDT')}\n{arrow} · {sig.leverage}x\n\n"
-            f"Kirish: {_px(sig.entry)}\n{tps}\n🛑 Stop: {_px(sig.stop)}" + (f"\n\n{sig.note[:300]}" if sig.note else "")
-            + (f"\n\n{PUBLIC_URL}/signals" if PUBLIC_URL else "") + "\n\nMoliyaviy maslahat emas. O'chirish: /stop")
-    au.send_many(ids, text)
+    au.send_many(ids, autosig.signal_text(sig, autosig.config()) + "\n\n🔕 O'chirish: /stop")
 
 
 def _tg_notify(tg_id: int, on: bool) -> None:

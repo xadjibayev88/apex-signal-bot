@@ -66,7 +66,7 @@ def test_scan_publishes_once_and_engine_tracks_to_channel(auto):
         service.sync_posts(s, cfg, send)
         s.commit()
         sid, entry, tps = sig.id, sig.entry, list(sig.targets)
-    assert "$BTC -> LONG" in sent[0][0] and "Таргеты" in sent[0][0] and "apex.example/signals" in sent[0][0]
+    assert "$BTC -> LONG" in sent[0][0] and "✅Take Profit:" in sent[0][0] and "🤖Signal #" in sent[0][0] and "apex.example/signals" in sent[0][0]
 
     fake.prices["BTCUSDT"] = tps[0] * 1.0001      # TP1
     engine.tick()

@@ -46,12 +46,17 @@ def config() -> dict:
         "report_hour": int(_env("AUTOSIG_REPORT_HOUR", "21")),
         "tz_hours": float(_env("AUTOSIG_TZ_HOURS", "5")),              # Toshkent
         "post_manual": _env("TELEGRAM_POST_MANUAL", "1") == "1",       # admin qo'lda e'lon qilgan signallar ham kanalga
-        "app_url": _env("APP_URL", "").rstrip("/"),
+        "app_url": (_env("APP_URL", "") or _env("PUBLIC_URL", "")).rstrip("/"),
         # strategiya
         "ema_fast": int(_env("AUTOSIG_EMA_FAST", "50")), "ema_slow": int(_env("AUTOSIG_EMA_SLOW", "200")),
         "rsi_period": 14, "rsi_level": float(_env("AUTOSIG_RSI_LEVEL", "50")), "atr_period": 14,
         "atr_mult": float(_env("AUTOSIG_ATR_MULT", "1.5")), "min_stop_pct": float(_env("AUTOSIG_MIN_STOP_PCT", "0.3")),
-        "tp_r": [float(x) for x in _env("AUTOSIG_TP_R", "1,2,3").split(",")],
+        "tp_r": [float(x) for x in _env("AUTOSIG_TP_R", "1,2").split(",")],
+        # sifat: kuniga ko'pi bilan N ta signal, orasida kamida M daqiqa, faqat eng kuchli nomzod
+        "daily_max": int(_env("AUTOSIG_DAILY_MAX", "4")),
+        "min_gap_min": int(_env("AUTOSIG_MIN_GAP_MINUTES", "150")),
+        "min_strength": float(_env("AUTOSIG_MIN_STRENGTH", "1.0")),
+        "htf": _env("AUTOSIG_HTF", "1h"),
     }
 
 
@@ -89,14 +94,15 @@ def scan(s, cfg: dict, fetch=klines, pace: float = 0.0) -> list[Signal]:
     busy = {g.symbol for g in s.scalars(select(Signal).where(Signal.closed.is_(None)))}
     since = now() - timedelta(minutes=cfg["cooldown_min"])
     recent = {g.symbol for g in s.scalars(select(Signal).where(Signal.created >= since))}
-    created = []
+    if len(open_auto) >= cfg["max_open"] or not quota_ok(s, cfg):
+        return []
+    cands = []
     for symbol in symbols(cfg):
-        if len(open_auto) + len(created) >= cfg["max_open"]:
-            break
         if symbol in busy or symbol in recent:
             continue
         try:
-            idea = find_signal(symbol, fetch(symbol, cfg["timeframe"]), cfg)
+            candles = fetch(symbol, cfg["timeframe"])
+            idea = find_signal(symbol, candles, cfg)
         except (ExchangeError, ValueError, KeyError, IndexError) as e:
             log.warning("%s o'qilmadi: %s", symbol, e)
             continue
@@ -104,10 +110,61 @@ def scan(s, cfg: dict, fetch=klines, pace: float = 0.0) -> list[Signal]:
             time.sleep(pace)
         if idea is None:
             continue
+        st = strength(candles, cfg)
+        if st >= cfg["min_strength"]:
+            cands.append((st, idea))
+    # eng kuchli nomzoddan boshlab: katta vaqt oralig'idagi trend ham shu tomonga bo'lsa — bitta signal
+    for st, idea in sorted(cands, key=lambda x: -x[0])[:8]:
+        try:
+            if not htf_agrees(idea, fetch(idea.symbol, cfg["htf"]), cfg):
+                continue
+        except (ExchangeError, ValueError, KeyError, IndexError):
+            continue
         sig = _publish(s, idea, cfg)
         if sig:
-            created.append(sig)
-    return created
+            log.info("Tanlangan nomzod %s (kuch %.2f, jami %s ta)", idea.symbol, st, len(cands))
+            return [sig]
+    return []
+
+
+def _local_midnight_utc(cfg: dict) -> datetime:
+    local = datetime.now(timezone.utc) + timedelta(hours=cfg["tz_hours"])
+    return local.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(hours=cfg["tz_hours"])
+
+
+def quota_ok(s, cfg: dict) -> bool:
+    """Kunlik limit (Toshkent vaqti bo'yicha) va signallar orasidagi minimal oraliq."""
+    autos = [g for g in s.scalars(select(Signal).where(Signal.created >= _local_midnight_utc(cfg) - timedelta(days=1)))
+             if g.note.startswith(AUTO_MARK)]
+    today = [g for g in autos if _aware(g.created) >= _local_midnight_utc(cfg)]
+    if len(today) >= cfg["daily_max"]:
+        return False
+    last = max((_aware(g.created) for g in autos), default=None)
+    return last is None or datetime.now(timezone.utc) - last >= timedelta(minutes=cfg["min_gap_min"])
+
+
+def strength(candles: list[Candle], cfg: dict) -> float:
+    """Trend kuchi: |EMA tez - EMA sekin| / ATR. Qancha katta bo'lsa trend shuncha aniq."""
+    from .indicators import atr, ema
+    c = [x.close for x in candles]
+    f, sl = ema(c, cfg["ema_fast"]), ema(c, cfg["ema_slow"])
+    a = atr([x.high for x in candles], [x.low for x in candles], c, cfg["atr_period"])
+    if not (f[-1] and sl[-1] and a[-1]):
+        return 0.0
+    return abs(f[-1] - sl[-1]) / a[-1]
+
+
+def htf_agrees(idea, candles: list[Candle], cfg: dict) -> bool:
+    """Katta vaqt oralig'ida (standart 1h) narx EMA50 ning shu tomonida va EMA50 EMA200 ning shu tomonida."""
+    from .indicators import ema
+    c = [x.close for x in candles]
+    if len(c) < 60:
+        return False
+    e50 = ema(c, 50)[-1]
+    e200 = ema(c, 200)[-1] if len(c) >= 200 else None
+    if idea.side == "LONG":
+        return c[-1] > e50 and (e200 is None or e50 > e200)
+    return c[-1] < e50 and (e200 is None or e50 < e200)
 
 
 def _publish(s, idea, cfg) -> Signal | None:
@@ -141,7 +198,18 @@ def _publish(s, idea, cfg) -> Signal | None:
         s.flush()
         return None
     log.info("Avto-signal #%s %s %s: %s ta botda ochildi", sig.id, sig.symbol, sig.side, res["opened"])
+    notify_users(s, sig, cfg)
     return sig
+
+
+def notify_users(s, sig: Signal, cfg: dict) -> None:
+    """Telegram bilan kirgan foydalanuvchilarga botda shaxsiy xabar (Premium signal faqat obunachilarga)."""
+    from .. import auth as au
+    from ..billing import is_premium
+    from ..db import User
+    users = s.scalars(select(User).where(User.telegram_id.is_not(None), User.tg_notify.is_(True)))
+    ids = [u.telegram_id for u in users if not sig.premium or is_premium(s, u)]
+    au.send_many(ids, signal_text(sig, cfg) + "\n\n🔕 O'chirish: /stop")
 
 
 def expire(s, cfg: dict) -> None:
@@ -171,17 +239,20 @@ def tp_count(sig: Signal) -> int:
 
 
 def signal_text(sig: Signal, cfg: dict) -> str:
+    """Kanal/bot uchun signal shakli:
+    🟢 $WLD -> LONG / ❇️Kirish nuqtasi / ✅Take Profit / 🛑Stop Loss / 🤖Signal #16 | 15M | 20x | stop 1.2%"""
     t = sig.symbol.removesuffix("USDT")
-    link = f"\n📲 Ilovada: {cfg['app_url']}/signals" if cfg["app_url"] else ""
     head = f"{'🟢' if sig.side == 'LONG' else '🔴'} ${t} -> {sig.side}"
     auto = sig.note.startswith(AUTO_MARK)
-    tag = f"{AUTO_MARK} #{sig.id} | {cfg['timeframe']} | {sig.leverage}x" if auto else f"📢 Signal #{sig.id} | {sig.leverage}x"
+    risk = abs(sig.entry - sig.stop) / sig.entry * 100 if sig.entry else 0.0
+    tf = f" | {cfg['timeframe'].upper()}" if auto else ""
+    tag = f"🤖Signal #{sig.id}{tf} | {sig.leverage}x | stop {risk:.2f}%"
+    link = f"\n\n📲 {cfg['app_url']}/signals" if cfg.get("app_url") else ""
     if sig.premium:
-        return f"{head}\n★ Premium signal: kirish, stop va targetlar ilovada obunachilarga ochiq.\n\n{tag}{link}"
-    risk = abs(sig.entry - sig.stop) / sig.entry * 100
-    return "\n".join([head, f"Точка входа: {fmt(sig.entry)}", f"Таргеты: {', '.join(fmt(x) for x in sig.targets)}",
-                      f"Стоп: {fmt(sig.stop)}", "", f"{tag} | stop {risk:.2f}%",
-                      "⚠️ Moliyaviy maslahat emas. Savdo yuqori xavf bilan bog'liq." + link])
+        return f"{head}\n⭐ Premium signal: kirish, TP va SL ilovada obunachilarga ochiq.\n\n{tag}{link}"
+    return "\n".join([head, f"❇️Kirish nuqtasi : {fmt(sig.entry)}",
+                      f"✅Take Profit: {', '.join(fmt(x) for x in sig.targets)}",
+                      f"🛑Stop Loss: {fmt(sig.stop)}", "", tag]) + link
 
 
 def tp_text(sig: Signal, n: int) -> str:

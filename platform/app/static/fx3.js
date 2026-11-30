@@ -106,7 +106,7 @@
       favRow.hidden = !favs.length;
       const have = new Set($$('.chip[data-fav]', favRow).map(c => c.dataset.fav));
       favs.filter(s => !have.has(s)).forEach(sym => {
-        const c = document.createElement('a'); c.className = 'chip'; c.dataset.fav = sym; c.href = '/trade?symbol=' + sym;
+        const c = document.createElement('a'); c.className = 'chip'; c.dataset.fav = sym; c.href = '/chart?symbol=' + sym;
         c.innerHTML = '★ <span></span><span class="x" role="button" aria-label="Olib tashlash">×</span>';
         $('span', c).textContent = sym.replace(/USDT$/, '');
         $('.x', c).addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); toggle(sym); });

@@ -182,13 +182,10 @@ def handle_update(upd: dict, send=None) -> None:
         else:
             on_notify(int(msg["from"]["id"]), True)
             name = (msg.get("from") or {}).get("first_name") or "treyder"
-            kb = {"inline_keyboard": [[{"text": "📲 ApexTrader ilovasini ochish", "web_app": {"url": PUBLIC_URL + "/login"}}],
-                                      [{"text": "📊 Signallar", "url": PUBLIC_URL + "/signals"},
-                                       {"text": "⭐ Premium", "url": PUBLIC_URL + "/premium"}],
-                                      [{"text": "✉️ Aloqa", "url": "https://t.me/ApexTrader_Uz"}]]} if PUBLIC_URL else None
+            kb = app_keyboard()
             send("sendMessage", chat_id=chat, reply_markup=kb, text=(
                 f"👋 Salom, {name}!\n\n⛰ ApexTrader — kripto futures signallari va avtomatik signal-botlar.\n\n"
-                "📲 Ilovani pastdagi tugma bilan oching: hisobingizga Telegram orqali avtomatik kirasiz.\n"
+                "📲 «Ilovani ochish» tugmasi ilovani shu yerning o'zida, Telegram ichida ochadi — hisobingizga avtomatik kirasiz.\n"
                 "🔔 Yangi signallar shu botga keladi. O'chirish: /stop, yoqish: /start_signals\n\n"
                 "⚠️ Signallar moliyaviy maslahat emas."))
         return
@@ -207,6 +204,18 @@ def handle_update(upd: dict, send=None) -> None:
                  text="✅ Tasdiqlandi. Saytga qayting, kirish avtomatik bo'ladi.")
 
 
+def app_keyboard() -> dict | None:
+    """Barcha tugmalar Mini App (web_app): ilova brauzerda emas, Telegram ichida ochiladi va initData bilan kiradi."""
+    if not PUBLIC_URL:
+        return None
+    app = lambda path: {"url": PUBLIC_URL + path}  # noqa: E731
+    return {"inline_keyboard": [
+        [{"text": "📲 Ilovani ochish", "web_app": app("/signals")}],
+        [{"text": "📊 Signallar", "web_app": app("/signals")}, {"text": "📈 Tahlil", "web_app": app("/chart")}],
+        [{"text": "⭐ Premium", "web_app": app("/premium")}, {"text": "✉️ Aloqa", "url": "https://t.me/ApexTrader_Uz"}],
+    ]}
+
+
 def on_notify(tg_id: int, on: bool) -> None:  # main.py almashtiradi (bazaga yozadi)
     pass
 
@@ -219,7 +228,9 @@ def send_many(chat_ids: list[int], text: str) -> None:
     def run():
         for cid in chat_ids:
             try:
-                _tg("sendMessage", chat_id=cid, text=text, disable_web_page_preview="true")
+                kb = app_keyboard()
+                _tg("sendMessage", chat_id=cid, text=text, disable_web_page_preview="true",
+                    reply_markup={"inline_keyboard": kb["inline_keyboard"][:1]} if kb else None)
             except Exception as e:
                 log.info("tg send %s: %s", cid, e)
             time.sleep(0.05)
@@ -252,8 +263,13 @@ def setup_bot() -> None:
                                        {"command": "start_signals", "description": "Signal xabarlarini yoqish"},
                                        {"command": "stop", "description": "Signal xabarlarini o'chirish"}])
         if PUBLIC_URL:
-            _tg("setChatMenuButton", menu_button={"type": "web_app", "text": "Ilova",
-                                                  "web_app": {"url": PUBLIC_URL + "/login"}})
+            _tg("setChatMenuButton", menu_button={"type": "web_app", "text": "📲 Ilova",
+                                                  "web_app": {"url": PUBLIC_URL + "/signals"}})
+        _tg("setMyShortDescription", short_description="ApexTrader — kripto futures signallari, tahlil grafigi va Premium signallar. Ilova Telegram ichida ochiladi.")
+        _tg("setMyDescription", description=(
+            "⛰ ApexTrader — kripto futures signallari\n\n📊 Kuniga 3–4 ta saralangan bepul signal\n⭐ Premium signallar\n"
+            "📈 Har bir tanga uchun tahlil grafigi\n🔔 Yangi signal shu botga keladi\n\n"
+            "Boshlash uchun «Start» ni bosing 👇\n\n✉️ Aloqa: @ApexTrader_Uz"))
         log.info("login bot: @%s", BOT_USERNAME)
     except Exception as e:
         log.warning("bot setup: %s", e)
