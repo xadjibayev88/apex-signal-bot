@@ -32,9 +32,42 @@ ADMIN_EMAILS = {e.strip().lower() for e in os.environ.get("ADMIN_EMAILS", "").sp
 APP_NAME = os.environ.get("APP_NAME", "ApexTrader")
 
 
+def purge_signals_window() -> int:
+    """PURGE_SIGNALS_FROM..PURGE_SIGNALS_TO (ISO, UTC) oralig'ida yaratilgan signallarni o'chiradi (statistikani tozalash).
+    Faqat shu oraliq: takroriy ishga tushishda boshqa signallarga tegmaydi. Real (live) ochiq savdosi bor signal o'chirilmaydi."""
+    a, b = os.environ.get("PURGE_SIGNALS_FROM", ""), os.environ.get("PURGE_SIGNALS_TO", "")
+    if not (a and b):
+        return 0
+    from .autosig.models import SignalPost
+    try:
+        lo, hi = (_dt.fromisoformat(x.replace("Z", "+00:00")) for x in (a, b))
+    except ValueError:
+        return 0
+    n = 0
+    with Session() as s:
+        for g in list(s.scalars(select(Signal).where(Signal.created >= lo, Signal.created < hi))):
+            trades = list(s.scalars(select(Trade).where(Trade.signal_id == g.id)))
+            if any(t.mode == "live" and t.status == "open" for t in trades):
+                logging.getLogger("apex").warning("#%s o'chirilmadi: real ochiq savdo bor", g.id)
+                continue
+            for t in trades:
+                s.delete(t)
+            p = s.get(SignalPost, g.id)
+            if p:
+                s.delete(p)
+            s.flush()
+            s.delete(g)
+            n += 1
+        s.commit()
+    if n:
+        logging.getLogger("apex").info("Tozalandi: %s ta signal (%s .. %s)", n, a, b)
+    return n
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    purge_signals_window()
     stop = eng.start_engine() if os.environ.get("ENGINE_DISABLED") != "1" else None
     tg = au.start_bot() if os.environ.get("ENGINE_DISABLED") != "1" else None
     auto_stop = autosig.start() if os.environ.get("ENGINE_DISABLED") != "1" else None
