@@ -1,0 +1,5 @@
+platform/web/node_modules/
+platform/app/spa/
+platform/brand/
+platform/app/static/coins/
+platform/app/static/lwc.js

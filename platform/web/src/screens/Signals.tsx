@@ -18,7 +18,7 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
       <header className="sig-hero">
         <span className="sig-live"><i /> Jonli signallar</span>
         <h1 className="sig-title">Signallar</h1>
-        <p className="muted">Kuniga 3–4 ta saralangan signal · 20x · 3 ta Take Profit</p>
+        <p className="muted">Kuniga 3–5 ta saralangan signal · har birining natijasi ochiq · 20x · 3 ta TP</p>
         <div className="sig-kpis">
           <div><b>{st?.open ?? 0}</b><small>ochiq</small></div>
           <div><b>{wk ? `${wk.wr}%` : '—'}</b><small>win rate (hafta)</small></div>
