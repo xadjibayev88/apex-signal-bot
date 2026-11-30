@@ -800,7 +800,8 @@ def _tg_notify(tg_id: int, on: bool) -> None:
 
 au.on_notify = _tg_notify
 
-PROVIDER_LABEL = {"card": "Uzcard/Humo", "visauzs": "Visa (so'm)", "visa": "Visa/Mastercard ($)"}
+PROVIDER_LABEL = {"card": "Uzcard/Humo", "visauzs": "Visa (so'm)", "visa": "Visa/Mastercard ($)",
+                  "usdt_trc20": "USDT · TRC20 (Tron)", "usdt_bep20": "USDT · BEP20 (BNB Chain)"}
 
 
 def _admin_tg_ids(s) -> list[int]:

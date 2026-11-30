@@ -14,7 +14,8 @@ export type PlanId = 'month' | 'quarter' | 'year';
 export interface PayCard { number: string; owner: string; bank: string }
 export interface BillingInfo {
   plans: { id: PlanId; name: string; label?: string; uzs: number; usd: number; oldUzs?: number; days: number; period: string; perMonth: number; save: number }[];
-  providers: ('payme' | 'click' | 'paynet' | 'card' | 'visa' | 'visauzs')[];
+  providers: ('payme' | 'click' | 'paynet' | 'card' | 'visa' | 'visauzs' | 'usdt_trc20' | 'usdt_bep20')[];
+  usdt?: { trc20?: string; bep20?: string };
   anchor?: { label: string; uzs: number };
   usdRate?: number;
   card?: PayCard | null;
@@ -140,6 +141,16 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     const r = await api('account', { method: 'DELETE' });
     await refresh();
     return r.ok;
+  }, [refresh]);
+
+  useEffect(() => {
+    const t = window.setInterval(() => document.visibilityState === 'visible' && void refresh(), 60_000);
+    const on = () => document.visibilityState === 'visible' && void refresh();
+    document.addEventListener('visibilitychange', on);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener('visibilitychange', on);
+    };
   }, [refresh]);
 
   const premium = me.plan !== 'free' && (!me.expiresAt || me.expiresAt > Date.now());

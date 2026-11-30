@@ -105,3 +105,20 @@ def test_autotrade_premium_only(c, monkeypatch):
     assert cl.get("/api/autotrade").json()["bot"]["active"] is False                                  # lekin bot o'chiq
     r = cl.post("/api/autotrade", json={"active": True})
     assert r.status_code == 402 and "Premium" in r.json()["message"]
+
+
+def test_usdt_receipt_order(c, monkeypatch):
+    cl, main = c
+    monkeypatch.setenv("PAY_USDT_TRC20", "TJMtbJieW1pAZTQuiJLKi4H4nB8pgPWG8E")
+    cl.post("/api/auth/register", json={"email": "adm@b.uz", "password": "12345678"})
+    cl.post("/api/auth/logout")
+    cl.post("/api/auth/register", json={"email": "u@b.uz", "password": "12345678"})
+    me = cl.get("/api/me").json()
+    assert "usdt_trc20" in me["billing"]["providers"] and me["billing"]["usdt"]["trc20"].startswith("TJM")
+    png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+    oid = cl.post("/api/billing/card", json={"plan": "month", "receipt": png, "kind": "usdt_trc20"}).json()["id"]
+    assert cl.get(f"/api/billing/order?id={oid}").json()["status"] == "review"
+    with main.Session() as s:
+        assert main.bl.decide_order(s, oid, True)
+        s.commit()
+    assert cl.get("/api/me").json()["plan"] == "month"

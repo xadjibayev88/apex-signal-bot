@@ -120,3 +120,16 @@ html[data-theme='light'] .neg { color: #e11d58; }
 .at-folder { margin-top: 4px; }
 .at-box .setting-folder { background: none; box-shadow: none; border: 0; padding-left: 0; padding-right: 0; }
 .at-box.locked .at-cta { width: 100%; margin: 6px 0 4px; }
+/* USDT to'lov */
+.btn-pay.usdt { background: linear-gradient(135deg, #26A17B, #1a7f61) !important; color: #fff !important; }
+.btn-pay.usdt.bep { background: linear-gradient(135deg, #F0B90B, #d49b00) !important; color: #1a1300 !important; }
+.usdt-ico { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 255, 255, .25); font-weight: 900; margin-right: 4px; }
+.usdt-addr { display: flex; flex-direction: column; gap: 6px; width: 100%; margin: 10px 0 6px; padding: 14px; border: 1px dashed color-mix(in srgb, #26A17B 60%, transparent); border-radius: var(--r-item); background: color-mix(in srgb, #26A17B 10%, transparent); color: var(--text); text-align: left; cursor: pointer; }
+.usdt-addr code { font: 700 13.5px/1.4 ui-monospace, Menlo, monospace; word-break: break-all; }
+.usdt-addr small { color: var(--muted); font-weight: 600; }
+.usdt-addr.ok { border-style: solid; border-color: var(--success); }
+.usdt-addr.ok small { color: var(--success-text); }
+.usdt-net { font: 800 11px/1 var(--font); letter-spacing: .08em; color: #26A17B; }
+.usdt-warn { display: block; font-size: 12px; }
+.prem-cele-sheet { text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; animation: prem-pop .6s cubic-bezier(.3,1.6,.5,1); }
+@keyframes prem-pop { from { transform: scale(.7) translateY(30px); opacity: 0; } }

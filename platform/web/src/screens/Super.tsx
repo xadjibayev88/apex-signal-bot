@@ -47,10 +47,14 @@ async function fileToDataUrl(f: File): Promise<string> {
   }
 }
 
-type Kind = 'card' | 'visa' | 'visauzs';
+type Kind = 'card' | 'visa' | 'visauzs' | 'usdt_trc20' | 'usdt_bep20';
+const isUsdt = (k: Kind) => k === 'usdt_trc20' || k === 'usdt_bep20';
 function CardPay({ plan, amount, usd, kind = 'card', onDone, onClose }: { plan: PlanId; amount: number; usd: number; kind?: Kind; onDone: (orderId: number) => void; onClose: () => void }) {
   const { me } = useAccount();
-  const card = (kind === 'visa' ? me.billing.visa : kind === 'visauzs' ? me.billing.visauzs : me.billing.card)!;
+  const card = (kind === 'visa' ? me.billing.visa : kind === 'visauzs' ? me.billing.visauzs : me.billing.card) ?? { number: '', owner: '', bank: '' };
+  const net = kind === 'usdt_trc20' ? 'trc20' : 'bep20';
+  const addr = isUsdt(kind) ? me.billing.usdt?.[net] ?? '' : '';
+  const [copied, setCopied] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [stage, setStage] = useState<ReceiptStage>('idle');
   const [progress, setProgress] = useState(0);
@@ -114,32 +118,44 @@ function CardPay({ plan, amount, usd, kind = 'card', onDone, onClose }: { plan: 
   return createPortal(
     <div className="modal-back" onClick={onClose}>
       <div className="sheet card-pay" onClick={(e) => e.stopPropagation()}>
-        <h3><Ic name="card" size={22} /> Karta orqali to'lash</h3>
+        <h3><Ic name="card" size={22} /> {isUsdt(kind) ? `USDT (${net.toUpperCase()}) orqali to'lash` : "Karta orqali to'lash"}</h3>
         <ol className="card-steps">
+          {isUsdt(kind) ? (
+            <li>
+              Quyidagi manzilga <b>{usd} USDT</b> yuboring — faqat <b>{net === 'trc20' ? 'TRC20 (Tron)' : 'BEP20 (BNB Smart Chain)'}</b> tarmog'i:
+              <button type="button" className={`usdt-addr ${copied ? 'ok' : ''}`} onClick={() => { void navigator.clipboard?.writeText(addr).then(() => setCopied(true)); }}>
+                <span className="usdt-net">{net === 'trc20' ? 'TRON · TRC20' : 'BNB CHAIN · BEP20'}</span>
+                <code>{addr}</code>
+                <small>{copied ? '✓ Nusxalandi' : 'Bosing — manzil nusxalanadi'}</small>
+              </button>
+              <small className="muted usdt-warn">Boshqa tarmoq orqali yuborilgan mablag' qaytmaydi. Birja komissiyasini hisobga oling: hamyonga to'liq {usd} USDT kelishi kerak.</small>
+            </li>
+          ) : (
           <li>
-            {kind === 'visa' ? (
-              <>
-                Quyidagi Visa kartaga <b>${usd}</b> o'tkazing:
-              </>
-            ) : kind === 'visauzs' ? (
-              <>
-                Quyidagi Visa (so'm) kartaga <b>{fmt(amount)} so'm</b> o'tkazing:
-              </>
-            ) : (
-              <>
-                Quyidagi kartaga <b>{fmt(amount)} so'm</b> o'tkazing:
-              </>
-            )}
-            <GlassPayCard
-              number={card.number}
-              owner={card.owner}
-              bank={card.bank}
-              kind={kind === 'card' ? 'card' : 'visa'}
-              amount={kind === 'visa' ? `$${usd}` : `${fmt(amount)} so'm`}
-            />
-          </li>
+              {kind === 'visa' ? (
+                <>
+                  Quyidagi Visa kartaga <b>${usd}</b> o'tkazing:
+                </>
+              ) : kind === 'visauzs' ? (
+                <>
+                  Quyidagi Visa (so'm) kartaga <b>{fmt(amount)} so'm</b> o'tkazing:
+                </>
+              ) : (
+                <>
+                  Quyidagi kartaga <b>{fmt(amount)} so'm</b> o'tkazing:
+                </>
+              )}
+              <GlassPayCard
+                number={card.number}
+                owner={card.owner}
+                bank={card.bank}
+                kind={kind === 'card' ? 'card' : 'visa'}
+                amount={kind === 'visa' ? `$${usd}` : `${fmt(amount)} so'm`}
+              />
+            </li>
+          )}
           <li>
-            To'lov chekini (skrinshot yoki PDF) yuklang:
+            {isUsdt(kind) ? "O'tkazma skrinshotini (TxID ko'rinib tursin) yuklang:" : "To'lov chekini (skrinshot yoki PDF) yuklang:"}
             <ReceiptDrop
               stage={stage}
               file={file}
@@ -223,7 +239,7 @@ export function SuperPage({ onClose, onStats }: { onClose?: () => void; onStats?
 
   const pay = async (provider: 'payme' | 'click' | 'paynet' | Kind | 'telegram') => {
     if (!me.user) return setNeedAuth(true);
-    if (provider === 'card' || provider === 'visa' || provider === 'visauzs') {
+    if (provider === 'card' || provider === 'visa' || provider === 'visauzs' || provider === 'usdt_trc20' || provider === 'usdt_bep20') {
       setCardKind(provider);
       return setCardOpen(true);
     }
@@ -375,6 +391,16 @@ export function SuperPage({ onClose, onStats }: { onClose?: () => void; onStats?
           {me.billing.providers.includes('visa') && (
             <button type="button" className="btn btn-pay visa" disabled={!!busy} onClick={() => pay('visa')}>
               <Ic name="globe" size={18} /> Visa / Mastercard ($)
+            </button>
+          )}
+          {me.billing.providers.includes('usdt_trc20') && (
+            <button type="button" className="btn btn-pay usdt" disabled={!!busy} onClick={() => pay('usdt_trc20')}>
+              <span className="usdt-ico">₮</span> USDT · TRC20
+            </button>
+          )}
+          {me.billing.providers.includes('usdt_bep20') && (
+            <button type="button" className="btn btn-pay usdt bep" disabled={!!busy} onClick={() => pay('usdt_bep20')}>
+              <span className="usdt-ico">₮</span> USDT · BEP20
             </button>
           )}
           {me.billing.telegram && (

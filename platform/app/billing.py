@@ -79,7 +79,14 @@ def providers() -> list[str]:
         out.append("visa")
     if env("PAY_VISAUZS_NUMBER"):
         out.append("visauzs")
+    if env("PAY_USDT_TRC20"):
+        out.append("usdt_trc20")
+    if env("PAY_USDT_BEP20"):
+        out.append("usdt_bep20")
     return out
+
+
+RECEIPT_KINDS = ("card", "visa", "visauzs", "usdt_trc20", "usdt_bep20")   # chek/skrinshot bilan, admin tasdiqlaydi
 
 
 def plans_payload() -> dict:
@@ -197,7 +204,7 @@ def paynet_link(o: Order) -> str:
 def create_card_order(s, user: User, plan: str, receipt: str, kind: str) -> Order:
     if plan not in PLANS:
         raise BillingError("Tarif noto'g'ri")
-    if kind not in ("card", "visa", "visauzs") or kind not in providers():
+    if kind not in RECEIPT_KINDS or kind not in providers():
         raise BillingError("Bu to'lov usuli yoqilmagan")
     if not isinstance(receipt, str) or len(receipt) > 4_000_000 or not RECEIPT_RE.match(receipt[:80] + "A" if len(receipt) > 80 else receipt):
         raise BillingError("Chek rasmi (yoki PDF) kerak, 3 MB gacha")
@@ -216,7 +223,7 @@ def create_card_order(s, user: User, plan: str, receipt: str, kind: str) -> Orde
 
 def decide_order(s, order_id: int, approve: bool) -> bool:
     o = s.get(Order, order_id)
-    if not o or o.provider not in ("card", "visa", "visauzs") or o.status != "review":
+    if not o or o.provider not in RECEIPT_KINDS or o.status != "review":
         return False
     if approve:
         return grant(s, o)

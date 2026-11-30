@@ -12,6 +12,8 @@ import { TabBar, type TabItem } from './components/TabBar';
 import { PullToRefresh } from './components/PullToRefresh';
 import { Signals } from './screens/Signals';
 import { useStats } from './state/data';
+import { Confetti } from './components/Confetti';
+import { BurstCheck } from './components/StripeFx';
 
 const loaders = {
   Stats: () => import('./screens/Stats').then((m) => ({ default: m.StatsPage })),
@@ -188,6 +190,7 @@ export function App() {
         </aside>
       )}
 
+      <PremiumCelebrate />
       <TabBar tabs={TAB_ITEMS} active={tab} onSelect={goStable} />
       <PullToRefresh onRefresh={sync} />
     </div>
@@ -268,5 +271,50 @@ function SidePanel({ onGo }: { onGo: (t: Tab) => void }) {
         </p>
       </div>
     </>
+  );
+}
+
+/** Admin to'lovni tasdiqlab Premium yoqilganda — bir marta tabrik: konfetti, belgi, avto-savdo ishga tushdi. */
+function PremiumCelebrate() {
+  const { premium, loaded, me } = useAccount();
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    if (!loaded || !me.user) return;
+    const key = `apex.premiumSeen.${me.user.id}`;
+    let seen: string | null = null;
+    try {
+      seen = localStorage.getItem(key);
+    } catch {
+      /* e'tiborsiz */
+    }
+    if (premium && seen !== '1') {
+      // Admin hisobi yoki oldindan Premium bo'lganlar uchun tabrik chiqmaydi — faqat yangi tasdiqlanganlar.
+      if (seen === '0') setShow(true);
+      try {
+        localStorage.setItem(key, '1');
+      } catch {
+        /* e'tiborsiz */
+      }
+    } else if (!premium && seen === null) {
+      try {
+        localStorage.setItem(key, '0');
+      } catch {
+        /* e'tiborsiz */
+      }
+    }
+  }, [premium, loaded, me.user]);
+  if (!show) return null;
+  return (
+    <div className="modal-back prem-cele" onClick={() => setShow(false)}>
+      <Confetti count={90} />
+      <div className="sheet prem-cele-sheet" onClick={(e) => e.stopPropagation()}>
+        <div className="super-badge">PREMIUM</div>
+        <BurstCheck label="Tabriklaymiz! Premium yoqildi" />
+        <p className="muted">Premium signallar ochildi. Binance ulangan bo'lsa, avto-savdo endi signal chiqishi bilan o'zi pozitsiya ochadi.</p>
+        <button type="button" className="btn btn-primary btn-lg" onClick={() => { setShow(false); location.hash = '#/profile'; }}>
+          Avto-savdoni ko'rish
+        </button>
+      </div>
+    </div>
   );
 }
