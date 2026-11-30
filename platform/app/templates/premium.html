@@ -136,9 +136,7 @@
 </form></div></dialog>{% endif %}{% endfor %}
 
 {% endif %}
-{% if orders %}<div class="head"><h2>Mening to'lovlarim</h2></div>
-<div class="card list reveal" style="padding:0">{% for o in orders %}<div class="item"><div class="name"><b>#{{ o.id }} · {{ plans[o.plan].label }}</b><div class="s">{{ o.provider }} · ${{ '%g'|format(o.amount_usd) }} · {{ o.created|ago }}</div></div>
-<span class="pill {{ 'win' if o.status=='paid' else ('open' if o.status in ('review','pending') else '') }}">{{ {'paid':"to'landi",'review':'tekshirilmoqda','pending':'kutilmoqda','rejected':'rad etildi','cancelled':'bekor'}[o.status] }}</span></div>{% endfor %}</div>{% endif %}
+
 
 <script>
 (() => {

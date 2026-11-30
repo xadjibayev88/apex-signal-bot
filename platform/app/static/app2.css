@@ -41,7 +41,7 @@
 }
 
 /* ===== Telegram Mini App rejimi ===== */
-html.tg .appbar{display:none}
+html.tg .appbar{top:8px}
 html.tg main{padding-top:calc(var(--tg-content-top,0px) + 8px)}
 html.tg footer{display:none}
 html.tg body{overscroll-behavior:none}
