@@ -28,6 +28,7 @@
     $('#chLoad').hidden = false;
     try {
       const r = await fetch(`/api/chart?symbol=${sym}&tf=${tf}`); const d = await r.json();
+      if (!el.isConnected) return;   // foydalanuvchi boshqa sahifaga o'tib ketgan
       if (d.error) throw new Error(d.error);
       const pf = { type: 'price', precision: d.price < 1 ? 6 : d.price < 100 ? 4 : 2, minMove: d.price < 1 ? 1e-6 : d.price < 100 ? 1e-4 : .01 };
       candles.applyOptions({ priceFormat: pf });
@@ -45,7 +46,7 @@
       $('#vSup').textContent = fmt(d.support); $('#vRes').textContent = fmt(d.resistance);
       const ul = $('#vNotes'); ul.textContent = ''; d.notes.forEach(n => { const li = document.createElement('li'); li.textContent = n; ul.appendChild(li); });
     } catch (e) { if (window.apexToast) window.apexToast(e.message || 'Grafik ochilmadi', 3000); }
-    $('#chLoad').hidden = true;
+    if (el.isConnected) $('#chLoad').hidden = true;
   }
   load(true);
   clearInterval(timer); timer = setInterval(() => { if (!document.hidden) load(false); }, 30000);

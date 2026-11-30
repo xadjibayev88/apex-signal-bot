@@ -257,18 +257,36 @@ def health_binance():
 _tick_cache: dict = {"t": 0, "data": []}
 
 
+_tick_lock = __import__("threading").Lock()
+
+
+def _refresh_ticks() -> None:
+    if not _tick_lock.acquire(blocking=False):
+        return
+    try:
+        rows = [r for r in eng.public.tickers_24h() if r["symbol"].endswith("USDT")]
+        top = set(eng.universe.get(rows))
+        if top:
+            rows = [r for r in rows if r["symbol"] in top]
+        rows.sort(key=lambda r: float(r["quoteVolume"]), reverse=True)
+        _tick_cache.update(t=time.time(), data=rows)
+    except ExchangeError:
+        _tick_cache["t"] = time.time() - 2   # xato bo'lsa 2 soniyadan keyin qayta urinadi
+    finally:
+        _tick_lock.release()
+
+
+def _refresh_async() -> None:
+    __import__("threading").Thread(target=_refresh_ticks, daemon=True).start()
+
+
 def market_rows(limit: int = 200) -> list[dict]:
     """Top-200 (kapitalizatsiya bo'yicha) tangalar, 24 soatlik hajm tartibida. Narxlar 4 soniyada yangilanadi."""
     if time.time() - _tick_cache["t"] > 4:
-        try:
-            rows = [r for r in eng.public.tickers_24h() if r["symbol"].endswith("USDT")]
-            top = set(eng.universe.get(rows))
-            if top:
-                rows = [r for r in rows if r["symbol"] in top]
-            rows.sort(key=lambda r: float(r["quoteVolume"]), reverse=True)
-            _tick_cache.update(t=time.time(), data=rows)
-        except ExchangeError:
-            pass
+        if _tick_cache["data"]:
+            _refresh_async()          # sahifa kutmaydi: eski narxlar darhol, yangisi fonda olinadi
+        else:
+            _refresh_ticks()
     return [{"symbol": r["symbol"], "price": float(r["lastPrice"]), "change": float(r["priceChangePercent"]),
              "volume": float(r["quoteVolume"])} for r in _tick_cache["data"][:limit]]
 

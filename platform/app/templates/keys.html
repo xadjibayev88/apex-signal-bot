@@ -10,7 +10,8 @@
  <li>Ruxsatlardan faqat <b>Enable Futures</b> ni belgilang. <b>Withdrawals</b> yoqilmasin, bunday kalit qabul qilinmaydi.</li>
  <li>API Key va Secret Key ni nusxalab, quyidagi «Qo'yish» tugmalari bilan joylang.</li>
 </ol>
-<a class="btn block bn-open" href="https://www.binance.com/en/my/settings/api-management" target="_blank" rel="noopener">Binance'da API kalit yaratish ↗</a>
+<a class="btn block bn-open" id="bnOpen" href="https://app.binance.com/en/my/settings/api-management" data-reload rel="noopener">Binance ilovasini ochish ↗</a>
+<p class="muted small" style="margin:8px 2px 0">Ilovada: <b>Profil</b> (chap yuqori) → <b>Hisob</b> → <b>API boshqaruvi</b> → <b>API yaratish</b>.</p>
 <form method="post" action="/keys" autocomplete="off" style="margin-top:14px">
 <label>Nomi</label><input name="label" value="Binance" maxlength="60">
 <label>API Key</label><div class="paste-row"><input name="api_key" required autocomplete="off" spellcheck="false" autocapitalize="off"><button type="button" class="btn ghost sm" data-paste>Qo'yish</button></div>
@@ -19,6 +20,18 @@
 <p class="muted small" style="margin:8px 0 0">Kalitlar serverda shifrlangan holda saqlanadi. Ulashdan oldin kalit Binance'da tekshiriladi va futures balansi ko'rsatiladi.</p>
 <button class="btn block lg" style="margin-top:16px">{{ icon('shield') }}Tekshirish va ulash</button></form></div>
 <script>
+(() => {
+  const b = document.getElementById('bnOpen'); if (!b) return;
+  const https = b.href, play = 'https://play.google.com/store/apps/details?id=com.binance.dev';
+  b.addEventListener('click', e => {
+    e.preventDefault();
+    const tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData;
+    if (tg) { Telegram.WebApp.openLink(https); return; }           // Telegram ichida: tizim orqali Binance ilovasi ochiladi
+    if (/Android/i.test(navigator.userAgent)) {                       // Android: to'g'ridan-to'g'ri Binance ilovasi
+      location.href = 'intent://app.binance.com/en/my/settings/api-management#Intent;scheme=https;package=com.binance.dev;S.browser_fallback_url=' + encodeURIComponent(play) + ';end';
+    } else location.href = https;                                     // iPhone: universal havola ilovani ochadi
+  });
+})();
 document.querySelectorAll('[data-paste]').forEach(b => b.addEventListener('click', async () => {
   const i = b.parentElement.querySelector('input');
   try { i.value = (await navigator.clipboard.readText()).trim(); i.dispatchEvent(new Event('input')); b.textContent = '✓'; }

@@ -50,6 +50,7 @@
   }
 
   // ---- Pull to Refresh (telefon): sahifa tepasida pastga tortib yangilash
+  if (!window.__ptr) { window.__ptr = 1;
   const ptr = document.createElement('div'); ptr.id = 'ptr';
   ptr.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>';
   document.body.appendChild(ptr);
@@ -65,6 +66,7 @@
     if (pull > 70) { ptr.classList.add('go'); ptr.style.transform = 'translateY(30px)'; setTimeout(() => location.reload(), 350); }
     else { ptr.style.transform = 'translateY(-60px)'; ptr.style.opacity = 0; }
   });
+  }
 
   // ---- Swipe to Delete: ochiq pozitsiya kartasini chapga surib "Yopish" tugmasini ochish
   $$('.swipe').forEach(w => {

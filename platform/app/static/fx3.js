@@ -49,9 +49,12 @@
   window.apexToast = toast;
 
   // chiqindi qutisi
-  const bin = document.createElement('div'); bin.className = 'trash-bin'; bin.setAttribute('aria-hidden', 'true');
-  bin.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>';
-  document.body.appendChild(bin);
+  let bin = document.querySelector('.trash-bin');
+  if (!bin) {
+    bin = document.createElement('div'); bin.className = 'trash-bin'; bin.setAttribute('aria-hidden', 'true');
+    bin.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>';
+    document.body.appendChild(bin);
+  }
 
   // balandlikni 0 ga yig'ish (grid collapse) va qaytarish
   function collapse(el) {

@@ -15,12 +15,19 @@
       w.disableVerticalSwipes && w.disableVerticalSwipes();
       // ichki sahifalarda Telegram'ning "Orqaga" tugmasi
       const top = ['/', '/signals', '/markets', '/chart', '/dashboard', '/premium', '/login', '/signup'];
-      if (w.BackButton) {
+      let backBound = false;
+      window.apexTgRoute = () => {
+        if (!w.BackButton) return;
         if (top.includes(location.pathname)) w.BackButton.hide();
-        else { w.BackButton.show(); w.BackButton.onClick(() => history.length > 1 ? history.back() : (location.href = '/signals')); }
-      }
+        else {
+          w.BackButton.show();
+          if (!backBound) { backBound = true; w.BackButton.onClick(() => history.length > 1 ? history.back() : (location.href = '/signals')); }
+        }
+      };
+      window.apexTgRoute();
       // tashqi havolalar (t.me) Telegram ichida ochiladi
       document.addEventListener('click', e => {
+        if (e.defaultPrevented) return;
         const a = e.target.closest && e.target.closest('a[href^="https://t.me/"]');
         if (a && w.openTelegramLink) { e.preventDefault(); w.openTelegramLink(a.href); }
         const ext = !a && e.target.closest && e.target.closest('a[href^="http"]');

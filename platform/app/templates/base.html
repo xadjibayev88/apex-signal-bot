@@ -5,7 +5,8 @@
 <title>{% block title %}{{ APP_NAME }}{% endblock %}</title>
 <link rel="icon" href="/static/brand/mark.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/static/brand/icon-180.png">
 <link rel="manifest" href="/static/manifest.webmanifest">
-<script>try{var t=localStorage.getItem('apex-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+<script>(function(){var si=window.setInterval;window.__iv=[];window.setInterval=function(){var id=si.apply(window,arguments);window.__iv.push(id);return id}})();
+try{var t=localStorage.getItem('apex-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 try{if(/tgWebAppData|tgWebAppVersion/.test(location.hash)||window.TelegramWebviewProxy||sessionStorage.getItem('tg')==='1'){sessionStorage.setItem('tg','1');document.documentElement.classList.add('tg')}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -65,10 +66,10 @@ try{if(/tgWebAppData|tgWebAppVersion/.test(location.hash)||window.TelegramWebvie
 <a href="/premium" class="{{ 'on' if p=='/premium' }}"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Premium</a>
 <a href="{{ '/dashboard' if user else '/login' }}" class="{{ 'on' if p in ('/dashboard','/keys','/admin','/login','/signup') }}">{{ icon('wallet') }}{{ 'Kabinet' if user else 'Kirish' }}</a>
 </nav>
-<script src="/static/effects.js?v=1" defer></script>
-<script src="/static/app.js?v=7" defer></script>
+<script src="/static/effects.js?v=2" defer></script>
+<script src="/static/app.js?v=8" defer></script>
 <script src="/static/textfx.js?v=2" defer></script>
-<script src="/static/fx3.js?v=2" defer></script>
-<script src="/static/tg.js?v=2" defer></script>
-<script src="/static/nav.js?v=1" defer></script>
+<script src="/static/fx3.js?v=3" defer></script>
+<script src="/static/tg.js?v=3" defer></script>
+<script src="/static/nav.js?v=3" defer></script>
 </body></html>
