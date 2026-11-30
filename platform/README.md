@@ -71,15 +71,18 @@ Ilova o'zi signal beradi, o'zi yopadi va natijani Telegram kanalga ham yozadi:
 
 | O'zgaruvchi | Ma'nosi | Standart |
 |---|---|---|
-| `AUTOSIG_ENABLED` | `1` = avto-signal yoqilgan | `0` |
+| `AUTOSIG_ENABLED` | avto-signal (`0` = o'chiq) | `1` |
+| `AUTOSIG_TELEGRAM` | `bot` (Telegram bilan bog'langan foydalanuvchilarga shaxsiy xabar), `channel`, `both`, `off` | `bot` |
+| `AUTOSIG_MAX_PER_DAY` | 24 soatda ko'pi bilan avto-signal | 5 |
+| `MARKET_BINANCE_FUTURES_ONLY` | faqat Binance USDT-M Futures'dagi tangalar (ro'yxat Binance yoki CoinGecko'dan) | `1` |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHANNEL` | kanalga yozish (bot kanalda admin bo'lsin; `@kanal` yoki `-100…`) | — |
 | `APP_URL` | kanal xabarlaridagi ilova havolasi | — |
-| `AUTOSIG_SYMBOLS` | vergul bilan juftliklar | BTC, ETH, SOL, BNB, XRP, DOGE, TON, LINK, AVAX, SUI |
-| `AUTOSIG_TIMEFRAME` | `5m` `15m` `30m` `1h` `2h` `4h` | `15m` |
-| `AUTOSIG_MAX_OPEN` | bir vaqtda ochiq avto-signallar | 5 |
+| `AUTOSIG_SYMBOLS` | vergul bilan juftliklar (bo'sh = top-200) | — |
+| `AUTOSIG_TIMEFRAME` | `5m` `15m` `30m` `1h` `2h` `4h` | `1h` |
+| `AUTOSIG_MAX_OPEN` | bir vaqtda ochiq avto-signallar | 3 |
 | `AUTOSIG_LEVERAGE` | signal yelkasi (natija % shu bilan hisoblanadi) | 5 |
 | `AUTOSIG_PREMIUM` | `1` = avto-signallar Premium | `0` |
-| `AUTOSIG_COOLDOWN_MINUTES`, `AUTOSIG_MAX_HOURS`, `AUTOSIG_REPORT_HOUR` | | 120, 48, 21 |
+| `AUTOSIG_COOLDOWN_MINUTES`, `AUTOSIG_MAX_HOURS`, `AUTOSIG_REPORT_HOUR` | | 360, 48, 21 |
 | `AUTOSIG_ATR_MULT`, `AUTOSIG_TP_R`, `AUTOSIG_RSI_LEVEL`, `AUTOSIG_EMA_FAST`, `AUTOSIG_EMA_SLOW` | strategiya | 1.5, `1,2,3`, 50, 50, 200 |
 
 Strategiya oddiy va ochiq, foyda kafolati yo'q. Avval `AUTOSIG_PREMIUM=0` va test kanal bilan bir-ikki hafta kuzating.

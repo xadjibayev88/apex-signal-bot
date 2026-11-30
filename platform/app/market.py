@@ -227,12 +227,39 @@ def top_by_market_cap(n: int = 500) -> list[str]:
     return out[:n]
 
 
-def build_universe(caps: list[str], tickers: list[dict], limit: int = 200) -> list[str]:
+def base_of(symbol: str) -> str:
+    """1000PEPEUSDT -> PEPE, BTCUSDT -> BTC."""
+    b = symbol.removesuffix("USDT")
+    for pre in ("1000000", "1000", "1M"):
+        if b.startswith(pre) and len(b) > len(pre) and not b[len(pre):].isdigit():
+            return b[len(pre):]
+    return b
+
+
+def binance_futures_bases() -> set[str]:
+    """Binance USDT-M Futures'da savdodagi tangalar. Avval Binance'ning o'zi, u bloklangan bo'lsa CoinGecko ro'yxati."""
+    try:
+        info = Binance()._request("GET", "/fapi/v1/exchangeInfo")
+        out = {base_of(s["symbol"]) for s in info["symbols"] if s.get("status") == "TRADING"
+               and s.get("contractType") == "PERPETUAL" and s.get("quoteAsset") == "USDT"}
+        if out:
+            return out
+    except (ExchangeError, KeyError, TypeError) as e:
+        log.info("Binance Futures ro'yxati to'g'ridan-to'g'ri olinmadi (%s), CoinGecko'dan", e)
+    data = http_json("https://api.coingecko.com/api/v3/derivatives/exchanges/binance_futures?include_tickers=unexpired")
+    out = {base_of(t["symbol"]) for t in data.get("tickers", [])
+           if str(t.get("symbol", "")).endswith("USDT") and t.get("contract_type", "perpetual") == "perpetual"}
+    if not out:
+        raise ExchangeError("NET", "Binance Futures ro'yxati bo'sh")
+    return out
+
+
+def build_universe(caps: list[str], tickers: list[dict], limit: int = 200, allowed: set[str] | None = None) -> list[str]:
     """Kapitalizatsiya ro'yxatini bozordagi USDT juftliklariga bog'laydi (1000PEPE kabi prefikslar ham)."""
     have = {t["symbol"] for t in tickers}
     out, seen = [], set()
     for c in caps:
-        if c in STABLE or c in seen:
+        if c in STABLE or c in seen or (allowed is not None and c not in allowed):
             continue
         seen.add(c)
         for sym in (f"{c}USDT", f"1000{c}USDT", f"1000000{c}USDT", f"1M{c}USDT"):
@@ -247,8 +274,11 @@ def build_universe(caps: list[str], tickers: list[dict], limit: int = 200) -> li
 class Universe:
     """Savdo va skaner uchun top-N juftliklar, 6 soatda bir yangilanadi. Kapitalizatsiya olinmasa hajm bo'yicha."""
 
-    def __init__(self, market: PublicMarket, size: int | None = None, ttl: int = 6 * 3600, caps_fn=top_by_market_cap):
-        self.market, self.ttl, self.caps_fn = market, ttl, caps_fn
+    def __init__(self, market: PublicMarket, size: int | None = None, ttl: int = 6 * 3600, caps_fn=top_by_market_cap,
+                 futures_fn=binance_futures_bases):
+        self.market, self.ttl, self.caps_fn, self.futures_fn = market, ttl, caps_fn, futures_fn
+        self.futures_only = os.environ.get("MARKET_BINANCE_FUTURES_ONLY", "1") == "1"
+        self.allowed: set[str] | None = None
         self.size = size or int(os.environ.get("MARKET_TOP_N", "200"))
         self.symbols: list[str] = []
         self.source = ""
@@ -257,15 +287,28 @@ class Universe:
     def get(self, tickers: list[dict] | None = None) -> list[str]:
         if self.symbols and time.time() - self.t < self.ttl:
             return self.symbols
+        if time.time() - getattr(self, "t_fail", 0) < 60:   # manba ishlamasa har so'rovda qayta urinmaslik
+            return self.symbols
         try:
             tickers = tickers if tickers is not None else self.market.tickers_24h()
         except ExchangeError:
             return self.symbols
         if not tickers:
             return self.symbols
+        if self.futures_only:
+            try:
+                self.allowed = self.futures_fn()
+            except (ExchangeError, KeyError, TypeError) as e:
+                log.warning("Binance Futures ro'yxati olinmadi: %s", e)
+                if self.allowed is None:
+                    self.t_fail = time.time()
+                    return self.symbols   # ro'yxatsiz futures'da yo'q tangalarni ko'rsatmaymiz; keyingi so'rovda qayta urinadi
+        allowed = self.allowed if self.futures_only else None
+        if allowed is not None:
+            tickers = [t for t in tickers if base_of(t["symbol"]) in allowed]
         try:
             caps = self.caps_fn(max(self.size * 2 + 100, 500))   # birjada yo'qlari ko'p: chuqurroq ro'yxat
-            syms = build_universe(caps, tickers, self.size)
+            syms = build_universe(caps, tickers, self.size, allowed)
             src = "market-cap"
         except (ExchangeError, KeyError, TypeError) as e:
             log.warning("Kapitalizatsiya olinmadi (%s): hajm bo'yicha", e)

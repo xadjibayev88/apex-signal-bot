@@ -13,9 +13,11 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select
 
+from .. import auth as au
 from .. import engine as eng
+from ..billing import is_premium
 from ..binance import ExchangeError
-from ..db import Session, Signal, Trade, now
+from ..db import Session, Signal, Trade, User, now
 from ..sizing import d, round_tick
 from . import telegram
 from .models import AutoState, SignalPost
@@ -31,21 +33,24 @@ def _env(name, default):
 
 
 def config() -> dict:
-    tf = _env("AUTOSIG_TIMEFRAME", "15m")
+    tf = _env("AUTOSIG_TIMEFRAME", "1h")
     return {
         "enabled": _env("AUTOSIG_ENABLED", "1") == "1",          # standart yoqilgan; o'chirish: AUTOSIG_ENABLED=0
         # bo'sh = kapitalizatsiya bo'yicha top-200 (engine.universe); aks holda vergul bilan ro'yxat
         "symbols": [x.strip().upper() for x in _env("AUTOSIG_SYMBOLS", "").split(",") if x.strip()],
-        "timeframe": tf if tf in TF_MIN else "15m",
+        "timeframe": tf if tf in TF_MIN else "1h",
         "interval": int(_env("AUTOSIG_INTERVAL_SECONDS", "60")),
-        "max_open": int(_env("AUTOSIG_MAX_OPEN", "10")),
-        "cooldown_min": int(_env("AUTOSIG_COOLDOWN_MINUTES", "120")),   # bitta juftlikda signallar orasidagi minimal vaqt
+        "max_open": int(_env("AUTOSIG_MAX_OPEN", "3")),
+        "max_per_day": int(_env("AUTOSIG_MAX_PER_DAY", "5")),          # 24 soatda ko'pi bilan shuncha avto-signal
+        "cooldown_min": int(_env("AUTOSIG_COOLDOWN_MINUTES", "360")),   # bitta juftlikda signallar orasidagi minimal vaqt
         "leverage": int(_env("AUTOSIG_LEVERAGE", "5")),
         "premium": _env("AUTOSIG_PREMIUM", "0") == "1",
         "max_hours": float(_env("AUTOSIG_MAX_HOURS", "48")),          # shuncha vaqtda yopilmasa bozor narxida yopiladi
         "report_hour": int(_env("AUTOSIG_REPORT_HOUR", "21")),
         "tz_hours": float(_env("AUTOSIG_TZ_HOURS", "5")),              # Toshkent
         "post_manual": _env("TELEGRAM_POST_MANUAL", "1") == "1",       # admin qo'lda e'lon qilgan signallar ham kanalga
+        # qayerga yoziladi: bot (Telegram bilan bog'langan foydalanuvchilarga shaxsiy xabar) | channel | both | off
+        "telegram": _env("AUTOSIG_TELEGRAM", "bot").lower(),
         "app_url": _env("APP_URL", "").rstrip("/"),
         # strategiya
         "ema_fast": int(_env("AUTOSIG_EMA_FAST", "50")), "ema_slow": int(_env("AUTOSIG_EMA_SLOW", "200")),
@@ -89,9 +94,11 @@ def scan(s, cfg: dict, fetch=klines, pace: float = 0.0) -> list[Signal]:
     busy = {g.symbol for g in s.scalars(select(Signal).where(Signal.closed.is_(None)))}
     since = now() - timedelta(minutes=cfg["cooldown_min"])
     recent = {g.symbol for g in s.scalars(select(Signal).where(Signal.created >= since))}
+    today = len([g for g in s.scalars(select(Signal).where(Signal.created >= now() - timedelta(days=1)))
+                 if g.note.startswith(AUTO_MARK)])
     created = []
     for symbol in symbols(cfg):
-        if len(open_auto) + len(created) >= cfg["max_open"]:
+        if len(open_auto) + len(created) >= cfg["max_open"] or today + len(created) >= cfg["max_per_day"]:
             break
         if symbol in busy or symbol in recent:
             continue
@@ -209,12 +216,44 @@ def close_text(sig: Signal) -> str:
     return f"{icon} #{sig.id} ${t} {sig.side} yopildi\n{why}\nNatija: {r:+.2f}% ({sig.leverage}x, marjaga nisbatan)\nDavomiyligi: {dur}"
 
 
-def sync_posts(s, cfg: dict, send=telegram.send) -> int:
-    """Yangi signallarni, TP va yopilishlarni kanalga chiqaradi. Yuborilgan xabarlar soni qaytadi."""
+def bot_recipients(s, premium: bool) -> list[int]:
+    """Telegram bilan bog'langan, xabarnomani o'chirmagan foydalanuvchilar (Premium signal faqat obunachilarga)."""
+    users = s.scalars(select(User).where(User.telegram_id.is_not(None), User.tg_notify.is_(True)))
+    return [u.telegram_id for u in users if not premium or is_premium(s, u)]
+
+
+def bot_send(ids: list[int], text: str) -> None:
+    au.send_many(ids, text + "\n\nO'chirish: /stop")
+
+
+def targets(cfg: dict) -> tuple[bool, bool]:
+    t = cfg["telegram"]
+    return (t in ("channel", "both") and telegram.configured(), t in ("bot", "both") and bool(au.BOT_TOKEN))
+
+
+def sync_posts(s, cfg: dict, send=telegram.send, bot=bot_send) -> int:
+    """Yangi signal, TP va yopilish xabarlari: kanalga va/yoki botga. Yuborilgan xabarlar soni qaytadi.
+
+    Botga qo'lda e'lon qilingan signalning o'zi yuborilmaydi (uni /admin/signals allaqachon yuboradi), TP va natija yuboriladi.
+    """
+    to_channel, to_bot = targets(cfg)
+    if not (to_channel or to_bot):
+        return 0
     sent = 0
     fresh = now() - timedelta(minutes=15)
     window = now() - timedelta(days=3)
     posts = {p.signal_id: p for p in s.scalars(select(SignalPost))}
+
+    def out(sig, text, p, new=False):
+        nonlocal sent
+        if to_channel and p.msg_id:
+            sent += send(text, p.msg_id if p.msg_id > 0 else None) is not None
+        if to_bot and (not new or sig.note.startswith(AUTO_MARK)):
+            ids = bot_recipients(s, sig.premium)
+            if ids:
+                bot(ids, text)
+                sent += 1
+
     for sig in s.scalars(select(Signal).where(Signal.created >= window).order_by(Signal.id)):
         p = posts.get(sig.id)
         if p is None:
@@ -222,20 +261,27 @@ def sync_posts(s, cfg: dict, send=telegram.send) -> int:
             p = SignalPost(signal_id=sig.id, auto=auto, tp_posted=0, closed_posted=False)
             s.add(p)
             if _aware(sig.created) >= fresh and (auto or cfg["post_manual"]):
-                p.msg_id = send(signal_text(sig, cfg))
-                sent += p.msg_id is not None
+                p.msg_id = 0                         # 0 = e'lon qilindi (kanal xabari bo'lsa uning ID si)
+                if to_channel:
+                    p.msg_id = send(signal_text(sig, cfg)) or 0
+                    sent += p.msg_id > 0
+                if to_bot and auto:
+                    ids = bot_recipients(s, sig.premium)
+                    if ids:
+                        bot(ids, signal_text(sig, cfg))
+                        sent += 1
             else:
-                p.closed_posted = True   # eski yoki kanalga chiqarilmaydigan signal: keyingi xabarlar ham yo'q
+                p.closed_posted = True   # eski yoki chiqarilmaydigan signal: keyingi xabarlar ham yo'q
             continue
-        if p.msg_id is None:
+        if p.msg_id is None or (p.closed_posted and p.tp_posted >= tp_count(sig)):
             continue
         n = tp_count(sig)
         while p.tp_posted < n:
             p.tp_posted += 1
-            sent += send(tp_text(sig, p.tp_posted), p.msg_id) is not None
+            out(sig, tp_text(sig, p.tp_posted), p)
         if sig.closed and not p.closed_posted:
             p.closed_posted = True
-            sent += send(close_text(sig), p.msg_id) is not None
+            out(sig, close_text(sig), p)
     return sent
 
 
@@ -300,12 +346,17 @@ def step(cfg: dict | None = None) -> None:
                 n = len(scan(s, cfg, pace=0.1))
                 log.info("Skaner: %s ta juftlik, %s ta yangi signal (manba %s)", len(symbols(cfg)), n, eng.public.source)
             s.commit()
-        if telegram.configured():
+        to_channel, to_bot = targets(cfg)
+        if to_channel or to_bot:
             sync_posts(s, cfg)
             text = due_report(s, cfg) if cfg["enabled"] else None
             s.commit()
-            if text:
+            if text and to_channel:
                 telegram.send(text)
+            if text and to_bot:
+                ids = bot_recipients(s, False)
+                if ids:
+                    bot_send(ids, text)
 
 
 def _loop(stop: threading.Event) -> None:
@@ -319,9 +370,9 @@ def _loop(stop: threading.Event) -> None:
 
 
 def start() -> threading.Event | None:
-    if not (config()["enabled"] or telegram.configured()):
+    if not (config()["enabled"] or any(targets(config()))):
         return None
     stop = threading.Event()
     threading.Thread(target=_loop, args=(stop,), daemon=True, name="autosig").start()
-    log.info("Avto-signal xizmati ishga tushdi (signal: %s, kanal: %s)", config()["enabled"], telegram.configured())
+    log.info("Avto-signal xizmati ishga tushdi (signal: %s, telegram: %s %s)", config()["enabled"], config()["telegram"], targets(config()))
     return stop
