@@ -740,7 +740,9 @@ def premium_page(request: Request, paid: int = 0, user=Depends(current_user), s=
     if order and order.user_id != user.id:
         order = None
     mine = list(s.scalars(select(Order).where(Order.user_id == user.id).order_by(Order.id.desc()).limit(5))) if user else []
-    return render(request, "premium.html", user, billing=bl.plans_payload(), order=order, orders=mine, plans=bl.PLANS)
+    return render(request, "premium.html", user, billing=bl.plans_payload(), order=order, orders=mine, plans=bl.PLANS,
+                  paynet_link=bl.paynet_link(order) if order is not None and order.provider == "paynet" else "",
+                  paynet_stores={"ios": bl.PAYNET_APP_STORE, "android": bl.PAYNET_PLAY_STORE})
 
 
 @app.post("/premium/order")

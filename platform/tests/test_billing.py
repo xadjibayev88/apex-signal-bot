@@ -168,7 +168,8 @@ def test_paynet_flow(env):
     signup(c, "n@x.uz")
     r = c.post("/premium/order", data={"plan": "month", "provider": "paynet"}, follow_redirects=False)
     assert r.status_code == 303 and "paid=1" in r.headers["location"]
-    assert "Buyurtma raqamini kiriting" in c.get("/premium?paid=1").text
+    page = c.get("/premium?paid=1").text
+    assert "Buyurtma raqamini kiriting" in page and 'href="https://app.paynet.uz/"' in page and "apps.apple.com" in page
     auth = {"Authorization": "Basic " + base64.b64encode(b"apex:secret-pw").decode()}
     rpc = lambda m, p: c.post("/api/billing/paynet", json={"jsonrpc": "2.0", "id": 7, "method": m, "params": p}, headers=auth).json()
     assert c.post("/api/billing/paynet", json={"jsonrpc": "2.0", "id": 1, "method": "GetInformation", "params": {}}).status_code == 401
@@ -203,6 +204,20 @@ def test_paynet_ip_allowlist(env, monkeypatch):
     assert bl.paynet_ip_ok("213.230.106.115") and not bl.paynet_ip_ok("1.2.3.4")
     r = c.post("/api/billing/paynet", json={"method": "GetInformation"}, headers={"X-Forwarded-For": "1.2.3.4"})
     assert r.status_code == 403
+
+
+def test_paynet_link_with_merchant(env, monkeypatch):
+    c, main = env
+    monkeypatch.setenv("PAYNET_MERCHANT_ID", "m42")
+    signup(c, "admin@x.uz")
+    c.post("/logout")
+    signup(c, "p@x.uz")
+    r = c.post("/premium/order", data={"plan": "month", "provider": "paynet"}, follow_redirects=False)
+    assert r.status_code == 303 and "/premium?paid=" in r.headers["location"]
+    page = c.get(r.headers["location"]).text
+    import re as _re
+    m = _re.search(r'id="paynet-open" href="([^"]+)"', page)
+    assert m and m.group(1).startswith("https://app.paynet.uz/?m=m42&amp;c=") and "&amp;a=" in m.group(1)
 
 
 def test_visa_uzs_separate_method(env, monkeypatch):
