@@ -104,3 +104,4 @@
 .sendbtn.busy{pointer-events:none;opacity:.8}
 @media(prefers-reduced-motion:reduce){.gcard,.gcard-blob,.gcard-shine,.gcard-number span{animation:none!important}}
 .pay-buttons>:last-child:nth-child(odd){grid-column:1/-1}
+.btn-pay.visauzs{background:linear-gradient(135deg,#1a1f71,#7c3aed)}

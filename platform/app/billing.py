@@ -77,6 +77,8 @@ def providers() -> list[str]:
         out.append("card")
     if env("PAY_VISA_NUMBER"):
         out.append("visa")
+    if env("PAY_VISAUZS_NUMBER"):
+        out.append("visauzs")
     return out
 
 
@@ -90,6 +92,8 @@ def plans_payload() -> dict:
     return {
         "plans": plans, "providers": providers(), "usd_rate": usd_rate(),
         "card": {"number": env("PAY_CARD_NUMBER"), "owner": env("PAY_CARD_OWNER"), "bank": env("PAY_CARD_BANK")} if env("PAY_CARD_NUMBER") else None,
+        "visauzs": {"number": env("PAY_VISAUZS_NUMBER"), "owner": env("PAY_VISAUZS_OWNER") or env("PAY_CARD_OWNER"),
+                    "bank": env("PAY_VISAUZS_BANK") or "VISA · UZS"} if env("PAY_VISAUZS_NUMBER") else None,
         "visa": {"number": env("PAY_VISA_NUMBER"), "owner": env("PAY_VISA_OWNER") or env("PAY_CARD_OWNER"),
                  "bank": env("PAY_VISA_BANK") or "VISA"} if env("PAY_VISA_NUMBER") else None,
     }
@@ -193,7 +197,7 @@ def paynet_link(o: Order) -> str:
 def create_card_order(s, user: User, plan: str, receipt: str, kind: str) -> Order:
     if plan not in PLANS:
         raise BillingError("Tarif noto'g'ri")
-    if kind not in ("card", "visa") or kind not in providers():
+    if kind not in ("card", "visa", "visauzs") or kind not in providers():
         raise BillingError("Bu to'lov usuli yoqilmagan")
     if not isinstance(receipt, str) or len(receipt) > 4_000_000 or not RECEIPT_RE.match(receipt[:80] + "A" if len(receipt) > 80 else receipt):
         raise BillingError("Chek rasmi (yoki PDF) kerak, 3 MB gacha")
@@ -210,7 +214,7 @@ def create_card_order(s, user: User, plan: str, receipt: str, kind: str) -> Orde
 
 def decide_order(s, order_id: int, approve: bool) -> bool:
     o = s.get(Order, order_id)
-    if not o or o.provider not in ("card", "visa") or o.status != "review":
+    if not o or o.provider not in ("card", "visa", "visauzs") or o.status != "review":
         return False
     if approve:
         return grant(s, o)

@@ -63,19 +63,20 @@
  {% if 'click' in billing.providers %}<button name="provider" value="click" class="btn-pay click"><span><span class="lg">Click</span><span class="app">ilovada to'lash</span></span></button>{% endif %}
  {% if 'paynet' in billing.providers %}<button name="provider" value="paynet" class="btn-pay paynet"><span><span class="lg">Paynet</span><span class="app">ilovada to'lash</span></span></button>{% endif %}
  {% if 'card' in billing.providers %}<button type="button" class="btn-pay card" data-open="cardsheet">{{ icon('wallet') }} Karta orqali<br>(Uzcard / Humo)</button>{% endif %}
- {% if 'visa' in billing.providers %}<button type="button" class="btn-pay visa" data-open="visasheet">🌐 Visa / Mastercard</button>{% endif %}
+ {% if 'visauzs' in billing.providers %}<button type="button" class="btn-pay visauzs" data-open="visauzssheet">Visa karta<br>(so'm)</button>{% endif %}
+ {% if 'visa' in billing.providers %}<button type="button" class="btn-pay visa" data-open="visasheet">🌐 Visa / Mastercard<br>(dollar)</button>{% endif %}
 </div>
 <p class="super-fine">Payme, Click va Paynet'da to'lov so'mda ($1 = {{ '{:,}'.format(billing.usd_rate|int).replace(',', ' ') }} so'm). Telefonda tugma bosilganda to'lov ilovasi ochiladi. Obuna avtomatik yangilanmaydi.</p>
 {% else %}<p class="super-fine">To'lov tizimi tez orada ulanadi.</p>{% endif %}
 </form>
 
-{% for kind, info in [('card', billing.card), ('visa', billing.visa)] %}{% if info %}
+{% for kind, info in [('card', billing.card), ('visauzs', billing.visauzs), ('visa', billing.visa)] %}{% if info %}
 <dialog class="sheet" id="{{ kind }}sheet"><div class="sheet-panel card-pay"><div class="grab"></div>
 <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">{{ icon('wallet') }} Karta orqali to'lash</h2><button class="iconbtn roundglass" data-close type="button">{{ icon('x') }}</button></div>
 <form method="post" action="/premium/card" enctype="multipart/form-data" data-cardform>
  <input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="plan" value="quarter" data-plan-mirror>
  <ol class="card-steps">
-  <li>Quyidagi {{ 'Visa ' if kind == 'visa' else '' }}kartaga <b data-amount-{{ kind }}></b> o'tkazing:
+  <li>Quyidagi {{ 'Visa ' if kind in ('visa', 'visauzs') else '' }}kartaga <b data-amount-{{ kind }}></b> o'tkazing:
    <div class="gcard-stage"><span class="gcard-blob b1"></span><span class="gcard-blob b2"></span><span class="gcard-blob b3"></span>
     <button type="button" class="gcard" data-copy="{{ info.number|replace(' ', '') }}" aria-label="Karta raqami {{ group_card(info.number) }}. Nusxa olish uchun bosing">
      <span class="gcard-shine"></span>
@@ -106,7 +107,7 @@
   const upd = () => {
     const p = plans.find(x => x.id === sel());
     document.querySelectorAll('[data-plan-mirror]').forEach(i => i.value = p.id);
-    document.querySelectorAll('[data-amount-card]').forEach(e => e.textContent = fmt(p.uzs) + " so'm");
+    document.querySelectorAll('[data-amount-card],[data-amount-visauzs]').forEach(e => e.textContent = fmt(p.uzs) + " so'm");
     document.querySelectorAll('[data-amount-visa]').forEach(e => e.textContent = '$' + p.usd);
   };
   document.querySelectorAll('input[name=plan]').forEach(r => r.addEventListener('change', upd)); upd();

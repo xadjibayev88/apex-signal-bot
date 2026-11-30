@@ -218,3 +218,25 @@ def test_paynet_link_with_merchant(env, monkeypatch):
     import re as _re
     m = _re.search(r'id="paynet-open" href="([^"]+)"', page)
     assert m and m.group(1).startswith("https://app.paynet.uz/?m=m42&amp;c=") and "&amp;a=" in m.group(1)
+
+
+def test_visa_uzs_separate_method(env, monkeypatch):
+    c, main = env
+    monkeypatch.setenv("PAY_VISAUZS_NUMBER", "4111111111111111")
+    from app import billing as bl
+    assert "visauzs" in bl.providers() and bl.plans_payload()["visauzs"]["number"] == "4111111111111111"
+    signup(c, "admin@x.uz")
+    c.post("/logout")
+    signup(c, "v@x.uz")
+    assert "visauzssheet" in c.get("/premium").text
+    c.post("/premium/card", data={"plan": "month", "kind": "visauzs"},
+           files={"receipt": ("chek.png", base64.b64decode(PNG.split(",")[1]), "image/png")})
+    with main.Session() as s:
+        o = s.query(main.Order).one()
+        assert o.provider == "visauzs" and o.status == "review" and o.amount_uzs == 243_000
+    c.post("/logout")
+    c.post("/login", data={"email": "admin@x.uz", "password": "parol12345"})
+    assert "Visa (so'm)" in c.get("/admin").text or "Visa (so&#39;m)" in c.get("/admin").text
+    c.post(f"/admin/orders/{o.id}/approve")
+    with main.Session() as s:
+        assert bl.is_premium(s, s.query(main.User).filter_by(email="v@x.uz").one())
