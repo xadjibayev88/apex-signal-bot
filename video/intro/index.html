@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="uz" data-composition-variables='[
+  {"id":"hook","type":"string","label":"Ilmoq","default":"Signal chiqdi."},
+  {"id":"brand","type":"string","label":"Nom","default":"ApexTrader"},
+  {"id":"tagline","type":"string","label":"Tavsif","default":"Kripto futures signallari"},
+  {"id":"perDay","type":"string","label":"Kuniga","default":"3–5"},
+  {"id":"price","type":"number","label":"Narx ($)","default":9,"min":1,"max":99,"step":1},
+  {"id":"oldPrice","type":"number","label":"Eski narx ($)","default":19,"min":1,"max":199,"step":1},
+  {"id":"bot","type":"string","label":"Telegram","default":"@ApexTrade_Uz_bot"},
+  {"id":"risk","type":"string","label":"Ogohlantirish","default":"Futures savdosi yuqori xavfli · moliyaviy maslahat emas"},
+  {"id":"endHold","type":"number","label":"Yakun (s)","default":1.5,"min":0.5,"max":6,"step":0.1,"group":"Ritm"}
+]'>
+<head>
+<meta charset="utf-8">
+<title>ApexTrader — tanishtiruv</title>
+<script type="application/json" id="om-beats">{"version":1,"src":"assets/music/forward-drive.mp3","name":"forward-drive","start":6.24,"bpm":120,"confidence":0.657,"usable":true,"looped":false,"duration":28.95,"beats":[0.496,0.996,1.496,1.996,2.496,2.996,3.496,3.996,4.496,4.996,5.496,5.996,6.496,6.996,7.496,7.996,8.496,8.996,9.496,9.996,10.496,10.996,11.496,11.996,12.496,12.996,13.496,13.996,14.496,14.996,15.496,15.996,16.496,16.996,17.496,17.996,18.496,18.996,19.496,19.996,20.496,20.996,21.496,21.996,22.496,22.996,23.496,23.996,24.496,24.996,25.496,25.996,26.496,26.996,27.496,27.996,28.496,28.996,29.496,29.996,30.496,30.996,31.496,31.996,32.496,32.996,33.496,33.996,34.496,34.996,35.496,35.996,36.496,36.996,37.496,37.996,38.496],"downbeats":[1.996,3.996,5.996,7.996,9.996,11.996,13.996,15.996,17.996,19.996,21.996,23.996,25.996,27.996,29.996,31.996,33.996,35.996,37.996],"sections":[{"start":0,"end":49.995,"energy":0.961}],"drops":[]}</script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/om.js"></script>
+<style id="om-fonts">
+@font-face { font-family: "Onest"; src: url("assets/fonts/Onest-500-latin-ext.woff2") format("woff2"); font-weight: 500; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Onest"; src: url("assets/fonts/Onest-500-latin.woff2") format("woff2"); font-weight: 500; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Onest"; src: url("assets/fonts/Onest-600-latin-ext.woff2") format("woff2"); font-weight: 600; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Onest"; src: url("assets/fonts/Onest-600-latin.woff2") format("woff2"); font-weight: 600; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Onest"; src: url("assets/fonts/Onest-700-latin-ext.woff2") format("woff2"); font-weight: 700; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Onest"; src: url("assets/fonts/Onest-700-latin.woff2") format("woff2"); font-weight: 700; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Onest"; src: url("assets/fonts/Onest-800-latin-ext.woff2") format("woff2"); font-weight: 800; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Onest"; src: url("assets/fonts/Onest-800-latin.woff2") format("woff2"); font-weight: 800; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Unbounded"; src: url("assets/fonts/Unbounded-700-latin-ext.woff2") format("woff2"); font-weight: 700; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Unbounded"; src: url("assets/fonts/Unbounded-700-latin.woff2") format("woff2"); font-weight: 700; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Unbounded"; src: url("assets/fonts/Unbounded-800-latin-ext.woff2") format("woff2"); font-weight: 800; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Unbounded"; src: url("assets/fonts/Unbounded-800-latin.woff2") format("woff2"); font-weight: 800; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Unbounded"; src: url("assets/fonts/Unbounded-900-latin-ext.woff2") format("woff2"); font-weight: 900; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Unbounded"; src: url("assets/fonts/Unbounded-900-latin.woff2") format("woff2"); font-weight: 900; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+</style>
+<style>
+  :root { --bg:#0B0D24; --bg2:#12153A; --card:#1A1E48; --text:#EEF0FF; --muted:#A3A9CF; --line:rgba(255,255,255,.12);
+          --violet:#B49CFF; --pink:#FF8FD0; --teal:#7FE3FF; --green:#34D399; --red:#FF6B9A; --gold:#FCD535;
+          --grad:linear-gradient(120deg,#7FE3FF 0%,#B49CFF 52%,#FF8FD0 100%); }
+  *, *::before, *::after { box-sizing:border-box; }
+  html, body { margin:0; width:100%; height:100%; overflow:hidden; background:var(--bg); }
+  #film { position:relative; width:1080px; height:1920px; overflow:hidden; background:var(--bg); color:var(--text);
+          font-family:"Onest",sans-serif; font-weight:600; }
+  .glow { position:absolute; border-radius:50%; filter:blur(120px); opacity:.55; }
+  #g1 { width:900px; height:900px; left:-260px; top:-200px; background:#5b46c9; }
+  #g2 { width:800px; height:800px; right:-280px; top:700px; background:#b3407f; opacity:.4; }
+  #g3 { width:700px; height:700px; left:120px; bottom:-320px; background:#2a8fb0; opacity:.35; }
+  .scene { position:absolute; inset:0; opacity:0; }
+  #s1 { opacity:1; }
+  .disp { font-family:"Unbounded",sans-serif; font-weight:900; letter-spacing:-.02em; line-height:.95; }
+  .gradtext { background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .mask { display:inline-block; overflow:hidden; vertical-align:top; padding:0 .04em .12em; }
+  .mask > span { display:inline-block; }
+  .card { position:absolute; background:var(--card); border:1.5px solid var(--line); border-radius:40px;
+          box-shadow:0 40px 90px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06); }
+  .chip { display:inline-flex; align-items:center; gap:12px; padding:14px 26px; border-radius:999px; font-size:34px; font-weight:700; }
+
+  /* 1 — hook */
+  #s1 .big { position:absolute; left:80px; top:170px; font-size:132px; }
+  #tg { left:90px; top:520px; width:900px; padding:44px 48px; border-left:10px solid var(--red); }
+  #tg .head { font-family:"Unbounded"; font-weight:800; font-size:64px; display:flex; align-items:center; gap:18px; }
+  #tg .row { font-size:38px; margin-top:22px; color:var(--text); display:flex; justify-content:space-between; }
+  #tg .row b { font-weight:800; font-variant-numeric:tabular-nums; }
+  #tg .meta { margin-top:26px; color:var(--muted); font-size:32px; }
+  #bn { left:90px; top:1330px; width:900px; padding:34px 40px; display:flex; align-items:center; gap:30px; }
+  .dia { width:86px; height:86px; border-radius:24px; background:var(--gold); display:grid; place-items:center; flex:none; }
+  .dia i { width:36px; height:36px; background:#111; transform:rotate(45deg); border-radius:4px; }
+  #bn .t1 { font-size:42px; font-weight:800; } #bn .t2 { font-size:32px; color:var(--muted); margin-top:6px; }
+  .check { margin-left:auto; width:86px; height:86px; border-radius:50%; background:var(--green); display:grid; place-items:center; flex:none; }
+  .check svg { width:50px; height:50px; }
+  #s1 .sub { position:absolute; left:90px; top:1530px; font-size:62px; font-weight:800; width:900px; line-height:1.15; }
+
+  /* 2 — brand */
+  .ring { position:absolute; left:290px; top:370px; width:500px; height:500px; border-radius:50%; border:6px solid #B49CFF; opacity:0; }
+  #logo { position:absolute; left:340px; top:420px; width:400px; height:400px; border-radius:96px; overflow:hidden;
+          box-shadow:0 0 0 2px rgba(252,213,53,.35), 0 50px 140px rgba(252,213,53,.25); }
+  #logo img { width:100%; height:100%; display:block; }
+  #wm { position:absolute; left:0; right:0; top:900px; text-align:center; font-size:112px; white-space:nowrap; }
+  #wmline { position:absolute; left:290px; top:1070px; width:500px; height:12px; border-radius:6px; background:var(--grad); transform-origin:0 50%; }
+  #tag { position:absolute; left:0; right:0; top:1130px; text-align:center; font-size:56px; color:var(--muted); font-weight:700; }
+  #tag span { display:inline-block; }
+
+  /* 3 — signal anatomy */
+  #cnt { position:absolute; left:80px; top:150px; }
+  #cnt .n { font-size:250px; }
+  #cnt .l { font-size:54px; font-weight:800; margin-top:44px; color:var(--text); }
+  #sig { left:70px; top:690px; width:940px; padding:46px 48px 30px; }
+  #sig .top { display:flex; align-items:center; gap:22px; }
+  .coin { width:96px; height:96px; border-radius:50%; background:#2a2f63; display:grid; place-items:center; font-size:28px; font-weight:800; }
+  #sig .sym { font-family:"Unbounded"; font-weight:800; font-size:58px; } #sig .sym small { font-family:"Onest"; font-size:30px; color:var(--muted); font-weight:600; }
+  #sig .ago { color:var(--muted); font-size:28px; margin-top:4px; }
+  .short { margin-left:auto; background:rgba(255,107,154,.16); color:var(--red); }
+  .pills { display:flex; gap:14px; margin:26px 0 14px; }
+  .pill { border:1.5px solid var(--line); border-radius:999px; padding:10px 22px; font-size:28px; font-weight:700; }
+  .srow { position:relative; display:flex; justify-content:space-between; align-items:center; padding:26px 20px; border-top:1.5px solid var(--line); font-size:36px; border-radius:22px; white-space:nowrap; }
+  .srow .v { font-weight:800; font-variant-numeric:tabular-nums; }
+  .srow .hl { position:absolute; inset:4px 0; border-radius:22px; opacity:0; }
+  .tps { display:flex; gap:20px; } .tps .v { display:inline-block; }
+
+  /* 4 — auto trade */
+  #s4 .big { position:absolute; left:80px; top:160px; font-size:118px; }
+  #auto { left:90px; top:560px; width:900px; padding:42px 44px; }
+  #auto .h { display:flex; align-items:center; justify-content:space-between; }
+  #auto .h .t { font-size:50px; font-weight:800; } #auto .h .p { font-size:30px; color:var(--muted); margin-top:6px; }
+  .sw { width:170px; height:96px; border-radius:60px; background:rgba(255,255,255,.14); position:relative; flex:none; }
+  .sw .bg { position:absolute; inset:0; border-radius:60px; background:var(--grad); opacity:0; }
+  .sw .k { position:absolute; left:8px; top:8px; width:80px; height:80px; border-radius:50%; background:#fff; box-shadow:0 6px 16px rgba(0,0,0,.35); }
+  #auto .rule { margin-top:30px; font-size:34px; color:var(--muted); }
+  #wire { position:absolute; left:536px; top:905px; width:8px; height:230px; border-radius:4px; background:var(--grad); transform-origin:50% 0; }
+  #ord { left:90px; top:1150px; width:900px; padding:36px 40px; }
+  #ord .h { display:flex; align-items:center; gap:26px; }
+  #ord .t1 { font-size:42px; font-weight:800; } #ord .t2 { font-size:30px; color:var(--muted); margin-top:4px; }
+  #ord .lines { margin-top:26px; display:grid; grid-template-columns:1fr auto; row-gap:16px; font-size:36px; }
+  #ord .lines b { font-weight:800; text-align:right; }
+  #cur { position:absolute; left:0; top:0; width:84px; height:84px; z-index:5; }
+
+  /* 5 — stop on exchange */
+  #s5 .ghost { position:absolute; left:-40px; top:180px; font-size:430px; color:transparent; -webkit-text-stroke:3px rgba(255,107,154,.35); }
+  #chart { position:absolute; left:60px; top:700px; width:960px; height:620px; }
+  #s5 .big { position:absolute; left:80px; top:1400px; font-size:96px; width:940px; }
+  #lock { position:absolute; left:820px; top:745px; width:150px; height:150px; border-radius:44px; background:var(--red); display:grid; place-items:center; box-shadow:0 20px 60px rgba(255,107,154,.45); }
+  #stopTag { position:absolute; left:90px; top:560px; background:rgba(255,107,154,.16); color:var(--red); }
+
+  /* 6 — results */
+  #phone { position:absolute; left:250px; top:520px; width:580px; height:1255px; border-radius:72px; overflow:hidden;
+           border:14px solid #20244f; box-shadow:0 60px 140px rgba(0,0,0,.55); background:#fff; }
+  #phone img { width:100%; display:block; }
+  #s6 .big { position:absolute; left:80px; top:170px; font-size:112px; }
+  #win { position:absolute; left:40px; top:1080px; background:var(--green); color:#062016; font-size:52px; padding:22px 40px; box-shadow:0 20px 60px rgba(52,211,153,.4); }
+  #loss { position:absolute; right:40px; top:1300px; background:var(--red); color:#2a0612; font-size:52px; padding:22px 40px; box-shadow:0 20px 60px rgba(255,107,154,.4); }
+
+  /* 7 — price */
+  #s7 .pre { position:absolute; left:0; right:0; top:420px; text-align:center; }
+  #crown { display:inline-flex; background:var(--grad); color:#14102e; font-family:"Unbounded"; font-weight:800; font-size:44px; padding:18px 44px; border-radius:999px; letter-spacing:.06em; }
+  #old { position:absolute; left:0; right:0; top:650px; text-align:center; font-size:110px; color:var(--muted); }
+  #old s { text-decoration-thickness:10px; text-decoration-color:var(--red); }
+  #pr { position:absolute; left:0; right:0; top:800px; text-align:center; font-size:470px; }
+  #per { position:absolute; left:0; right:0; top:1300px; text-align:center; font-size:70px; font-weight:800; }
+
+  /* 8 — end */
+  #elogo { position:absolute; left:400px; top:470px; width:280px; height:280px; border-radius:70px; overflow:hidden; box-shadow:0 40px 120px rgba(252,213,53,.25); }
+  #elogo img { width:100%; height:100%; display:block; }
+  #ewm { position:absolute; left:0; right:0; top:820px; text-align:center; font-size:116px; }
+  #ecta { position:absolute; left:0; right:0; top:1010px; text-align:center; font-size:58px; font-weight:800; }
+  #ebot { position:absolute; left:50%; top:1120px; transform:translateX(-50%); background:var(--grad); color:#14102e; font-size:50px; font-weight:800; padding:24px 50px; white-space:nowrap; }
+  #erisk { position:absolute; left:120px; right:120px; top:1290px; text-align:center; font-size:30px; color:var(--muted); line-height:1.35; }
+</style>
+<script type="application/json" id="om-cues">{"source":"recording:voice.mp3","precision":"silence","offset":0,"duration":26.96,"words":[
+{"word":"Signal","start":0,"end":0.432},
+{"word":"chiqdi","start":0.432,"end":0.864},
+{"word":"bot","start":1.169,"end":1.352},
+{"word":"esa","start":1.352,"end":1.718},
+{"word":"allaqachon","start":1.718,"end":2.451},
+{"word":"Binance'da","start":2.451,"end":3.183},
+{"word":"ApexTrader","start":3.752,"end":4.587},
+{"word":"kripto","start":4.873,"end":5.163},
+{"word":"futures","start":5.163,"end":5.597},
+{"word":"signallari","start":5.597,"end":6.176},
+{"word":"ilovasi","start":6.176,"end":6.755},
+{"word":"Kuniga","start":7.066,"end":7.586},
+{"word":"uch-besh","start":7.586,"end":7.933},
+{"word":"ta","start":7.933,"end":8.106},
+{"word":"saralangan","start":8.106,"end":8.8},
+{"word":"signal","start":8.8,"end":9.416},
+{"word":"kirish","start":9.416,"end":9.767},
+{"word":"nuqtasi","start":9.767,"end":10.293},
+{"word":"uchta","start":10.293,"end":10.641},
+{"word":"take","start":10.641,"end":10.99},
+{"word":"profit","start":10.99,"end":11.338},
+{"word":"va","start":11.338,"end":11.512},
+{"word":"stop","start":11.512,"end":11.686},
+{"word":"Premiumda","start":11.971,"end":12.437},
+{"word":"avto-savdo","start":12.437,"end":13.059},
+{"word":"signalni","start":13.059,"end":13.526},
+{"word":"o'zi","start":13.526,"end":13.837},
+{"word":"ochadi","start":13.837,"end":14.303},
+{"word":"sizning","start":14.521,"end":14.831},
+{"word":"Binance","start":14.831,"end":15.296},
+{"word":"hisobingizda","start":15.296,"end":16.07},
+{"word":"Stop","start":16.347,"end":16.517},
+{"word":"esa","start":16.517,"end":16.857},
+{"word":"doim","start":16.857,"end":17.027},
+{"word":"birjaning","start":17.027,"end":17.538},
+{"word":"o'zida","start":17.538,"end":18.048},
+{"word":"turadi","start":18.048,"end":18.558},
+{"word":"Har","start":18.831,"end":19.007},
+{"word":"bir","start":19.007,"end":19.184},
+{"word":"signalning","start":19.184,"end":19.713},
+{"word":"natijasi","start":19.713,"end":20.419},
+{"word":"ochiq","start":20.419,"end":20.994},
+{"word":"yutuq","start":20.994,"end":21.356},
+{"word":"ham","start":21.356,"end":21.536},
+{"word":"yutqiziq","start":21.536,"end":22.074},
+{"word":"ham","start":22.074,"end":22.253},
+{"word":"Premium","start":22.571,"end":23.028},
+{"word":"oyiga","start":23.241,"end":23.616},
+{"word":"to'qqiz","start":23.616,"end":23.992},
+{"word":"dollardan","start":23.992,"end":24.555},
+{"word":"ApexTrader","start":24.837,"end":25.651},
+{"word":"Telegram'da","start":25.94,"end":26.494},
+{"word":"oching","start":26.494,"end":26.771}
+]}</script>
+</head>
+<body>
+<div id="film" data-composition-id="film" data-width="1080" data-height="1920">
+  <audio id="om-sound" src="assets/sound.wav" data-start="0" data-duration="28.95" data-track-index="8" data-volume="1"></audio>
+  <audio id="om-voice" src="assets/voice.wav" data-start="0.25" data-duration="26.96" data-track-index="9" data-volume="1"></audio>
+  <div class="glow" id="g1"></div><div class="glow" id="g2"></div><div class="glow" id="g3"></div>
+
+  <section class="scene" id="s1" data-om-id="hook">
+    <div class="big disp" data-om-id="hookTitle" data-var-text="hook">Signal chiqdi.</div>
+    <div class="card" id="tg" data-om-id="signalMessage">
+      <div class="head"><span>🔴</span><span>$WLFI → SHORT</span></div>
+      <div class="row"><span>❇️ Kirish nuqtasi</span><b>0.01287</b></div>
+      <div class="row"><span>✅ TP</span><b>0.01231 · 0.01174 · 0.01118</b></div>
+      <div class="row"><span>🛑 Stop Loss</span><b style="color:var(--red)">0.01343</b></div>
+      <div class="meta">🤖 Signal #29 | 15M | 20x</div>
+    </div>
+    <div class="card" id="bn" data-om-id="binanceOpened">
+      <div class="dia"><i></i></div>
+      <div><div class="t1">Binance Futures</div><div class="t2">SHORT ochildi · 20x</div></div>
+      <div class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#062016" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </div>
+    <div class="sub" data-om-id="hookSub"><span class="w">Bot</span> <span class="w">allaqachon</span> <span class="w gradtext">Binance'da.</span></div>
+  </section>
+
+  <section class="scene" id="s2" data-om-id="brand">
+    <div class="ring" id="ring1"></div><div class="ring" id="ring2"></div>
+    <div id="logo" data-om-id="logo"><img src="assets/apex-mark.svg" alt=""></div>
+    <div id="wm" class="disp" data-om-id="wordmark" data-om-var="brand"></div>
+    <div id="wmline"></div>
+    <div id="tag" data-om-id="tagline" data-om-var="tagline"></div>
+  </section>
+
+  <section class="scene" id="s3" data-om-id="anatomy">
+    <div id="cnt" data-om-id="perDay"><div class="n disp gradtext" data-var-text="perDay">3–5</div><div class="l">ta saralangan signal · kuniga</div></div>
+    <div class="card" id="sig" data-om-id="signalCard">
+      <div class="top"><div class="coin">WLF</div><div><div class="sym">$WLFI <small>/USDT</small></div><div class="ago">#29 · 15M</div></div><div class="chip short">🔴 SHORT</div></div>
+      <div class="pills"><span class="pill">20x</span><span class="pill" style="color:var(--teal)">Ochiq</span><span class="pill">stop 4.35%</span></div>
+      <div class="srow" id="rEntry"><div class="hl" style="background:rgba(180,156,255,.16)"></div><span>❇️ Kirish nuqtasi</span><span class="v">0.01287</span></div>
+      <div class="srow" id="rTp"><div class="hl" style="background:rgba(52,211,153,.14)"></div><span>✅ TP 1·2·3</span><span class="tps"><span class="v">0.01231</span><span class="v">0.01174</span><span class="v">0.01118</span></span></div>
+      <div class="srow" id="rSl"><div class="hl" style="background:rgba(255,107,154,.16)"></div><span>🛑 Stop Loss</span><span class="v" style="color:var(--red)">0.01343</span></div>
+    </div>
+  </section>
+
+  <section class="scene" id="s4" data-om-id="autotrade">
+    <div class="big disp" data-om-id="autoTitle"><span class="mask"><span>Avto-savdo</span></span><br><span class="mask"><span class="gradtext">o'zi ochadi.</span></span></div>
+    <div class="card" id="auto" data-om-id="autoPanel">
+      <div class="h"><div><div class="t">🤖 Avto-savdo</div><div class="p">Premium · sizning kalitingiz</div></div><div class="sw" id="sw"><div class="bg"></div><div class="k"></div></div></div>
+      <div class="rule">Har savdoga 5% · ko‘pi bilan 3 ta · 20x</div>
+    </div>
+    <div id="wire"></div>
+    <div class="card" id="ord" data-om-id="order">
+      <div class="h"><div class="dia"><i></i></div><div><div class="t1">Sizning Binance hisobingiz</div><div class="t2">USDT-M Futures · isolated</div></div></div>
+      <div class="lines"><span>WLFIUSDT · SHORT</span><b style="color:var(--red)">20x</b><span>Stop Loss</span><b>✓ qo‘yildi</b><span>TP1 · TP2 · TP3</span><b>✓ qo‘yildi</b></div>
+    </div>
+    <svg id="cur" viewBox="0 0 24 24"><path d="M5 3l14 8.2-6.1 1.3L10 19z" fill="#fff" stroke="#14102e" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  </section>
+
+  <section class="scene" id="s5" data-om-id="stop">
+    <div class="ghost disp">STOP</div>
+    <svg id="chart" viewBox="0 0 960 620" data-om-id="chart">
+      <defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#7FE3FF"/><stop offset=".55" stop-color="#B49CFF"/><stop offset="1" stop-color="#FF8FD0"/></linearGradient></defs>
+      <line id="stopLine" x1="0" y1="120" x2="960" y2="120" stroke="#FF6B9A" stroke-width="6" stroke-dasharray="22 16"/>
+      <polyline id="price" fill="none" stroke="url(#lg)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"
+        points="0,430 60,400 120,420 180,330 240,360 300,260 360,290 420,205 470,235 520,178 570,215 630,300 690,280 750,390 810,370 870,480 930,470 960,540"/>
+    </svg>
+    <div class="chip" id="stopTag">🛑 STOP · birjaning o‘zida</div>
+    <div id="lock"><svg viewBox="0 0 24 24" width="80" height="80"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="#fff"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="#fff" stroke-width="2.4"/></svg></div>
+    <div class="big disp" data-om-id="stopTitle"><span class="mask"><span>Stop doim</span></span><br><span class="mask"><span class="gradtext">birjada.</span></span></div>
+  </section>
+
+  <section class="scene" id="s6" data-om-id="results">
+    <div class="big disp" data-om-id="resultsTitle"><span class="mask"><span>Har natija</span></span><br><span class="mask"><span class="gradtext">ochiq.</span></span></div>
+    <div id="phone" data-om-id="resultsScreen"><img src="materials/app-stats.png" alt=""></div>
+    <div class="chip disp" id="win">✅ YUTUQ</div>
+    <div class="chip disp" id="loss">❌ YUTQIZIQ</div>
+  </section>
+
+  <section class="scene" id="s7" data-om-id="price">
+    <div class="pre"><span id="crown">👑 PREMIUM</span></div>
+    <div id="old" class="disp"><s>$<span data-var-text="oldPrice">19</span></s></div>
+    <div id="pr" class="disp gradtext" data-om-id="priceNum">$9</div>
+    <div id="per">oyiga · avto-bot bilan</div>
+  </section>
+
+  <section class="scene" id="s8" data-om-id="end">
+    <div id="elogo"><img src="assets/apex-mark.svg" alt=""></div>
+    <div id="ewm" class="disp" data-om-id="endWordmark" data-var-text="brand">ApexTrader</div>
+    <div id="ecta">Telegram'da oching</div>
+    <div class="chip" id="ebot" data-om-id="botHandle" data-var-text="bot">@ApexTrade_Uz_bot</div>
+    <div id="erisk" data-var-text="risk">Futures savdosi yuqori xavfli · moliyaviy maslahat emas</div>
+  </section>
+</div>
+
+<script>
+  const V = OM.vars();
+  const VO = 0.25; // ovoz boshlanishi (film vaqti); so'z vaqtlari shu siljish bilan
+  const w = (t) => t + VO;
+
+  // matnni harf-harf niqobga solish
+  const split = (el, text, cls = '') => { el.innerHTML = [...text].map((c) => c === ' ' ? ' ' : `<span class="mask"><span class="${cls}">${c}</span></span>`).join(''); };
+  split(document.getElementById('wm'), V.brand);
+  document.getElementById('tag').innerHTML = V.tagline.split(' ').map((x) => `<span>${x}</span>`).join(' ');
+  document.getElementById('pr').textContent = '$' + V.price;
+
+  const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
+  OM.music({ src: 'assets/music/forward-drive.mp3', start: 6.24 });
+
+  const show = (id, a, b) => { tl.set(id, { opacity: 1 }, a); if (b != null) tl.set(id, { opacity: 0 }, b); };
+  const whipOut = (id, at) => tl.fromTo(id, { yPercent: 0, filter: 'blur(0px)' }, { yPercent: -18, filter: 'blur(18px)', duration: .28, ease: 'power3.in', immediateRender: false }, at);
+  const whipIn = (id, at) => tl.fromTo(id, { yPercent: 16, filter: 'blur(16px)' }, { yPercent: 0, filter: 'blur(0px)', duration: .5 }, at);
+
+  // fon nurlari — doim sekin suzadi
+  tl.fromTo('#g1', { x: 0, y: 0 }, { x: 260, y: 520, duration: 28, ease: 'sine.inOut' }, 0)
+    .fromTo('#g2', { x: 0, y: 0 }, { x: -220, y: -380, duration: 28, ease: 'sine.inOut' }, 0)
+    .fromTo('#g3', { x: 0, y: 0 }, { x: 240, y: -260, duration: 28, ease: 'sine.inOut' }, 0);
+
+  // ── 1. Ilmoq: signal xabari kadrda, bot Binance'da ochadi
+  const C1 = 3.5;
+  tl.addLabel('scene:hook', 0); show('#s1', 0, C1);
+  tl.fromTo('#s1 .big', { scale: 1.3, x: -60 }, { scale: 1, x: 0, duration: 1.0 }, 0)
+    .fromTo('#tg', { y: 240, rotation: -7, scale: 1.14 }, { y: 0, rotation: 0, scale: 1, duration: 1.0 }, 0)
+    .fromTo('#tg .row, #tg .meta', { opacity: .6, x: -30 }, { opacity: 1, x: 0, duration: .5, stagger: .1 }, .15)
+    .fromTo('#bn', { yPercent: 140, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .7, ease: 'expo.out' }, w(1.0))
+    .fromTo('#s1 .sub .w', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .45, stagger: .28 }, w(1.08))
+    .fromTo('#bn .check', { scale: 0, rotation: -40 }, { scale: 1, rotation: 0, duration: .55, ease: 'back.out(2)' }, w(2.54))
+    .fromTo('#tg', { y: 0 }, { y: -40, duration: 2.0, ease: 'none', immediateRender: false }, 1.0);
+  OM.sfx('thud', 0.05); OM.sfx('whoosh', w(1.0)); OM.sfx('ding', w(2.6));
+  whipOut('#s1', C1 - .28);
+
+  // ── 2. Brend
+  const C2 = 7.0;
+  tl.addLabel('scene:brand', C1); show('#s2', C1, C2);
+  tl.fromTo('#logo', { scale: 2.6, rotation: -14, filter: 'blur(14px)' }, { scale: 1, rotation: 0, filter: 'blur(0px)', duration: .7 }, C1)
+    .fromTo('#wm .mask > span', { yPercent: 140 }, { yPercent: 0, duration: .7, stagger: .035 }, w(3.68))
+    .fromTo('#wmline', { scaleX: 0 }, { scaleX: 1, duration: .8, ease: 'expo.inOut' }, w(4.3))
+    .fromTo('#tag span', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5, stagger: .22 }, w(4.78))
+    .fromTo('#logo', { y: 0, scale: 1 }, { y: -60, scale: .94, duration: 3.0, ease: 'none', immediateRender: false }, C1 + .7);
+  tl.fromTo('#ring1', { scale: .7, opacity: .9 }, { scale: 2.3, opacity: 0, duration: 1.6, ease: 'expo.out' }, w(4.3))
+    .fromTo('#ring2', { scale: .7, opacity: .8 }, { scale: 2.3, opacity: 0, duration: 1.6, ease: 'expo.out' }, w(5.48))
+    .fromTo('#wm', { scale: 1 }, { scale: 1.06, duration: 2.6, ease: 'none' }, w(4.2))
+    .fromTo('#tag', { y: 0 }, { y: 40, duration: 2.0, ease: 'none', immediateRender: false }, w(5.4));
+  OM.sfx('impact', C1 + .02); OM.sfx('sparkle', w(4.3));
+  tl.fromTo('#s2', { scale: 1, filter: 'blur(0px)', opacity: 1 }, { scale: .55, filter: 'blur(10px)', opacity: 0, duration: .32, ease: 'power3.in', immediateRender: false }, C2 - .32);
+
+  // ── 3. Signal tuzilishi: 3–5 / kirish / 3 TP / stop
+  const C3 = 12.0;
+  tl.addLabel('scene:anatomy', C2); show('#s3', C2, C3);
+  tl.fromTo('#cnt .n', { scale: 1.6, x: -120, filter: 'blur(12px)' }, { scale: 1, x: 0, filter: 'blur(0px)', duration: .6 }, C2)
+    .fromTo('#cnt .l', { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: .5 }, w(7.98))
+    .fromTo('#sig', { y: 900, rotation: 4 }, { y: 0, rotation: 0, duration: .8 }, w(8.3))
+    .fromTo('#rEntry .hl', { opacity: 0 }, { opacity: 1, duration: .25, ease: 'none' }, w(9.2))
+    .fromTo('#rEntry', { scale: 1 }, { scale: 1.04, duration: .4, yoyo: true, repeat: 1, ease: 'power2.out' }, w(9.2))
+    .fromTo('#rTp .hl', { opacity: 0 }, { opacity: 1, duration: .25, ease: 'none' }, w(10.22))
+    .fromTo('#rTp .tps .v', { scale: .3, opacity: 0 }, { scale: 1, opacity: 1, duration: .4, stagger: .2, ease: 'back.out(2)' }, w(10.3))
+    .fromTo('#rSl .hl', { opacity: 0 }, { opacity: 1, duration: .25, ease: 'none' }, w(11.28))
+    .fromTo('#rSl', { x: 0 }, { x: 0, keyframes: { x: [0, -10, 10, -6, 0] }, duration: .35, ease: 'none' }, w(11.3))
+    .fromTo('#sig', { y: 0 }, { y: -120, duration: 3.0, ease: 'power1.inOut', immediateRender: false }, w(9.0));
+  OM.sfx('hit', C2); OM.sfx('thud', w(8.4)); OM.sfx('tick', w(9.2));
+  [0, .2, .4].forEach((d, i) => OM.sfx('pop', w(10.3) + d, { note: i + 2 }));
+  OM.sfx('tick', w(11.28));
+  whipOut('#s3', C3 - .28);
+
+  // ── 4. Avto-savdo: kursor yoqadi → Binance'da pozitsiya
+  const C4 = 16.5;
+  tl.addLabel('scene:auto', C3); show('#s4', C3, C4);
+  tl.fromTo('#s4 .big .mask > span', { yPercent: 140 }, { yPercent: 0, duration: .6, stagger: .12 }, C3)
+    .fromTo('#auto', { x: 900, rotation: 6 }, { x: 0, rotation: 0, duration: .7 }, C3 + .1)
+    .fromTo('#cur', { x: 1100, y: 1500 }, { x: 870, y: 700, duration: .7, ease: 'power3.out' }, w(12.1))
+    .fromTo('#cur', { scale: 1 }, { scale: .82, duration: .09, yoyo: true, repeat: 1, ease: 'power1.inOut', immediateRender: false }, w(12.62))
+    .fromTo('#sw .k', { x: 0 }, { x: 74, duration: .35, ease: 'expo.out' }, w(12.66))
+    .fromTo('#sw .bg', { opacity: 0 }, { opacity: 1, duration: .25, ease: 'none' }, w(12.66))
+    .fromTo('#cur', { x: 870, y: 700, opacity: 1 }, { x: 1150, y: 860, opacity: 0, duration: .5, ease: 'power2.in', immediateRender: false }, w(13.2))
+    .fromTo('#wire', { scaleY: 0 }, { scaleY: 1, duration: .55, ease: 'expo.inOut' }, w(13.62))
+    .fromTo('#auto', { y: 0 }, { y: -50, duration: 1.4, ease: 'power1.inOut', immediateRender: false }, w(12.9))
+    .fromTo('#wire', { filter: 'brightness(1)' }, { filter: 'brightness(2.2)', duration: .25, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, w(14.2))
+    .fromTo('#ord', { y: 260, opacity: 0, scale: .92 }, { y: 0, opacity: 1, scale: 1, duration: .7 }, w(14.2))
+    .fromTo('#ord .lines > *', { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: .35, stagger: .1 }, w(14.88));
+  OM.sfx('whoosh', C3 + .1); OM.sfx('click', w(12.66)); OM.sfx('draw', w(13.62), { dur: .5 }); OM.sfx('thud', w(14.25)); OM.sfx('ding', w(15.4));
+  whipOut('#s4', C4 - .28);
+
+  // ── 5. Stop birjada: narx yuradi, stop chizig'i joyida qulf
+  const C5 = 19.0;
+  tl.addLabel('scene:stop', C4); show('#s5', C4, C5);
+  const pl = document.getElementById('price'); const len = 1500;
+  pl.style.strokeDasharray = len;
+  tl.fromTo('#s5 .ghost', { x: 120 }, { x: -60, duration: 2.5, ease: 'none' }, C4)
+    .fromTo('#stopLine', { scaleX: 0, transformOrigin: '0 50%' }, { scaleX: 1, duration: .5, ease: 'expo.out' }, C4)
+    .fromTo(pl, { strokeDashoffset: len }, { strokeDashoffset: 0, duration: 2.2, ease: 'power1.inOut' }, C4 + .1)
+    .fromTo('#stopTag', { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: .45 }, w(16.6))
+    .fromTo('#lock', { scale: 0, rotation: 30 }, { scale: 1, rotation: 0, duration: .5, ease: 'back.out(2.2)' }, w(17.32))
+    .fromTo('#s5 .big .mask > span', { yPercent: 140 }, { yPercent: 0, duration: .55, stagger: .14 }, w(16.32));
+  OM.sfx('hit', C4); OM.sfx('stamp', w(17.34));
+  whipOut('#s5', C5 - .28);
+
+  // ── 6. Natijalar ochiq: haqiqiy ekran + yutuq/yutqiziq
+  const C6 = 22.5;
+  tl.addLabel('scene:results', C5); show('#s6', C5, C6);
+  tl.fromTo('#s6 .big .mask > span', { yPercent: 140 }, { yPercent: 0, duration: .55, stagger: .14 }, C5)
+    .fromTo('#phone', { y: 700, rotationX: 28, rotationY: -16, transformPerspective: 2200 }, { y: 0, rotationX: 0, rotationY: 0, transformPerspective: 2200, duration: .9 }, C5 + .1)
+    .fromTo('#phone img', { yPercent: 0 }, { yPercent: -14, duration: 3.2, ease: 'power1.inOut' }, C5 + .3)
+    .fromTo('#phone', { rotation: 0 }, { rotation: -3, duration: 2.4, ease: 'sine.inOut', immediateRender: false }, C5 + 1)
+    .fromTo('#win', { scale: 0, rotation: -12 }, { scale: 1, rotation: -4, duration: .45, ease: 'back.out(2)' }, w(20.9))
+    .fromTo('#loss', { scale: 0, rotation: 12 }, { scale: 1, rotation: 4, duration: .45, ease: 'back.out(2)' }, w(21.64));
+  OM.sfx('whoosh', C5 + .1); OM.sfx('pop', w(20.92), { note: 5 }); OM.sfx('pop', w(21.66), { note: 1 });
+  tl.fromTo('#s6', { scale: 1, filter: 'blur(0px)' }, { scale: 1.35, filter: 'blur(16px)', duration: .3, ease: 'power3.in', immediateRender: false }, C6 - .3);
+
+  // ── 7. Narx
+  const C7 = 24.5;
+  tl.addLabel('scene:price', C6); show('#s7', C6, C7);
+  tl.fromTo('#crown', { scale: 0 }, { scale: 1, duration: .5, ease: 'back.out(2)' }, C6)
+    .fromTo('#old', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .4 }, C6 + .15)
+    .fromTo('#pr', { scale: 2.4, filter: 'blur(20px)', opacity: 0 }, { scale: 1, filter: 'blur(0px)', opacity: 1, duration: .55 }, w(23.26))
+    .fromTo('#per', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .45 }, w(23.8))
+    .fromTo('#pr', { y: 0 }, { y: -30, duration: 1.2, ease: 'none', immediateRender: false }, w(23.8));
+  OM.sfx('hit', C6); OM.sfx('impact', w(23.28));
+  whipOut('#s7', C7 - .28);
+
+  // ── 8. Yakun: logo, Telegram, ogohlantirish
+  tl.addLabel('scene:end', C7); show('#s8', C7);
+  tl.fromTo('#elogo', { scale: .2, rotation: -20, filter: 'blur(12px)' }, { scale: 1, rotation: 0, filter: 'blur(0px)', duration: .7 }, C7)
+    .fromTo('#ewm', { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: .6 }, w(24.76))
+    .fromTo('#ecta', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5 }, w(25.92))
+    .fromTo('#ebot', { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)' }, w(26.2))
+    .fromTo('#erisk', { opacity: 0 }, { opacity: 1, duration: .6, ease: 'none' }, w(26.6))
+    .to({}, { duration: V.endHold }, w(27.2));
+  OM.sfx('chime', C7 + .05); OM.sfx('pop', w(26.22), { note: 4 });
+
+  // kirish harakatlari (kesimdan keyin) — bir xil whip
+  [['#s2', C1], ['#s3', C2], ['#s4', C3], ['#s5', C4], ['#s6', C5], ['#s7', C6], ['#s8', C7]].forEach(([id, at]) => whipIn(id, at));
+
+  // har sahnada kamera sekin aylanadi (3D suzish) — kadr hech qachon qotmaydi
+  [['#s1', 0, C1], ['#s2', C1, C2], ['#s3', C2, C3], ['#s4', C3, C4], ['#s5', C4, C5], ['#s6', C5, C6], ['#s7', C6, C7], ['#s8', C7, C7 + 3.5]].forEach(([id, a, b], i) =>
+    tl.fromTo(id, { rotationY: i % 2 ? 5 : -5, rotationX: 2, transformPerspective: 1800 }, { rotationY: i % 2 ? -5 : 5, rotationX: -2, transformPerspective: 1800, duration: b - a, ease: 'none' }, a));
+
+  window.__timelines['film'] = tl;
+</script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+{
+ "source": "recording:voice.mp3",
+ "precision": "silence",
+ "offset": 0,
+ "duration": 26.96,
+ "sentences": [
+  {
+   "text": "Signal chiqdi, bot esa allaqachon Binance'da.",
+   "start": 0,
+   "end": 3.183
+  },
+  {
+   "text": "ApexTrader, kripto futures signallari ilovasi.",
+   "start": 3.752,
+   "end": 6.755
+  },
+  {
+   "text": "Kuniga uch-besh ta saralangan signal: kirish nuqtasi, uchta take profit va stop.",
+   "start": 7.066,
+   "end": 11.686
+  },
+  {
+   "text": "Premiumda avto-savdo signalni o'zi ochadi, sizning Binance hisobingizda.",
+   "start": 11.971,
+   "end": 16.07
+  },
+  {
+   "text": "Stop esa doim birjaning o'zida turadi.",
+   "start": 16.347,
+   "end": 18.558
+  },
+  {
+   "text": "Har bir signalning natijasi ochiq: yutuq ham, yutqiziq ham.",
+   "start": 18.831,
+   "end": 22.253
+  },
+  {
+   "text": "Premium, oyiga to'qqiz dollardan.",
+   "start": 22.571,
+   "end": 24.555
+  },
+  {
+   "text": "ApexTrader.",
+   "start": 24.837,
+   "end": 25.651
+  },
+  {
+   "text": "Telegram'da oching.",
+   "start": 25.94,
+   "end": 26.771
+  }
+ ],
+ "words": [
+  {
+   "word": "Signal",
+   "start": 0,
+   "end": 0.432
+  },
+  {
+   "word": "chiqdi",
+   "start": 0.432,
+   "end": 0.864
+  },
+  {
+   "word": "bot",
+   "start": 1.169,
+   "end": 1.352
+  },
+  {
+   "word": "esa",
+   "start": 1.352,
+   "end": 1.718
+  },
+  {
+   "word": "allaqachon",
+   "start": 1.718,
+   "end": 2.451
+  },
+  {
+   "word": "Binance'da",
+   "start": 2.451,
+   "end": 3.183
+  },
+  {
+   "word": "ApexTrader",
+   "start": 3.752,
+   "end": 4.587
+  },
+  {
+   "word": "kripto",
+   "start": 4.873,
+   "end": 5.163
+  },
+  {
+   "word": "futures",
+   "start": 5.163,
+   "end": 5.597
+  },
+  {
+   "word": "signallari",
+   "start": 5.597,
+   "end": 6.176
+  },
+  {
+   "word": "ilovasi",
+   "start": 6.176,
+   "end": 6.755
+  },
+  {
+   "word": "Kuniga",
+   "start": 7.066,
+   "end": 7.586
+  },
+  {
+   "word": "uch-besh",
+   "start": 7.586,
+   "end": 7.933
+  },
+  {
+   "word": "ta",
+   "start": 7.933,
+   "end": 8.106
+  },
+  {
+   "word": "saralangan",
+   "start": 8.106,
+   "end": 8.8
+  },
+  {
+   "word": "signal",
+   "start": 8.8,
+   "end": 9.416
+  },
+  {
+   "word": "kirish",
+   "start": 9.416,
+   "end": 9.767
+  },
+  {
+   "word": "nuqtasi",
+   "start": 9.767,
+   "end": 10.293
+  },
+  {
+   "word": "uchta",
+   "start": 10.293,
+   "end": 10.641
+  },
+  {
+   "word": "take",
+   "start": 10.641,
+   "end": 10.99
+  },
+  {
+   "word": "profit",
+   "start": 10.99,
+   "end": 11.338
+  },
+  {
+   "word": "va",
+   "start": 11.338,
+   "end": 11.512
+  },
+  {
+   "word": "stop",
+   "start": 11.512,
+   "end": 11.686
+  },
+  {
+   "word": "Premiumda",
+   "start": 11.971,
+   "end": 12.437
+  },
+  {
+   "word": "avto-savdo",
+   "start": 12.437,
+   "end": 13.059
+  },
+  {
+   "word": "signalni",
+   "start": 13.059,
+   "end": 13.526
+  },
+  {
+   "word": "o'zi",
+   "start": 13.526,
+   "end": 13.837
+  },
+  {
+   "word": "ochadi",
+   "start": 13.837,
+   "end": 14.303
+  },
+  {
+   "word": "sizning",
+   "start": 14.521,
+   "end": 14.831
+  },
+  {
+   "word": "Binance",
+   "start": 14.831,
+   "end": 15.296
+  },
+  {
+   "word": "hisobingizda",
+   "start": 15.296,
+   "end": 16.07
+  },
+  {
+   "word": "Stop",
+   "start": 16.347,
+   "end": 16.517
+  },
+  {
+   "word": "esa",
+   "start": 16.517,
+   "end": 16.857
+  },
+  {
+   "word": "doim",
+   "start": 16.857,
+   "end": 17.027
+  },
+  {
+   "word": "birjaning",
+   "start": 17.027,
+   "end": 17.538
+  },
+  {
+   "word": "o'zida",
+   "start": 17.538,
+   "end": 18.048
+  },
+  {
+   "word": "turadi",
+   "start": 18.048,
+   "end": 18.558
+  },
+  {
+   "word": "Har",
+   "start": 18.831,
+   "end": 19.007
+  },
+  {
+   "word": "bir",
+   "start": 19.007,
+   "end": 19.184
+  },
+  {
+   "word": "signalning",
+   "start": 19.184,
+   "end": 19.713
+  },
+  {
+   "word": "natijasi",
+   "start": 19.713,
+   "end": 20.419
+  },
+  {
+   "word": "ochiq",
+   "start": 20.419,
+   "end": 20.994
+  },
+  {
+   "word": "yutuq",
+   "start": 20.994,
+   "end": 21.356
+  },
+  {
+   "word": "ham",
+   "start": 21.356,
+   "end": 21.536
+  },
+  {
+   "word": "yutqiziq",
+   "start": 21.536,
+   "end": 22.074
+  },
+  {
+   "word": "ham",
+   "start": 22.074,
+   "end": 22.253
+  },
+  {
+   "word": "Premium",
+   "start": 22.571,
+   "end": 23.028
+  },
+  {
+   "word": "oyiga",
+   "start": 23.241,
+   "end": 23.616
+  },
+  {
+   "word": "to'qqiz",
+   "start": 23.616,
+   "end": 23.992
+  },
+  {
+   "word": "dollardan",
+   "start": 23.992,
+   "end": 24.555
+  },
+  {
+   "word": "ApexTrader",
+   "start": 24.837,
+   "end": 25.651
+  },
+  {
+   "word": "Telegram'da",
+   "start": 25.94,
+   "end": 26.494
+  },
+  {
+   "word": "oching",
+   "start": 26.494,
+   "end": 26.771
+  }
+ ]
+}
