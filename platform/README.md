@@ -53,5 +53,6 @@ Har bir usul faqat kalitlari bo'lsa ko'rinadi:
 | Click | `CLICK_SERVICE_ID`, `CLICK_MERCHANT_ID`, `CLICK_SECRET_KEY` | `POST /api/billing/click/prepare`, `/complete` |
 | Paynet | `PAYNET_SERVICE_ID`, `PAYNET_USERNAME`, `PAYNET_PASSWORD`, ixtiyoriy `PAYNET_MERCHANT_ID` (ilova havolasi), `PAYNET_FIELD` (standart `order_id`) | `POST /uws` (yoki `/api/billing/paynet`), faqat Paynet IP'laridan |
 | Uzcard/Humo | `PAY_CARD_NUMBER`, `PAY_CARD_OWNER`, `PAY_CARD_BANK` | chek + admin tasdig'i (`/admin`) |
-| Visa | `PAY_VISA_NUMBER`, `PAY_VISA_OWNER`, `PAY_VISA_BANK` | chek + admin tasdig'i |
+| Visa (dollar) | `PAY_VISA_NUMBER`, `PAY_VISA_OWNER`, `PAY_VISA_BANK` | chek + admin tasdig'i, summa $ da |
+| Visa (so'm) | `PAY_VISAUZS_NUMBER`, `PAY_VISAUZS_OWNER`, `PAY_VISAUZS_BANK` | chek + admin tasdig'i, summa so'mda |
 Yangi chek haqida adminga Telegram xabari: `ADMIN_BOT_TOKEN`, `ADMIN_CHAT_ID`.
