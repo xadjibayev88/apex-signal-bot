@@ -1,7 +1,8 @@
 {% extends "base.html" %}{% block content %}
-<div class="card hero-bal reveal">
+<div class="bento">
+<div class="card hero-bal b-hero mesh reveal">
  <div class="k">Virtual kapital <span class="pill paper">paper</span></div>
- <div class="big num"><span data-count="{{ sm.equity }}" data-dec="2">{{ sm.equity|money }}</span> <small>USDT</small></div>
+ <div class="big num"><span data-odo>{{ sm.equity|money }}</span> <small>USDT</small></div>
  <div class="num small {{ 'up' if sm.realized>=0 else 'down' }}">Yopilgan foyda: {{ '%+.2f'|format(sm.realized) }} · Ochiq: {{ '%+.2f'|format(sm.unrealized) }}</div>
  <div class="acts">
   <a class="act" href="/trade"><span class="roundglass">{{ icon('plus') }}</span>Savdo</a>
@@ -9,14 +10,14 @@
   <form method="post" action="/paper/reset" style="display:contents"><button class="act"><span class="roundglass">{{ icon('reset') }}</span>Tiklash</button></form>
  </div>
 </div>
-<div class="grid g2m g4" style="margin-top:12px">
-<div class="card stat reveal"><div class="k">Bo'sh balans</div><div class="v num">{{ sm.available|money }}</div><div class="ln"></div></div>
-<div class="card stat s2 reveal"><div class="k">Marjada</div><div class="v num">{{ sm.locked|money }}</div><div class="ln"></div></div>
-<div class="card stat s3 reveal"><div class="k">Savdolar</div><div class="v num">{{ sm.closed }}</div><div class="ln"></div></div>
-<div class="card stat s4 reveal"><div class="k">G'alaba</div><div class="v num">{{ '%.0f'|format(sm.winrate) }}%</div><div class="ln"></div></div></div>
+<div class="card stat reveal"><div class="k">Bo'sh balans</div><div class="v num" data-odo>{{ sm.available|money }}</div><div class="ln"></div></div>
+<div class="card stat s2 reveal"><div class="k">Marjada</div><div class="v num" data-odo>{{ sm.locked|money }}</div><div class="ln"></div></div>
+<div class="card stat s3 reveal"><div class="k">Savdolar</div><div class="v num" data-odo>{{ sm.closed }}</div><div class="ln"></div></div>
+<div class="card stat s4 reveal"><div class="k">G'alaba</div><div class="v num" data-odo>{{ '%.0f'|format(sm.winrate) }}%</div><div class="ln"></div></div>
+</div>
 {% set opens = trades|selectattr('status','equalto','open')|list %}{% set hist = trades|rejectattr('status','equalto','open')|list %}
-<div class="head"><h2>Ochiq pozitsiyalar <span class="muted">{{ opens|length }}</span></h2><a href="/trade">+ Yangi</a></div>
-<div class="grid g2">{% for t in opens %}{% include "_position.html" %}{% else %}<div class="card empty">{{ icon('chart') }}<div>Ochiq pozitsiya yo'q.</div><a class="btn sm" href="/trade" style="margin-top:12px">Savdo ochish</a></div>{% endfor %}</div>
+<div class="head"><h2>Ochiq pozitsiyalar <span class="muted">{{ opens|length }}</span></h2><a href="/trade">+ Yangi</a></div>{% if opens %}<p class="swipe-hint">← yopish uchun kartani chapga suring</p>{% endif %}
+<div class="grid g2">{% for t in opens %}<div class="swipe reveal"><form class="under" method="post" action="/trades/{{ t.id }}/close"><button>{{ icon('x') }}Yopish</button></form>{% include "_position.html" %}</div>{% else %}<div class="card empty">{{ icon('chart') }}<div>Ochiq pozitsiya yo'q.</div><a class="btn sm" href="/trade" style="margin-top:12px">Savdo ochish</a></div>{% endfor %}</div>
 <div class="head"><h2>So'nggi signallar</h2><a href="/signals">Hammasi →</a></div>
 <div class="grid g2">{% for g in signals[:2] %}{% include "_signal_card.html" %}{% else %}<div class="card empty">Hali signal yo'q.</div>{% endfor %}</div>
 <div class="head"><h2>Botlarim</h2><a href="/bots">Boshqarish →</a></div>

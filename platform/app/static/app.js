@@ -97,7 +97,7 @@
       lists.forEach(l => $$('.item[data-sym]', l).forEach(it => {
         const r = by[it.dataset.sym]; if (!r) return;
         const p = $('.p', it), c = $('.c', it), old = parseFloat(p.dataset.v);
-        if (r.price !== old) { p.dataset.v = r.price; p.textContent = px(r.price);
+        if (r.price !== old) { p.dataset.v = r.price; if (window.apexOdo) window.apexOdo(p, px(r.price)); else p.textContent = px(r.price);
           it.classList.remove('flash-up', 'flash-down'); void it.offsetWidth; it.classList.add(r.price > old ? 'flash-up' : 'flash-down'); }
         c.textContent = (r.change >= 0 ? '+' : '') + r.change.toFixed(2) + '%'; c.className = 'chg num c ' + (r.change >= 0 ? 'up' : 'down');
       }));

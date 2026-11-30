@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block content %}
-<h1 class="reveal">API <span class="gtext">kalitlar</span></h1>
+<h1 class="reveal" data-scramble>API <span class="gtext">kalitlar</span></h1>
 <div class="card list reveal" style="padding:0">{% for k in keys %}<div class="item">{{ icon('key') }}<div class="name"><b>{{ k.label }}</b><div class="s num">{{ k.key_hint }}</div></div>
 <span class="pill {{ 'paper' if k.testnet else 'live' }}">{{ 'testnet' if k.testnet else 'real' }}</span>
 <form class="inline" method="post" action="/keys/{{ k.id }}/delete"><button class="btn ghost sm">O'chirish</button></form></div>

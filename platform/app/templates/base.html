@@ -8,8 +8,8 @@
 <script>try{var t=localStorage.getItem('apex-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css?v=8"></head><body>
-<div class="scene" aria-hidden="true"><div class="rib r1"></div><div class="rib r2"></div><div class="rib r3"></div><div class="grid"></div></div><div class="grain" aria-hidden="true"></div>
+<link rel="stylesheet" href="/static/style.css?v=11"><link rel="stylesheet" href="/static/effects2.css?v=1"></head><body>
+<div class="scene" aria-hidden="true"><div class="rib r1"></div><div class="rib r2"></div><div class="rib r3"></div><div class="grid"></div></div><div class="aurora" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="g-aurora" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#00FF87"/><stop offset="1" stop-color="#60EFFF"/></linearGradient>
 {% for k in ('pill','card','round') %}<filter id="lg-{{ k }}" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox">
@@ -52,7 +52,7 @@
 {% else %}<a class="btn sm" href="/signup">Boshlash</a>{% endif %}
 </header>
 <main><div class="wrap">
-{% if flash %}<div class="flash {{ flash.kind }}">{{ flash.msg }}</div>{% endif %}
+{% if flash %}<div class="flash {{ flash.kind }}" {% if flash.kind=="ok" and "Natija: +" in flash.msg %}data-celebrate{% endif %}>{{ flash.msg }}</div>{% endif %}
 {% block content %}{% endblock %}
 <footer>Futures savdosi yuqori xavfli: mablag'ning hammasini yo'qotish mumkin. Signallar moliyaviy maslahat emas.</footer>
 </div></main>
@@ -63,5 +63,7 @@
 <a href="{{ '/bots' if user else '/login' }}" class="{{ 'on' if p=='/bots' }}">{{ icon('bot') }}Botlar</a>
 <a href="{{ '/dashboard' if user else '/login' }}" class="{{ 'on' if p in ('/dashboard','/keys','/admin','/login','/signup') }}">{{ icon('wallet') }}{{ 'Kabinet' if user else 'Kirish' }}</a>
 </nav>
-<script src="/static/app.js?v=4" defer></script>
+<script src="/static/effects.js?v=1" defer></script>
+<script src="/static/app.js?v=5" defer></script>
+<script src="/static/textfx.js?v=2" defer></script>
 </body></html>

@@ -1,4 +1,4 @@
-<article class="card pos reveal">
+<article class="card pos{{ ' reveal' if t.status!='open' }}">
  <div class="top">{{ coin(t.symbol) }}<div style="flex:1;min-width:0"><b>{{ coin_base(t.symbol) }}</b> <span class="pill {{ t.side|lower }}">{{ t.side }} {{ t.leverage }}x</span> <span class="pill {{ 'live' if t.mode=='live' else 'paper' }}">{{ t.mode }}</span>
   <div class="muted small">{{ t.status }}{% if t.note %} · {{ t.note }}{% endif %}</div></div>
   <div class="pnl"><div class="v num {{ 'up' if t.pnl>=0 else 'down' }}">{{ '%+.2f'|format(t.pnl) }}</div><div class="small num {{ 'up' if t.pnl>=0 else 'down' }}">{{ '%+.1f'|format(t.pnl_pct) }}%</div></div></div>

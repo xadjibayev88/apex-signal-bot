@@ -1,9 +1,9 @@
 {% extends "base.html" %}{% block content %}
 {% if markets %}<div class="ticker"><div class="track">{% for _ in range(2) %}{% for m in markets %}<span>{{ coin(m.symbol,'sm') }}{{ coin_base(m.symbol) }} <span class="muted num">{{ m.price|px }}</span> <span class="num {{ 'up' if m.change>=0 else 'down' }}">{{ '%+.2f'|format(m.change) }}%</span></span>{% endfor %}{% endfor %}</div></div>{% endif %}
 <section class="hero">
-<div class="reveal"><span class="eyebrow pillglass"><span class="live-dot">Jonli</span> Kripto futures signallari</span>
-<h1 class="display">Kripto <span class="gtext">signallari</span><br>va botlar</h1>
-<p>Professional treyding signallari, ularni soniyalar ichida ochadigan botlar va har bir natija ochiq jadvalda. Avval virtual 10&nbsp;000&nbsp;USDT bilan sinab ko'ring.</p>
+<div class="reveal"><span class="eyebrow pillglass"><span class="live-dot"><span class="shimmer">Jonli</span></span> Kripto futures signallari</span>
+<h1 class="display">Kripto <span class="gtext">signallari</span><br>va <span class="marker">botlar</span></h1>
+<p data-type>Professional treyding signallari, ularni soniyalar ichida ochadigan botlar va har bir natija ochiq jadvalda. Avval virtual 10&nbsp;000&nbsp;USDT bilan sinab ko'ring.</p>
 <div class="cta"><a class="btn lg" href="/signup">{{ icon('zap') }}Bepul boshlash</a><a class="btn ghost lg" href="/signals">{{ icon('signal') }}Signallarni ko'rish</a></div></div>
 <div class="orb-stage reveal" aria-hidden="true"><div class="orb"></div><div class="orb-glass"></div><img class="logo-in" src="/static/brand/mark.svg" alt="">
 {% set g0 = signals[0] if signals else None %}
@@ -21,7 +21,7 @@
 <div class="head reveal"><h2>Pulni qanday <span class="gtext">taqsimlaymiz</span></h2></div>
 <div class="palette reveal"><div class="p60 card"><div class="n">90<small>%</small></div><div class="t">Tegilmaydigan qism<br><span class="muted">xavfsizlik yostig'i</span></div></div>
 <div class="p30"><div class="n">5–10<small>%</small></div><div class="t">Bir savdoga marja</div></div><div class="p10"><div class="n">1<small>×</small></div><div class="t">Majburiy stop</div></div></div>
-<div class="head reveal"><h2>Nega ApexTrader</h2></div>
+<div class="head reveal"><h2 data-blur-words>Nega ApexTrader</h2></div>
 <div class="grid g2">
 <div class="card feat reveal"><div class="ic">{{ icon('zap') }}</div><div><h3>Signal → bot, soniyalarda</h3><p>Signal e'lon qilinishi bilan botingiz uni sizning hajm, yelka va limitlaringiz bilan ochadi.</p></div></div>
 <div class="card feat reveal"><div class="ic s">{{ icon('flask') }}</div><div><h3>Virtual savdo</h3><p>10 000 USDT virtual balans. Haqiqiy narxlar, pul xavfisiz.</p></div></div>

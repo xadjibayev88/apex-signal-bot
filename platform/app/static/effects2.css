@@ -1,0 +1,36 @@
+/* ui_motion_prompts: Backgrounds, Text Effects, Motion (qolganlari) */
+/* ---- Backgrounds: Dot Grid, Mesh Gradient, Aurora Background, Animated Gradient (Noise va Spotlight style.css da bor) */
+.scene .grid{background-image:radial-gradient(rgba(255,255,255,.16) 1.2px,transparent 1.6px)!important;background-size:26px 26px!important}
+:root[data-theme=light] .scene .grid{background-image:radial-gradient(rgba(10,10,20,.14) 1.2px,transparent 1.6px)!important}
+.mesh{background:radial-gradient(60% 70% at 15% 20%,rgba(197,163,255,.45),transparent 60%),radial-gradient(55% 60% at 85% 15%,rgba(96,239,255,.35),transparent 60%),
+  radial-gradient(60% 70% at 70% 90%,rgba(255,183,197,.35),transparent 60%),radial-gradient(50% 60% at 20% 85%,rgba(0,255,135,.25),transparent 60%),var(--glass-card)!important;
+  background-size:160% 160%!important;animation:mesh 14s ease-in-out infinite alternate}
+@keyframes mesh{0%{background-position:0% 0%}100%{background-position:100% 100%}}
+.aurora{position:fixed;left:-20%;right:-20%;top:-8vh;height:46vh;z-index:-2;pointer-events:none;filter:blur(28px);opacity:.55;
+  background:linear-gradient(100deg,transparent 10%,rgba(0,255,135,.55) 30%,rgba(96,239,255,.5) 45%,rgba(197,163,255,.55) 62%,transparent 85%);
+  -webkit-mask-image:radial-gradient(60% 50% at 50% 50%,#000,transparent 75%);mask-image:radial-gradient(60% 50% at 50% 50%,#000,transparent 75%);
+  animation:aurora 16s ease-in-out infinite alternate}
+@keyframes aurora{0%{transform:translateX(-8%) skewY(-4deg)}100%{transform:translateX(8%) skewY(4deg)}}
+:root[data-theme=light] .aurora{opacity:.3}
+.gtext{background-image:linear-gradient(115deg,#00FF87,#60EFFF,#C5A3FF,#FFB7C5,#00FF87)!important;background-size:300% 100%!important;animation:gflow 8s linear infinite}
+:root[data-theme=light] .gtext{background-image:linear-gradient(115deg,#0F9E99,#3BB6C9,#8D5FD3,#0F9E99)!important}
+@keyframes gflow{to{background-position:300% 0}}
+
+/* ---- Text Effects: Typewriter, Text Scramble, Marker Highlight, Blur Reveal (Gradient va Shimmer style.css da) */
+.tw-caret{display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-.12em;background:var(--up2);animation:caret 1s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+.marker{position:relative;white-space:nowrap;z-index:0}
+.marker::before{content:"";position:absolute;left:-.12em;right:-.12em;bottom:.06em;height:.48em;z-index:-1;border-radius:.12em;
+  background:linear-gradient(90deg,rgba(197,163,255,.75),rgba(255,183,197,.75));transform:scaleX(0) skewX(-8deg);transform-origin:left;transition:transform .9s var(--ease) .4s}
+.marker.in::before{transform:scaleX(1) skewX(-8deg)}
+.reveal{filter:blur(10px);transition:opacity .8s var(--ease),transform .8s var(--ease),filter .8s var(--ease)!important}
+.reveal.in{filter:none}
+.blur-words span{display:inline-block;opacity:0;filter:blur(8px);transform:translateY(6px);transition:all .7s var(--ease)}
+.blur-words.in span{opacity:1;filter:none;transform:none}
+
+/* ---- Motion: Sliding Pill (pastki menyu) */
+.tabbar .slider{position:absolute;top:6px;height:58px;border-radius:22px;background:rgba(255,255,255,.09);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 0 0 1px var(--line2);transition:left .5s var(--spring),width .5s var(--spring);pointer-events:none}
+:root[data-theme=light] .tabbar .slider{background:rgba(255,255,255,.85)}
+.swipe>.card{background:var(--panel-solid)}
+@media(prefers-reduced-motion:reduce){.mesh,.aurora,.gtext{animation:none}.reveal{filter:none}}
