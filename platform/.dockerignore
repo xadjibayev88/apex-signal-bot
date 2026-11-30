@@ -2,3 +2,5 @@ tests/
 __pycache__/
 *.db
 brand/
+web/node_modules/
+app/spa/

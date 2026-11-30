@@ -86,7 +86,9 @@ app.add_middleware(GZipMiddleware, minimum_size=1000)
 @app.middleware("http")
 async def cache_static(request: Request, call_next):
     resp = await call_next(request)
-    if request.url.path.startswith("/static/") and resp.status_code in (200, 304):
+    if request.url.path.startswith("/assets/") and resp.status_code in (200, 304):
+        resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    elif request.url.path.startswith("/static/") and resp.status_code in (200, 304):
         long = "v=" in request.url.query or request.url.path.startswith(("/static/coins/", "/static/brand/", "/static/icons/"))
         resp.headers["Cache-Control"] = "public, max-age=31536000, immutable" if long else "public, max-age=86400"
     return resp
@@ -291,8 +293,31 @@ def market_rows(limit: int = 200) -> list[dict]:
              "volume": float(r["quoteVolume"])} for r in _tick_cache["data"][:limit]]
 
 
+SPA_DIR = BASE / "spa"
+SPA_PATHS = {"/signals": "signals", "/premium": "premium", "/dashboard": "profile", "/login": "profile", "/signup": "profile",
+             "/keys": "profile", "/markets": "signals", "/chart": "signals", "/bots": "profile"}
+
+
+def spa_on() -> bool:
+    """Voila uslubidagi ilova yoqilganmi (Docker image'da APEX_SPA=1; testlarda klassik sahifalar)."""
+    return os.environ.get("APEX_SPA") == "1" and (SPA_DIR / "index.html").exists()
+
+
+@app.middleware("http")
+async def spa_redirect(request: Request, call_next):
+    """Eski sahifa manzillari (bot xabarlari, saqlangan havolalar) yangi ilovaning bo'limiga olib boradi."""
+    tab = SPA_PATHS.get(request.url.path)
+    if tab and request.method == "GET" and spa_on() and "application/json" not in request.headers.get("accept", ""):
+        q = f"?{request.url.query}" if request.url.query else ""
+        return RedirectResponse(f"/#/{tab}{q}", status_code=302)
+    return await call_next(request)
+
+
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request, user=Depends(current_user), s=Depends(db)):
+    if spa_on():
+        # Voila uslubidagi ilova (React SPA): index.html keshlanmaydi, assets/ — abadiy keshlanadi
+        return HTMLResponse((SPA_DIR / "index.html").read_text(encoding="utf-8"), headers={"Cache-Control": "no-cache"})
     if user:
         return RedirectResponse("/signals", status_code=303)
     signals = list(s.scalars(select(Signal).order_by(Signal.id.desc()).limit(6)))
@@ -1110,3 +1135,21 @@ async def paynet_endpoint(request: Request, s=Depends(db)):
 @app.exception_handler(403)
 async def forbidden(request: Request, exc):
     return HTMLResponse("<h1>403</h1><p>Ruxsat yo'q.</p><a href='/'>Bosh sahifa</a>", status_code=403)
+
+
+# ------------------------------------------------------------------ Voila uslubidagi ilova (SPA)
+from .spa_api import router as _spa_router  # noqa: E402
+
+app.include_router(_spa_router)
+if (SPA_DIR / "assets").exists():
+    app.mount("/assets", StaticFiles(directory=SPA_DIR / "assets"), name="spa-assets")
+
+
+@app.get("/{name}.{ext}", include_in_schema=False)
+def spa_file(name: str, ext: str):
+    """SPA ildizidagi fayllar: sw.js, manifest, version.json, ikonkalar."""
+    from fastapi.responses import FileResponse
+    p = (SPA_DIR / f"{name}.{ext}").resolve()
+    if p.parent != SPA_DIR.resolve() or not p.is_file() or ext not in ("js", "json", "webmanifest", "svg", "png", "txt", "html"):
+        raise HTTPException(404)
+    return FileResponse(p, headers={"Cache-Control": "no-cache" if ext in ("js", "json", "html") else "public, max-age=86400"})

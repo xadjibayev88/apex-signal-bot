@@ -277,8 +277,8 @@ def app_keyboard() -> dict | None:
         return None
     app = lambda path: {"url": PUBLIC_URL + path}  # noqa: E731
     return {"inline_keyboard": [
-        [{"text": "📲 Ilovani ochish", "web_app": app("/signals")}],
-        [{"text": "📊 Signallar", "web_app": app("/signals")}, {"text": "⭐ Premium", "web_app": app("/premium")}],
+        [{"text": "📲 Ilovani ochish", "web_app": app("/#/signals")}],
+        [{"text": "📊 Natijalar", "web_app": app("/#/stats")}, {"text": "⭐ Premium", "web_app": app("/#/premium")}],
         [{"text": "⚙️ Sozlamalar", "callback_data": "set:open"}, {"text": "✉️ Aloqa", "url": "https://t.me/ApexTrader_Uz"}],
     ]}
 
@@ -373,7 +373,7 @@ def setup_bot() -> None:
                                        {"command": "stop", "description": "Signal xabarlarini o'chirish"}])
         if PUBLIC_URL:
             _tg("setChatMenuButton", menu_button={"type": "web_app", "text": "📲 Ilova",
-                                                  "web_app": {"url": PUBLIC_URL + "/signals"}})
+                                                  "web_app": {"url": PUBLIC_URL + "/#/signals"}})
         _tg("setMyShortDescription", short_description="ApexTrader — kripto futures signallari va Premium signallar. Ilova Telegram ichida ochiladi.")
         _tg("setMyDescription", description=(
             "⛰ ApexTrader — kripto futures signallari\n\n📊 Kuniga 3–4 ta saralangan bepul signal\n⭐ Premium signallar\n"

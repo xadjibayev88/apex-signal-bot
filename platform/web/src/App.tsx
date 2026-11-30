@@ -1,0 +1,272 @@
+// ApexTrader — Voila ilovasining qobig'i (yuqori panel, sahifalar, pastki menyu, PIN, Liquid Glass) 1:1,
+// ichi signal botga moslangan: Signallar · Natijalar · Premium · Profil.
+import { GlassRefraction, useLiquidGlassOn } from './components/LiquidGlass';
+import { motionAllowed, startScrollReveal } from './engine/motion';
+import { BoltIcon } from './components/TopBarIcons';
+import { Ic } from './components/Icons';
+import { lazy, memo, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useAccount } from './state/account';
+import { TabIcon } from './components/TabIcons';
+import { CountUp } from './components/CountUp';
+import { TabBar, type TabItem } from './components/TabBar';
+import { PullToRefresh } from './components/PullToRefresh';
+import { Signals } from './screens/Signals';
+import { useStats } from './state/data';
+
+const loaders = {
+  Stats: () => import('./screens/Stats').then((m) => ({ default: m.StatsPage })),
+  Premium: () => import('./screens/Super').then((m) => ({ default: m.SuperPage })),
+  Profile: () => import('./screens/Profile').then((m) => ({ default: m.Profile })),
+};
+const StatsPage = lazy(loaders.Stats);
+const Premium = lazy(loaders.Premium);
+const Profile = lazy(loaders.Profile);
+if (typeof window !== 'undefined') {
+  const idle = (window as Window & { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1200));
+  idle(() => Object.values(loaders).forEach((l) => void l().catch(() => undefined)));
+}
+
+function useMedia(q: string): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(q);
+      m.addEventListener('change', cb);
+      return () => m.removeEventListener('change', cb);
+    },
+    () => window.matchMedia(q).matches,
+    () => false,
+  );
+}
+
+const Loading = () => <div className="page-loading" aria-busy="true" />;
+
+type Tab = 'signals' | 'stats' | 'premium' | 'profile';
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'signals', label: 'Signallar' },
+  { id: 'stats', label: 'Natijalar' },
+  { id: 'premium', label: 'Premium' },
+  { id: 'profile', label: 'Profil' },
+];
+const TAB_ITEMS: readonly TabItem<Tab>[] = TABS.map((t) => ({ id: t.id, label: t.label, icon: (on: boolean) => <TabIcon id={t.id} on={on} /> }));
+
+function readTab(): Tab {
+  const h = location.hash.replace('#/', '').split('?')[0] as Tab;
+  return TABS.some((t) => t.id === h) ? h : 'signals';
+}
+
+const PaneBody = memo(function PaneBody({ id, go }: { id: Tab; go: (t: Tab) => void }) {
+  return (
+    <Suspense fallback={<Loading />}>
+      {id === 'signals' && <Signals onPremium={() => go('premium')} />}
+      {id === 'stats' && <StatsPage />}
+      {id === 'premium' && <Premium onStats={() => go('stats')} />}
+      {id === 'profile' && <Profile onPremium={() => go('premium')} />}
+    </Suspense>
+  );
+});
+
+/** Tab almashganda ko'rinayotgan bloklar navbatma-navbat prujinadek o'z joyiga tushadi (Voila). */
+function morphPaneIn(): (() => void) | undefined {
+  if (!motionAllowed() || document.documentElement.classList.contains('lite')) return;
+  const pane = document.querySelector<HTMLElement>('.content > .tab-pane:not([hidden])');
+  const root = pane?.firstElementChild as HTMLElement | null;
+  if (!pane || !root) return;
+  const vh = window.innerHeight;
+  let blocks = Array.from(root.children) as HTMLElement[];
+  if (blocks.length === 1) blocks = Array.from(blocks[0].children) as HTMLElement[];
+  const shown: HTMLElement[] = [];
+  for (const el of blocks) {
+    const r = el.getBoundingClientRect();
+    if (el.matches('[data-no-morph], .modal-back')) continue;
+    if (r.height === 0 || r.bottom < 0) continue;
+    if (r.top > vh) break;
+    shown.push(el);
+    if (shown.length >= 5) break;
+  }
+  shown.forEach((el, i) => {
+    el.style.setProperty('--mi', String(i));
+    el.classList.add('pane-morph');
+  });
+  const t = window.setTimeout(() => shown.forEach((el) => el.classList.remove('pane-morph')), 900);
+  return () => {
+    clearTimeout(t);
+    shown.forEach((el) => el.classList.remove('pane-morph'));
+  };
+}
+
+const Pane = memo(function Pane({ id, on, dir, go }: { id: Tab; on: boolean; dir: 'fwd' | 'back'; go: (t: Tab) => void }) {
+  return (
+    <div className={`tab-pane page-${dir}`} hidden={!on} aria-hidden={!on}>
+      <PaneBody id={id} go={go} />
+    </div>
+  );
+}, (a, b) => a.on === b.on && a.id === b.id && (!b.on || a.dir === b.dir));
+
+export function App() {
+  const { sync } = useAccount();
+  const [tab, setTab] = useState<Tab>(readTab);
+  const [visited, setVisited] = useState<Tab[]>(() => [readTab()]);
+  const scrolls = useRef<Partial<Record<Tab, number>>>({});
+  useEffect(() => setVisited((v) => (v.includes(tab) ? v : [...v, tab])), [tab]);
+  // Bo'sh paytda qolgan bo'limlar yashirin chizib qo'yiladi — keyin o'tish bir zumda.
+  useEffect(() => {
+    const order: Tab[] = ['stats', 'premium', 'profile', 'signals'];
+    const idle = (window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 200));
+    let i = 0;
+    let timer = 0;
+    const step = () => {
+      const next = order[i++];
+      if (!next) return;
+      idle(() => {
+        setVisited((v) => (v.includes(next) ? v : [...v, next]));
+        timer = window.setTimeout(step, 600);
+      }, { timeout: 3000 });
+    };
+    timer = window.setTimeout(step, 1800);
+    return () => clearTimeout(timer);
+  }, []);
+  const firstPane = useRef(true);
+  useLayoutEffect(() => {
+    window.scrollTo(0, scrolls.current[tab] ?? 0);
+    if (firstPane.current) {
+      firstPane.current = false;
+      return;
+    }
+    return morphPaneIn();
+  }, [tab]);
+  useEffect(() => {
+    const on = () => setTab(readTab());
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  const wide = useMedia('(min-width: 1180px)');
+  const [dir, setDir] = useState<'fwd' | 'back'>('fwd');
+  useEffect(() => startScrollReveal(), []);
+  const go = useRef((t: Tab) => void t);
+  go.current = (t: Tab) => {
+    if (t === tab) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    scrolls.current[tab] = window.scrollY;
+    const from = TABS.findIndex((x) => x.id === tab);
+    const to = TABS.findIndex((x) => x.id === t);
+    setDir(to >= from ? 'fwd' : 'back');
+    history.replaceState(null, '', `#/${t}`);
+    setVisited((v) => (v.includes(t) ? v : [...v, t]));
+    setTab(t);
+  };
+  const [goStable] = useState(() => (t: Tab) => go.current(t));
+
+  return (
+    <div className="shell">
+      <nav className="sidebar">
+        <div className="logo">
+          <img src="./apex-mark.svg" alt="" width={38} height={38} className="logo-cat" style={{ borderRadius: 11 }} /> ApexTrader
+        </div>
+        {TABS.map((t) => (
+          <button key={t.id} type="button" className={`nav-item ${tab === t.id ? 'active' : ''}`} onClick={() => goStable(t.id)}>
+            <span className="nav-icon"><TabIcon id={t.id} on={tab === t.id} /></span>
+            <span>{t.label}</span>
+          </button>
+        ))}
+      </nav>
+
+      <div className="main">
+        <TopBar onGo={goStable} />
+        <div className="content">
+          {visited.map((id) => (
+            <Pane key={id} id={id} on={id === tab} dir={dir} go={goStable} />
+          ))}
+        </div>
+      </div>
+
+      {wide && (
+        <aside className="rightbar">
+          <TopBar onGo={goStable} />
+          <SidePanel onGo={goStable} />
+        </aside>
+      )}
+
+      <TabBar tabs={TAB_ITEMS} active={tab} onSelect={goStable} />
+      <PullToRefresh onRefresh={sync} />
+    </div>
+  );
+}
+
+function useScrolledPast(px: number): boolean {
+  const [past, setPast] = useState(() => typeof window !== 'undefined' && window.scrollY > px);
+  useEffect(() => {
+    let raf = 0;
+    const on = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => setPast((was) => (was ? window.scrollY > px * 0.55 : window.scrollY > px * 1.45)));
+    };
+    window.addEventListener('scroll', on, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', on);
+    };
+  }, [px]);
+  return past;
+}
+
+/** Yuqori panel: logotip, ochiq signallar, haftalik win rate va haftalik PnL. */
+function TopBar({ onGo }: { onGo: (t: Tab) => void }) {
+  const st = useStats();
+  const { premium } = useAccount();
+  const compact = useScrolledPast(28);
+  const glass = useLiquidGlassOn();
+  const wk = st?.periods.week;
+  return (
+    <header className={`topbar ${compact ? 'compact' : ''} ${glass ? 'lg-on' : ''}`}>
+      {glass && <GlassRefraction radius={30} />}
+      <button type="button" className="stat flag apex-brand" title="ApexTrader" aria-label="Profil" onClick={() => onGo('profile')}>
+        <img src="./apex-mark.svg" alt="" width={26} height={26} />
+        {premium && <span className="apex-pro">PRO</span>}
+      </button>
+      <span className="topbar-gap" />
+      <button type="button" className="stat streak on" title="Ochiq signallar" onClick={() => onGo('signals')}>
+        <span className="ico-anim"><BoltIcon /></span> <b><CountUp value={st?.open ?? 0} /></b>
+      </button>
+      <button type="button" className="stat gems" title="Haftalik win rate" onClick={() => onGo('stats')}>
+        <span className="ico-anim apex-ico"><Ic name="target" size={20} /></span> <b><CountUp value={wk?.wr ?? 0} />%</b>
+      </button>
+      <button type="button" className={`stat heart ${wk && wk.sum < 0 ? 'neg' : 'pos'}`} title="Haftalik natija" onClick={() => onGo('stats')}>
+        <span className="ico-anim apex-ico"><Ic name="trophy" size={20} /></span> <b>{wk ? `${wk.sum > 0 ? '+' : ''}${Math.round(wk.sum)}%` : '0%'}</b>
+      </button>
+    </header>
+  );
+}
+
+function SidePanel({ onGo }: { onGo: (t: Tab) => void }) {
+  const st = useStats();
+  const p = st?.periods;
+  return (
+    <>
+      <div className="panel" onClick={() => onGo('stats')}>
+        <div className="panel-h">
+          <b>Bu hafta</b>
+          <span className="link">Natijalar</span>
+        </div>
+        <div className="panel-row">
+          <span className="panel-big">{p ? `${p.week.sum > 0 ? '+' : ''}${p.week.sum}%` : '—'}</span>
+          <span className="muted">{p ? `${p.week.n} ta signal · win rate ${p.week.wr}%` : ''}</span>
+        </div>
+      </div>
+      <div className="panel" onClick={() => onGo('premium')}>
+        <div className="panel-h">
+          <b>Premium signallar</b>
+          <span className="link">Ko'rish</span>
+        </div>
+        <p className="muted">Pullik signallar, 20x, 3 ta Take Profit. Yangi signal Telegram botga darhol keladi.</p>
+      </div>
+      <div className="panel tip">
+        <img src="./apex-mark.svg" alt="" width={48} height={48} style={{ borderRadius: 14 }} />
+        <p>
+          <b>Eslatma:</b> futures savdosi yuqori xavfli. Signallar moliyaviy maslahat emas.
+        </p>
+      </div>
+    </>
+  );
+}

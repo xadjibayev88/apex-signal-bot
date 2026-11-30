@@ -1,0 +1,272 @@
+"""Voila uslubidagi ilova (React SPA) uchun JSON API: /api/me, /api/auth/*, /api/billing/*, /api/signals, /api/keys.
+
+Voila frontendi kutgan shakllar saqlangan, shuning uchun uning ekranlari (Auth, SocialLogin, Super, PinLock)
+deyarli o'zgarishsiz ishlaydi. Mantiq (signal, to'lov, Binance) mavjud serverniki.
+"""
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends, Request
+from fastapi.responses import JSONResponse
+from sqlalchemy import select
+
+from . import auth as au
+from . import billing as bl
+from . import main as M
+from .binance import Binance, ExchangeError
+from .db import ApiKey, Order, Receipt, Signal, Trade, User
+from .security import check_password, encrypt, hash_password
+
+router = APIRouter(prefix="/api")
+
+
+def _err(msg: str, code: int = 400):
+    return JSONResponse({"message": msg}, status_code=code)
+
+
+async def _body(request: Request) -> dict:
+    try:
+        b = await request.json()
+        return b if isinstance(b, dict) else {}
+    except ValueError:
+        return {}
+
+
+def _ms(dt) -> int | None:
+    if dt is None:
+        return None
+    from datetime import timezone
+    return int((dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)).timestamp() * 1000)
+
+
+# ------------------------------------------------------------------ hisob
+def _billing() -> dict:
+    p = bl.plans_payload()
+    plans = [{"id": x["id"], "name": x["name"], "label": x["label"], "uzs": x["uzs"], "usd": x["usd"], "days": x["days"],
+              "period": x["period"], "perMonth": x["per_month"], "save": x["save"]} for x in p["plans"]]
+    return {"plans": plans, "providers": p["providers"], "usdRate": p["usd_rate"], "card": p["card"],
+            "visa": p["visa"], "visauzs": p["visauzs"], "telegram": False}
+
+
+@router.get("/me")
+def me(request: Request, s=Depends(M.db)):
+    u = s.get(User, request.session.get("uid") or 0)
+    plan = bl.active_plan(s, u)
+    out = {"user": None, "plan": "free", "admin": False, "expiresAt": None,
+           "googleClientId": au.GOOGLE_CLIENT_ID or None,
+           "auth": {"appleClientId": None, "facebookAppId": None, "telegramBot": au.BOT_USERNAME or None},
+           "billing": _billing()}
+    if u:
+        out["user"] = {"id": str(u.id), "email": None if u.email.endswith("@telegram.local") else u.email,
+                       "name": u.name or u.email.split("@")[0], "avatar": u.avatar or None,
+                       "provider": "google" if u.google_sub else ("telegram" if u.telegram_id else "email")}
+        out["plan"] = "free" if not plan["premium"] else ("year" if plan["plan"] == "admin" else plan["plan"])
+        out["admin"] = bool(u.is_admin)
+        out["expiresAt"] = _ms(plan["expires_at"])
+        out["telegram"] = {"linked": bool(u.telegram_id), "notify": bool(u.tg_notify)}
+    return out
+
+
+def _login(request: Request, u: User):
+    request.session["uid"] = u.id
+    return {"ok": True}
+
+
+@router.post("/auth/login")
+async def login(request: Request, s=Depends(M.db)):
+    b = await _body(request)
+    u = s.scalar(select(User).where(User.email == str(b.get("email", "")).strip().lower()))
+    if not u or not u.password_hash or not check_password(str(b.get("password", "")), u.password_hash):
+        return _err("Email yoki parol noto'g'ri", 401)
+    return _login(request, u)
+
+
+@router.post("/auth/register")
+async def register(request: Request, s=Depends(M.db)):
+    b = await _body(request)
+    email, pw = str(b.get("email", "")).strip().lower(), str(b.get("password", ""))
+    if "@" not in email or len(email) > 255:
+        return _err("Email noto'g'ri")
+    if len(pw) < 8:
+        return _err("Parol kamida 8 belgi bo'lsin")
+    if s.scalar(select(User).where(User.email == email)):
+        return _err("Bu email bilan hisob bor — «Kirish»ni tanlang", 409)
+    u = M._new_user(s, email, str(b.get("name", ""))[:80], password_hash=hash_password(pw))
+    return _login(request, u)
+
+
+@router.post("/auth/google")
+async def google(request: Request, s=Depends(M.db)):
+    info = au.verify_google(str((await _body(request)).get("credential", "")))
+    if not info:
+        return _err("Google orqali kirib bo'lmadi", 401)
+    return _login(request, M._social_user(s, google=info))
+
+
+@router.post("/auth/telegram")
+async def telegram(request: Request, s=Depends(M.db)):
+    b = await _body(request)
+    tg = None
+    if b.get("initData"):
+        tg = au.verify_telegram_webapp(str(b["initData"]))
+    elif b.get("loginCode"):
+        tg = au.take_login(str(b["loginCode"]))
+    elif b.get("hash"):
+        tg = au.verify_telegram_widget(b)
+    if not tg:
+        return _err("Telegram ma'lumoti tasdiqlanmadi", 401)
+    me_ = s.get(User, request.session.get("uid") or 0)
+    if me_ and not me_.telegram_id and not s.scalar(select(User).where(User.telegram_id == tg["id"])):
+        me_.telegram_id, me_.tg_notify = tg["id"], True   # kirgan hisobga Telegram ulandi
+        s.commit()
+        return {"ok": True, "linked": True}
+    return _login(request, M._social_user(s, tg=tg))
+
+
+@router.post("/auth/telegram/start")
+def tg_start():
+    if not au.BOT_TOKEN or not au.BOT_USERNAME:
+        return _err("Telegram bot sozlanmagan", 503)
+    return {"code": au.start_login(), "bot": au.BOT_USERNAME}
+
+
+@router.get("/auth/telegram/check")
+def tg_check(code: str = ""):
+    return {"status": au.login_status(code)}
+
+
+@router.post("/auth/logout")
+def logout(request: Request):
+    request.session.clear()
+    return {"ok": True}
+
+
+@router.post("/me/notify")
+async def notify(request: Request, s=Depends(M.db)):
+    u = s.get(User, request.session.get("uid") or 0)
+    if not u:
+        return _err("Avval kiring", 401)
+    u.tg_notify = bool((await _body(request)).get("on", not u.tg_notify))
+    s.commit()
+    return {"notify": u.tg_notify}
+
+
+# ------------------------------------------------------------------ signallar
+def _sig(g: Signal, ref: Trade | None, prices: dict, can_see: bool) -> dict:
+    tp = int(g.status[2:]) if g.status.startswith("tp") and g.status[2:].isdigit() else 0
+    locked = g.premium and not can_see and g.closed is None
+    d = {"id": g.id, "symbol": g.symbol, "base": M.coin_base(g.symbol), "side": g.side, "leverage": g.leverage,
+         "premium": g.premium, "locked": locked, "status": g.status, "tp": tp, "result": round(g.result_pct, 2),
+         "created": _ms(g.created), "closed": _ms(g.closed), "auto": g.note.startswith("🤖"),
+         "icon": f"/static/coins/{M.coin_base(g.symbol).lower()}.svg" if M.coin_base(g.symbol).lower() in M.COINS else None}
+    if not locked:
+        risk = abs(g.entry - g.stop) / g.entry * 100 if g.entry else 0
+        d.update(entry=g.entry, stop=g.stop, targets=list(g.targets), stopPct=round(risk, 2), price=prices.get(g.symbol),
+                 pnl=round(ref.pnl_pct, 2) if ref is not None and ref.status == "open" else None)
+    return d
+
+
+@router.get("/signals")
+def signals(request: Request, s=Depends(M.db)):
+    u = s.get(User, request.session.get("uid") or 0)
+    see = bl.is_premium(s, u) if u else False
+    sigs = list(s.scalars(select(Signal).order_by(Signal.id.desc()).limit(100)))
+    refs = {t.signal_id: t for t in s.scalars(select(Trade).where(Trade.mode == "reference",
+                                                                  Trade.signal_id.in_([g.id for g in sigs] or [0])))}
+    prices = {r["symbol"]: r["price"] for r in M.market_rows(200)}
+    return {"signals": [_sig(g, refs.get(g.id), prices, see) for g in sigs], "premium": see}
+
+
+@router.get("/stats")
+def stats(request: Request, s=Depends(M.db)):
+    u = s.get(User, request.session.get("uid") or 0)
+    st = M.premium_stats(s, u) if u else M.premium_stats(s, User(id=0))
+    rec = [{"id": g.id, "base": M.coin_base(g.symbol), "side": g.side, "leverage": g.leverage, "result": round(g.result_pct, 2),
+            "premium": g.premium, "closed": _ms(g.closed)} for g in st["recent"]]
+    return {"periods": st["periods"], "recent": rec, "spark": st["spark"], "sparkUp": st["spark_up"], "open": st["open"],
+            "mine": st["mine"] if u else None}
+
+
+# ------------------------------------------------------------------ Binance kalitlari
+@router.get("/keys")
+def keys(request: Request, s=Depends(M.db)):
+    u = s.get(User, request.session.get("uid") or 0)
+    if not u:
+        return _err("Avval kiring", 401)
+    return {"keys": [{"id": k.id, "label": k.label, "hint": k.key_hint, "testnet": k.testnet}
+                     for k in s.scalars(select(ApiKey).where(ApiKey.user_id == u.id))]}
+
+
+@router.post("/keys")
+async def key_add(request: Request, s=Depends(M.db)):
+    u = s.get(User, request.session.get("uid") or 0)
+    if not u:
+        return _err("Avval kiring", 401)
+    b = await _body(request)
+    k, sec, test = str(b.get("apiKey", "")).strip(), str(b.get("apiSecret", "")).strip(), bool(b.get("testnet"))
+    if not (20 <= len(k) <= 128 and 20 <= len(sec) <= 128):
+        return _err("Kalit formati noto'g'ri")
+    x = M.Binance(k, sec, testnet=test)
+    try:
+        x.sync_time()
+        bal = x.balance()
+        if not test and x.withdrawals_enabled():
+            return _err("Bu kalitda PUL YECHISH ruxsati yoqilgan. Binance'da faqat «Futures» ruxsati bilan yangi kalit yarating.")
+    except ExchangeError as e:
+        return _err(f"Kalit tekshiruvdan o'tmadi: {e}")
+    s.add(ApiKey(user_id=u.id, label=str(b.get("label") or "Binance")[:60], key_enc=encrypt(k), secret_enc=encrypt(sec),
+                 key_hint=k[:4] + "…" + k[-4:], testnet=test))
+    s.commit()
+    M._bal_cache.pop(u.id, None)
+    return {"ok": True, "balance": bal}
+
+
+@router.delete("/keys/{kid}")
+def key_del(kid: int, request: Request, s=Depends(M.db)):
+    u = s.get(User, request.session.get("uid") or 0)
+    k = s.get(ApiKey, kid)
+    if not u or not k or k.user_id != u.id:
+        return _err("Topilmadi", 404)
+    s.delete(k)
+    s.commit()
+    M._bal_cache.pop(u.id, None)
+    return {"ok": True}
+
+
+# ------------------------------------------------------------------ to'lov
+@router.post("/billing/order")
+async def order(request: Request, s=Depends(M.db)):
+    u = s.get(User, request.session.get("uid") or 0)
+    if not u:
+        return _err("Avval kiring", 401)
+    b = await _body(request)
+    try:
+        o, url = bl.create_order(s, u, str(b.get("plan")), str(b.get("provider")), str(request.base_url).rstrip("/"))
+    except bl.BillingError as e:
+        return _err(str(e))
+    s.commit()
+    return {"id": o.id, "payUrl": url}
+
+
+@router.get("/billing/order")
+def order_status(id: int, request: Request, s=Depends(M.db)):
+    o = s.get(Order, id)
+    if not o or o.user_id != request.session.get("uid"):
+        return _err("Topilmadi", 404)
+    return {"status": o.status}
+
+
+@router.post("/billing/card")
+async def card(request: Request, s=Depends(M.db)):
+    u = s.get(User, request.session.get("uid") or 0)
+    if not u:
+        return _err("Avval kiring", 401)
+    b = await _body(request)
+    try:
+        o = bl.create_card_order(s, u, str(b.get("plan")), str(b.get("receipt", "")), str(b.get("kind", "card")))
+    except bl.BillingError as e:
+        return _err(str(e))
+    s.commit()
+    return {"id": o.id}
+
+
+_ = (Receipt, Binance)  # eksport uchun

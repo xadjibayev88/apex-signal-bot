@@ -10,3 +10,5 @@ __pycache__/
 .pytest_cache/
 bot.lock
 message_map.sqlite3
+platform/app/spa/
+platform/web/node_modules/

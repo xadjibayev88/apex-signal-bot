@@ -214,7 +214,7 @@ def test_paynet_link_with_merchant(env, monkeypatch):
     signup(c, "p@x.uz")
     r = c.post("/premium/order", data={"plan": "month", "provider": "paynet"}, follow_redirects=False)
     assert r.status_code == 303 and "/premium?paid=" in r.headers["location"]
-    page = c.get(r.headers["location"]).text
+    page = c.get(r.headers["location"].replace("/#/premium", "/premium")).text  # SPA havolasi: klassik sahifada tekshiriladi
     import re as _re
     m = _re.search(r'id="paynet-open" href="([^"]+)"', page)
     assert m and m.group(1).startswith("https://app.paynet.uz/?m=m42&amp;c=") and "&amp;a=" in m.group(1)

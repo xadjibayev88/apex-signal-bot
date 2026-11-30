@@ -1,0 +1,148 @@
+// Signallar: jonli signal kartalari (kirish, TP, SL, jonli PnL), Premium signal qulfi, filtr.
+import { useMemo, useState } from 'react';
+import { Ic } from '../components/Icons';
+import { ago, fmtPx, sign, useSignals, useStats, type Sig } from '../state/data';
+import { useAccount } from '../state/account';
+
+type Filter = 'all' | 'open' | 'closed';
+
+export function Signals({ onPremium }: { onPremium: () => void }) {
+  const data = useSignals();
+  const st = useStats();
+  const { premium } = useAccount();
+  const [f, setF] = useState<Filter>('all');
+  const list = useMemo(() => (data?.signals ?? []).filter((g) => (f === 'all' ? true : f === 'open' ? !g.closed : !!g.closed)), [data, f]);
+  const wk = st?.periods.week;
+  return (
+    <div className="page sig-page">
+      <header className="sig-hero">
+        <span className="sig-live"><i /> Jonli signallar</span>
+        <h1 className="sig-title">Signallar</h1>
+        <p className="muted">Kuniga 3–4 ta saralangan signal · 20x · 3 ta Take Profit</p>
+        <div className="sig-kpis">
+          <div><b>{st?.open ?? 0}</b><small>ochiq</small></div>
+          <div><b>{wk ? `${wk.wr}%` : '—'}</b><small>win rate (hafta)</small></div>
+          <div><b className={wk && wk.sum < 0 ? 'neg' : 'pos'}>{wk ? `${sign(wk.sum)}%` : '—'}</b><small>PnL (hafta)</small></div>
+        </div>
+      </header>
+
+      <div className="seg sig-seg" role="tablist">
+        {(['all', 'open', 'closed'] as Filter[]).map((k) => (
+          <button key={k} type="button" className={f === k ? 'on' : ''} onClick={() => setF(k)}>
+            {k === 'all' ? 'Barchasi' : k === 'open' ? 'Ochiq' : 'Yopilgan'}
+          </button>
+        ))}
+      </div>
+
+      {!premium && (
+        <button type="button" className="panel sig-upsell" onClick={onPremium}>
+          <span className="sig-upsell-ico"><Ic name="crown" size={22} /></span>
+          <span>
+            <b>Premium signallar</b>
+            <small>Pullik signallar ochiladi va Telegram botga darhol keladi</small>
+          </span>
+          <Ic name="arrow" size={18} />
+        </button>
+      )}
+
+      {!data && Array.from({ length: 3 }, (_, i) => <div key={i} className="panel sig-card sig-skel" />)}
+      {data && list.length === 0 && (
+        <div className="panel sig-empty">
+          <Ic name="clock" size={28} />
+          <b>{f === 'closed' ? 'Hali yopilgan signal yo‘q' : 'Hozir ochiq signal yo‘q'}</b>
+          <small className="muted">Yangi signal chiqishi bilan shu yerda va Telegram botda paydo bo‘ladi.</small>
+        </div>
+      )}
+      {list.map((g) => (
+        <SignalCard key={g.id} g={g} onPremium={onPremium} />
+      ))}
+      <p className="sig-fine muted">Futures savdosi yuqori xavfli: mablag'ning hammasini yo'qotish mumkin. Signallar moliyaviy maslahat emas.</p>
+    </div>
+  );
+}
+
+function Coin({ g }: { g: Sig }) {
+  const [err, setErr] = useState(false);
+  return g.icon && !err ? (
+    <img className="sig-coin" src={g.icon} alt="" width={40} height={40} loading="lazy" onError={() => setErr(true)} />
+  ) : (
+    <span className="sig-coin letter">{g.base.slice(0, 3)}</span>
+  );
+}
+
+function statusOf(g: Sig): { text: string; cls: string } {
+  if (!g.closed) return g.tp ? { text: `TP${g.tp} olindi`, cls: 'win' } : { text: 'Ochiq', cls: 'open' };
+  if (g.result > 0.0001) return { text: g.tp ? `TP${g.tp} · yopildi` : 'Foyda', cls: 'win' };
+  if (g.result < -0.0001) return { text: 'Stop', cls: 'loss' };
+  return { text: 'Zararsiz', cls: '' };
+}
+
+function SignalCard({ g, onPremium }: { g: Sig; onPremium: () => void }) {
+  const s = statusOf(g);
+  const long = g.side === 'LONG';
+  return (
+    <article className={`panel sig-card ${long ? 'long' : 'short'} ${g.locked ? 'locked' : ''}`}>
+      <div className="sig-top">
+        <Coin g={g} />
+        <div className="sig-name">
+          <b>
+            ${g.base} <small>/USDT</small>
+          </b>
+          <small className="muted">
+            #{g.id} · {g.auto ? '15M · ' : ''}{ago(g.created)}
+          </small>
+        </div>
+        <span className={`sig-side ${long ? 'long' : 'short'}`}>{long ? '🟢 LONG' : '🔴 SHORT'}</span>
+      </div>
+      <div className="sig-tags">
+        <span className="sig-tag">{g.leverage}x</span>
+        {g.premium && <span className="sig-tag gold"><Ic name="crown" size={12} /> Premium</span>}
+        <span className={`sig-tag st ${s.cls}`}>{s.text}</span>
+        {g.stopPct != null && <span className="sig-tag">stop {g.stopPct}%</span>}
+      </div>
+
+      {g.locked ? (
+        <button type="button" className="sig-lock" onClick={onPremium}>
+          <span className="sig-lock-blur" aria-hidden="true">
+            <i /><i /><i />
+          </span>
+          <span className="sig-lock-cta"><Ic name="lock" size={18} /> Premium signal — ochish</span>
+        </button>
+      ) : (
+        <div className="sig-levels">
+          <div className="sig-row">
+            <span>❇️ Kirish nuqtasi</span>
+            <b>{fmtPx(g.entry)}</b>
+          </div>
+          <div className="sig-row tps">
+            <span>✅ Take Profit</span>
+            <span className="sig-tps">
+              {(g.targets ?? []).map((t, i) => (
+                <b key={i} className={i < g.tp ? 'hit' : ''}>{i < g.tp ? '✓ ' : ''}{fmtPx(t)}</b>
+              ))}
+            </span>
+          </div>
+          <div className="sig-row">
+            <span>🛑 Stop Loss</span>
+            <b className="neg">{fmtPx(g.stop)}</b>
+          </div>
+          {!g.closed && g.price != null && (
+            <div className="sig-row live">
+              <span>Hozirgi narx</span>
+              <b>
+                {fmtPx(g.price)}
+                {g.pnl != null && <em className={g.pnl >= 0 ? 'pos' : 'neg'}> {sign(g.pnl)}%</em>}
+              </b>
+            </div>
+          )}
+        </div>
+      )}
+      {g.closed && (
+        <div className={`sig-result ${g.result > 0 ? 'pos' : g.result < 0 ? 'neg' : ''}`}>
+          <span>Natija (marjaga nisbatan)</span>
+          <b>{sign(g.result)}%</b>
+        </div>
+      )}
+    </article>
+  );
+}

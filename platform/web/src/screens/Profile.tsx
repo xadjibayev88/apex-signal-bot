@@ -1,0 +1,344 @@
+// Profil: hisob, Binance balansi va kalitlari, Telegram xabarlari, Voila sozlamalari (mavzu, menyu, shisha, PIN).
+import { Ic } from '../components/Icons';
+import { liquidGlassSupported, readLiquidGlass, saveLiquidGlass } from '../components/LiquidGlass';
+import { PinSetupSheet } from '../components/PinLock';
+import { ThemeToggle } from '../components/ThemeToggle';
+import { Folder } from '../components/Folder';
+import { clearPin, hasPin, setPin, verifyPin } from '../engine/applock';
+import { TAB_MOTIONS, saveTabMotion, useTabMotion } from '../components/TabBar';
+import { themePref, setThemePref, type ThemePref } from '../engine/theme';
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useStore } from '../state/store';
+import { AccountCard } from '../components/AccountCard';
+import { Avatar, AvatarPicker } from '../components/Avatar';
+import { accountApi, useAccount } from '../state/account';
+import { fmtPx, load, sign, useBalance } from '../state/data';
+import { AuthScreen } from './Auth';
+
+export function Profile({ onPremium }: { onPremium: () => void }) {
+  const { me, premium } = useAccount();
+  const { state, update } = useStore();
+  const [picking, setPicking] = useState(false);
+  const [auth, setAuth] = useState(false);
+  const u = me.user;
+  return (
+    <div className="page profile">
+      <div className="pf-hero">
+        <button type="button" className="pf-ava" onClick={() => setPicking(true)} aria-label="Avatarni tanlash">
+          <Avatar value={state.avatar || u?.avatar || '📈'} size={76} />
+        </button>
+        <div className="pf-who">
+          <h1>{u?.name ?? 'Mehmon'}</h1>
+          <div className="pf-chips">
+            <span className="pf-chip">{premium ? <><Ic name="crown" size={14} /> Premium</> : 'Bepul'}</span>
+            {me.admin && <span className="pf-chip"><Ic name="shield" size={14} /> Admin</span>}
+            {me.telegram?.linked && <span className="pf-chip">✈️ Telegram</span>}
+          </div>
+        </div>
+      </div>
+      {picking && <AvatarPicker value={state.avatar} googlePhoto={u?.avatar} onPick={(v) => update((s) => ({ ...s, avatar: v }))} onClose={() => setPicking(false)} />}
+      <AccountCard />
+
+      {u ? <BinanceCard /> : (
+        <button type="button" className="panel bn-cta" onClick={() => setAuth(true)}>
+          <span className="bn-logo">◆</span>
+          <span><b>Binance hisobini ulash</b><small className="muted">Avval ilovaga kiring</small></span>
+          <Ic name="arrow" size={18} />
+        </button>
+      )}
+      {!premium && (
+        <button type="button" className="panel sig-upsell" onClick={onPremium}>
+          <span className="sig-upsell-ico"><Ic name="crown" size={22} /></span>
+          <span><b>Premium'ga o'tish</b><small>Pullik signallar va Telegram xabarlari</small></span>
+          <Ic name="arrow" size={18} />
+        </button>
+      )}
+      {u && <TelegramSetting />}
+
+      <h2 className="section-title">Sozlamalar</h2>
+      <div className="settings">
+        <ThemeSetting />
+        <TabMotionSetting />
+        {liquidGlassSupported() && (
+          <label className="setting">
+            <span><Ic name="sparkle" size={18} /> Suyuq shisha (Liquid Glass)</span>
+            <input type="checkbox" defaultChecked={readLiquidGlass()} onChange={(e) => saveLiquidGlass(e.target.checked)} />
+          </label>
+        )}
+        <PinSetting />
+        <label className="setting">
+          <span><Ic name="bolt" size={18} /> Yengil rejim (sekin telefonlar uchun)</span>
+          <input
+            type="checkbox"
+            defaultChecked={document.documentElement.classList.contains('lite')}
+            onChange={(e) => {
+              document.documentElement.classList.toggle('lite', e.target.checked);
+              try {
+                localStorage.setItem('salut.lite', e.target.checked ? '1' : '0');
+              } catch {
+                /* e'tiborsiz */
+              }
+            }}
+          />
+        </label>
+      </div>
+      <p className="legal-links muted">Futures savdosi yuqori xavfli. Signallar moliyaviy maslahat emas. Aloqa: <a href="https://t.me/ApexTrader_Uz" target="_blank" rel="noreferrer">@ApexTrader_Uz</a></p>
+      {auth && <AuthScreen initial="login" onDone={() => setAuth(false)} onSkip={() => setAuth(false)} />}
+    </div>
+  );
+}
+
+/** Binance futures: balans, ochiq pozitsiyalar, kalitni ulash/o'chirish. */
+function BinanceCard() {
+  const b = useBalance();
+  const [sheet, setSheet] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const del = async () => {
+    if (!window.confirm("Binance kaliti o'chirilsinmi?")) return;
+    setBusy(true);
+    const k = await accountApi<{ keys?: { id: number }[] }>('keys');
+    for (const x of k.body.keys ?? []) await accountApi(`keys/${x.id}`, { method: 'DELETE' });
+    await load('balance');
+    setBusy(false);
+  };
+  if (b && !b.connected) {
+    return (
+      <>
+        <button type="button" className="panel bn-cta" onClick={() => setSheet(true)}>
+          <span className="bn-logo">◆</span>
+          <span><b>Binance hisobini ulash</b><small className="muted">Balans va pozitsiyalar shu yerda ko'rinadi</small></span>
+          <Ic name="arrow" size={18} />
+        </button>
+        {sheet && <KeySheet onClose={() => setSheet(false)} />}
+      </>
+    );
+  }
+  return (
+    <section className="panel bn-card">
+      <div className="panel-h">
+        <b><span className="bn-logo sm">◆</span> Binance futures</b>
+        <span className={`pf-chip ${b?.testnet ? '' : 'live'}`}>{b ? (b.testnet ? 'testnet' : 'real') : '…'}</span>
+      </div>
+      {b && !b.ok && b.connected ? (
+        <p className="auth-error">Binance javob bermadi: {b.error}</p>
+      ) : (
+        <>
+          <div className="bn-big">{b?.equity != null ? fmtPx(b.equity) : '…'} <small>USDT</small></div>
+          <div className="st-grid">
+            <div><small>Bo'sh mablag'</small><b>{b?.available != null ? fmtPx(b.available) : '—'}</b></div>
+            <div><small>Ochiq PnL</small><b className={(b?.upnl ?? 0) < 0 ? 'neg' : 'pos'}>{b?.upnl != null ? sign(b.upnl, 2) : '—'}</b></div>
+          </div>
+          {(b?.positions ?? []).map((p) => (
+            <div key={p.symbol + p.side} className="st-row">
+              <span className={`st-dot ${p.pnl >= 0 ? 'pos' : 'neg'}`} />
+              <span className="st-name"><b>{p.symbol.replace(/USDT$/, '')}</b><small className="muted">{p.side} · {p.lev}x · {fmtPx(p.entry)} → {fmtPx(p.mark)}</small></span>
+              <b className={p.pnl >= 0 ? 'pos' : 'neg'}>{sign(p.pnl, 2)}</b>
+            </div>
+          ))}
+        </>
+      )}
+      <button type="button" className="btn btn-text danger small" disabled={busy} onClick={() => void del()}>Kalitni o'chirish</button>
+    </section>
+  );
+}
+
+function KeySheet({ onClose }: { onClose: () => void }) {
+  const [k, setK] = useState('');
+  const [s, setS] = useState('');
+  const [test, setTest] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const paste = async (set: (v: string) => void) => {
+    try {
+      set((await navigator.clipboard.readText()).trim());
+    } catch {
+      setErr("Bosib turing → «Qo'yish» (Paste)");
+    }
+  };
+  const openBinance = () => {
+    const https = 'https://app.binance.com/';
+    const tg = (window as unknown as { Telegram?: { WebApp?: { initData?: string; openLink?: (u: string) => void } } }).Telegram?.WebApp;
+    if (tg?.initData && tg.openLink) return tg.openLink(https);
+    if (/Android/i.test(navigator.userAgent))
+      location.href = `intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.binance.dev;S.browser_fallback_url=${encodeURIComponent('https://play.google.com/store/apps/details?id=com.binance.dev')};end`;
+    else location.href = https;
+  };
+  const save = async () => {
+    setBusy(true);
+    setErr(null);
+    const r = await accountApi<{ message?: string }>('keys', { method: 'POST', body: JSON.stringify({ apiKey: k, apiSecret: s, testnet: test }) });
+    setBusy(false);
+    if (!r.ok) return setErr(r.body.message ?? "Ulab bo'lmadi");
+    await load('balance');
+    onClose();
+  };
+  return createPortal(
+    <div className="modal-back" onClick={onClose}>
+      <div className="sheet bn-sheet" onClick={(e) => e.stopPropagation()}>
+        <h3><span className="bn-logo sm">◆</span> Binance hisobini ulash</h3>
+        <ol className="card-steps">
+          <li>Binance ilovasida qidiruvga <b>«API»</b> yozing → <b>API Management</b> → <b>Create API</b>.</li>
+          <li>Faqat <b>Enable Futures</b> ni belgilang. <b>Withdrawals</b> yoqilmasin.</li>
+          <li>API Key va Secret Key ni nusxalab, pastga qo'ying.</li>
+        </ol>
+        <button type="button" className="btn btn-pay bn-open" onClick={openBinance}>Binance ilovasini ochish ↗</button>
+        <label className="ga-field">
+          <span>API Key</span>
+          <span className="bn-paste"><input value={k} onChange={(e) => setK(e.target.value)} autoComplete="off" spellCheck={false} /><button type="button" className="btn btn-ghost small" onClick={() => void paste(setK)}>Qo'yish</button></span>
+        </label>
+        <label className="ga-field">
+          <span>Secret Key</span>
+          <span className="bn-paste"><input type="password" value={s} onChange={(e) => setS(e.target.value)} autoComplete="new-password" spellCheck={false} /><button type="button" className="btn btn-ghost small" onClick={() => void paste(setS)}>Qo'yish</button></span>
+        </label>
+        <label className="setting bn-test">
+          <span>Testnet kaliti (sinov)</span>
+          <input type="checkbox" checked={test} onChange={(e) => setTest(e.target.checked)} />
+        </label>
+        {err && <p className="auth-error">{err}</p>}
+        <button type="button" className="btn btn-primary btn-lg" disabled={busy || k.length < 20 || s.length < 20} onClick={() => void save()}>
+          {busy ? 'Tekshirilmoqda…' : 'Tekshirish va ulash'}
+        </button>
+        <button type="button" className="btn btn-text" onClick={onClose}>Bekor qilish</button>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+/** Telegram: signal xabarlarini yoqish/o'chirish yoki hisobga Telegramni ulash. */
+function TelegramSetting() {
+  const { me, refresh } = useAccount();
+  const t = me.telegram;
+  const [wait, setWait] = useState(false);
+  const toggle = async (on: boolean) => {
+    await accountApi('me/notify', { method: 'POST', body: JSON.stringify({ on }) });
+    await refresh();
+  };
+  const link = async () => {
+    const r = await accountApi<{ code?: string; bot?: string }>('auth/telegram/start', { method: 'POST', body: '{}' });
+    if (!r.body.code) return;
+    const code = r.body.code;
+    location.href = `tg://resolve?domain=${r.body.bot}&start=login_${code}`;
+    setWait(true);
+    const started = Date.now();
+    const id = window.setInterval(async () => {
+      const c = await accountApi<{ status?: string }>(`auth/telegram/check?code=${encodeURIComponent(code)}`);
+      if (c.body.status === 'ok') {
+        clearInterval(id);
+        await accountApi('auth/telegram', { method: 'POST', body: JSON.stringify({ loginCode: code }) });
+        setWait(false);
+        await refresh();
+      } else if (c.body.status === 'expired' || Date.now() - started > 600_000) {
+        clearInterval(id);
+        setWait(false);
+      }
+    }, 2000);
+  };
+  return (
+    <div className="settings">
+      {t?.linked ? (
+        <label className="setting">
+          <span><Ic name="bell" size={18} /> Telegram signal xabarlari<br /><small className="muted">Yangi signal botga keladi</small></span>
+          <input type="checkbox" checked={t.notify} onChange={(e) => void toggle(e.target.checked)} />
+        </label>
+      ) : (
+        <div className="setting">
+          <span><Ic name="bell" size={18} /> Telegramni ulash<br /><small className="muted">{wait ? 'Botda «Tasdiqlash» ni bosing…' : 'Signallar botga darhol keladi'}</small></span>
+          <button type="button" className="btn btn-primary small" disabled={wait} onClick={() => void link()}>Ulash</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ThemeSetting() {
+  const [pref, setPref] = useState<ThemePref>(themePref());
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme !== 'light');
+  const apply = (p: ThemePref) => {
+    // Mavzu almashganda ranglar keskin emas, yumshoq o'tadi.
+    const html = document.documentElement;
+    html.classList.add('theme-anim');
+    setPref(p);
+    setThemePref(p);
+    setDark(html.dataset.theme !== 'light');
+    window.setTimeout(() => html.classList.remove('theme-anim'), 700);
+  };
+  return (
+    <div className="setting theme-setting">
+      <span>
+        <Ic name="palette" size={18} /> Ko'rinish
+        <br />
+        <small className="muted">{pref === 'auto' ? 'Avto — telefon sozlamasiga qarab' : dark ? 'Tungi rejim' : 'Kunduzgi rejim'}</small>
+      </span>
+      <div className="theme-controls">
+        <ThemeToggle dark={dark} onToggle={(next) => apply(next ? 'dark' : 'light')} />
+        <button type="button" className={`theme-auto ${pref === 'auto' ? 'on' : ''}`} aria-pressed={pref === 'auto'} onClick={() => apply(pref === 'auto' ? (dark ? 'dark' : 'light') : 'auto')}>
+          <Ic name="moon" size={14} /> Avto
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Pastki menyu o'tish animatsiyasi (videodagi 6 uslub). Tanlansa — menyu darhol namoyish qiladi. */
+function TabMotionSetting() {
+  const current = useTabMotion();
+  const name = TAB_MOTIONS.find((m) => m.id === current)?.name ?? '';
+  return (
+    <Folder className="setting-folder tm-folder" icon={<Ic name="sparkle" size={22} />} title="Menyu animatsiyasi" summary={`Tanlangan: ${name}`}>
+      {TAB_MOTIONS.map((m) => (
+        <button
+          key={m.id}
+          type="button"
+          role="radio"
+          aria-checked={current === m.id}
+          className={`tm-chip tm-chip-${m.id} ${current === m.id ? 'on' : ''}`}
+          onClick={() => saveTabMotion(m.id)}
+        >
+          <b>{m.name}</b>
+          <small>{m.note}</small>
+        </button>
+      ))}
+    </Folder>
+  );
+}
+
+/** Shaxsiy PIN: qo'yilsa, ilova ochilganda «OTP» uslubidagi qulf ekrani PIN so'raydi. */
+function PinSetting() {
+  const [on, setOn] = useState(hasPin);
+  const [sheet, setSheet] = useState<null | 'set' | 'change' | 'off'>(null);
+  const verifyCurrent = async (pin: string): Promise<true | string> => {
+    const r = await verifyPin(pin);
+    return r.ok ? true : r.waitMs ? `Juda ko'p urinish. ${Math.ceil(r.waitMs / 1000)} soniya kuting.` : "Noto'g'ri PIN.";
+  };
+  return (
+    <div className="setting pin-setting">
+      <span>
+        <Ic name="lock" size={18} /> Kirish paroli (PIN)
+        <br />
+        <small className="muted">{on ? 'Yoqilgan — ilova ochilganda PIN so‘raladi.' : 'O‘chiq. Shaxsiy 4 xonali PIN qo‘ying.'}</small>
+      </span>
+      {on ? (
+        <span className="pin-actions">
+          <button type="button" className="btn btn-ghost small" onClick={() => setSheet('change')}>O'zgartirish</button>
+          <button type="button" className="btn btn-text small" onClick={() => setSheet('off')}>O'chirish</button>
+        </span>
+      ) : (
+        <button type="button" className="btn btn-primary small" onClick={() => setSheet('set')}>PIN qo'yish</button>
+      )}
+      {sheet && (
+        <PinSetupSheet
+          mode={sheet}
+          verifyCurrent={verifyCurrent}
+          save={setPin}
+          remove={clearPin}
+          onClose={() => {
+            setSheet(null);
+            setOn(hasPin());
+          }}
+        />
+      )}
+    </div>
+  );
+}

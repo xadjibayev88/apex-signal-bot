@@ -168,7 +168,7 @@ def create_order(s, user: User, plan: str, provider: str, origin: str) -> tuple[
     o = Order(user_id=user.id, plan=plan, provider=provider, amount_usd=price_usd(plan), amount_uzs=price_uzs(plan))
     s.add(o)
     s.flush()
-    back = f"{origin.rstrip('/')}/premium?paid={o.id}"
+    back = f"{origin.rstrip('/')}/#/premium?paid={o.id}"
     if provider == "payme":
         host = "https://checkout.test.paycom.uz" if env("PAYME_TEST") == "1" else "https://checkout.paycom.uz"
         params = f"m={env('PAYME_MERCHANT_ID')};ac.order_id={o.id};a={o.amount_uzs * 100};c={back};l=uz"
