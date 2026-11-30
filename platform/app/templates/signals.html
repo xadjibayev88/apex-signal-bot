@@ -6,6 +6,7 @@
 <div class="card stat s2 reveal"><div class="k">Yopilgan</div><div class="v num">{{ stats.closed }}</div><div class="ln"></div></div>
 <div class="card stat s3 reveal"><div class="k">Target olingan</div><div class="v num">{{ '%.0f'|format(stats.winrate) }}%</div><div class="ln"></div></div>
 <div class="card stat s4 reveal"><div class="k">O'rtacha natija</div><div class="v num {{ 'up' if stats.avg>=0 else 'down' }}">{{ '%+.1f'|format(stats.avg) }}%</div><div class="ln"></div></div></div>
+{% include "_autosig_stats.html" %}
 <div class="head"><div class="chips" data-filter>
 <button class="chip on" data-f="all">Barchasi</button><button class="chip" data-f="open">Ochiq</button><button class="chip" data-f="closed">Yopilgan</button></div>
 {% if user and user.is_admin %}<button class="btn soft sm" data-open="publish">{{ icon('plus') }}Signal</button>{% endif %}</div>

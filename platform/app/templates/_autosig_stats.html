@@ -1,0 +1,23 @@
+<section class="card reveal" id="period-stats" style="margin:10px 0 6px">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+  <b>Statistika</b>
+  <div class="chips"><button class="chip" data-p="day">Kun</button><button class="chip on" data-p="week">Hafta</button><button class="chip" data-p="month">Oy</button><button class="chip" data-p="all">Hammasi</button></div>
+ </div>
+ <div class="grid g2m g4" style="margin-top:10px" data-ps>
+  <div class="stat"><div class="k">Yopilgan</div><div class="v num" data-k="total">–</div></div>
+  <div class="stat"><div class="k">✅ / ❌</div><div class="v num" data-k="wl">–</div></div>
+  <div class="stat"><div class="k">Win rate</div><div class="v num" data-k="winrate">–</div></div>
+  <div class="stat"><div class="k">Jami natija</div><div class="v num" data-k="sum_pct">–</div></div>
+ </div>
+ <p class="muted small" style="margin:8px 0 0">Signallar TP yoki stopda avtomatik yopiladi. Natija yelka bilan, marjaga nisbatan. Ochiq: <span data-k="open">–</span></p>
+</section>
+<script>
+(()=>{const box=document.getElementById("period-stats");let data=null,p="week";
+const set=(k,v,cls)=>{const el=box.querySelector(`[data-k="${k}"]`);if(el){el.textContent=v;if(cls!==undefined)el.className="v num "+cls;}};
+function draw(){if(!data)return;const s=data[p];set("total",s.total);set("wl",s.wins+" / "+s.losses);set("winrate",s.winrate+"%");
+ set("sum_pct",(s.sum_pct>0?"+":"")+s.sum_pct.toFixed(1)+"%",s.sum_pct>=0?"up":"down");box.querySelector('[data-k="open"]').textContent=data.open;}
+async function load(){try{data=await (await fetch("/api/signals/stats")).json();draw();}catch(e){}}
+box.querySelector(".chips").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;p=b.dataset.p;
+ box.querySelectorAll("[data-p]").forEach(x=>x.classList.toggle("on",x===b));draw();});
+load();setInterval(load,30000);})();
+</script>

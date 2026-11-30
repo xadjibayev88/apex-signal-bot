@@ -17,6 +17,8 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from . import auth as au
 from . import billing as bl
+from .autosig import routes as autosig_routes
+from .autosig import service as autosig
 from . import engine as eng
 from .binance import Binance, ExchangeError
 from .db import ApiKey, Bot, Order, Receipt, Session, Signal, Trade, User, init_db
@@ -33,8 +35,9 @@ async def lifespan(app: FastAPI):
     init_db()
     stop = eng.start_engine() if os.environ.get("ENGINE_DISABLED") != "1" else None
     tg = au.start_bot() if os.environ.get("ENGINE_DISABLED") != "1" else None
+    auto_stop = autosig.start() if os.environ.get("ENGINE_DISABLED") != "1" else None
     yield
-    for ev in (stop, tg):
+    for ev in (stop, tg, auto_stop):
         if ev:
             ev.set()
 
@@ -45,6 +48,7 @@ app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY, same_site="lax",
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 templates = Jinja2Templates(directory=BASE / "templates")
+app.include_router(autosig_routes.router)
 import base64 as _b64
 import json as _json
 import re as _re
@@ -195,22 +199,28 @@ def health():
 
 
 @app.get("/health/binance")
+@app.get("/health/market")
 def health_binance():
     t0 = time.time()
     try:
         price = eng.public.mark_price("BTCUSDT")
-        return {"ok": True, "btc": price, "ms": int((time.time() - t0) * 1000)}
+        return {"ok": True, "btc": price, "source": eng.public.source, "ms": int((time.time() - t0) * 1000),
+                "top": len(eng.universe.symbols), "top_source": eng.universe.source, "errors": eng.public.errors}
     except ExchangeError as e:
-        return JSONResponse({"ok": False, "error": str(e)}, status_code=502)
+        return JSONResponse({"ok": False, "error": str(e), "errors": eng.public.errors}, status_code=502)
 
 
 _tick_cache: dict = {"t": 0, "data": []}
 
 
-def market_rows(limit: int = 40) -> list[dict]:
-    if time.time() - _tick_cache["t"] > 15:
+def market_rows(limit: int = 200) -> list[dict]:
+    """Top-200 (kapitalizatsiya bo'yicha) tangalar, 24 soatlik hajm tartibida. Narxlar 4 soniyada yangilanadi."""
+    if time.time() - _tick_cache["t"] > 4:
         try:
             rows = [r for r in eng.public.tickers_24h() if r["symbol"].endswith("USDT")]
+            top = set(eng.universe.get(rows))
+            if top:
+                rows = [r for r in rows if r["symbol"] in top]
             rows.sort(key=lambda r: float(r["quoteVolume"]), reverse=True)
             _tick_cache.update(t=time.time(), data=rows)
         except ExchangeError:
@@ -423,12 +433,12 @@ def dashboard(request: Request, user=Depends(require_user), s=Depends(db)):
 
 @app.get("/markets", response_class=HTMLResponse)
 def markets(request: Request, user=Depends(current_user)):
-    return render(request, "markets.html", user, markets=market_rows(120))
+    return render(request, "markets.html", user, markets=market_rows(200))
 
 
 @app.get("/api/markets")
 def api_markets():
-    return market_rows(120)
+    return market_rows(200)
 
 
 @app.get("/api/price/{symbol}")

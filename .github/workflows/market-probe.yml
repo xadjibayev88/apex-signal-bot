@@ -1,0 +1,15 @@
+name: Bozor manbalari tekshiruvi
+# Qaysi narx manbai (Binance / OKX / Bybit) va top-200 ro'yxati GitHub (AQSh) serveridan ishlashini ko'rsatadi.
+on:
+  push:
+    paths: ["platform/app/market.py", "platform/tools/probe_market.py", ".github/workflows/market-probe.yml"]
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r platform/requirements.txt && python platform/tools/probe_market.py

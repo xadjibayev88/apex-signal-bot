@@ -21,8 +21,8 @@ import urllib.request
 log = logging.getLogger("apex.auth")
 
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
-BOT_TOKEN = (os.environ.get("LOGIN_BOT_TOKEN") or os.environ.get("TELEGRAM_BOT_TOKEN") or "").strip()
-BOT_USERNAME = (os.environ.get("LOGIN_BOT_USERNAME") or os.environ.get("TELEGRAM_BOT_USERNAME") or "").strip().lstrip("@")
+BOT_TOKEN = os.environ.get("LOGIN_BOT_TOKEN", "").strip()  # alohida bot: kanal boti (TELEGRAM_BOT_TOKEN) bilan getUpdates to'qnashmasin
+BOT_USERNAME = os.environ.get("LOGIN_BOT_USERNAME", "").strip().lstrip("@")
 CODE_TTL = 600
 MAX_AGE = 86400
 
