@@ -13,7 +13,23 @@
   <ol class="card-steps"><li>Paynet ilovasini oching va <b>ApexTrader</b> xizmatini toping.</li>
   <li>Buyurtma raqamini kiriting:<div class="order-no">{{ order.id }}</div></li>
   <li><b>{{ '{:,}'.format(order.amount_uzs).replace(',', ' ') }} so'm</b> to'lang. Premium to'lovdan so'ng darhol yoqiladi.</li></ol>
-  <a class="btn-pay paynet" href="https://app.paynet.uz/" style="margin-top:12px;text-decoration:none">Paynet ilovasini ochish</a></div>
+  <a class="btn-pay paynet" id="paynet-open" href="{{ paynet_link }}" style="margin-top:12px;text-decoration:none"><span><span class="lg">Paynet</span><span class="app">ilovasini ochish</span></span></a>
+  <p class="super-fine" id="paynet-stores" hidden>Paynet ilovasi ochilmadimi? O'rnating: <a href="{{ paynet_stores.ios }}" rel="noopener">App Store</a> · <a href="{{ paynet_stores.android }}" rel="noopener">Google Play</a></p>
+  <script>
+  (function () {
+    var a = document.getElementById('paynet-open'), st = document.getElementById('paynet-stores');
+    var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    function tryOpen() {
+      var t = setTimeout(function () { if (!document.hidden) st.hidden = false; }, 1800);
+      document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(t); }, { once: true });
+      location.href = a.href;
+    }
+    a.addEventListener('click', function (e) { if (mobile) { e.preventDefault(); tryOpen(); } });
+    var key = 'paynet-opened-{{ order.id }}', seen = false;
+    try { seen = sessionStorage.getItem(key); sessionStorage.setItem(key, '1'); } catch (e) {}
+    if (mobile && !seen) setTimeout(tryOpen, 600); else if (!mobile) st.hidden = false;
+  })();
+  </script></div>
  {% elif order.status == 'pending' %}<div class="review-note">{{ icon('reset') }}<span>#{{ order.id }} to'lovi kutilmoqda. To'lovni tugatgach, sahifani yangilang.</span></div>
  {% else %}<div class="review-note bad">{{ icon('x') }}<span>{% if order.status == 'rejected' %}Chek tasdiqlanmadi. To'lov summasi va chekni tekshirib, qayta yuboring.{% else %}#{{ order.id }} bekor qilindi.{% endif %}</span></div>{% endif %}
 {% endif %}

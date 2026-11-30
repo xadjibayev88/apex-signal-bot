@@ -170,14 +170,24 @@ def create_order(s, user: User, plan: str, provider: str, origin: str) -> tuple[
         params = f"m={env('PAYME_MERCHANT_ID')};ac.order_id={o.id};a={o.amount_uzs * 100};c={back};l=uz"
         return o, f"{host}/{base64.b64encode(params.encode()).decode()}"
     if provider == "paynet":
-        # Paynet ilovasini ochadigan havola (paytechuz kutubxonasi formati; Paynet qo'llanmasida havola yo'q).
-        # PAYNET_MERCHANT_ID bo'lmasa, foydalanuvchi Paynet ilovasida xizmatni topib, buyurtma raqamini kiritadi.
-        if env("PAYNET_MERCHANT_ID"):
-            return o, f"https://app.paynet.uz/?m={env('PAYNET_MERCHANT_ID')}&c={o.id}&a={o.amount_uzs * 100}"
+        # Avval buyurtma sahifasiga qaytamiz: u yerda buyurtma raqami ko'rinadi va telefonda Paynet ilovasi o'zi ochiladi.
         return o, back
     q = urllib.parse.urlencode({"service_id": env("CLICK_SERVICE_ID"), "merchant_id": env("CLICK_MERCHANT_ID"),
                                 "amount": o.amount_uzs, "transaction_param": o.id, "return_url": back})
     return o, f"https://my.click.uz/services/pay?{q}"
+
+
+PAYNET_APP_STORE = "https://apps.apple.com/uz/app/id1307888692"
+PAYNET_PLAY_STORE = "https://play.google.com/store/search?q=paynet&c=apps"
+
+
+def paynet_link(o: Order) -> str:
+    """Paynet ilovasini ochadigan havola. Format paytechuz kutubxonasidan: app.paynet.uz/?m=<merchant>&c=<buyurtma>&a=<tiyin>.
+    PAYNET_MERCHANT_ID bo'lmasa, ilovaning bosh sahifasi ochiladi va foydalanuvchi buyurtma raqamini o'zi kiritadi."""
+    m = env("PAYNET_MERCHANT_ID")
+    if not m:
+        return "https://app.paynet.uz/"
+    return "https://app.paynet.uz/?" + urllib.parse.urlencode({"m": m, "c": o.id, "a": o.amount_uzs * 100})
 
 
 def create_card_order(s, user: User, plan: str, receipt: str, kind: str) -> Order:
