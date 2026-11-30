@@ -219,10 +219,10 @@ def handle_update(upd: dict, send=None) -> None:
         send("sendMessage", chat_id=msg["chat"]["id"], text=f"🆔 Telegram ID: {msg['from']['id']}")
         return
     if msg and str(msg.get("text", "")).strip() == "/admin":
-        ok = is_admin_tg(int(msg["from"]["id"]))
-        send("sendMessage", chat_id=msg["chat"]["id"], text=(
-            "✅ Siz ApexTrader adminisiz. To'lov cheklari shu botga rasm va «Tasdiqlash / Rad etish» tugmalari bilan keladi."
-            if ok else "Bu Telegram hisobi admin hisobiga ulanmagan. Ilovada admin hisob bilan kiring → Kabinet → «Telegramni ulash»."))
+        _send_admin(send, msg["chat"]["id"], int(msg["from"]["id"]))
+        return
+    if msg and str(msg.get("text", "")).strip() in ("/settings", "/sozlamalar"):
+        _send_settings(send, msg["chat"]["id"], int(msg["from"]["id"]))
         return
     if msg and str(msg.get("text", "")).strip() in ("/stop", "/start_signals"):
         on = msg["text"].strip() == "/start_signals"
@@ -231,6 +231,29 @@ def handle_update(upd: dict, send=None) -> None:
              text="🔔 Signal xabarnomalari yoqildi." if on else "🔕 Signal xabarnomalari o'chirildi. Qayta yoqish: /start_signals")
         return
     cb = upd.get("callback_query")
+    if cb and cb.get("data") in ("set:open", "set:notify", "adm:open", "adm:receipts"):
+        tg_id, chat = int(cb["from"]["id"]), cb["message"]["chat"]["id"] if cb.get("message") else int(cb["from"]["id"])
+        mid = cb["message"]["message_id"] if cb.get("message") else None
+        d = cb["data"]
+        if d == "set:notify":
+            linked, on = settings_info(tg_id)
+            if linked:
+                on_notify(tg_id, not on)
+            send("answerCallbackQuery", callback_query_id=cb["id"],
+                 text=("🔔 Yoqildi" if not on else "🔕 O'chirildi") if linked else "Avval ilovaga Telegram orqali kiring")
+            _send_settings(send, chat, tg_id, edit=mid)
+        elif d == "set:open":
+            send("answerCallbackQuery", callback_query_id=cb["id"])
+            _send_settings(send, chat, tg_id)
+        elif d == "adm:open":
+            send("answerCallbackQuery", callback_query_id=cb["id"])
+            _send_admin(send, chat, tg_id, edit=mid)
+        else:
+            n = resend_receipts(tg_id)
+            send("answerCallbackQuery", callback_query_id=cb["id"],
+                 text="Faqat admin uchun" if n is None else (f"🧾 {n} ta chek yuborildi" if n else "Kutilayotgan chek yo'q"),
+                 show_alert=n is None)
+        return
     if cb and str(cb.get("data", "")).startswith("ord:"):
         _, act, oid = (cb["data"].split(":") + ["", ""])[:3]
         res = on_order(int(cb["from"]["id"]), int(oid) if oid.isdigit() else 0, act == "a")
@@ -256,8 +279,48 @@ def app_keyboard() -> dict | None:
     return {"inline_keyboard": [
         [{"text": "📲 Ilovani ochish", "web_app": app("/signals")}],
         [{"text": "📊 Signallar", "web_app": app("/signals")}, {"text": "⭐ Premium", "web_app": app("/premium")}],
-        [{"text": "✉️ Aloqa", "url": "https://t.me/ApexTrader_Uz"}],
+        [{"text": "⚙️ Sozlamalar", "callback_data": "set:open"}, {"text": "✉️ Aloqa", "url": "https://t.me/ApexTrader_Uz"}],
     ]}
+
+
+def settings_info(tg_id: int) -> tuple[bool, bool]:  # main.py almashtiradi: (hisob ulanganmi, xabarlar yoqilganmi)
+    return False, False
+
+
+def admin_summary(tg_id: int) -> str | None:  # main.py almashtiradi; None = admin emas
+    return None
+
+
+def resend_receipts(tg_id: int) -> int | None:  # main.py almashtiradi; None = admin emas
+    return None
+
+
+def _send_settings(send, chat, tg_id: int, edit: int | None = None) -> None:
+    linked, on = settings_info(tg_id)
+    text = ("⚙️ Sozlamalar\n\n" + (f"🔔 Signal xabarlari: {'yoqilgan ✅' if on else 'o‘chirilgan ⛔️'}" if linked
+                                   else "Ilovaga hali Telegram orqali kirmagansiz. «📲 Ilovani ochish» ni bosing — hisob avtomatik ochiladi."))
+    rows = [[{"text": "🔕 Xabarlarni o‘chirish" if on else "🔔 Xabarlarni yoqish", "callback_data": "set:notify"}]] if linked else []
+    if is_admin_tg(tg_id):
+        rows.append([{"text": "🛠 Admin panel", "callback_data": "adm:open"}])
+    kb = {"inline_keyboard": rows}
+    if edit:
+        send("editMessageText", chat_id=chat, message_id=edit, text=text, reply_markup=kb)
+    else:
+        send("sendMessage", chat_id=chat, text=text, reply_markup=kb)
+
+
+def _send_admin(send, chat, tg_id: int, edit: int | None = None) -> None:
+    text = admin_summary(tg_id)
+    if text is None:
+        send("sendMessage", chat_id=chat, text="Bu bo‘lim faqat admin uchun.")
+        return
+    kb = {"inline_keyboard": [[{"text": "🧾 Kutilayotgan cheklar", "callback_data": "adm:receipts"}],
+                              [{"text": "🔄 Yangilash", "callback_data": "adm:open"},
+                               {"text": "⚙️ Sozlamalar", "callback_data": "set:open"}]]}
+    if edit:
+        send("editMessageText", chat_id=chat, message_id=edit, text=text, reply_markup=kb)
+    else:
+        send("sendMessage", chat_id=chat, text=text, reply_markup=kb)
 
 
 def on_notify(tg_id: int, on: bool) -> None:  # main.py almashtiradi (bazaga yozadi)
@@ -304,6 +367,8 @@ def setup_bot() -> None:
         me = _tg("getMe").get("result", {})
         BOT_USERNAME = BOT_USERNAME or me.get("username", "")
         _tg("setMyCommands", commands=[{"command": "start", "description": "Ilovani ochish"},
+                                       {"command": "settings", "description": "Sozlamalar: signal xabarlari"},
+                                       {"command": "admin", "description": "Admin panel (faqat admin)"},
                                        {"command": "start_signals", "description": "Signal xabarlarini yoqish"},
                                        {"command": "stop", "description": "Signal xabarlarini o'chirish"}])
         if PUBLIC_URL:

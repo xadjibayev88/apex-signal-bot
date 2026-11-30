@@ -1,4 +1,16 @@
 {% extends "base.html" %}{% block content %}
+<section class="card bal reveal" id="balCard" data-balance>
+ <div class="bal-top"><div class="k">Binance futures balansi</div><span class="pill" id="balMode">—</span></div>
+ <div class="bal-big"><span class="num" id="balEq">…</span> <small>USDT</small></div>
+ <div class="bal-row">
+  <div><div class="k">Bo'sh mablag'</div><b class="num" id="balAv">—</b></div>
+  <div><div class="k">Ochiq foyda/zarar</div><b class="num" id="balPn">—</b></div>
+  <div><div class="k">Pozitsiyalar</div><b class="num" id="balPc">—</b></div>
+ </div>
+ <div class="bal-pos" id="balPos"></div>
+ <a class="btn block" id="balConnect" href="/keys" hidden>{{ icon('key') }}Binance hisobini ulash</a>
+ <p class="muted small" id="balErr" hidden></p>
+</section>
 <div class="bento">
 <div class="card hero-bal b-hero mesh reveal">
  {% if plan.premium %}<div class="k">Obuna <span class="pill prem">★ Premium</span></div>
@@ -25,9 +37,7 @@
 <div class="grid g2">{% for g in signals[:2] %}{% include "_signal_card.html" %}{% else %}<div class="card empty">Hali signal yo'q.</div>{% endfor %}</div>
 {% if hist %}<div class="head"><h2>Tarix</h2></div><div class="grid g2">{% for t in hist[:10] %}{% include "_position.html" %}{% endfor %}</div>{% endif %}
 <div class="card list reveal" style="padding:0;margin-top:18px">
-{% if user.telegram_id %}<form method="post" action="/me/tg-notify" style="display:contents"><button class="item" style="width:100%;background:none;border:0;font:inherit;text-align:left;cursor:pointer;color:inherit"><img src="/static/icons/telegram.svg" alt="" width="24" height="24"><div class="name"><b>Telegram xabarnomalari</b><div class="s">Yangi signal botga keladi</div></div><span class="pill {{ 'open' if user.tg_notify }}">{{ 'yoqilgan' if user.tg_notify else "o'chiq" }}</span></button></form>
-{% elif telegram_enabled() %}<button type="button" class="item" data-tg-link style="width:100%;background:none;border:0;font:inherit;text-align:left;cursor:pointer;color:inherit"><img src="/static/icons/telegram.svg" alt="" width="24" height="24"><div class="name"><b>Telegramni ulash</b><div class="s" data-tg-status>Signallar darhol Telegramga keladi</div></div>›</button>{% endif %}
 <a class="item" href="/keys">{{ icon('key') }}<div class="name"><b>Binance API kalitlar</b><div class="s">Real savdo uchun ulash</div></div>›</a>
-{% if user.is_admin %}<a class="item" href="/admin">{{ icon('admin') }}<div class="name"><b>Admin panel</b><div class="s">Foydalanuvchilar va statistika</div></div>›</a>{% endif %}
 <form method="post" action="/logout" style="display:contents"><button class="item" style="width:100%;background:none;border:0;font:inherit;text-align:left;cursor:pointer;color:var(--down)">{{ icon('out') }}<div class="name"><b>Chiqish</b></div></button></form></div>
+<script src="/static/balance.js?v=1" defer></script>
 {% endblock %}

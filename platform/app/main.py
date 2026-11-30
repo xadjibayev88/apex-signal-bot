@@ -23,7 +23,7 @@ from .autosig import service as autosig
 from . import engine as eng
 from .binance import Binance, ExchangeError
 from .db import ApiKey, Bot, Order, Receipt, Session, Signal, Trade, User, init_db
-from .security import SECRET_KEY, check_password, encrypt, hash_password
+from .security import SECRET_KEY, check_password, decrypt, encrypt, hash_password
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 BASE = Path(__file__).parent
@@ -677,6 +677,32 @@ def keys_page(request: Request, user=Depends(require_user), s=Depends(db)):
     return render(request, "keys.html", user, keys=keys)
 
 
+_bal_cache: dict[int, tuple[float, dict]] = {}
+
+
+@app.get("/api/balance")
+def api_balance(user=Depends(require_user), s=Depends(db)):
+    hit = _bal_cache.get(user.id)
+    if hit and time.time() - hit[0] < 15:
+        return hit[1]
+    k = s.scalar(select(ApiKey).where(ApiKey.user_id == user.id).order_by(ApiKey.testnet, ApiKey.id.desc()))
+    if not k:
+        return {"ok": False, "connected": False}
+    try:
+        x = Binance(decrypt(k.key_enc), decrypt(k.secret_enc), testnet=k.testnet)
+        x.sync_time()
+        sm = x.summary()
+        pos = [{"symbol": p["symbol"], "side": "LONG" if float(p["positionAmt"]) > 0 else "SHORT",
+                "amt": abs(float(p["positionAmt"])), "entry": float(p["entryPrice"]), "mark": float(p["markPrice"]),
+                "pnl": float(p["unRealizedProfit"]), "lev": int(float(p.get("leverage", 1) or 1))} for p in x.positions()]
+    except (ExchangeError, ValueError) as e:
+        return JSONResponse({"ok": False, "connected": True, "error": str(e)[:200]}, status_code=502)
+    data = {"ok": True, "connected": True, "testnet": k.testnet, "label": k.label, **sm,
+            "equity": sm["wallet"] + sm["upnl"], "positions": pos}
+    _bal_cache[user.id] = (time.time(), data)
+    return data
+
+
 @app.post("/keys")
 def key_add(request: Request, label: str = Form("Binance"), api_key: str = Form(...), api_secret: str = Form(...),
             testnet: str = Form(""), user=Depends(require_user), s=Depends(db)):
@@ -820,6 +846,40 @@ def _is_admin_tg(tg_id: int) -> bool:
         return tg_id in _admin_tg_ids(s)
 
 
+def _settings_info(tg_id: int) -> tuple[bool, bool]:
+    with Session() as s:
+        u = s.scalar(select(User).where(User.telegram_id == tg_id))
+        return (True, bool(u.tg_notify)) if u else (False, False)
+
+
+def _admin_summary(tg_id: int) -> str | None:
+    with Session() as s:
+        if tg_id not in _admin_tg_ids(s):
+            return None
+        users = s.scalar(select(func.count()).select_from(User)) or 0
+        tg_users = s.scalar(select(func.count()).select_from(User).where(User.telegram_id.is_not(None))) or 0
+        premium = sum(1 for u in s.scalars(select(User)) if not u.is_admin and bl.is_premium(s, u))
+        review = s.scalar(select(func.count()).select_from(Order).where(Order.status == "review")) or 0
+        revenue = s.scalar(select(func.coalesce(func.sum(Order.amount_usd), 0.0)).where(Order.status == "paid")) or 0.0
+        sigs = s.scalar(select(func.count()).select_from(Signal)) or 0
+        open_s = s.scalar(select(func.count()).select_from(Signal).where(Signal.closed.is_(None))) or 0
+    return (f"🛠 Admin panel\n\n👥 Foydalanuvchilar: {users} (Telegram: {tg_users})\n⭐ Premium: {premium}\n"
+            f"🧾 Kutilayotgan cheklar: {review}\n💰 Tushum: ${revenue:,.0f}\n📊 Signallar: {sigs} (ochiq: {open_s})").replace(",", " ")
+
+
+def _resend_receipts(tg_id: int) -> int | None:
+    with Session() as s:
+        if tg_id not in _admin_tg_ids(s):
+            return None
+        ids = [o.id for o in s.scalars(select(Order).where(Order.status == "review").order_by(Order.id))]
+    for oid in ids:
+        _receipt_to_admins(oid)
+    return len(ids)
+
+
+au.settings_info = _settings_info
+au.admin_summary = _admin_summary
+au.resend_receipts = _resend_receipts
 bl.receipt_hook = _receipt_to_admins
 au.on_order = _order_from_tg
 au.is_admin_tg = _is_admin_tg

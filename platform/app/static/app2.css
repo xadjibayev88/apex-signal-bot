@@ -67,3 +67,31 @@ html.leaving main{opacity:.6;transition:opacity .15s}
 .ch-syms a{content-visibility:auto;contain-intrinsic-size:auto 48px}
 dialog.sheet::backdrop{opacity:var(--sheet-dim,1)}
 .sheet-panel{will-change:transform}
+
+/* ===== Kabinet: balans ===== */
+.bal{margin-bottom:14px;background:radial-gradient(120% 90% at 0% 0%,rgba(0,255,135,.18),transparent 55%),radial-gradient(90% 80% at 100% 0%,rgba(197,163,255,.2),transparent 60%),linear-gradient(160deg,rgba(40,48,88,.85),rgba(16,18,36,.9))!important}
+.bal-top{display:flex;justify-content:space-between;align-items:center}
+.bal-big{font-size:40px;font-weight:800;letter-spacing:-.03em;margin:6px 0 4px;line-height:1.1}
+.bal-big small{font-size:15px;color:var(--muted);font-weight:700}
+.bal-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.bal-row b{font-size:16px}
+.bal-pos{display:grid;gap:8px;margin-top:12px}.bal-pos:empty{display:none}
+.bal-p{display:grid;grid-template-columns:auto auto 1fr auto;gap:8px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);font-size:13.5px}
+.bal-p .m{color:var(--muted);font-size:12px;text-align:right}
+.bal [hidden]{display:none!important}
+#balConnect{margin-top:14px}
+:root[data-theme=light] .bal{background:radial-gradient(120% 90% at 0% 0%,rgba(0,200,120,.16),transparent 55%),linear-gradient(160deg,#fff,#f4f5fa)!important}
+
+/* ===== Tiniq liquid glass: yuqori va pastki menyu ===== */
+.appbar,.tabbar,html .appbar,html .tabbar{
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 55%,rgba(255,255,255,.06))!important;
+  -webkit-backdrop-filter:blur(4px) saturate(2) brightness(1.1) contrast(1.05)!important;
+  backdrop-filter:blur(4px) saturate(2) brightness(1.1) contrast(1.05)!important;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.16),
+    inset 0 14px 22px -16px rgba(255,255,255,.45),inset 0 -12px 20px -16px rgba(96,239,255,.35),0 18px 40px -20px rgba(0,0,0,.55)!important}
+.appbar::after,.tabbar::after{background:linear-gradient(100deg,transparent 18%,rgba(255,255,255,.16) 30%,transparent 42%),
+  radial-gradient(60% 120% at 50% -30%,rgba(255,255,255,.22),transparent 60%)!important;opacity:1}
+:root[data-theme=light] .appbar,:root[data-theme=light] .tabbar{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.28))!important;
+  box-shadow:inset 0 1.5px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.7),0 18px 40px -20px rgba(10,10,20,.25)!important}
+.tabbar .slider{background:rgba(255,255,255,.10)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.12)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root[data-theme=light] .tabbar .slider{background:rgba(255,255,255,.75)!important}

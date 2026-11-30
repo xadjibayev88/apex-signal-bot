@@ -124,3 +124,46 @@ def test_receipt_decision_from_bot(env, monkeypatch):
     assert "Tasdiqlandi" in sent[-1][1]["caption"]
     with main.Session() as s:
         assert s.get(main.Order, oid).status == "paid"
+
+
+def test_bot_settings_and_admin(env, monkeypatch):
+    c, auth, main = env
+    with main.Session() as s:
+        s.add_all([main.User(email="a2@x.uz", name="Admin", is_admin=True, telegram_id=700),
+                   main.User(email="u2@x.uz", name="U", telegram_id=701, tg_notify=True)])
+        s.commit()
+    sent = []
+    snd = lambda m, **k: sent.append((m, k))  # noqa: E731
+    auth.handle_update({"message": {"text": "/settings", "chat": {"id": 701}, "from": {"id": 701}}}, send=snd)
+    assert "yoqilgan" in sent[-1][1]["text"]
+    auth.handle_update({"callback_query": {"id": "q", "data": "set:notify", "from": {"id": 701},
+                                           "message": {"chat": {"id": 701}, "message_id": 9}}}, send=snd)
+    with main.Session() as s:
+        assert s.scalar(main.select(main.User).where(main.User.telegram_id == 701)).tg_notify is False
+    auth.handle_update({"message": {"text": "/admin", "chat": {"id": 701}, "from": {"id": 701}}}, send=snd)
+    assert "faqat admin" in sent[-1][1]["text"]
+    auth.handle_update({"message": {"text": "/admin", "chat": {"id": 700}, "from": {"id": 700}}}, send=snd)
+    assert "Admin panel" in sent[-1][1]["text"] and "Foydalanuvchilar: 2" in sent[-1][1]["text"]
+
+
+def test_balance_api(env, monkeypatch):
+    c, auth, main = env
+    c.post("/signup", data={"email": "b@b.uz", "password": "12345678", "agree": "1"})
+    assert c.get("/api/balance").json() == {"ok": False, "connected": False}
+
+    class FakeX:
+        def __init__(self, *a, **k): pass
+        def sync_time(self): pass
+        def summary(self): return {"wallet": 100.0, "available": 80.0, "upnl": 5.0}
+        def positions(self): return [{"symbol": "BTCUSDT", "positionAmt": "0.01", "entryPrice": "60000", "markPrice": "61000",
+                                      "unRealizedProfit": "10", "leverage": "20"}]
+    monkeypatch.setattr(main, "Binance", FakeX)
+    with main.Session() as s:
+        u = s.scalar(main.select(main.User).where(main.User.email == "b@b.uz"))
+        s.add(main.ApiKey(user_id=u.id, label="Binance", key_enc=main.encrypt("k" * 30), secret_enc=main.encrypt("s" * 30),
+                          key_hint="kkkk…kkkk", testnet=False))
+        s.commit()
+    main._bal_cache.clear()
+    d = c.get("/api/balance").json()
+    assert d["ok"] and d["equity"] == 105.0 and d["positions"][0]["side"] == "LONG"
+    assert "Binance hisobini ulash</h2>" not in c.get("/keys").text

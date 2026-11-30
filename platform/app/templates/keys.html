@@ -4,7 +4,8 @@
 <span class="pill {{ 'paper' if k.testnet else 'live' }}">{{ 'testnet' if k.testnet else 'real' }}</span>
 <form class="inline" method="post" action="/keys/{{ k.id }}/delete" data-undo="API kalit o'chirildi"><button class="btn ghost sm">O'chirish</button></form></div>
 {% else %}<div class="empty">{{ icon('key') }}<div>Kalit ulanmagan.</div></div>{% endfor %}</div>
-<div class="card ring reveal" style="margin-top:14px"><h2>Binance hisobini ulash</h2>
+{% if keys %}<p class="muted small" style="margin:12px 4px 0">Boshqa kalit ulash uchun avval hozirgisini o'chiring. Balans: <a href="/dashboard">Kabinet</a>.</p>
+{% else %}<div class="card ring reveal" style="margin-top:14px"><h2>Binance hisobini ulash</h2>
 <ol class="bn-steps">
  <li><b>Binance'ni oching</b> → API boshqaruvi → «Create API» → «System generated».</li>
  <li>Ruxsatlardan faqat <b>Enable Futures</b> ni belgilang. <b>Withdrawals</b> yoqilmasin, bunday kalit qabul qilinmaydi.</li>
@@ -18,7 +19,7 @@
 <label>Secret Key</label><div class="paste-row"><input name="api_secret" type="password" required autocomplete="new-password" spellcheck="false" autocapitalize="off"><button type="button" class="btn ghost sm" data-paste>Qo'yish</button></div>
 <label class="check"><input type="checkbox" name="testnet" value="1"> Testnet kaliti (sinov uchun, testnet.binancefuture.com)</label>
 <p class="muted small" style="margin:8px 0 0">Kalitlar serverda shifrlangan holda saqlanadi. Ulashdan oldin kalit Binance'da tekshiriladi va futures balansi ko'rsatiladi.</p>
-<button class="btn block lg" style="margin-top:16px">{{ icon('shield') }}Tekshirish va ulash</button></form></div>
+<button class="btn block lg" style="margin-top:16px">{{ icon('shield') }}Tekshirish va ulash</button></form></div>{% endif %}
 <script>
 (() => {
   const b = document.getElementById('bnOpen'); if (!b) return;

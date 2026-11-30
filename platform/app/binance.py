@@ -95,6 +95,15 @@ class Binance:
                 return float(a["availableBalance"])
         return 0.0
 
+    def summary(self) -> dict:
+        """Futures hisobi: USDT balans, bo'sh mablag', ochiq pozitsiyalar foydasi/zarari."""
+        out = {"wallet": 0.0, "available": 0.0, "upnl": 0.0}
+        for a in self._request("GET", "/fapi/v2/balance", signed=True):
+            if a["asset"] == "USDT":
+                out = {"wallet": float(a["balance"]), "available": float(a["availableBalance"]),
+                       "upnl": float(a.get("crossUnPnl", 0) or 0)}
+        return out
+
     def hedge_mode(self) -> bool:
         return bool(self._request("GET", "/fapi/v1/positionSide/dual", signed=True)["dualSidePosition"])
 
