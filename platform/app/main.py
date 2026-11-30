@@ -16,6 +16,8 @@ from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import billing as bl
+from .autosig import routes as autosig_routes
+from .autosig import service as autosig
 from . import engine as eng
 from .binance import Binance, ExchangeError
 from .db import ApiKey, Bot, Order, Receipt, Session, Signal, Trade, User, init_db
@@ -31,9 +33,11 @@ APP_NAME = os.environ.get("APP_NAME", "ApexTrader")
 async def lifespan(app: FastAPI):
     init_db()
     stop = eng.start_engine() if os.environ.get("ENGINE_DISABLED") != "1" else None
+    auto_stop = autosig.start() if os.environ.get("ENGINE_DISABLED") != "1" else None
     yield
-    if stop:
-        stop.set()
+    for ev in (stop, auto_stop):
+        if ev:
+            ev.set()
 
 
 app = FastAPI(title=APP_NAME, lifespan=lifespan, docs_url=None, redoc_url=None)
@@ -42,6 +46,7 @@ app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY, same_site="lax",
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 templates = Jinja2Templates(directory=BASE / "templates")
+app.include_router(autosig_routes.router)
 import base64 as _b64
 import json as _json
 import re as _re

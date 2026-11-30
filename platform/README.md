@@ -55,3 +55,30 @@ Har bir usul faqat kalitlari bo'lsa ko'rinadi:
 | Uzcard/Humo | `PAY_CARD_NUMBER`, `PAY_CARD_OWNER`, `PAY_CARD_BANK` | chek + admin tasdig'i (`/admin`) |
 | Visa | `PAY_VISA_NUMBER`, `PAY_VISA_OWNER`, `PAY_VISA_BANK` | chek + admin tasdig'i |
 Yangi chek haqida adminga Telegram xabari: `ADMIN_BOT_TOKEN`, `ADMIN_CHAT_ID`.
+
+## Avto-signal (`app/autosig/`)
+Ilova o'zi signal beradi, o'zi yopadi va natijani Telegram kanalga ham yozadi:
+- **Signal topish**: har daqiqada Binance Futures yopilgan shamlari (standart 15m) tekshiriladi. LONG: narx EMA200 dan
+  yuqori, EMA50 > EMA200, RSI pastdan 50 ni kesib o'tdi. SHORT — ko'zgu. Stop = 1.5 × ATR, targetlar 1R / 2R / 3R
+  (joriy narxga bog'lanadi). Signal oddiy admin signali kabi e'lon qilinadi: barcha faol botlarda ochiladi.
+- **Yopish**: mavjud dvigatel har 5 soniyada TP/SL ni kuzatadi (TP1 dan keyin stop zararsizga). 48 soatda yopilmasa
+  bozor narxida yopiladi. Bitta juftlikda ochiq signal bo'lsa yoki oxirgi 2 soatda signal bo'lgan bo'lsa yangisi chiqmaydi.
+- **Telegram kanal**: yangi signal (Apex formatida), har TP (signal xabariga javob), yopilish natijasi va har kuni
+  21:00 (Toshkent) kunlik hisobot, yakshanba haftalik ham. Premium signalning darajalari kanalda yashiriladi.
+  Admin qo'lda e'lon qilgan signallar ham kanalga chiqadi (`TELEGRAM_POST_MANUAL=0` bilan o'chiriladi).
+- **Ilovada**: `/signals` sahifasida kun / hafta / oy / hammasi statistikasi, JSON: `GET /api/signals/stats`.
+
+| O'zgaruvchi | Ma'nosi | Standart |
+|---|---|---|
+| `AUTOSIG_ENABLED` | `1` = avto-signal yoqilgan | `0` |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHANNEL` | kanalga yozish (bot kanalda admin bo'lsin; `@kanal` yoki `-100…`) | — |
+| `APP_URL` | kanal xabarlaridagi ilova havolasi | — |
+| `AUTOSIG_SYMBOLS` | vergul bilan juftliklar | BTC, ETH, SOL, BNB, XRP, DOGE, TON, LINK, AVAX, SUI |
+| `AUTOSIG_TIMEFRAME` | `5m` `15m` `30m` `1h` `2h` `4h` | `15m` |
+| `AUTOSIG_MAX_OPEN` | bir vaqtda ochiq avto-signallar | 5 |
+| `AUTOSIG_LEVERAGE` | signal yelkasi (natija % shu bilan hisoblanadi) | 5 |
+| `AUTOSIG_PREMIUM` | `1` = avto-signallar Premium | `0` |
+| `AUTOSIG_COOLDOWN_MINUTES`, `AUTOSIG_MAX_HOURS`, `AUTOSIG_REPORT_HOUR` | | 120, 48, 21 |
+| `AUTOSIG_ATR_MULT`, `AUTOSIG_TP_R`, `AUTOSIG_RSI_LEVEL`, `AUTOSIG_EMA_FAST`, `AUTOSIG_EMA_SLOW` | strategiya | 1.5, `1,2,3`, 50, 50, 200 |
+
+Strategiya oddiy va ochiq, foyda kafolati yo'q. Avval `AUTOSIG_PREMIUM=0` va test kanal bilan bir-ikki hafta kuzating.
