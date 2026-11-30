@@ -14,6 +14,7 @@ import { Avatar, AvatarPicker } from '../components/Avatar';
 import { accountApi, useAccount } from '../state/account';
 import { fmtPx, load, sign, useBalance } from '../state/data';
 import { AuthScreen } from './Auth';
+import { InstallCard } from '../components/Install';
 import { LANGUAGES, LANG_EVENT, currentLang, type Lang } from '../i18n';
 import { chooseLanguage } from '../i18n/choose';
 
@@ -65,6 +66,7 @@ export function Profile({ onPremium }: { onPremium: () => void }) {
         </button>
       )}
       {u && <TelegramSetting />}
+      <InstallCard />
 
       <h2 className="section-title">Sozlamalar</h2>
       <div className="settings">

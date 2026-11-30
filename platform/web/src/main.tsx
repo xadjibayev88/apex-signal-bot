@@ -11,8 +11,10 @@ import './styles.css';
 import './apex.css';
 import { initTheme } from './engine/theme';
 import { initI18n } from './i18n';
+import { installPromptCapture } from './components/Install';
 
 initTheme();
+installPromptCapture();
 installSheetDrag();
 installLiveTick();
 

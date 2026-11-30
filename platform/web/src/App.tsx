@@ -1,5 +1,6 @@
 // ApexTrader — Voila ilovasining qobig'i (yuqori panel, sahifalar, pastki menyu, PIN, Liquid Glass) 1:1,
 // ichi signal botga moslangan: Signallar · Natijalar · Premium · Profil.
+import { InstallPill } from './components/Install';
 import { GlassRefraction, useLiquidGlassOn } from './components/LiquidGlass';
 import { motionAllowed, startScrollReveal } from './engine/motion';
 import { BoltIcon } from './components/TopBarIcons';
@@ -233,6 +234,7 @@ function TopBar({ onGo }: { onGo: (t: Tab) => void }) {
         {premium && <span className="apex-pro">PRO</span>}
       </button>
       <span className="topbar-gap" />
+      <InstallPill />
       <button type="button" className="stat streak on" title="Ochiq signallar" onClick={() => onGo('signals')}>
         <span className="ico-anim"><BoltIcon /></span> <b><CountUp value={st?.open ?? 0} /></b>
       </button>

@@ -186,3 +186,9 @@ html[data-theme='light'] .neg { color: #e11d58; }
 .wl-terms-link { display: flex; align-items: center; gap: 8px; border: 0; background: var(--surface-2); color: var(--primary); font: 800 15px var(--font); padding: 14px; border-radius: var(--r-item); text-align: left; }
 .wl-terms-list { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5; margin: 4px 0; }
 
+
+.main > .topbar .stat.install-pill, .topbar .stat.install-pill { flex: none; gap: 6px; padding: 7px 12px; background: var(--grad) !important; color: var(--on-primary); white-space: nowrap; }
+.topbar .stat.install-pill b { color: inherit; font-size: 13px; }
+.topbar.compact .stat.install-pill b { display: none; }
+@media (max-width: 360px) { .topbar .stat.install-pill b { display: none; } }
+.install-card .install-ico { background: linear-gradient(135deg, #22d3ee, #6366f1); }
