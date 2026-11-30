@@ -1154,3 +1154,80 @@ def spa_file(name: str, ext: str):
     if p.parent != SPA_DIR.resolve() or not p.is_file() or ext not in ("js", "json", "webmanifest", "svg", "png", "txt", "html"):
         raise HTTPException(404)
     return FileResponse(p, headers={"Cache-Control": "no-cache" if ext in ("js", "json", "html") else "public, max-age=86400"})
+
+
+# ------------------------------------------------------------------ Balans (umumiy hisob): admin tasdig'i Telegram'da
+from . import wallet as wl  # noqa: E402
+
+wl.install()
+
+
+def wallet_to_admins(tx_id: int) -> None:
+    """To'ldirish (chek rasmi bilan) yoki yechish so'rovini adminlarga Telegram'da yuboradi."""
+    if not au.BOT_TOKEN:
+        return
+
+    def run():
+        import time as _t
+        from .db import WalletReceipt, WalletTx
+        for _ in range(10):
+            with Session() as s0:
+                if s0.get(WalletTx, tx_id):
+                    break
+            _t.sleep(1)
+        with Session() as s:
+            tx, ids = s.get(WalletTx, tx_id), _admin_tg_ids(s)
+            if not tx or not ids:
+                return
+            who = tx.user.name or tx.user.email
+            bal = wl.balance(s, tx.user_id)
+            kb = {"inline_keyboard": [[{"text": "✅ Tasdiqlash", "callback_data": f"wal:a:{tx_id}"},
+                                       {"text": "❌ Rad etish", "callback_data": f"wal:r:{tx_id}"}]]}
+            if tx.kind == "deposit":
+                rec = s.get(WalletReceipt, tx_id)
+                cap = (f"💰 Balansni to'ldirish #{tx.id}\n${tx.amount:g} · {PROVIDER_LABEL.get(tx.method, tx.method)}\n"
+                       f"👤 {who}\nHozirgi balans: ${bal:.2f}")
+                head, _, b64 = (rec.data if rec else "").partition(",")
+                mime = head[5:].split(";")[0] or "image/jpeg"
+                try:
+                    blob = _b64.b64decode(b64)
+                except ValueError:
+                    blob = b""
+            else:
+                text = (f"🏧 Yechib olish so'rovi #{tx.id}\n${-tx.amount:g} → {tx.note}\n👤 {who}\nBalans: ${bal:.2f}\n\n"
+                        "Pulni o'tkazgach «Tasdiqlash» ni bosing.")
+        for cid in ids:
+            try:
+                if tx.kind == "deposit" and blob:
+                    if mime.startswith("image/"):
+                        au._tg_file("sendPhoto", "photo", "chek." + mime.split("/")[1], blob, mime, chat_id=cid, caption=cap, reply_markup=kb)
+                    else:
+                        au._tg_file("sendDocument", "document", "chek.pdf", blob, mime, chat_id=cid, caption=cap, reply_markup=kb)
+                else:
+                    au._tg("sendMessage", chat_id=cid, text=text if tx.kind != "deposit" else cap, reply_markup=kb)
+            except Exception as e:  # noqa: BLE001
+                logging.getLogger("apex").warning("balans so'rovi adminga yuborilmadi: %s", e)
+    import threading
+    threading.Thread(target=run, daemon=True, name="wallet-admin").start()
+
+
+def _wallet_from_tg(tg_id: int, tx_id: int, approve: bool) -> str | None:
+    with Session() as s:
+        if tg_id not in _admin_tg_ids(s):
+            return None
+        tx = wl.decide(s, tx_id, approve)
+        s.commit()
+        if not tx:
+            return "ℹ️ Allaqachon ko'rib chiqilgan"
+        uid, kind, amt = tx.user.telegram_id, tx.kind, abs(tx.amount)
+        bal = wl.balance(s, tx.user_id)
+    if uid:
+        msg = ((f"✅ Balansingiz ${amt:g} ga to'ldirildi. Balans: ${bal:.2f}. Premium va avto-savdo faol." if kind == "deposit"
+                else f"✅ ${amt:g} yechib olindi va o'tkazildi. Balans: ${bal:.2f}.") if approve
+               else ("❌ To'ldirish cheki tasdiqlanmadi. Savol: @ApexTrader_Uz" if kind == "deposit"
+                     else "❌ Yechib olish so'rovi rad etildi. Savol: @ApexTrader_Uz"))
+        au.send_many([uid], msg)
+    return ("✅ Tasdiqlandi" if approve else "❌ Rad etildi")
+
+
+au.on_wallet = _wallet_from_tg

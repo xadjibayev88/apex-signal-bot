@@ -17,10 +17,12 @@ import { BurstCheck } from './components/StripeFx';
 
 const loaders = {
   Stats: () => import('./screens/Stats').then((m) => ({ default: m.StatsPage })),
+  Wallet: () => import('./screens/Wallet').then((m) => ({ default: m.WalletPage })),
   Premium: () => import('./screens/Super').then((m) => ({ default: m.SuperPage })),
   Profile: () => import('./screens/Profile').then((m) => ({ default: m.Profile })),
 };
 const StatsPage = lazy(loaders.Stats);
+const WalletPage = lazy(loaders.Wallet);
 const Premium = lazy(loaders.Premium);
 const Profile = lazy(loaders.Profile);
 if (typeof window !== 'undefined') {
@@ -42,10 +44,11 @@ function useMedia(q: string): boolean {
 
 const Loading = () => <div className="page-loading" aria-busy="true" />;
 
-type Tab = 'signals' | 'stats' | 'premium' | 'profile';
+type Tab = 'signals' | 'stats' | 'wallet' | 'premium' | 'profile';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'signals', label: 'Signallar' },
   { id: 'stats', label: 'Natijalar' },
+  { id: 'wallet', label: 'Balans' },
   { id: 'premium', label: 'Premium' },
   { id: 'profile', label: 'Profil' },
 ];
@@ -61,6 +64,7 @@ const PaneBody = memo(function PaneBody({ id, go }: { id: Tab; go: (t: Tab) => v
     <Suspense fallback={<Loading />}>
       {id === 'signals' && <Signals onPremium={() => go('premium')} />}
       {id === 'stats' && <StatsPage />}
+      {id === 'wallet' && <WalletPage />}
       {id === 'premium' && <Premium onStats={() => go('stats')} />}
       {id === 'profile' && <Profile onPremium={() => go('premium')} />}
     </Suspense>
@@ -112,7 +116,7 @@ export function App() {
   useEffect(() => setVisited((v) => (v.includes(tab) ? v : [...v, tab])), [tab]);
   // Bo'sh paytda qolgan bo'limlar yashirin chizib qo'yiladi — keyin o'tish bir zumda.
   useEffect(() => {
-    const order: Tab[] = ['stats', 'premium', 'profile', 'signals'];
+    const order: Tab[] = ['stats', 'wallet', 'premium', 'profile', 'signals'];
     const idle = (window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 200));
     let i = 0;
     let timer = 0;

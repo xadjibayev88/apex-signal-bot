@@ -178,6 +178,10 @@ def _tg_file(method: str, field: str, filename: str, blob: bytes, mime: str, **p
         return json.loads(r.read().decode())
 
 
+def on_wallet(tg_id: int, tx_id: int, approve: bool) -> str | None:  # main.py almashtiradi; None = admin emas
+    return None
+
+
 def on_order(tg_id: int, oid: int, approve: bool) -> str | None:  # main.py almashtiradi; None = admin emas
     return None
 
@@ -253,6 +257,19 @@ def handle_update(upd: dict, send=None) -> None:
             send("answerCallbackQuery", callback_query_id=cb["id"],
                  text="Faqat admin uchun" if n is None else (f"🧾 {n} ta chek yuborildi" if n else "Kutilayotgan chek yo'q"),
                  show_alert=n is None)
+        return
+    if cb and str(cb.get("data", "")).startswith("wal:"):
+        _, act, tid = (cb["data"].split(":") + ["", ""])[:3]
+        res = on_wallet(int(cb["from"]["id"]), int(tid) if tid.isdigit() else 0, act == "a")
+        send("answerCallbackQuery", callback_query_id=cb["id"], text=res or "Faqat admin uchun", show_alert=res is None)
+        if res and cb.get("message"):
+            m = cb["message"]
+            if m.get("caption") is not None:
+                send("editMessageCaption", chat_id=m["chat"]["id"], message_id=m["message_id"],
+                     caption=(m.get("caption") or "") + "\n\n" + res, reply_markup={"inline_keyboard": []})
+            else:
+                send("editMessageText", chat_id=m["chat"]["id"], message_id=m["message_id"],
+                     text=(m.get("text") or "") + "\n\n" + res, reply_markup={"inline_keyboard": []})
         return
     if cb and str(cb.get("data", "")).startswith("ord:"):
         _, act, oid = (cb["data"].split(":") + ["", ""])[:3]

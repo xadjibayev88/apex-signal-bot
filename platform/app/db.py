@@ -41,6 +41,7 @@ class User(Base):
     telegram_id: Mapped[int | None] = mapped_column(BigInteger, unique=True, nullable=True)
     avatar: Mapped[str] = mapped_column(String(500), default="")
     tg_notify: Mapped[bool] = mapped_column(Boolean, default=True)   # Telegramga signal xabarnomasi
+    wallet_terms_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)  # balans shartlariga rozilik
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False)
     paper_balance: Mapped[float] = mapped_column(Float, default=10000.0)
     created: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
@@ -176,8 +177,31 @@ class Receipt(Base):
     data: Mapped[str] = mapped_column(Text)
 
 
+class WalletTx(Base):
+    """Balans harakati: deposit (to'ldirish), withdraw (yechish), pnl (umumiy hisob savdosidan ulush).
+    Balans = status 'done' bo'lgan yozuvlar yig'indisi. Faqat haqiqiy to'lov va haqiqiy savdo natijasi yoziladi."""
+    __tablename__ = "wallet_tx"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(12))                 # deposit | withdraw | pnl
+    method: Mapped[str] = mapped_column(String(20), default="")   # card | usdt_trc20 | ... | pool
+    amount: Mapped[float] = mapped_column(Float)                  # USD; withdraw/zarar — manfiy
+    status: Mapped[str] = mapped_column(String(10), default="review")   # review | done | rejected
+    note: Mapped[str] = mapped_column(String(300), default="")
+    trade_id: Mapped[int | None] = mapped_column(ForeignKey("trades.id"), nullable=True)
+    created: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    decided: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    user: Mapped[User] = relationship()
+
+
+class WalletReceipt(Base):
+    __tablename__ = "wallet_receipts"
+    tx_id: Mapped[int] = mapped_column(ForeignKey("wallet_tx.id"), primary_key=True)
+    data: Mapped[str] = mapped_column(Text)
+
+
 _NEW_COLS = {"users": {"google_sub": "VARCHAR(64)", "telegram_id": "BIGINT", "avatar": "VARCHAR(500) DEFAULT ''",
-                       "tg_notify": "BOOLEAN DEFAULT TRUE"}}
+                       "tg_notify": "BOOLEAN DEFAULT TRUE", "wallet_terms_at": "TIMESTAMP"}}
 
 
 def init_db() -> None:

@@ -232,6 +232,9 @@ def bot_block_reason(s, bot: Bot) -> str:
 
 
 # ---------------------------------------------------------------- yopish va kuzatish
+ON_CLOSED: list = []   # wallet.py: umumiy hisob savdosi yopilganda natijani balanslarga taqsimlaydi
+
+
 def _close_part(s, t: Trade, qty: float, price: float) -> None:
     sign = 1 if t.side == "LONG" else -1
     qty = min(qty, t.qty_open)
@@ -247,6 +250,11 @@ def _close_part(s, t: Trade, qty: float, price: float) -> None:
         t.qty_open = 0.0
         t.status = "closed"
         t.closed = now()
+        for fn in ON_CLOSED:
+            try:
+                fn(s, t)
+            except Exception:  # noqa: BLE001 — hisob-kitob xatosi savdoni to'xtatmasin
+                log.exception("on_closed hook")
 
 
 def close_trade(s, t: Trade, price: float | None = None, note: str = "qo'lda yopildi") -> None:

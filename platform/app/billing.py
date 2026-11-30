@@ -127,7 +127,10 @@ def active_plan(s, user: User | None) -> dict:
 
 
 def is_premium(s, user: User | None) -> bool:
-    return active_plan(s, user)["premium"]
+    if active_plan(s, user)["premium"]:
+        return True
+    from .wallet import wallet_premium   # balansni to'ldirganlar ham Premium
+    return wallet_premium(s, user)
 
 
 _grant_hook = None

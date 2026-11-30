@@ -20,6 +20,14 @@ const ICONS: Record<string, (on: boolean) => ReactNode> = {
       <rect x="16.4" y="4" width="4" height="16" rx="1.4" {...S} fill={on ? 'url(#ic-candy)' : 'none'} />
     </>
   ),
+  // Balans — hamyon
+  wallet: (on) => (
+    <>
+      <path d="M4 7.6c0-1.4 1.1-2.4 2.4-2.4h11.4v3.2" {...S} />
+      <rect x="3.6" y="7.6" width="16.8" height="12" rx="3" {...S} fill={on ? 'url(#ic-candy)' : 'none'} />
+      <path d="M20.4 11.6h-3.6a2 2 0 0 0 0 4h3.6" {...S} />
+    </>
+  ),
   // Premium — toj
   premium: (on) => (
     <>

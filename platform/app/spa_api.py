@@ -61,6 +61,8 @@ def me(request: Request, s=Depends(M.db)):
                        "name": u.name or u.email.split("@")[0], "avatar": u.avatar or None,
                        "provider": "google" if u.google_sub else ("telegram" if u.telegram_id else "email")}
         out["plan"] = "free" if not plan["premium"] else ("year" if plan["plan"] == "admin" else plan["plan"])
+        if out["plan"] == "free" and bl.is_premium(s, u):
+            out["plan"] = "month"      # balansni to'ldirgan foydalanuvchi — Premium (muddatsiz, balans turguncha)
         out["admin"] = bool(u.is_admin)
         out["expiresAt"] = _ms(plan["expires_at"])
         out["telegram"] = {"linked": bool(u.telegram_id), "notify": bool(u.tg_notify)}
@@ -331,3 +333,63 @@ async def card(request: Request, s=Depends(M.db)):
 
 
 _ = (Receipt, Binance)  # eksport uchun
+
+
+# ------------------------------------------------------------------ Balans (umumiy hisob)
+@router.get("/wallet")
+def wallet_get(request: Request, s=Depends(M.db)):
+    from . import wallet as wl
+    u = s.get(User, request.session.get("uid") or 0)
+    if not u:
+        return _err("Avval kiring", 401)
+    pend = s.scalars(select(wl.WalletTx).where(wl.WalletTx.user_id == u.id, wl.WalletTx.status == "review"))
+    pdep = sum(x.amount for x in pend if x.kind == "deposit")
+    return {"terms": u.wallet_terms_at is not None, "balance": round(wl.balance(s, u.id), 2),
+            "pendingDeposit": round(pdep, 2), "pendingWithdraw": round(wl.pending_withdraw(s, u.id), 2),
+            "premiumMin": wl.PREMIUM_MIN(), "minDeposit": wl.MIN_DEPOSIT(), "premium": bl.is_premium(s, u),
+            "history": wl.history(s, u.id)}
+
+
+@router.post("/wallet/terms")
+def wallet_terms(request: Request, s=Depends(M.db)):
+    from datetime import datetime, timezone
+    u = s.get(User, request.session.get("uid") or 0)
+    if not u:
+        return _err("Avval kiring", 401)
+    u.wallet_terms_at = datetime.now(timezone.utc)
+    s.commit()
+    return {"ok": True}
+
+
+@router.post("/wallet/deposit")
+async def wallet_deposit(request: Request, s=Depends(M.db)):
+    from . import wallet as wl
+    u = s.get(User, request.session.get("uid") or 0)
+    if not u:
+        return _err("Avval kiring", 401)
+    if not u.wallet_terms_at:
+        return _err("Avval foydalanish shartlariga rozilik bering")
+    b = await _body(request)
+    try:
+        tx = wl.create_deposit(s, u, float(b.get("amount") or 0), str(b.get("method", "")), str(b.get("receipt", "")))
+    except (wl.WalletError, ValueError) as e:
+        return _err(str(e))
+    s.commit()
+    M.wallet_to_admins(tx.id)
+    return {"id": tx.id}
+
+
+@router.post("/wallet/withdraw")
+async def wallet_withdraw(request: Request, s=Depends(M.db)):
+    from . import wallet as wl
+    u = s.get(User, request.session.get("uid") or 0)
+    if not u:
+        return _err("Avval kiring", 401)
+    b = await _body(request)
+    try:
+        tx = wl.create_withdraw(s, u, float(b.get("amount") or 0), str(b.get("dest", "")))
+    except (wl.WalletError, ValueError) as e:
+        return _err(str(e))
+    s.commit()
+    M.wallet_to_admins(tx.id)
+    return {"id": tx.id}

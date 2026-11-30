@@ -19,7 +19,7 @@ const PERKS: [React.ReactNode, string, string][] = [
 const fmt = (n: number) => n.toLocaleString('ru-RU').replace(/[, ]/g, ' ');
 
 /** Rasmni chek sifatida yuborish uchun kichraytiradi (PDF o'zgarishsiz). */
-async function fileToDataUrl(f: File): Promise<string> {
+export async function fileToDataUrl(f: File): Promise<string> {
   if (f.type === 'application/pdf') {
     return await new Promise((ok, fail) => {
       const r = new FileReader();
