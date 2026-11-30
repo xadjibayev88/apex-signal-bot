@@ -194,6 +194,9 @@ def broadcast_signal(s, sig: Signal) -> dict:
         if sig.premium and not is_premium(s, bot.user):
             out["skipped"].append(f"{bot.user.email}/{bot.name}: Premium signal — obuna yo'q")
             continue
+        if bot.mode == "live" and not is_premium(s, bot.user):   # avto-savdo (Binance'da real pozitsiya) — faqat Premium
+            out["skipped"].append(f"{bot.user.email}/{bot.name}: avto-savdo faqat Premium obunada")
+            continue
         if bot.mode == "paper" and not paper_enabled():
             out["skipped"].append(f"{bot.user.email}/{bot.name}: virtual savdo o'chirilgan")
             continue

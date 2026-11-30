@@ -127,7 +127,7 @@ export function App() {
   }, []);
   const firstPane = useRef(true);
   useLayoutEffect(() => {
-    window.scrollTo(0, scrolls.current[tab] ?? 0);
+    window.scrollTo(0, 0);   // har bo'lim tepadan ochiladi
     if (firstPane.current) {
       firstPane.current = false;
       return;

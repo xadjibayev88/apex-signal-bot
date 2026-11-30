@@ -247,7 +247,7 @@ def _auto_bot(s, u: User, key: ApiKey | None = None) -> Bot | None:
     if not key:
         return bot
     if bot is None:
-        bot = Bot(user_id=u.id, name=AUTO_NAME, mode="live", active=True, size_pct=5.0,
+        bot = Bot(user_id=u.id, name=AUTO_NAME, mode="live", active=bl.is_premium(s, u), size_pct=5.0,
                   leverage=min(20, M.eng.MAX_LEVERAGE), max_positions=3, max_daily_loss_pct=20.0, breakeven_after_tp1=True)
         s.add(bot)
     bot.api_key_id, bot.mode = key.id, "live"
@@ -258,7 +258,8 @@ def _bot_json(s, bot: Bot | None) -> dict:
     if not bot:
         return {"bot": None}
     opened = s.scalar(select(M.func.count()).select_from(Trade).where(Trade.bot_id == bot.id, Trade.status == "open")) or 0
-    return {"bot": {"active": bot.active and bot.api_key_id is not None, "sizePct": bot.size_pct, "leverage": bot.leverage,
+    return {"bot": {"active": bot.active and bot.api_key_id is not None and bl.is_premium(s, bot.user),
+                    "sizePct": bot.size_pct, "leverage": bot.leverage,
                     "maxPositions": bot.max_positions, "open": opened}}
 
 
@@ -279,6 +280,8 @@ async def autotrade_set(request: Request, s=Depends(M.db)):
     bot = _auto_bot(s, u)
     if not bot or not bot.api_key_id:
         return _err("Avval Binance kalitini ulang")
+    if b.get("active") and not bl.is_premium(s, u):
+        return _err("Avto-savdo faqat Premium obunada ishlaydi", 402)
     if "active" in b:
         bot.active = bool(b["active"])
     if "sizePct" in b:

@@ -5,7 +5,6 @@ import { PinSetupSheet } from '../components/PinLock';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { Folder } from '../components/Folder';
 import { clearPin, hasPin, setPin, verifyPin } from '../engine/applock';
-import { TAB_MOTIONS, saveTabMotion, useTabMotion } from '../components/TabBar';
 import { themePref, setThemePref, type ThemePref } from '../engine/theme';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -15,6 +14,15 @@ import { Avatar, AvatarPicker } from '../components/Avatar';
 import { accountApi, useAccount } from '../state/account';
 import { fmtPx, load, sign, useBalance } from '../state/data';
 import { AuthScreen } from './Auth';
+
+/** t.me havolasi: Telegram ichida — Telegram'ning o'zida, brauzerda — yangi oynada. */
+function openTg(e: React.MouseEvent<HTMLAnchorElement>) {
+  const tg = (window as unknown as { Telegram?: { WebApp?: { initData?: string; openTelegramLink?: (u: string) => void } } }).Telegram?.WebApp;
+  if (tg?.initData && tg.openTelegramLink) {
+    e.preventDefault();
+    tg.openTelegramLink(e.currentTarget.href);
+  }
+}
 
 export function Profile({ onPremium }: { onPremium: () => void }) {
   const { me, premium } = useAccount();
@@ -59,7 +67,6 @@ export function Profile({ onPremium }: { onPremium: () => void }) {
       <h2 className="section-title">Sozlamalar</h2>
       <div className="settings">
         <ThemeSetting />
-        <TabMotionSetting />
         {liquidGlassSupported() && (
           <label className="setting">
             <span><Ic name="sparkle" size={18} /> Suyuq shisha (Liquid Glass)</span>
@@ -83,7 +90,7 @@ export function Profile({ onPremium }: { onPremium: () => void }) {
           />
         </label>
       </div>
-      <p className="legal-links muted">Futures savdosi yuqori xavfli. Signallar moliyaviy maslahat emas. Aloqa: <a href="https://t.me/ApexTrader_Uz" target="_blank" rel="noreferrer">@ApexTrader_Uz</a></p>
+      <p className="legal-links muted">Futures savdosi yuqori xavfli. Signallar moliyaviy maslahat emas. Aloqa: <a href="https://t.me/ApexTrader_Uz" target="_blank" rel="noreferrer" onClick={openTg}>@ApexTrader_Uz</a></p>
       {auth && <AuthScreen initial="login" onDone={() => setAuth(false)} onSkip={() => setAuth(false)} />}
     </div>
   );
@@ -138,20 +145,20 @@ function BinanceCard() {
           ))}
         </>
       )}
-      <AutoTrade />
-      <button type="button" className="btn btn-text danger small" disabled={busy} onClick={() => void del()}>Kalitni o'chirish</button>
+      <AutoTrade onDelete={() => void del()} busyDel={busy} />
     </section>
   );
 }
 
-/** Avto-savdo: signal chiqishi bilan Binance'da balansga nisbatan pozitsiya ochiladi. */
-function AutoTrade() {
+/** Avto-savdo: signal chiqishi bilan Binance'da balansga nisbatan pozitsiya ochiladi (faqat Premium). */
+function AutoTrade({ onDelete, busyDel }: { onDelete: () => void; busyDel: boolean }) {
   type Bot = { active: boolean; sizePct: number; leverage: number; maxPositions: number; open: number };
+  const { premium } = useAccount();
   const [bot, setBot] = useState<Bot | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     void accountApi<{ bot?: Bot | null }>('autotrade').then((r) => setBot(r.body.bot ?? null));
-  }, []);
+  }, [premium]);
   const save = async (patch: Partial<Bot>) => {
     setBusy(true);
     const r = await accountApi<{ bot?: Bot | null; message?: string }>('autotrade', { method: 'POST', body: JSON.stringify(patch) });
@@ -160,6 +167,23 @@ function AutoTrade() {
     else window.alert(r.body.message ?? 'Saqlab bo‘lmadi');
   };
   if (bot === undefined) return null;
+  if (!premium) {
+    return (
+      <div className="at-box locked">
+        <div className="setting at-head">
+          <span>
+            <Ic name="lock" size={18} /> <b>Avto-savdo</b>
+            <br />
+            <small className="muted">Signal chiqishi bilan Binance'da o‘zi savdo ochadi — faqat Premium obunada</small>
+          </span>
+        </div>
+        <button type="button" className="btn btn-primary at-cta" onClick={() => (location.hash = '#/premium')}>Premium'ga o‘tish</button>
+        <Folder className="setting-folder at-folder" icon={<Ic name="gear" size={20} />} title="Kalit sozlamalari" summary="Ulangan kalit">
+          <button type="button" className="btn btn-text danger small" disabled={busyDel} onClick={onDelete}>Kalitni o'chirish</button>
+        </Folder>
+      </div>
+    );
+  }
   const on = !!bot?.active;
   return (
     <div className={`at-box ${on ? 'on' : ''}`}>
@@ -171,30 +195,38 @@ function AutoTrade() {
         </span>
         <input type="checkbox" checked={on} disabled={busy} onChange={(e) => void save({ active: e.target.checked })} />
       </label>
-      {bot && (
-        <>
-          <div className="setting">
-            <span><Ic name="target" size={18} /> Har savdoga<br /><small className="muted">bo‘sh balansning foizi (marja)</small></span>
-            <div className="seg small">
-              {[2, 5, 10, 20].map((v) => (
-                <button key={v} type="button" className={bot.sizePct === v ? 'on' : ''} disabled={busy} onClick={() => void save({ sizePct: v })}>{v}%</button>
-              ))}
+      <Folder
+        className="setting-folder at-folder"
+        icon={<Ic name="gear" size={20} />}
+        title="Avto-savdo sozlamalari"
+        summary={bot ? `Har savdoga ${bot.sizePct}% · ko‘pi bilan ${bot.maxPositions} ta · ${bot.leverage}x` : 'Standart'}
+      >
+        {bot && (
+          <>
+            <div className="setting">
+              <span><Ic name="target" size={18} /> Har savdoga<br /><small className="muted">bo‘sh balansning foizi</small></span>
+              <div className="seg small">
+                {[2, 5, 10, 20].map((v) => (
+                  <button key={v} type="button" className={bot.sizePct === v ? 'on' : ''} disabled={busy} onClick={() => void save({ sizePct: v })}>{v}%</button>
+                ))}
+              </div>
             </div>
-          </div>
-          <div className="setting">
-            <span><Ic name="shield" size={18} /> Bir vaqtda ko‘pi bilan<br /><small className="muted">ochiq pozitsiya</small></span>
-            <div className="seg small">
-              {[1, 2, 3, 5].map((v) => (
-                <button key={v} type="button" className={bot.maxPositions === v ? 'on' : ''} disabled={busy} onClick={() => void save({ maxPositions: v })}>{v}</button>
-              ))}
+            <div className="setting">
+              <span><Ic name="shield" size={18} /> Ochiq pozitsiya<br /><small className="muted">bir vaqtda ko‘pi bilan</small></span>
+              <div className="seg small">
+                {[1, 2, 3, 5].map((v) => (
+                  <button key={v} type="button" className={bot.maxPositions === v ? 'on' : ''} disabled={busy} onClick={() => void save({ maxPositions: v })}>{v}</button>
+                ))}
+              </div>
             </div>
-          </div>
-          <p className="at-note muted">
-            Yelka {bot.leverage}x · 3 ta Take Profit · TP1 dan keyin stop kirish narxiga ko‘chadi. Masalan, {bot.sizePct}% bilan stop urilsa balansning
-            taxminan {(bot.sizePct * 0.88).toFixed(1)}% i yo‘qoladi. Premium signallar faqat Premium obunada ochiladi.
-          </p>
-        </>
-      )}
+            <p className="at-note muted">
+              Yelka {bot.leverage}x · 3 ta Take Profit · TP1 dan keyin stop kirish narxiga ko‘chadi. {bot.sizePct}% bilan stop urilsa balansning
+              taxminan {(bot.sizePct * 0.88).toFixed(1)}% i yo‘qoladi.
+            </p>
+          </>
+        )}
+        <button type="button" className="btn btn-text danger small" disabled={busyDel} onClick={onDelete}>Kalitni o'chirish</button>
+      </Folder>
     </div>
   );
 }
@@ -334,29 +366,6 @@ function ThemeSetting() {
         </button>
       </div>
     </div>
-  );
-}
-
-/** Pastki menyu o'tish animatsiyasi (videodagi 6 uslub). Tanlansa — menyu darhol namoyish qiladi. */
-function TabMotionSetting() {
-  const current = useTabMotion();
-  const name = TAB_MOTIONS.find((m) => m.id === current)?.name ?? '';
-  return (
-    <Folder className="setting-folder tm-folder" icon={<Ic name="sparkle" size={22} />} title="Menyu animatsiyasi" summary={`Tanlangan: ${name}`}>
-      {TAB_MOTIONS.map((m) => (
-        <button
-          key={m.id}
-          type="button"
-          role="radio"
-          aria-checked={current === m.id}
-          className={`tm-chip tm-chip-${m.id} ${current === m.id ? 'on' : ''}`}
-          onClick={() => saveTabMotion(m.id)}
-        >
-          <b>{m.name}</b>
-          <small>{m.note}</small>
-        </button>
-      ))}
-    </Folder>
   );
 }
 

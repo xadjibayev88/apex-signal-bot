@@ -35,13 +35,7 @@ const KEY = 'voila.tabMotion';
 const EVENT = 'voila:tab-motion';
 
 export function readTabMotion(): TabMotion {
-  try {
-    const v = localStorage.getItem(KEY) as TabMotion | null;
-    if (v && TAB_MOTIONS.some((m) => m.id === v)) return v;
-  } catch {
-    /* saqlash bloklangan */
-  }
-  return 'pill';
+  return 'pill';   // ApexTrader: faqat sirpanuvchi tabletka
 }
 
 export function saveTabMotion(m: TabMotion) {

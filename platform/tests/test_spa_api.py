@@ -87,3 +87,21 @@ def test_key_connect_enables_autotrade(c, monkeypatch):
     kid = cl.get("/api/keys").json()["keys"][0]["id"]
     cl.delete(f"/api/keys/{kid}")
     assert cl.get("/api/autotrade").json()["bot"]["active"] is False
+
+
+def test_autotrade_premium_only(c, monkeypatch):
+    cl, main = c
+    cl.post("/api/auth/register", json={"email": "admin@b.uz", "password": "12345678"})   # birinchi = admin
+    cl.post("/api/auth/logout")
+    cl.post("/api/auth/register", json={"email": "free@b.uz", "password": "12345678"})
+
+    class FakeX:
+        def __init__(self, *a, **k): pass
+        def sync_time(self): pass
+        def balance(self): return 100.0
+        def withdrawals_enabled(self): return False
+    monkeypatch.setattr(main, "Binance", FakeX)
+    assert cl.post("/api/keys", json={"apiKey": "k" * 30, "apiSecret": "s" * 30}).status_code == 200   # kalitni hamma ulaydi
+    assert cl.get("/api/autotrade").json()["bot"]["active"] is False                                  # lekin bot o'chiq
+    r = cl.post("/api/autotrade", json={"active": True})
+    assert r.status_code == 402 and "Premium" in r.json()["message"]

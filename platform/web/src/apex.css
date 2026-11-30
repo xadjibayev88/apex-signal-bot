@@ -117,3 +117,6 @@ html[data-theme='light'] .neg { color: #e11d58; }
 .at-box.on { border-color: color-mix(in srgb, var(--success) 50%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 12%, transparent); }
 .at-box .setting { padding-left: 0; padding-right: 0; background: none; box-shadow: none; }
 .at-note { font-size: 12.5px; line-height: 1.5; margin-top: 6px; }
+.at-folder { margin-top: 4px; }
+.at-box .setting-folder { background: none; box-shadow: none; border: 0; padding-left: 0; padding-right: 0; }
+.at-box.locked .at-cta { width: 100%; margin: 6px 0 4px; }
