@@ -224,6 +224,7 @@ def top_by_market_cap(n: int = 500) -> list[str]:
         out += [c["symbol"].upper() for c in data]
         if len(out) >= n:
             break
+        time.sleep(2)   # CoinGecko bepul limiti: daqiqasiga bir necha so'rov
     return out[:n]
 
 
