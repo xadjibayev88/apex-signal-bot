@@ -23,6 +23,8 @@
       document.addEventListener('click', e => {
         const a = e.target.closest && e.target.closest('a[href^="https://t.me/"]');
         if (a && w.openTelegramLink) { e.preventDefault(); w.openTelegramLink(a.href); }
+        const ext = !a && e.target.closest && e.target.closest('a[href^="http"]');
+        if (ext && ext.origin !== location.origin && w.openLink) { e.preventDefault(); w.openLink(ext.href); }
       });
       // tugma bosilganda yengil tebranish
       document.addEventListener('click', e => {

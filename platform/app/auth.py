@@ -215,6 +215,9 @@ def handle_update(upd: dict, send=None) -> None:
                 "🔔 Yangi signallar shu botga keladi. O'chirish: /stop, yoqish: /start_signals\n\n"
                 "⚠️ Signallar moliyaviy maslahat emas."))
         return
+    if msg and str(msg.get("text", "")).strip() == "/id":
+        send("sendMessage", chat_id=msg["chat"]["id"], text=f"🆔 Telegram ID: {msg['from']['id']}")
+        return
     if msg and str(msg.get("text", "")).strip() == "/admin":
         ok = is_admin_tg(int(msg["from"]["id"]))
         send("sendMessage", chat_id=msg["chat"]["id"], text=(

@@ -27,6 +27,7 @@ from .security import SECRET_KEY, check_password, encrypt, hash_password
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 BASE = Path(__file__).parent
+ADMIN_TG_IDS = {int(x) for x in os.environ.get("ADMIN_TELEGRAM_IDS", "").replace(" ", "").split(",") if x.isdigit()}
 ADMIN_EMAILS = {e.strip().lower() for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip()}
 APP_NAME = os.environ.get("APP_NAME", "ApexTrader")
 
@@ -47,6 +48,15 @@ app = FastAPI(title=APP_NAME, lifespan=lifespan, docs_url=None, redoc_url=None)
 app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY, same_site="lax",
                    https_only=os.environ.get("RAILWAY_ENVIRONMENT") is not None, max_age=14 * 24 * 3600)
 app.add_middleware(GZipMiddleware, minimum_size=1000)
+
+
+@app.middleware("http")
+async def cache_static(request: Request, call_next):
+    resp = await call_next(request)
+    if request.url.path.startswith("/static/") and resp.status_code in (200, 304):
+        long = "v=" in request.url.query or request.url.path.startswith(("/static/coins/", "/static/brand/", "/static/icons/"))
+        resp.headers["Cache-Control"] = "public, max-age=31536000, immutable" if long else "public, max-age=86400"
+    return resp
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 templates = Jinja2Templates(directory=BASE / "templates")
 app.include_router(autosig_routes.router)
@@ -325,13 +335,20 @@ def _social_user(s, *, google: dict | None = None, tg: dict | None = None) -> Us
             return u
         return _new_user(s, google["email"], google["name"], google_sub=google["sub"], avatar=google["picture"][:500])
     u = s.scalar(select(User).where(User.telegram_id == tg["id"]))
+    if u and tg["id"] in ADMIN_TG_IDS and not u.is_admin:
+        u.is_admin = True
+        s.commit()
     if u:
         if tg.get("photo") and not u.avatar:
             u.avatar = tg["photo"][:500]
             s.commit()
         return u
-    return _new_user(s, f"tg{tg['id']}@telegram.local", tg["name"] or tg.get("username") or "Telegram",
-                     telegram_id=tg["id"], avatar=(tg.get("photo") or "")[:500])
+    u = _new_user(s, f"tg{tg['id']}@telegram.local", tg["name"] or tg.get("username") or "Telegram",
+                  telegram_id=tg["id"], avatar=(tg.get("photo") or "")[:500])
+    if tg["id"] in ADMIN_TG_IDS and not u.is_admin:
+        u.is_admin = True
+        s.commit()
+    return u
 
 
 @app.post("/auth/google")
@@ -395,7 +412,12 @@ def auth_tg_check(request: Request, code: str = "", s=Depends(db)):
     if not tg:
         return {"status": "expired"}
     me = s.get(User, request.session.get("uid") or 0)
-    if me and not me.telegram_id and not s.scalar(select(User).where(User.telegram_id == tg["id"])):
+    shell = s.scalar(select(User).where(User.telegram_id == tg["id"]))
+    if me and shell and shell.id != me.id and not me.telegram_id and shell.email.endswith("@telegram.local"):
+        shell.telegram_id = None   # Mini App'da avtomatik ochilgan bo'sh hisob: Telegram asosiy hisobga ko'chadi
+        s.flush()
+        shell = None
+    if me and not me.telegram_id and not shell:
         me.telegram_id, me.tg_notify = tg["id"], True  # kirgan foydalanuvchi Telegramni bog'ladi
         s.commit()
         if me.is_admin:  # kutib turgan cheklar darhol botga keladi
@@ -678,7 +700,8 @@ PROVIDER_LABEL = {"card": "Uzcard/Humo", "visauzs": "Visa (so'm)", "visa": "Visa
 
 
 def _admin_tg_ids(s) -> list[int]:
-    return [u.telegram_id for u in s.scalars(select(User).where(User.is_admin.is_(True), User.telegram_id.is_not(None)))]
+    ids = {u.telegram_id for u in s.scalars(select(User).where(User.is_admin.is_(True), User.telegram_id.is_not(None)))}
+    return sorted(ids | ADMIN_TG_IDS)
 
 
 def _receipt_to_admins(oid: int) -> None:

@@ -48,3 +48,16 @@ html.tg body{overscroll-behavior:none}
 
 .btn-pay.card{background:linear-gradient(135deg,#0ea5e9,#8A6CFF)!important;color:#fff!important;padding:12px 10px!important}
 .btn-pay.soon{opacity:.45;filter:saturate(.6);cursor:not-allowed}
+
+/* ===== Sahifalararo silliq o'tish (View Transitions) ===== */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.18s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+::view-transition-new(root){animation-name:vt-in}
+@keyframes vt-in{from{opacity:0;transform:translateY(6px)}}
+.tabbar{view-transition-name:tabbar}.appbar{view-transition-name:appbar}
+html.leaving main{opacity:.6;transition:opacity .15s}
+/* paydo bo'lish tezroq */
+.reveal{transition-duration:.35s!important}
+.bn-steps{margin:6px 0 14px;padding-left:20px;line-height:1.6;color:var(--text2);font-size:14px}
+.bn-open{background:linear-gradient(90deg,#F0B90B,#FCD535)!important;color:#1a1300!important}
+.paste-row{display:flex;gap:8px;align-items:center}.paste-row input{flex:1;min-width:0}.paste-row .btn{flex:none;height:46px}

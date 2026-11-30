@@ -20,7 +20,7 @@
   const io = 'IntersectionObserver' in window && !reduce ? new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
   }), { threshold: 0, rootMargin: '0px 0px -10px 0px' }) : null;
-  $$('.reveal').forEach((el, i) => { el.style.transitionDelay = (Math.min(i, 6) * 55) + 'ms'; io ? io.observe(el) : el.classList.add('in'); });
+  $$('.reveal').forEach((el, i) => { el.style.transitionDelay = (Math.min(i, 4) * 30) + "ms"; io ? io.observe(el) : el.classList.add('in'); });
 
   // ---- kartalarda nur
   if (matchMedia('(pointer:fine)').matches) document.addEventListener('pointermove', e => {
