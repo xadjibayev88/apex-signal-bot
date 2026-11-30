@@ -8,6 +8,7 @@ from __future__ import annotations
 import logging
 import os
 import threading
+import time
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select
@@ -32,12 +33,12 @@ def _env(name, default):
 def config() -> dict:
     tf = _env("AUTOSIG_TIMEFRAME", "15m")
     return {
-        "enabled": _env("AUTOSIG_ENABLED", "0") == "1",
-        "symbols": [x.strip().upper() for x in _env("AUTOSIG_SYMBOLS", "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,XRPUSDT,DOGEUSDT,"
-                                                     "TONUSDT,LINKUSDT,AVAXUSDT,SUIUSDT").split(",") if x.strip()],
+        "enabled": _env("AUTOSIG_ENABLED", "1") == "1",          # standart yoqilgan; o'chirish: AUTOSIG_ENABLED=0
+        # bo'sh = kapitalizatsiya bo'yicha top-200 (engine.universe); aks holda vergul bilan ro'yxat
+        "symbols": [x.strip().upper() for x in _env("AUTOSIG_SYMBOLS", "").split(",") if x.strip()],
         "timeframe": tf if tf in TF_MIN else "15m",
         "interval": int(_env("AUTOSIG_INTERVAL_SECONDS", "60")),
-        "max_open": int(_env("AUTOSIG_MAX_OPEN", "5")),
+        "max_open": int(_env("AUTOSIG_MAX_OPEN", "10")),
         "cooldown_min": int(_env("AUTOSIG_COOLDOWN_MINUTES", "120")),   # bitta juftlikda signallar orasidagi minimal vaqt
         "leverage": int(_env("AUTOSIG_LEVERAGE", "5")),
         "premium": _env("AUTOSIG_PREMIUM", "0") == "1",
@@ -59,20 +60,37 @@ def _aware(t: datetime | None) -> datetime | None:
 
 
 # ---------------------------------------------------------------- skanerlash
-def klines(symbol: str, tf: str, limit: int = 400) -> list[Candle]:
-    rows = eng.public._request("GET", "/fapi/v1/klines", {"symbol": symbol, "interval": tf, "limit": limit})
+def klines(symbol: str, tf: str, limit: int = 300) -> list[Candle]:
+    rows = eng.public.klines(symbol, tf, limit)
     ms = int(datetime.now(timezone.utc).timestamp() * 1000)
     return [Candle(int(r[0]), float(r[1]), float(r[2]), float(r[3]), float(r[4]), int(r[6])) for r in rows if int(r[6]) < ms]
 
 
-def scan(s, cfg: dict, fetch=klines) -> list[Signal]:
+_last_bar = {"t": -1}
+
+
+def bar_closed(cfg: dict) -> bool:
+    """Har yangi yopilgan sham uchun bitta to'liq skaner (200 juftlikni har daqiqada so'ramaslik uchun)."""
+    step = TF_MIN[cfg["timeframe"]] * 60
+    bar = int(datetime.now(timezone.utc).timestamp()) // step
+    if bar == _last_bar["t"]:
+        return False
+    _last_bar["t"] = bar
+    return True
+
+
+def symbols(cfg: dict) -> list[str]:
+    return cfg["symbols"] or eng.universe.get()
+
+
+def scan(s, cfg: dict, fetch=klines, pace: float = 0.0) -> list[Signal]:
     """Yangi signallar: ochiq signali yo'q, cooldown tugagan juftliklar, ochiq avto-signallar limiti ichida."""
     open_auto = list(s.scalars(select(Signal).where(Signal.closed.is_(None), Signal.note.startswith(AUTO_MARK))))
     busy = {g.symbol for g in s.scalars(select(Signal).where(Signal.closed.is_(None)))}
     since = now() - timedelta(minutes=cfg["cooldown_min"])
     recent = {g.symbol for g in s.scalars(select(Signal).where(Signal.created >= since))}
     created = []
-    for symbol in cfg["symbols"]:
+    for symbol in symbols(cfg):
         if len(open_auto) + len(created) >= cfg["max_open"]:
             break
         if symbol in busy or symbol in recent:
@@ -82,6 +100,8 @@ def scan(s, cfg: dict, fetch=klines) -> list[Signal]:
         except (ExchangeError, ValueError, KeyError, IndexError) as e:
             log.warning("%s o'qilmadi: %s", symbol, e)
             continue
+        if pace:
+            time.sleep(pace)
         if idea is None:
             continue
         sig = _publish(s, idea, cfg)
@@ -276,7 +296,9 @@ def step(cfg: dict | None = None) -> None:
     with Session() as s:
         if cfg["enabled"]:
             expire(s, cfg)
-            scan(s, cfg)
+            if bar_closed(cfg):
+                n = len(scan(s, cfg, pace=0.1))
+                log.info("Skaner: %s ta juftlik, %s ta yangi signal (manba %s)", len(symbols(cfg)), n, eng.public.source)
             s.commit()
         if telegram.configured():
             sync_posts(s, cfg)

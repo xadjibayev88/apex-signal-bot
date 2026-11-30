@@ -195,22 +195,28 @@ def health():
 
 
 @app.get("/health/binance")
+@app.get("/health/market")
 def health_binance():
     t0 = time.time()
     try:
         price = eng.public.mark_price("BTCUSDT")
-        return {"ok": True, "btc": price, "ms": int((time.time() - t0) * 1000)}
+        return {"ok": True, "btc": price, "source": eng.public.source, "ms": int((time.time() - t0) * 1000),
+                "top": len(eng.universe.symbols), "top_source": eng.universe.source, "errors": eng.public.errors}
     except ExchangeError as e:
-        return JSONResponse({"ok": False, "error": str(e)}, status_code=502)
+        return JSONResponse({"ok": False, "error": str(e), "errors": eng.public.errors}, status_code=502)
 
 
 _tick_cache: dict = {"t": 0, "data": []}
 
 
-def market_rows(limit: int = 40) -> list[dict]:
-    if time.time() - _tick_cache["t"] > 15:
+def market_rows(limit: int = 200) -> list[dict]:
+    """Top-200 (kapitalizatsiya bo'yicha) tangalar, 24 soatlik hajm tartibida. Narxlar 4 soniyada yangilanadi."""
+    if time.time() - _tick_cache["t"] > 4:
         try:
             rows = [r for r in eng.public.tickers_24h() if r["symbol"].endswith("USDT")]
+            top = set(eng.universe.get(rows))
+            if top:
+                rows = [r for r in rows if r["symbol"] in top]
             rows.sort(key=lambda r: float(r["quoteVolume"]), reverse=True)
             _tick_cache.update(t=time.time(), data=rows)
         except ExchangeError:
@@ -300,12 +306,12 @@ def dashboard(request: Request, user=Depends(require_user), s=Depends(db)):
 
 @app.get("/markets", response_class=HTMLResponse)
 def markets(request: Request, user=Depends(current_user)):
-    return render(request, "markets.html", user, markets=market_rows(120))
+    return render(request, "markets.html", user, markets=market_rows(200))
 
 
 @app.get("/api/markets")
 def api_markets():
-    return market_rows(120)
+    return market_rows(200)
 
 
 @app.get("/api/price/{symbol}")

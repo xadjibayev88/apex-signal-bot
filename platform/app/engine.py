@@ -26,7 +26,10 @@ LIQ_BUFFER = 0.9        # marjaning 90% yo'qolsa paper pozitsiya likvidatsiya qi
 TICK_SECONDS = int(os.environ.get("ENGINE_TICK_SECONDS", "5"))
 MAX_LEVERAGE = int(os.environ.get("MAX_LEVERAGE", "20"))
 
-public = Binance()       # kalitsiz: faqat ochiq narxlar
+from .market import PublicMarket, Universe  # noqa: E402
+
+public = PublicMarket()  # kalitsiz ochiq narxlar, bir nechta manba (Binance bloklangan regionda ham ishlaydi)
+universe = Universe(public)
 
 
 class TradeError(ValueError):
