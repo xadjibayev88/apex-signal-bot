@@ -56,10 +56,16 @@
     const apply = () => {
       document.title = doc.title;
       document.body.dataset.user = doc.body.dataset.user || '0';
-      ['.appbar', '.tabbar'].forEach(sel => {
-        const o = document.querySelector(sel), n = doc.querySelector(sel);
-        if (o && n) o.replaceWith(document.importNode(n, true));
-      });
+      const oa = document.querySelector('.appbar'), na = doc.querySelector('.appbar');
+      if (oa && na) oa.replaceWith(document.importNode(na, true));
+      const ot = document.querySelector('.tabbar'), nt = doc.querySelector('.tabbar');
+      const sig = b => [...b.querySelectorAll('a[href]')].map(a => a.getAttribute('href') + '|' + a.textContent.trim()).join(',');
+      if (ot && nt) {
+        if (sig(ot) === sig(nt)) {
+          const on = [...nt.querySelectorAll('a[href]')].map(a => a.classList.contains('on'));
+          [...ot.querySelectorAll('a[href]')].forEach((a, k) => a.classList.toggle('on', on[k]));
+        } else ot.replaceWith(document.importNode(nt, true));
+      }
       const main = document.importNode(nm, true);
       document.querySelector('main').replaceWith(main);
       if (push) history.pushState({ apex: 1 }, '', res.url);
@@ -70,11 +76,20 @@
     let main;
     if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const vt = document.startViewTransition(() => { main = apply(); });
-      vt.updateCallbackDone.then(() => { runScripts(main); warmTabs(); });
-    } else { main = apply(); runScripts(main); warmTabs(); }
+      vt.updateCallbackDone.then(() => { runScripts(main); after(); });
+      vt.finished.finally(() => root.style.removeProperty('--nav-dir'));
+    } else { main = apply(); runScripts(main); after(); }
+    function after() { warmTabs(); if (window.apexGlass) window.apexGlass(); if (window.apexPill) window.apexPill(true); }
   }
 
+  const tabIndex = path => [...document.querySelectorAll('.tabbar a[href]')].findIndex(a => a.getAttribute('href') === path);
+  function setDir(key, push) {
+    const from = tabIndex(location.pathname), to = tabIndex(key.split('?')[0]);
+    const d = !push ? -1 : (from >= 0 && to >= 0 ? Math.sign(to - from) : 1);
+    root.style.setProperty('--nav-dir', d); root.style.setProperty('--nav-abs', Math.abs(d));
+  }
   async function go(key, push) {
+    setDir(key, push);
     root.classList.add('leaving');
     try { swap(await get(key), push); cache.delete(key); }
     catch (e) { location.href = key; }
@@ -89,6 +104,10 @@
     if (a.hash && key === location.pathname + location.search) return;
     e.preventDefault();
     if (key === location.pathname + location.search) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (a.closest('.tabbar')) {
+      a.closest('.tabbar').querySelectorAll('a[href]').forEach(x => x.classList.toggle('on', x === a));
+      if (window.apexPill) window.apexPill(true);
+    }
     go(key, true);
   });
   history.replaceState({ apex: 1 }, '', location.href);

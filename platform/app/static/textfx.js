@@ -45,15 +45,4 @@
   // Marker Highlight
   $$('.marker').forEach(m => setTimeout(() => m.classList.add('in'), 300));
 
-  // Sliding Pill: pastki menyuda faol bo'lim belgisi oldingi joyidan yangisiga sirpanadi
-  const bar = document.querySelector('.tabbar');
-  const on = bar && bar.querySelector('a.on:not(.fab)');
-  if (!on) return;
-  const sl = document.createElement('span'); sl.className = 'slider'; bar.prepend(sl);
-  const place = a => { sl.style.left = a.offsetLeft + 'px'; sl.style.width = a.offsetWidth + 'px'; };
-  let prev = null;
-  try { prev = sessionStorage.getItem('apex-tab'); sessionStorage.setItem('apex-tab', on.getAttribute('href')); } catch (e) { /* storage yo'q */ }
-  const from = prev && bar.querySelector(`a[href="${prev}"]:not(.fab)`);
-  sl.style.transition = 'none'; place(from || on); void sl.offsetWidth; sl.style.transition = '';
-  requestAnimationFrame(() => place(on));
 })();

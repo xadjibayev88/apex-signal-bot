@@ -1,0 +1,58 @@
+/* ===== Liquid Glass panellar (GoTopic uslubi): refraksiya qatlami + yaltiroq gradient hoshiya ===== */
+.lg-refract{position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;isolation:isolate;overflow:hidden}
+.appbar.lg-on,.tabbar.lg-on{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:transparent!important;
+  background:radial-gradient(90% 120% at 12% -30%,rgba(255,255,255,.16),transparent 50%),
+    linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01) 55%,rgba(255,255,255,.04))!important;
+  box-shadow:0 14px 34px -10px rgba(4,6,30,.55),0 2px 6px rgba(4,6,30,.18),
+    inset 0 2px 1px -1px rgba(255,255,255,.75),inset 0 14px 20px -18px rgba(255,255,255,.3),inset 0 -12px 18px -16px rgba(255,255,255,.2)!important}
+.appbar.lg-on::after,.tabbar.lg-on::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;padding:1.4px;opacity:1;
+  background:linear-gradient(135deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,.35) 18%,rgba(255,255,255,.06) 42%,rgba(255,255,255,.06) 60%,rgba(255,255,255,.45) 85%,rgba(255,255,255,.85) 100%)!important;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+:root[data-theme=light] .appbar.lg-on,:root[data-theme=light] .tabbar.lg-on{
+  background:radial-gradient(90% 120% at 12% -30%,rgba(255,255,255,.5),transparent 50%),
+    linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.1) 60%,rgba(255,255,255,.18))!important;
+  box-shadow:0 14px 30px -12px rgba(60,50,140,.35),0 2px 6px rgba(60,50,140,.12),inset 0 2px 1px -1px #fff!important}
+:root[data-theme=light] .appbar.lg-on::after,:root[data-theme=light] .tabbar.lg-on::after{
+  background:linear-gradient(135deg,#fff 0%,rgba(255,255,255,.7) 20%,rgba(170,160,230,.25) 45%,rgba(170,160,230,.25) 60%,rgba(255,255,255,.7) 85%,#fff 100%)!important}
+
+/* ===== Sirpanuvchi tabletka (cho'zilib sirpanadi) ===== */
+.tabbar .slider{display:none!important}
+.tabbar a.on::after{display:none}
+.tab-pill{position:absolute;left:0;top:6px;bottom:6px;z-index:0;pointer-events:none;will-change:transform;
+  transition:transform .48s cubic-bezier(.3,1.35,.45,1),width .3s ease,opacity .2s}
+.tab-pill-body{position:absolute;inset:0 4px;border-radius:24px;
+  background:linear-gradient(135deg,rgba(0,255,135,.92),rgba(96,239,255,.9));
+  box-shadow:0 8px 22px -6px rgba(0,255,170,.55),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -6px 12px -8px rgba(0,60,50,.35);
+  transform-origin:calc(50% - var(--dir,1) * 50%) 50%;animation:pill-stretch .48s cubic-bezier(.3,1.2,.45,1)}
+@keyframes pill-stretch{0%{transform:scaleX(1)}35%{transform:scaleX(1.55) scaleY(.88)}100%{transform:scaleX(1)}}
+.tabbar a{z-index:1;transition:color .25s}
+.tabbar a.on{color:#06140d!important}
+.tabbar a.on svg{stroke:#06140d!important;filter:none!important}
+.tabbar a.on svg{animation:tab-pop .45s cubic-bezier(.3,1.8,.5,1)}
+@keyframes tab-pop{0%{transform:scale(.8)}50%{transform:scale(1.18)}100%{transform:scale(1)}}
+
+/* ===== Bosish: prujina + to'lqin ===== */
+.btn,.chip,.item,.act,.tabbar a,.btn-pay,.ax-go,.ax-sbtn,.iconbtn,.sendbtn,.plan-card,.ch-pick,.avatar,.brand{
+  transition:transform .32s cubic-bezier(.3,1.6,.5,1),background .2s,color .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
+.pressing{transform:scale(.95)!important;transition-duration:.12s!important}
+.item.pressing,.plan-card.pressing{transform:scale(.98)!important}
+.has-wave{overflow:hidden}
+.tap-wave{position:absolute;border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle,rgba(255,255,255,.35) 0%,rgba(255,255,255,.12) 40%,transparent 70%);
+  transform:scale(0);opacity:1;animation:tap-wave .6s cubic-bezier(.22,1,.36,1) forwards}
+:root[data-theme=light] .tap-wave{background:radial-gradient(circle,rgba(10,10,20,.14) 0%,rgba(10,10,20,.05) 40%,transparent 70%)}
+@keyframes tap-wave{to{transform:scale(1);opacity:0}}
+
+/* ===== Sahifa o'tishi: bo'lim yo'nalishiga qarab suriladi ===== */
+::view-transition-old(root){animation:vt-out .26s cubic-bezier(.4,0,.2,1) both}
+::view-transition-new(root){animation:vt-in2 .34s cubic-bezier(.22,1,.36,1) both}
+@keyframes vt-out{to{opacity:0;transform:translateX(calc(var(--nav-dir,0) * -28px)) scale(.985)}}
+@keyframes vt-in2{from{opacity:0;transform:translateX(calc(var(--nav-dir,0) * 36px)) translateY(calc((1 - var(--nav-abs,0)) * 10px)) scale(.99)}}
+::view-transition-group(tabbar),::view-transition-group(appbar){animation-duration:0s}
+::view-transition-old(tabbar),::view-transition-new(tabbar),::view-transition-old(appbar),::view-transition-new(appbar){animation:none}
+html.theme-vt::view-transition-old(root),html.theme-vt::view-transition-new(root){animation:none}
+@media(prefers-reduced-motion:reduce){.tab-pill,.tab-pill-body,.tap-wave{animation:none!important;transition:none!important}}
+.tabbar a:not(.on){text-shadow:0 1px 8px rgba(0,0,0,.65)}
+.tabbar a:not(.on) svg{filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
+:root[data-theme=light] .tabbar a:not(.on){text-shadow:0 1px 6px rgba(255,255,255,.9)}
