@@ -28,3 +28,22 @@ m = mk.PublicMarket()
 u = mk.Universe(m)
 syms = u.get()
 print("universe", len(syms), u.source, m.source, syms[:20])
+
+# signal skaneri (faqat hisob, hech narsa e'lon qilinmaydi)
+from app.autosig.service import config  # noqa: E402
+from app.autosig.strategy import Candle, find_signal  # noqa: E402
+
+cfg = config()
+ideas, done = [], 0
+for sym in syms:
+    try:
+        rows = m.klines(sym, cfg["timeframe"], 300)[:-1]
+        done += 1
+    except ExchangeError:
+        continue
+    for back in range(0, 96):   # oxirgi 24 soatdagi har bir sham uchun: signal chiqarmidi?
+        cs = [Candle(int(r[0]), float(r[1]), float(r[2]), float(r[3]), float(r[4]), int(r[6])) for r in rows[:len(rows) - back]]
+        idea = find_signal(sym, cs, cfg)
+        if idea:
+            ideas.append((sym, idea.side, back))
+print(f"skaner: {done}/{len(syms)} juftlik o'qildi, oxirgi 24 soatda {len(ideas)} ta signal bo'lardi: {ideas[:15]}")
