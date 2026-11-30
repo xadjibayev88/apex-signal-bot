@@ -73,10 +73,6 @@ class Binance:
                     min_qty=d(f["LOT_SIZE"]["minQty"]), min_notional=d(f.get("MIN_NOTIONAL", {}).get("notional", "5")))
         return self._rules.get(symbol)
 
-    def klines(self, symbol: str, interval: str, limit: int = 300, start_ms: int | None = None) -> list[list]:
-        return self._request("GET", "/fapi/v1/klines", {"symbol": symbol, "interval": interval, "limit": limit,
-                                                         "startTime": start_ms})
-
     def mark_price(self, symbol: str) -> float:
         return float(self._request("GET", "/fapi/v1/premiumIndex", {"symbol": symbol})["markPrice"])
 

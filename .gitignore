@@ -10,5 +10,3 @@ __pycache__/
 .pytest_cache/
 bot.lock
 message_map.sqlite3
-autosig.json
-autosig.tmp

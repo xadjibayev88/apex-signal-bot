@@ -49,30 +49,6 @@ python -m apexbot.setup_forwarder    # havolalar va manzil kanalni so'raydi, set
 Havolalar faqat telefondagi `settings.json` da turadi. O'chirish: `setup_forwarder` ni ishga tushirib, birinchi savolga bo'sh Enter.
 Eski javob bog'lanishlarini saqlash uchun: `cp ~/telegram-forwarder/telegram_message_map.sqlite3 message_map.sqlite3`.
 
-## Avto-signal (o'zi signal beradi, o'zi yopadi, statistikani o'zi chiqaradi)
-Bot jonli bozorni (Binance USDT-M Futures, ochiq ma'lumot, kalit kerak emas) har daqiqada kuzatadi va:
-- **Signal topadi** (yopilgan 15m shamlar bo'yicha): trend EMA50/EMA200 + RSI 50 ni kesib o'tishi (pullback tugashi),
-  stop = 1.5 × ATR, targetlar 1R / 2R / 3R. Signal kanalga Apex formatida yoziladi (`$BTC -> LONG`, `Точка входа`, `Таргеты`, `Стоп`).
-- **O'zi kuzatadi va yopadi**: har TP urilganda signal ostiga javob yozadi; TP1 dan keyin stop kirish narxiga,
-  TP2 dan keyin TP1 ga ko'chadi. Barcha TP, stop yoki 48 soat — signal yopiladi va natija (%, R) yoziladi.
-  Bir daqiqalik shamda ham TP, ham SL bo'lsa, stop urildi deb hisoblanadi (statistika bezatilmaydi).
-- **Statistika**: har kuni soat 21:00 da (Toshkent) kanalga kunlik hisobot, yakshanba kuni haftalik ham.
-  Saved Messages'da `/signals` — bugun / 7 kun / hammasi. `/autopause`, `/autoresume` — yangi signal chiqarishni to'xtatish/davom.
-- **Ilova**: bot ichida veb-panel va JSON API ishlaydi: `http://<telefon IP>:8787/` (panel),
-  `/api/signals`, `/api/stats` (CORS ochiq — istalgan ilova o'qiy oladi). Telegram Mini App sifatida ham ochsa bo'ladi.
-
-Yoqish — `settings.json` ga qo'shing (sessiya hisobingiz kanalda admin bo'lishi kerak) va `./run.sh`:
-```json
-"autosig": {"enabled": true, "channel": "@Apex_Trader_Uz"}
-```
-Boshqa sozlamalar (`symbols`, `timeframe`, `max_open`, `tp_r`, `tp_split`, `atr_mult`, `max_hours`, `daily_report_hour`,
-`leverage` — faqat xabarda "x10 bilan" hisobi uchun, `webapp.port`) ro'yxati: `apexbot/autosig/engine.py` → `DEFAULTS`.
-Avto-signallar kanalga tushganda executor ularni **savdo qilmaydi**; savdo ham qilsin desangiz `"trade_own_signals": true`
-(rejim baribir `mode` ga bog'liq: standart dry-run). Holat `autosig.json` da, bot qayta ishga tushsa davom etadi.
-
-**Halol ogohlantirish:** strategiya oddiy va ochiq, foyda kafolati yo'q. Avval bir-ikki hafta alohida test kanalida
-statistikani kuzating, keyin asosiy kanalga ulang.
-
 ## Sozlamalar (`settings.json`)
 | Kalit | Ma'nosi | Standart |
 |---|---|---|

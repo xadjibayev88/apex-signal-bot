@@ -3,7 +3,6 @@
 Buyruqlar (o'zingizga, "Saved Messages" ga yozing):
   /status  holat     /stop  FAVQULODDA TO'XTATISH (hammasini yopadi)     /pause  yangi signal olmaslik
   /resume  davom     /help  yordam
-  /signals avto-signal statistikasi   /autopause  yangi avto-signal chiqarmaslik   /autoresume  davom
 Papkada STOP nomli fayl paydo bo'lsa ham favqulodda to'xtatish ishlaydi (Telegram ishlamay qolsa).
 """
 from __future__ import annotations
@@ -16,7 +15,6 @@ from .exchange import Binance
 from .executor import Executor, Result
 from .parser import SignalError, parse_signal, risk_reward
 from .state import State
-from .autosig.engine import settings as autosig_settings
 
 log = logging.getLogger("apexbot")
 
@@ -48,8 +46,6 @@ async def run() -> None:
     ex = Executor(x, cfg, state)
     client = TelegramClient(str(ROOT / "session"), int(secret("TG_API_ID")), secret("TG_API_HASH"))
     lock = asyncio.Lock()
-    autosig_cfg = autosig_settings(cfg)
-    engine = None
 
     async def notify(text: str) -> None:
         log.info(text.replace("\n", " | "))
@@ -76,13 +72,11 @@ async def run() -> None:
             return
         if sig is None:
             return
-        if "🤖 Avto-signal" in (event.message.message or "") and not autosig_cfg["trade_own_signals"]:
-            return  # o'zimiz chiqargan avto-signal: sozlamada ruxsat berilmagan bo'lsa savdo qilinmaydi
         async with lock:  # signallar ketma-ket ishlanadi (limitlar aniq hisoblansin)
             res = await asyncio.to_thread(ex.handle, sig)
         await notify(fmt_result(sig, res, cfg))
 
-    @client.on(events.NewMessage(chats="me", outgoing=True, pattern=r"^/(status|stop|pause|resume|help|signals|autopause|autoresume)\b"))
+    @client.on(events.NewMessage(chats="me", outgoing=True, pattern=r"^/(status|stop|pause|resume|help)\b"))
     async def on_command(event) -> None:
         cmd = event.pattern_match.group(1)
         if cmd == "stop":
@@ -93,15 +87,6 @@ async def run() -> None:
         elif cmd == "resume":
             state.set_paused(False)
             await notify("▶️ Bot davom etmoqda.")
-        elif cmd in ("signals", "autopause", "autoresume"):
-            if engine is None:
-                await notify("Avto-signal o'chiq. settings.json da \"autosig\": {\"enabled\": true, \"channel\": \"@kanal\"}")
-            elif cmd == "signals":
-                await notify(engine.report("Bugun", "day") + "\n\n" + engine.report("7 kun", "week") + "\n\n" + engine.report("Hammasi", "all"))
-            else:
-                engine.store.data["paused"] = cmd == "autopause"
-                engine.store.save()
-                await notify("⏸ Yangi avto-signallar chiqmaydi (ochiqlari kuzatilaveradi)." if cmd == "autopause" else "▶️ Avto-signal davom etmoqda.")
         elif cmd == "status":
             lines = [f"Rejim: {'REAL' if live else 'DRY-RUN'} | {'pauza' if state.data['paused'] else 'ishlayapti'}",
                      f"Hajm: {cfg['size_pct']}% ({cfg['size_mode']}), {cfg['leverage']}x {cfg['margin_type']}, max {cfg['max_positions']} pozitsiya, min R/R 1:{cfg['min_rr']}"]
@@ -135,20 +120,6 @@ async def run() -> None:
         except Exception as e:  # noqa: BLE001 — nusxalash ulanmasa ham signal boti ishlayversin
             lines = [f"nusxalash ulanmadi ({type(e).__name__})"]
         await notify("🔁 Nusxalash:\n" + "\n".join(lines))
-    if autosig_cfg["enabled"]:
-        from .autosig import engine as autosig
-        from .autosig.store import Store
-        engine = autosig.Engine(autosig_cfg, Binance(), Store(ROOT / "autosig.json"))  # ochiq bozor ma'lumoti, kalitsiz
-        web = autosig_cfg["webapp"]
-        if web["enabled"]:
-            from .autosig.webapp import serve
-            try:
-                serve(engine.store.path, web["host"], int(web["port"]))
-            except OSError as e:
-                await notify(f"⚠️ Avto-signal paneli ochilmadi (port {web['port']}): {e}")
-        asyncio.get_running_loop().create_task(autosig.run(client, engine, notify))
-        await notify(f"📡 Avto-signal yoqildi: {autosig_cfg['timeframe']}, {len(autosig_cfg['symbols'])} ta ticker → {autosig_cfg['channel']}"
-                     + (f". Panel: http://<telefon IP>:{web['port']}" if web["enabled"] else ""))
     await notify(f"🤖 Apex signal bot ishga tushdi. Rejim: {'REAL' if live else 'DRY-RUN (pul ishlatilmaydi)'}. Kanal: {', '.join(cfg['channels'])}")
     asyncio.get_running_loop().create_task(watch_stop_file())
     await client.run_until_disconnected()
