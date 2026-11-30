@@ -7,7 +7,7 @@ import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, Form, HTTPException, Request
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -15,9 +15,10 @@ from sqlalchemy import func, select
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
+from . import billing as bl
 from . import engine as eng
 from .binance import Binance, ExchangeError
-from .db import ApiKey, Bot, Session, Signal, Trade, User, init_db
+from .db import ApiKey, Bot, Order, Receipt, Session, Signal, Trade, User, init_db
 from .security import SECRET_KEY, check_password, encrypt, hash_password
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -118,7 +119,26 @@ def _compact(v: float) -> str:
     return f"{v:.0f}"
 
 
-templates.env.globals.update(APP_NAME=APP_NAME, live_enabled=eng.live_enabled, GLASS=GLASS, coin=coin, icon=icon,
+def group_card(n: str) -> str:
+    d = _re.sub(r"\D", "", n or "")
+    return _re.sub(r"(.{4})(?=.)", r"\1 ", d) if len(d) >= 12 else (n or "").strip()
+
+
+def card_brand(n: str, kind: str) -> str:
+    d = _re.sub(r"\D", "", n or "")
+    if _re.match(r"^(8600|5614)", d):
+        return "UZCARD"
+    if d.startswith("9860"):
+        return "HUMO"
+    if d.startswith("4"):
+        return "VISA"
+    if _re.match(r"^(5[1-5]|2[2-7])", d):
+        return "MASTERCARD"
+    return "VISA" if kind == "visa" else "KARTA"
+
+
+templates.env.globals.update(group_card=group_card, card_brand=card_brand)
+templates.env.globals.update(APP_NAME=APP_NAME, live_enabled=eng.live_enabled, paper_enabled=eng.paper_enabled, GLASS=GLASS, coin=coin, icon=icon,
                              coin_base=coin_base, ladder=ladder)
 templates.env.filters.update(money=lambda v: f"{v:,.2f}".replace(",", " "), px=_px, ago=ago, compact=_compact)
 
@@ -147,6 +167,9 @@ def require_admin(user: User = Depends(require_user)) -> User:
 
 def render(request: Request, name: str, user: User | None, **ctx):
     flash = request.session.pop("flash", None)
+    if "plan" not in ctx:
+        with Session() as s2:
+            ctx["plan"] = bl.active_plan(s2, s2.get(User, user.id) if user else None)
     return templates.TemplateResponse(request, name, {"user": user, "flash": flash, **ctx})
 
 
@@ -226,7 +249,7 @@ def signup(request: Request, email: str = Form(...), password: str = Form(...), 
     s.add(u)
     s.commit()
     request.session["uid"] = u.id
-    return back(request, "/dashboard", "Xush kelibsiz! Sizga 10 000 USDT virtual balans berildi.")
+    return back(request, "/signals", "Xush kelibsiz! Bepul signallar ochiq. Premium signallar uchun obuna bo'ling.")
 
 
 @app.get("/login", response_class=HTMLResponse)
@@ -252,12 +275,10 @@ def logout(request: Request):
 # ------------------------------------------------------------------ kabinet
 def user_summary(s, u: User) -> dict:
     open_trades = list(s.scalars(select(Trade).where(Trade.user_id == u.id, Trade.status == "open")))
-    locked = sum(t.margin * t.qty_open / t.qty for t in open_trades if t.mode == "paper" and t.qty)
-    unreal = sum(t.unrealized for t in open_trades if t.mode == "paper")
     closed = list(s.scalars(select(Trade).where(Trade.user_id == u.id, Trade.status == "closed")))
     wins = sum(1 for t in closed if t.pnl > 0)
-    return {"equity": u.paper_balance + locked + unreal, "available": u.paper_balance, "locked": locked,
-            "unrealized": unreal, "realized": sum(t.pnl for t in closed if t.mode == "paper"),
+    return {"open": len(open_trades), "locked": sum(t.margin * t.qty_open / t.qty for t in open_trades if t.qty),
+            "unrealized": sum(t.unrealized for t in open_trades), "realized": sum(t.pnl for t in closed),
             "closed": len(closed), "winrate": wins / len(closed) * 100 if closed else 0.0}
 
 
@@ -304,9 +325,9 @@ def trade_page(request: Request, symbol: str = "BTCUSDT", user=Depends(require_u
 @app.post("/trade")
 def trade_submit(request: Request, symbol: str = Form(...), side: str = Form(...), leverage: int = Form(5),
                  margin: float = Form(...), stop: float = Form(...), targets: str = Form(...),
-                 mode: str = Form("paper"), user=Depends(require_user), s=Depends(db)):
+                 mode: str = Form("live"), user=Depends(require_user), s=Depends(db)):
     url = f"/trade?symbol={symbol.upper()}"
-    if mode not in ("paper", "live"):
+    if mode not in ("paper", "live") or (mode == "paper" and not eng.paper_enabled()):
         return back(request, url, "Rejim noto'g'ri", "err")
     try:
         t = eng.open_trade(s, user=user, symbol=symbol, side=side.upper(), leverage=leverage, stop=stop,
@@ -336,6 +357,8 @@ def trade_close(request: Request, tid: int, user=Depends(require_user), s=Depend
 
 @app.post("/paper/reset")
 def paper_reset(request: Request, user=Depends(require_user), s=Depends(db)):
+    if not eng.paper_enabled():
+        raise HTTPException(404)
     if s.scalar(select(func.count()).select_from(Trade).where(Trade.user_id == user.id, Trade.mode == "paper",
                                                               Trade.status == "open")):
         return back(request, "/dashboard", "Avval ochiq virtual pozitsiyalarni yoping", "err")
@@ -359,11 +382,11 @@ def bots_page(request: Request, user=Depends(require_user), s=Depends(db)):
 
 
 @app.post("/bots")
-def bot_save(request: Request, bot_id: int = Form(0), name: str = Form("Signal bot"), mode: str = Form("paper"),
+def bot_save(request: Request, bot_id: int = Form(0), name: str = Form("Signal bot"), mode: str = Form("live"),
              api_key_id: int = Form(0), size_pct: float = Form(5), leverage: int = Form(5),
              max_positions: int = Form(3), max_daily_loss_pct: float = Form(10),
              breakeven_after_tp1: str = Form(""), user=Depends(require_user), s=Depends(db)):
-    if mode not in ("paper", "live"):
+    if mode not in ("paper", "live") or (mode == "paper" and not eng.paper_enabled()):
         return back(request, "/bots", "Rejim noto'g'ri", "err")
     if mode == "live" and not api_key_id:
         return back(request, "/bots", "Live bot uchun API kalitni tanlang", "err")
@@ -469,7 +492,7 @@ def signals_page(request: Request, user=Depends(current_user), s=Depends(db)):
 @app.post("/admin/signals")
 def signal_publish(request: Request, symbol: str = Form(...), side: str = Form(...), entry: float = Form(0),
                    targets: str = Form(...), stop: float = Form(...), leverage: int = Form(5), note: str = Form(""),
-                   user=Depends(require_admin), s=Depends(db)):
+                   premium: str = Form(""), user=Depends(require_admin), s=Depends(db)):
     symbol = symbol.upper().strip()
     symbol = symbol if symbol.endswith("USDT") else symbol + "USDT"
     try:
@@ -479,7 +502,7 @@ def signal_publish(request: Request, symbol: str = Form(...), side: str = Form(.
     except (eng.TradeError, ValueError, ExchangeError) as e:
         return back(request, "/signals", f"Signal e'lon qilinmadi: {e}", "err")
     sig = Signal(symbol=symbol, side=side.upper(), entry=entry or price, targets=tg, stop=stop,
-                 leverage=leverage, note=note.strip()[:1000])
+                 leverage=leverage, note=note.strip()[:1000], premium=bool(premium))
     s.add(sig)
     s.flush()
     try:
@@ -488,7 +511,7 @@ def signal_publish(request: Request, symbol: str = Form(...), side: str = Form(.
         s.rollback()
         return back(request, "/signals", f"Signal e'lon qilinmadi: {e}", "err")
     s.commit()
-    msg = f"Signal e'lon qilindi. {res['opened']} ta botda ochildi."
+    msg = f"{'Premium' if sig.premium else 'Bepul'} signal e'lon qilindi. {res['opened']} ta botda ochildi."
     if res["skipped"]:
         msg += " O'tkazib yuborildi: " + "; ".join(res["skipped"][:5])
     return back(request, "/signals", msg)
@@ -519,7 +542,136 @@ def admin_page(request: Request, user=Depends(require_admin), s=Depends(db)):
     users = list(s.scalars(select(User).order_by(User.id.desc()).limit(200)))
     counts = {"users": len(users), "bots": s.scalar(select(func.count()).select_from(Bot).where(Bot.active.is_(True))),
               "open": s.scalar(select(func.count()).select_from(Trade).where(Trade.status == "open", Trade.user_id.is_not(None)))}
-    return render(request, "admin.html", user, users=users, counts=counts)
+    review = list(s.scalars(select(Order).where(Order.status == "review").order_by(Order.id.desc()).limit(100)))
+    paid = list(s.scalars(select(Order).where(Order.status == "paid").order_by(Order.id.desc()).limit(30)))
+    counts["premium"] = sum(1 for u in users if bl.is_premium(s, u) and not u.is_admin)
+    counts["revenue"] = s.scalar(select(func.coalesce(func.sum(Order.amount_usd), 0.0)).where(Order.status == "paid")) or 0.0
+    return render(request, "admin.html", user, users=users, counts=counts, review=review, paid=paid, plans=bl.PLANS)
+
+
+# ------------------------------------------------------------------ Premium obuna va to'lovlar
+@app.get("/premium", response_class=HTMLResponse)
+def premium_page(request: Request, paid: int = 0, user=Depends(current_user), s=Depends(db)):
+    order = s.get(Order, paid) if paid and user else None
+    if order and order.user_id != user.id:
+        order = None
+    mine = list(s.scalars(select(Order).where(Order.user_id == user.id).order_by(Order.id.desc()).limit(5))) if user else []
+    return render(request, "premium.html", user, billing=bl.plans_payload(), order=order, orders=mine, plans=bl.PLANS)
+
+
+@app.post("/premium/order")
+def premium_order(request: Request, plan: str = Form(...), provider: str = Form(...), user=Depends(require_user), s=Depends(db)):
+    try:
+        _, url = bl.create_order(s, user, plan, provider, str(request.base_url))
+    except bl.BillingError as e:
+        s.rollback()
+        return back(request, "/premium", str(e), "err")
+    s.commit()
+    return RedirectResponse(url, status_code=303)
+
+
+@app.post("/premium/card")
+async def premium_card(request: Request, plan: str = Form(...), kind: str = Form("card"), receipt: UploadFile = File(...),
+                       user=Depends(require_user), s=Depends(db)):
+    data = await receipt.read(3_000_001)
+    mime = (receipt.content_type or "").lower()
+    if len(data) > 3_000_000 or not data:
+        return back(request, "/premium", "Chek 3 MB gacha bo'lsin", "err")
+    import base64 as b64
+    uri = f"data:{mime};base64,{b64.b64encode(data).decode()}"
+    try:
+        o = bl.create_card_order(s, user, plan, uri, kind)
+    except bl.BillingError as e:
+        s.rollback()
+        return back(request, "/premium", str(e), "err")
+    s.commit()
+    return back(request, f"/premium?paid={o.id}", "Chek yuborildi. Admin tekshirgach, Premium avtomatik yoqiladi.")
+
+
+@app.get("/admin/receipts/{oid}")
+def receipt_view(oid: int, user=Depends(require_admin), s=Depends(db)):
+    r = s.get(Receipt, oid)
+    if not r:
+        raise HTTPException(404)
+    head, b64data = r.data.split(",", 1)
+    import base64 as b64
+    from fastapi.responses import Response
+    return Response(b64.b64decode(b64data), media_type=head[5:].split(";")[0],
+                    headers={"Content-Security-Policy": "default-src 'none'; img-src 'self' data:", "X-Content-Type-Options": "nosniff"})
+
+
+@app.post("/admin/orders/{oid}/{decision}")
+def order_decide(request: Request, oid: int, decision: str, user=Depends(require_admin), s=Depends(db)):
+    if decision not in ("approve", "reject"):
+        raise HTTPException(404)
+    ok = bl.decide_order(s, oid, decision == "approve")
+    s.commit()
+    if not ok:
+        return back(request, "/admin", "Buyurtma topilmadi yoki allaqachon ko'rib chiqilgan", "err")
+    return back(request, "/admin", f"#{oid} {'tasdiqlandi — Premium yoqildi' if decision == 'approve' else 'rad etildi'}")
+
+
+@app.post("/api/billing/payme")
+async def payme_endpoint(request: Request, s=Depends(db)):
+    try:
+        body = await request.json()
+    except ValueError:
+        body = {}
+    rid = body.get("id") if isinstance(body, dict) else None
+    if not bl.payme_authorized(request.headers.get("authorization")):
+        return JSONResponse({"id": rid, "error": bl.PAYME_AUTH_ERROR})
+    try:
+        out = bl.payme(s, str(body.get("method", "")), body.get("params") or {})
+        s.commit()
+    except Exception:  # noqa: BLE001
+        s.rollback()
+        logging.getLogger("apex").exception("payme")
+        out = {"error": bl.PAYME_INTERNAL_ERROR}
+    return JSONResponse({"id": rid, **out})
+
+
+async def _click(request: Request, s, action: int):
+    form = await request.form()
+    out = bl.click(s, {k: str(v) for k, v in form.items()}, action)
+    s.commit()
+    return JSONResponse(out)
+
+
+@app.post("/api/billing/click/prepare")
+async def click_prepare(request: Request, s=Depends(db)):
+    return await _click(request, s, 0)
+
+
+@app.post("/api/billing/click/complete")
+async def click_complete(request: Request, s=Depends(db)):
+    return await _click(request, s, 1)
+
+
+@app.post("/api/billing/paynet")
+@app.post("/uws")
+async def paynet_endpoint(request: Request, s=Depends(db)):
+    """Paynet UWS: Basic Auth (xato bo'lsa HTTP 401, tanasiz), faqat Paynet IP'laridan."""
+    ip = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip() or (request.client.host if request.client else "")
+    if not bl.paynet_ip_ok(ip):
+        return JSONResponse({"jsonrpc": "2.0", "id": None, "error": {"code": 601, "message": "Access denied"}}, status_code=403)
+    if not bl.paynet_authorized(request.headers.get("authorization")):
+        from fastapi.responses import Response
+        return Response(status_code=401)
+    try:
+        body = await request.json()
+    except ValueError:
+        return JSONResponse({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}})
+    if not isinstance(body, dict) or "method" not in body:
+        return JSONResponse({"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid request"}})
+    rid = body.get("id")
+    try:
+        out = bl.paynet(s, str(body.get("method")), body.get("params") or {})
+        s.commit()
+    except Exception:  # noqa: BLE001
+        s.rollback()
+        logging.getLogger("apex").exception("paynet")
+        out = {"error": {"code": 102, "message": "System error"}}
+    return JSONResponse({"jsonrpc": "2.0", "id": rid, **out})
 
 
 @app.exception_handler(403)

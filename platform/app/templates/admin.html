@@ -4,9 +4,20 @@
 <div class="card stat reveal"><div class="k">Foydalanuvchilar</div><div class="v num">{{ counts.users }}</div><div class="ln"></div></div>
 <div class="card stat s2 reveal"><div class="k">Faol botlar</div><div class="v num">{{ counts.bots }}</div><div class="ln"></div></div>
 <div class="card stat s3 reveal"><div class="k">Ochiq pozitsiyalar</div><div class="v num">{{ counts.open }}</div><div class="ln"></div></div>
+<div class="card stat reveal"><div class="k">★ Premium obunachilar</div><div class="v num">{{ counts.premium }}</div><div class="ln"></div></div>
+<div class="card stat s2 reveal"><div class="k">Tushum</div><div class="v num">${{ '%g'|format(counts.revenue) }}</div><div class="ln"></div></div>
 <div class="card stat s4 reveal"><div class="k">Real savdo</div><div class="v">{{ 'YOQIQ' if live_enabled() else 'o\'chiq' }}</div><div class="ln"></div></div></div>
+<div class="head"><h2>Tekshiriladigan cheklar <span class="muted">{{ review|length }}</span></h2></div>
+<div class="card list reveal" style="padding:0">{% for o in review %}<div class="item" style="flex-wrap:wrap">
+<div class="name"><b>#{{ o.id }} · {{ plans[o.plan].label }} · ${{ '%g'|format(o.amount_usd) }}</b><div class="s">{{ o.user.email }} · {{ 'Uzcard/Humo' if o.provider=='card' else 'Visa' }} · {{ '{:,}'.format(o.amount_uzs).replace(',', ' ') }} so'm · {{ o.created|ago }}</div></div>
+<a class="btn ghost sm" href="/admin/receipts/{{ o.id }}" target="_blank" rel="noopener">Chek</a>
+<form class="inline" method="post" action="/admin/orders/{{ o.id }}/approve"><button class="btn sm">Tasdiqlash</button></form>
+<form class="inline" method="post" action="/admin/orders/{{ o.id }}/reject"><button class="btn ghost sm">Rad etish</button></form></div>
+{% else %}<div class="empty">Tekshiriladigan chek yo'q.</div>{% endfor %}</div>
+{% if paid %}<div class="head"><h2>So'nggi to'lovlar</h2></div>
+<div class="card list reveal" style="padding:0">{% for o in paid %}<div class="item"><div class="name"><b>#{{ o.id }} · {{ plans[o.plan].label }}</b><div class="s">{{ o.user.email }} · {{ o.provider }} · {{ o.paid_at|ago }}</div></div><span class="pill win">${{ '%g'|format(o.amount_usd) }}</span></div>{% endfor %}</div>{% endif %}
 <div class="head"><h2>Foydalanuvchilar</h2><a href="/signals">Signal e'lon qilish →</a></div>
 <div class="card list reveal" style="padding:0">{% for u in users %}<div class="item"><span class="avatar" style="width:36px;height:36px;font-size:14px">{{ (u.name or u.email)[:1]|upper }}</span>
 <div class="name"><b>{{ u.name or u.email }}</b><div class="s">{{ u.email }} · {{ u.created.strftime('%d.%m.%Y') }}</div></div>
-<div class="px num small">{{ u.paper_balance|money }}</div>{% if u.is_admin %}<span class="pill paper">admin</span>{% endif %}</div>{% endfor %}</div>
+{% if u.is_admin %}<span class="pill paper">admin</span>{% endif %}</div>{% endfor %}</div>
 {% endblock %}

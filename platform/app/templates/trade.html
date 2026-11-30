@@ -8,15 +8,14 @@
 <div class="chips reveal" style="margin:12px 0 4px">{% for m in markets[:10] %}<a class="chip {{ 'on' if m.symbol==symbol }}" href="/trade?symbol={{ m.symbol }}">{{ coin(m.symbol,'sm') }}{{ coin_base(m.symbol) }}</a>{% endfor %}</div>
 <div class="card ring reveal" style="margin-top:10px">
 <div class="seg"><label><input type="radio" name="side" value="LONG" checked>LONG ↑</label><label class="s"><input type="radio" name="side" value="SHORT">SHORT ↓</label></div>
-<label>Marja (USDT) <span class="muted" style="float:right">Bo'sh: {{ sm.available|money }}</span></label>
-<input name="margin" type="number" step="any" min="1" value="100" required inputmode="decimal" data-bal="{{ sm.available }}">
-<div class="chips" style="margin-top:10px">{% for p in (5,10,25,50) %}<button type="button" class="chip" data-pct="{{ p }}">{{ p }}%</button>{% endfor %}</div>
+<label>Marja (USDT)</label>
+<input name="margin" type="number" step="any" min="1" value="100" required inputmode="decimal" data-bal="0">
 <label>Yelka</label><div class="range"><input type="range" name="leverage" min="1" max="20" value="5" data-lev><span class="levbadge num" data-lev-out>5x</span></div>
 <div class="row"><div><label>Stop-loss</label><input name="stop" type="number" step="any" required inputmode="decimal" placeholder="majburiy"></div>
 <div><label>Targetlar</label><input name="targets" required placeholder="TP1, TP2, TP3" inputmode="decimal"></div></div>
-<label>Rejim</label><select name="mode"><option value="paper">Paper — virtual balans</option>{% if live_enabled() and keys %}<option value="live">LIVE — Binance (haqiqiy pul)</option>{% endif %}</select>
+<input type="hidden" name="mode" value="live">
 <div class="levels" style="margin-top:14px" id="calc"><div><div class="k">Hajm</div><div class="v num" data-o="n">—</div></div><div><div class="k">Coin</div><div class="v num" data-o="q">—</div></div><div><div class="k">Stopda zarar</div><div class="v num down" data-o="r">—</div></div></div>
-{% if not live_enabled() %}<p class="warn" style="margin-top:12px">Real savdo hozircha o'chirilgan — hamma savdolar virtual balansda.</p>{% endif %}
+{% if not live_enabled() %}<p class="warn" style="margin-top:12px">Savdo serverda hali yoqilmagan.</p>{% elif not keys %}<p class="warn" style="margin-top:12px">Savdo uchun avval <a href="/keys">Binance API kalitini ulang</a>.</p>{% endif %}
 <button class="btn block lg" style="margin-top:14px" id="go">{{ icon('zap') }}Pozitsiya ochish</button>
 <p class="muted small" style="margin:10px 2px 0">Stop har doim majburiy. 3 ta target 50/30/20% bo'linadi, TP1 dan keyin stop kirish narxiga ko'chadi.</p>
 </div></form>

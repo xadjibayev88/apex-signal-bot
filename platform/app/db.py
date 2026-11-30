@@ -4,7 +4,7 @@ from __future__ import annotations
 import os
 from datetime import datetime, timezone
 
-from sqlalchemy import (JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, create_engine)
+from sqlalchemy import (JSON, BigInteger, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, create_engine)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 
 
@@ -86,6 +86,7 @@ class Signal(Base):
     stop: Mapped[float] = mapped_column(Float)
     leverage: Mapped[int] = mapped_column(Integer, default=5)
     note: Mapped[str] = mapped_column(Text, default="")
+    premium: Mapped[bool] = mapped_column(Boolean, default=False)    # True = faqat Premium obunachilarga
     status: Mapped[str] = mapped_column(String(20), default="open")  # open | tp1..tpN | stopped | closed
     result_pct: Mapped[float] = mapped_column(Float, default=0.0)    # yelka bilan, marjaga nisbatan
     created: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
@@ -132,6 +133,43 @@ class Trade(Base):
     @property
     def pnl_pct(self) -> float:
         return self.pnl / self.margin * 100 if self.margin else 0.0
+
+
+class Subscription(Base):
+    """Premium obuna: har foydalanuvchiga bitta yozuv, muddati uzaytirib boriladi."""
+    __tablename__ = "subscriptions"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    plan: Mapped[str] = mapped_column(String(10))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class Order(Base):
+    """To'lov buyurtmasi. provider: payme | click | card | visa. status: pending | review | paid | rejected | cancelled."""
+    __tablename__ = "orders"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    plan: Mapped[str] = mapped_column(String(10))
+    provider: Mapped[str] = mapped_column(String(10))
+    amount_usd: Mapped[float] = mapped_column(Float)
+    amount_uzs: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(12), default="pending")
+    tx_id: Mapped[str | None] = mapped_column(String(80), nullable=True, unique=True)
+    tx_state: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    tx_time: Mapped[int | None] = mapped_column(BigInteger, nullable=True)      # ms, Payme/Click vaqti
+    tx_create: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    tx_perform: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    tx_cancel: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    tx_reason: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    created: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    user: Mapped[User] = relationship()
+
+
+class Receipt(Base):
+    """Karta o'tkazmasi cheki (rasm yoki PDF, data: URI). Admin ko'rib tasdiqlaydi."""
+    __tablename__ = "receipts"
+    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id"), primary_key=True)
+    data: Mapped[str] = mapped_column(Text)
 
 
 def init_db() -> None:

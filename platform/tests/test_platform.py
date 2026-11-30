@@ -13,6 +13,7 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path}/t.db")
     monkeypatch.setenv("ENGINE_DISABLED", "1")
     monkeypatch.setenv("SECRET_KEY", "test-secret")
+    monkeypatch.setenv("PAPER_TRADING", "1")
     for m in [k for k in sys.modules if k == "app" or k.startswith("app.")]:
         del sys.modules[m]
     from app import engine, main

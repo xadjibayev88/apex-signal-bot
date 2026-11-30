@@ -1,0 +1,124 @@
+{% extends "base.html" %}{% block content %}
+<div class="super-hero reveal">
+ <span class="chip">★ APEXTRADER PREMIUM</span>
+ <h1 data-scramble>Pullik <span class="gtext">signallar</span></h1>
+ <p>Bepul signallar hammaga ochiq. Premium'da qo'shimcha pullik signallar — ular botingizda avtomatik ochiladi.</p>
+</div>
+
+{% if order %}
+ {% if order.status == 'paid' %}<div class="review-note ok" data-celebrate>{{ icon('check') }}<span><b>To'lov qabul qilindi.</b> Premium yoqildi — rahmat!</span></div>
+ {% elif order.status == 'review' %}<div class="review-note">{{ icon('shield') }}<span>Chekingiz tekshirilmoqda. Tasdiqlangach, Premium o'zi yoqiladi — bu sahifani yopsangiz ham bo'ladi.</span></div>
+ {% elif order.status == 'pending' and order.provider == 'paynet' %}
+ <div class="card reveal" style="margin:10px 0"><h2>Paynet orqali to'lash</h2>
+  <ol class="card-steps"><li>Paynet ilovasini oching va <b>ApexTrader</b> xizmatini toping.</li>
+  <li>Buyurtma raqamini kiriting:<div class="order-no">{{ order.id }}</div></li>
+  <li><b>{{ '{:,}'.format(order.amount_uzs).replace(',', ' ') }} so'm</b> to'lang. Premium to'lovdan so'ng darhol yoqiladi.</li></ol>
+  <a class="btn-pay paynet" href="https://app.paynet.uz/" style="margin-top:12px;text-decoration:none">Paynet ilovasini ochish</a></div>
+ {% elif order.status == 'pending' %}<div class="review-note">{{ icon('reset') }}<span>#{{ order.id }} to'lovi kutilmoqda. To'lovni tugatgach, sahifani yangilang.</span></div>
+ {% else %}<div class="review-note bad">{{ icon('x') }}<span>{% if order.status == 'rejected' %}Chek tasdiqlanmadi. To'lov summasi va chekni tekshirib, qayta yuboring.{% else %}#{{ order.id }} bekor qilindi.{% endif %}</span></div>{% endif %}
+{% endif %}
+
+{% if plan.premium %}<div class="review-note ok">★<span><b>Siz Premium'dasiz.</b> {% if plan.expires_at %}{{ plan.expires_at.strftime('%d.%m.%Y') }} gacha — muddatni uzaytirish mumkin.{% else %}Admin hisobi.{% endif %}</span></div>{% endif %}
+
+<form method="post" action="/premium/order" id="payform">
+<div class="plan-grid" role="radiogroup" aria-label="Tarif">
+{% for p in billing.plans %}
+ <label class="plan-card reveal"><input type="radio" name="plan" value="{{ p.id }}" {{ 'checked' if p.id == 'quarter' }}>
+  {% if p.id == 'quarter' %}<span class="plan-pop">Ommabop</span>{% endif %}
+  {% if p.save %}<span class="plan-tag">−{{ p.save }}%</span>{% endif %}
+  <b class="plan-name">{{ p.label }}</b>
+  <span class="plan-price num">${{ '%g'|format(p.usd) }}</span>
+  <small class="plan-sub">{% if p.id != 'month' %}${{ '%.2f'|format(p.per_month) }} / oy<br>{% endif %}≈ {{ '{:,}'.format(p.uzs).replace(',', ' ') }} so'm</small>
+ </label>
+{% endfor %}
+</div>
+
+<ul class="super-perks reveal">
+ <li><span>★</span><div><b>Premium signallar</b><small>Juftlik, kirish, stop va targetlar — signal chiqishi bilan</small></div><em>Premium</em></li>
+ <li><span>⚡</span><div><b>Botda avtomatik</b><small>Premium signallar signal-botingizda o'zi ochiladi</small></div><em>Premium</em></li>
+ <li class="free"><span>📡</span><div><b>Bepul signallar va natijalar</b><small>Hammaga ochiq, obunasiz</small></div><em>Bepul</em></li>
+ <li class="free"><span>📊</span><div><b>Bozor, 120+ tanga</b><small>Jonli narxlar va o'zgarishlar</small></div><em>Bepul</em></li>
+</ul>
+
+{% if not user %}<a class="sendbtn" href="/signup" style="display:grid;place-items:center;text-decoration:none">Ro'yxatdan o'tish va davom etish</a>
+{% elif billing.providers %}
+<div class="pay-buttons reveal">
+ {% if 'payme' in billing.providers %}<button name="provider" value="payme" class="btn-pay payme"><span><span class="lg">Payme</span><span class="app">ilovada to'lash</span></span></button>{% endif %}
+ {% if 'click' in billing.providers %}<button name="provider" value="click" class="btn-pay click"><span><span class="lg">Click</span><span class="app">ilovada to'lash</span></span></button>{% endif %}
+ {% if 'paynet' in billing.providers %}<button name="provider" value="paynet" class="btn-pay paynet"><span><span class="lg">Paynet</span><span class="app">ilovada to'lash</span></span></button>{% endif %}
+ {% if 'card' in billing.providers %}<button type="button" class="btn-pay card" data-open="cardsheet">{{ icon('wallet') }} Karta orqali<br>(Uzcard / Humo)</button>{% endif %}
+ {% if 'visa' in billing.providers %}<button type="button" class="btn-pay visa" data-open="visasheet">🌐 Visa / Mastercard</button>{% endif %}
+</div>
+<p class="super-fine">Payme, Click va Paynet'da to'lov so'mda ($1 = {{ '{:,}'.format(billing.usd_rate|int).replace(',', ' ') }} so'm). Telefonda tugma bosilganda to'lov ilovasi ochiladi. Obuna avtomatik yangilanmaydi.</p>
+{% else %}<p class="super-fine">To'lov tizimi tez orada ulanadi.</p>{% endif %}
+</form>
+
+{% for kind, info in [('card', billing.card), ('visa', billing.visa)] %}{% if info %}
+<dialog class="sheet" id="{{ kind }}sheet"><div class="sheet-panel card-pay"><div class="grab"></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">{{ icon('wallet') }} Karta orqali to'lash</h2><button class="iconbtn roundglass" data-close type="button">{{ icon('x') }}</button></div>
+<form method="post" action="/premium/card" enctype="multipart/form-data" data-cardform>
+ <input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="plan" value="quarter" data-plan-mirror>
+ <ol class="card-steps">
+  <li>Quyidagi {{ 'Visa ' if kind == 'visa' else '' }}kartaga <b data-amount-{{ kind }}></b> o'tkazing:
+   <div class="gcard-stage"><span class="gcard-blob b1"></span><span class="gcard-blob b2"></span><span class="gcard-blob b3"></span>
+    <button type="button" class="gcard" data-copy="{{ info.number|replace(' ', '') }}" aria-label="Karta raqami {{ group_card(info.number) }}. Nusxa olish uchun bosing">
+     <span class="gcard-shine"></span>
+     <span class="gcard-top"><span class="gcard-chip"></span>
+      <svg class="gcard-nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8.5 8.5a5 5 0 0 1 0 7M12 6a8.5 8.5 0 0 1 0 12M15.5 3.5a12 12 0 0 1 0 17"/></svg>
+      <span class="gcard-amount" data-amount-{{ kind }}></span></span>
+     <span class="gcard-number">{% for g in group_card(info.number).split(' ') %}<span style="--gi:{{ loop.index0 }}">{{ g }}</span>{% endfor %}</span>
+     <span class="gcard-bottom"><span class="gcard-owner"><small>{{ info.bank or 'Karta egasi' }}</small>{{ info.owner or '—' }}</span><b class="gcard-brand">{{ card_brand(info.number, kind) }}</b></span>
+     <span class="gcard-copy">Bosing — nusxa olinadi</span>
+    </button></div></li>
+  <li>To'lov chekini (skrinshot yoki PDF) yuklang:
+   <label class="rdrop">{{ icon('plus') }}<span data-rd-text>Chekni tanlang yoki shu yerga tashlang</span><small>Rasm yoki PDF, 3 MB gacha</small>
+    <input type="file" name="receipt" accept="image/*,application/pdf" required></label></li>
+  <li>Tekshiruvdan so'ng (odatda bir necha daqiqa) Premium avtomatik yoqiladi.</li>
+ </ol>
+ <button class="sendbtn" disabled>Chekni yuborish</button>
+</form></div></dialog>{% endif %}{% endfor %}
+
+{% if orders %}<div class="head"><h2>Mening to'lovlarim</h2></div>
+<div class="card list reveal" style="padding:0">{% for o in orders %}<div class="item"><div class="name"><b>#{{ o.id }} · {{ plans[o.plan].label }}</b><div class="s">{{ o.provider }} · ${{ '%g'|format(o.amount_usd) }} · {{ o.created|ago }}</div></div>
+<span class="pill {{ 'win' if o.status=='paid' else ('open' if o.status in ('review','pending') else '') }}">{{ {'paid':"to'landi",'review':'tekshirilmoqda','pending':'kutilmoqda','rejected':'rad etildi','cancelled':'bekor'}[o.status] }}</span></div>{% endfor %}</div>{% endif %}
+
+<script>
+(() => {
+  const plans = {{ billing.plans|tojson }};
+  const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const sel = () => (document.querySelector('input[name=plan]:checked') || {}).value || 'quarter';
+  const upd = () => {
+    const p = plans.find(x => x.id === sel());
+    document.querySelectorAll('[data-plan-mirror]').forEach(i => i.value = p.id);
+    document.querySelectorAll('[data-amount-card]').forEach(e => e.textContent = fmt(p.uzs) + " so'm");
+    document.querySelectorAll('[data-amount-visa]').forEach(e => e.textContent = '$' + p.usd);
+  };
+  document.querySelectorAll('input[name=plan]').forEach(r => r.addEventListener('change', upd)); upd();
+  // Glass → tilt va nusxa olish
+  document.querySelectorAll('.gcard').forEach(c => {
+    c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      c.style.setProperty('--rx', ((0.5 - py) * 14) + 'deg'); c.style.setProperty('--ry', ((px - 0.5) * 18) + 'deg'); c.style.setProperty('--gx', (px * 100) + '%'); c.classList.add('touching'); });
+    c.addEventListener('pointerleave', () => { c.classList.remove('touching'); c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); });
+    c.addEventListener('click', () => {
+      try { navigator.clipboard.writeText(c.dataset.copy).catch(() => {}); } catch (e) {}
+      c.classList.add('copied'); c.querySelector('.gcard-copy').textContent = '✓ Nusxa olindi';
+      setTimeout(() => { c.classList.remove('copied'); c.querySelector('.gcard-copy').textContent = 'Bosing — nusxa olinadi'; }, 1600);
+    });
+  });
+  // Chek yuklash
+  document.querySelectorAll('[data-cardform]').forEach(f => {
+    const drop = f.querySelector('.rdrop'), inp = drop.querySelector('input'), txt = drop.querySelector('[data-rd-text]'), btn = f.querySelector('.sendbtn');
+    ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, () => drop.classList.add('over')));
+    ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, () => drop.classList.remove('over')));
+    inp.addEventListener('change', () => {
+      const file = inp.files[0]; drop.querySelectorAll('img.prev').forEach(i => i.remove());
+      if (!file) { drop.classList.remove('has'); btn.disabled = true; return; }
+      if (file.size > 3e6) { txt.textContent = 'Fayl 3 MB dan katta'; inp.value = ''; btn.disabled = true; return; }
+      drop.classList.add('has'); txt.textContent = '✓ ' + file.name; btn.disabled = false;
+      if (file.type.startsWith('image/')) { const im = document.createElement('img'); im.className = 'prev'; im.src = URL.createObjectURL(file); drop.prepend(im); }
+    });
+    f.addEventListener('submit', () => { btn.classList.add('busy'); btn.textContent = 'Chek yuborilmoqda…'; });
+  });
+})();
+</script>
+{% endblock %}

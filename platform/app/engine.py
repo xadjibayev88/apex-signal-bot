@@ -33,6 +33,11 @@ class TradeError(ValueError):
     pass
 
 
+def paper_enabled() -> bool:
+    """Virtual (paper) savdo: standart holatda o'chiq — ilova haqiqiy signallar uchun."""
+    return os.environ.get("PAPER_TRADING", "0") == "1"
+
+
 def live_enabled() -> bool:
     return os.environ.get("LIVE_TRADING_ENABLED", "0") == "1"
 
@@ -181,7 +186,14 @@ def broadcast_signal(s, sig: Signal) -> dict:
         raise TradeError(f"narx olinmadi: {e}") from None
     open_trade(s, user=None, symbol=sig.symbol, side=sig.side, leverage=sig.leverage, stop=sig.stop,
                targets=list(sig.targets), mode="reference", signal=sig, price=price)
+    from .billing import is_premium
     for bot in s.scalars(select(Bot).where(Bot.active.is_(True))):
+        if sig.premium and not is_premium(s, bot.user):
+            out["skipped"].append(f"{bot.user.email}/{bot.name}: Premium signal — obuna yo'q")
+            continue
+        if bot.mode == "paper" and not paper_enabled():
+            out["skipped"].append(f"{bot.user.email}/{bot.name}: virtual savdo o'chirilgan")
+            continue
         reason = bot_block_reason(s, bot)
         if reason:
             out["skipped"].append(f"{bot.user.email}/{bot.name}: {reason}")

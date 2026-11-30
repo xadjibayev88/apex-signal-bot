@@ -34,3 +34,29 @@
 :root[data-theme=light] .tabbar .slider{background:rgba(255,255,255,.85)}
 .swipe>.card{background:var(--panel-solid)}
 @media(prefers-reduced-motion:reduce){.mesh,.aurora,.gtext{animation:none}.reveal{filter:none}}
+
+/* ---- Premium */
+.pill.prem{color:#1a0f24;border-color:transparent;background:linear-gradient(115deg,#FFB7C5,#C5A3FF)}
+.sig.locked .lockcoin{background:linear-gradient(140deg,#C5A3FF,#FFB7C5)!important;color:#1a0f24}
+.sig.locked .lockcoin .i{width:22px;height:22px}
+.blurbox{margin:16px 0 6px;filter:blur(7px);opacity:.7;pointer-events:none;user-select:none}
+.plans{display:grid;gap:12px}
+@media(min-width:760px){.plans{grid-template-columns:repeat(3,1fr)}}
+.plan{position:relative;padding:20px;cursor:pointer;color:var(--text);margin:0;font-size:inherit;font-weight:inherit;transition:transform .35s var(--spring),box-shadow .35s}
+.plan input{position:absolute;opacity:0;pointer-events:none}
+.plan:has(input:checked){box-shadow:var(--glass-rim),0 0 0 2px var(--up),0 18px 50px -18px rgba(0,255,135,.45);transform:translateY(-2px)}
+.plan .nm{font-weight:800;font-size:15px;color:var(--text2)}
+.plan .pr{font-size:40px;font-weight:800;letter-spacing:-.04em;margin:6px 0 2px}.plan .pr small{font-size:15px;color:var(--muted);font-weight:600;letter-spacing:0}
+.plan .pm{font-size:13px;color:var(--muted)}
+.plan .badge{position:absolute;top:14px;right:14px}
+.perks{display:grid;gap:10px;margin:4px 0 0;padding:0;list-style:none}
+.perks li{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--text2)}
+.perks li .i{width:18px;height:18px;color:var(--up);flex:none;margin-top:2px}
+.perks li.no .i{color:var(--muted)}.perks li.no{color:var(--muted)}
+.pay{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.pay button,.pay a{display:flex;align-items:center;justify-content:center;gap:8px;height:56px;border-radius:16px;font:800 16px "Inter Tight",sans-serif;border:0;cursor:pointer;text-decoration:none}
+.pay .payme{background:#00CCCC;color:#fff}.pay .click{background:#0B6CFF;color:#fff}
+.pay .card,.pay .visa{background:var(--field);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+.cardno{font:700 20px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.06em;padding:14px;border-radius:14px;background:var(--field);box-shadow:inset 0 0 0 1px var(--line2);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sub-card{display:flex;align-items:center;gap:14px}
+.sub-card .ic{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(140deg,#C5A3FF,#FFB7C5);color:#1a0f24;flex:none}

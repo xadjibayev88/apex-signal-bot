@@ -23,6 +23,7 @@
 <label>Targetlar</label><input name="targets" required placeholder="0.345, 0.352, 0.360" inputmode="decimal">
 <label>Yelka</label><div class="range"><input type="range" name="leverage" min="1" max="20" value="5" data-lev><span class="levbadge num" data-lev-out>5x</span></div>
 <label>Izoh</label><textarea name="note" rows="2" maxlength="1000"></textarea>
+<label class="check" style="margin-top:14px"><input type="checkbox" name="premium" value="1"> <span><b>★ Premium signal</b> — faqat obunachilarga ko'rinadi va ularning botlarida ochiladi</span></label>
 <p class="warn">E'lon qilinganda signal barcha faol botlarda darhol bozor narxida ochiladi.</p>
 <button class="btn soft block lg">{{ icon('signal') }}E'lon qilish</button></form></div></dialog>{% endif %}
 {% endblock %}
