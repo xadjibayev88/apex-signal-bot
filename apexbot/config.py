@@ -28,6 +28,9 @@ DEFAULTS = {
     # Boshqa kanallardan nusxalash (python -m apexbot.setup_forwarder bilan sozlanadi)
     "forwarder": {"enabled": False, "sources": [], "request_join": "", "destination": "",
                   "copy_comments": False, "comments_from": "admins", "join_discussion": True},
+    # Avto-signal: bozordan o'zi signal topadi, TP/SL da o'zi yopadi, statistikani kanal va ilovaga chiqaradi.
+    # To'liq ro'yxat: apexbot/autosig/engine.py DEFAULTS
+    "autosig": {"enabled": False, "channel": ""},
 }
 
 
@@ -69,6 +72,8 @@ def validate(cfg: dict) -> None:
     fwd = cfg.get("forwarder") or {}
     if fwd.get("enabled") and not (fwd.get("sources") and fwd.get("destination")):
         raise ValueError("forwarder yoqilgan, lekin sources yoki destination yo'q")
+    from .autosig.engine import settings as autosig_settings
+    autosig_settings(cfg)
 
 
 def secret(name: str) -> str:

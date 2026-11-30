@@ -14,5 +14,6 @@
   "entry_tolerance_pct": 0.5,
   "max_daily_loss_pct": 10.0,
   "dry_balance": 1000.0,
-  "notify": "me"
+  "notify": "me",
+  "autosig": {"enabled": false, "channel": "@Apex_Trader_Uz", "timeframe": "15m", "max_open": 5}
 }
