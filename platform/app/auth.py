@@ -21,7 +21,11 @@ import urllib.request
 log = logging.getLogger("apex.auth")
 
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
-BOT_TOKEN = os.environ.get("LOGIN_BOT_TOKEN", "").strip()  # alohida bot: kanal boti (TELEGRAM_BOT_TOKEN) bilan getUpdates to'qnashmasin
+# Kirish boti. LOGIN_USE_CHANNEL_BOT=1 bo'lsa kanal boti (TELEGRAM_BOT_TOKEN) ishlatiladi:
+# u holda boshqa hech qanday dastur shu botdan getUpdates o'qimasligi kerak.
+BOT_TOKEN = (os.environ.get("LOGIN_BOT_TOKEN") or (os.environ.get("TELEGRAM_BOT_TOKEN", "")
+             if os.environ.get("LOGIN_USE_CHANNEL_BOT") == "1" else "")).strip()
+PUBLIC_URL = os.environ.get("PUBLIC_URL", "").rstrip("/")
 BOT_USERNAME = os.environ.get("LOGIN_BOT_USERNAME", "").strip().lstrip("@")
 CODE_TTL = 600
 MAX_AGE = 86400
@@ -152,7 +156,7 @@ def take_login(code: str) -> dict | None:
 
 
 def _tg(method: str, **params) -> dict:
-    data = {k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in params.items()}
+    data = {k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in params.items() if v is not None}
     return _http_json(f"https://api.telegram.org/bot{BOT_TOKEN}/{method}", data, timeout=40)
 
 
@@ -177,8 +181,13 @@ def handle_update(upd: dict, send=None) -> None:
                  reply_markup={"inline_keyboard": [[{"text": "✅ Tasdiqlash va kirish", "callback_data": "tgl:" + code}]]})
         else:
             on_notify(int(msg["from"]["id"]), True)
-            send("sendMessage", chat_id=chat, text="👋 ApexTrader botiga xush kelibsiz. Saytdagi «Telegram orqali kirish» tugmasi shu yerga olib keladi.\n\n"
-                 "Hisobingiz Telegram bilan bog'langan bo'lsa, yangi signallar shu yerga keladi. To'xtatish: /stop")
+            name = (msg.get("from") or {}).get("first_name") or "treyder"
+            kb = app_keyboard()
+            send("sendMessage", chat_id=chat, reply_markup=kb, text=(
+                f"👋 Salom, {name}!\n\n⛰ ApexTrader — kripto futures signallari va avtomatik signal-botlar.\n\n"
+                "📲 «Ilovani ochish» tugmasi ilovani shu yerning o'zida, Telegram ichida ochadi — hisobingizga avtomatik kirasiz.\n"
+                "🔔 Yangi signallar shu botga keladi. O'chirish: /stop, yoqish: /start_signals\n\n"
+                "⚠️ Signallar moliyaviy maslahat emas."))
         return
     if msg and str(msg.get("text", "")).strip() in ("/stop", "/start_signals"):
         on = msg["text"].strip() == "/start_signals"
@@ -195,6 +204,18 @@ def handle_update(upd: dict, send=None) -> None:
                  text="✅ Tasdiqlandi. Saytga qayting, kirish avtomatik bo'ladi.")
 
 
+def app_keyboard() -> dict | None:
+    """Barcha tugmalar Mini App (web_app): ilova brauzerda emas, Telegram ichida ochiladi va initData bilan kiradi."""
+    if not PUBLIC_URL:
+        return None
+    app = lambda path: {"url": PUBLIC_URL + path}  # noqa: E731
+    return {"inline_keyboard": [
+        [{"text": "📲 Ilovani ochish", "web_app": app("/signals")}],
+        [{"text": "📊 Signallar", "web_app": app("/signals")}, {"text": "📈 Tahlil", "web_app": app("/chart")}],
+        [{"text": "⭐ Premium", "web_app": app("/premium")}, {"text": "✉️ Aloqa", "url": "https://t.me/ApexTrader_Uz"}],
+    ]}
+
+
 def on_notify(tg_id: int, on: bool) -> None:  # main.py almashtiradi (bazaga yozadi)
     pass
 
@@ -207,7 +228,9 @@ def send_many(chat_ids: list[int], text: str) -> None:
     def run():
         for cid in chat_ids:
             try:
-                _tg("sendMessage", chat_id=cid, text=text, disable_web_page_preview="true")
+                kb = app_keyboard()
+                _tg("sendMessage", chat_id=cid, text=text, disable_web_page_preview="true",
+                    reply_markup={"inline_keyboard": kb["inline_keyboard"][:1]} if kb else None)
             except Exception as e:
                 log.info("tg send %s: %s", cid, e)
             time.sleep(0.05)
@@ -230,9 +253,32 @@ def _poll(stop: threading.Event) -> None:
             stop.wait(5)
 
 
+def setup_bot() -> None:
+    """Bot nomini aniqlaydi, menyu tugmasini (Mini App) va buyruqlarni o'rnatadi."""
+    global BOT_USERNAME
+    try:
+        me = _tg("getMe").get("result", {})
+        BOT_USERNAME = BOT_USERNAME or me.get("username", "")
+        _tg("setMyCommands", commands=[{"command": "start", "description": "Ilovani ochish"},
+                                       {"command": "start_signals", "description": "Signal xabarlarini yoqish"},
+                                       {"command": "stop", "description": "Signal xabarlarini o'chirish"}])
+        if PUBLIC_URL:
+            _tg("setChatMenuButton", menu_button={"type": "web_app", "text": "📲 Ilova",
+                                                  "web_app": {"url": PUBLIC_URL + "/signals"}})
+        _tg("setMyShortDescription", short_description="ApexTrader — kripto futures signallari, tahlil grafigi va Premium signallar. Ilova Telegram ichida ochiladi.")
+        _tg("setMyDescription", description=(
+            "⛰ ApexTrader — kripto futures signallari\n\n📊 Kuniga 3–4 ta saralangan bepul signal\n⭐ Premium signallar\n"
+            "📈 Har bir tanga uchun tahlil grafigi\n🔔 Yangi signal shu botga keladi\n\n"
+            "Boshlash uchun «Start» ni bosing 👇\n\n✉️ Aloqa: @ApexTrader_Uz"))
+        log.info("login bot: @%s", BOT_USERNAME)
+    except Exception as e:
+        log.warning("bot setup: %s", e)
+
+
 def start_bot() -> threading.Event | None:
     if not BOT_TOKEN or os.environ.get("LOGIN_BOT_POLLING", "1") == "0":
         return None
+    threading.Thread(target=setup_bot, daemon=True, name="tg-setup").start()
     stop = threading.Event()
     threading.Thread(target=_poll, args=(stop,), daemon=True, name="tg-login").start()
     return stop

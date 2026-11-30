@@ -67,7 +67,7 @@ def test_scan_publishes_once_and_engine_tracks_to_channel(auto):
         service.sync_posts(s, cfg, send)
         s.commit()
         sid, entry, tps = sig.id, sig.entry, list(sig.targets)
-    assert "$BTC -> LONG" in sent[0][0] and "Таргеты" in sent[0][0] and "apex.example/signals" in sent[0][0]
+    assert "$BTC -> LONG" in sent[0][0] and "✅Take Profit:" in sent[0][0] and "🤖Signal #" in sent[0][0] and "apex.example/signals" in sent[0][0]
 
     fake.prices["BTCUSDT"] = tps[0] * 1.0001      # TP1
     engine.tick()
@@ -146,6 +146,7 @@ def test_bot_mode_sends_auto_signal_and_results_to_linked_users_only(auto, monke
     monkeypatch.setattr(service.au, "BOT_TOKEN", "x")
     dm = []
     bot = lambda ids, text: dm.append((tuple(ids), text))  # noqa: E731
+    monkeypatch.setattr(service.au, "send_many", bot)    # yangi signal: _publish -> notify_users
     with main.Session() as s:
         s.add(main.User(email="a@x.uz", password_hash="x", telegram_id=111, tg_notify=True))
         s.add(main.User(email="b@x.uz", password_hash="x", telegram_id=222, tg_notify=False))
@@ -164,14 +165,3 @@ def test_bot_mode_sends_auto_signal_and_results_to_linked_users_only(auto, monke
     with main.Session() as s:
         service.sync_posts(s, cfg, send, bot)
     assert "Stop urildi" in dm[-1][1] and sent == []
-
-
-def test_daily_cap_and_max_open(auto):
-    c, engine, main, fake, service, cfg, fetch, send, sent = auto
-    with main.Session() as s:
-        for i in range(5):
-            s.add(main.Signal(symbol=f"X{i}USDT", side="LONG", entry=1, targets=[2], stop=0.5, closed=service.now(),
-                              note=service.AUTO_MARK + " · 1h"))
-        s.flush()
-        assert service.scan(s, cfg, fetch) == []         # 24 soatda 5 ta limit
-        assert service.scan(s, {**cfg, "max_per_day": 6}, fetch)

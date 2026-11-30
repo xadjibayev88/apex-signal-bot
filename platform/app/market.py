@@ -86,7 +86,7 @@ class BinanceData:
 class OKX:
     name = "okx"
     base = "https://www.okx.com/api/v5/market"
-    BAR = {"1m": "1m", "5m": "5m", "15m": "15m", "30m": "30m", "1h": "1H", "2h": "2H", "4h": "4H"}
+    BAR = {"1m": "1m", "5m": "5m", "15m": "15m", "30m": "30m", "1h": "1H", "2h": "2H", "4h": "4H", "1d": "1Dutc"}
 
     @staticmethod
     def _sym(inst):   # BTC-USDT-SWAP -> BTCUSDT
@@ -123,7 +123,7 @@ class OKX:
 class Bybit:
     name = "bybit"
     base = "https://api.bybit.com/v5/market"
-    IV = {"1m": "1", "5m": "5", "15m": "15", "30m": "30", "1h": "60", "2h": "120", "4h": "240"}
+    IV = {"1m": "1", "5m": "5", "15m": "15", "30m": "30", "1h": "60", "2h": "120", "4h": "240", "1d": "D"}
 
     def tickers(self):
         out = []

@@ -76,16 +76,6 @@
   }
   if (g) { let n = 0; const t = setInterval(() => { if (initGoogle() || ++n > 40) clearInterval(t); }, 250); }
 
-  // ---- Telegram Mini App ichida ochilsa: avtomatik kirish
-  setTimeout(async () => {
-    const tg = window.Telegram && Telegram.WebApp;
-    if (!tg || !tg.initData) return;
-    tg.expand && tg.expand();
-    go.classList.add('busy');
-    const d = await jpost('/auth/telegram/webapp', { initData: tg.initData });
-    d.ok ? hello(d) : go.classList.remove('busy');
-  }, 300);
-
   // ---- Telegram bot orqali
   const tgBtn = $('#tgBtn'); let poll = null;
   tgBtn.addEventListener('click', async () => {

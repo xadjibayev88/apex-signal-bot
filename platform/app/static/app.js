@@ -19,7 +19,7 @@
   // ---- paydo bo'lish
   const io = 'IntersectionObserver' in window && !reduce ? new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-  }), { threshold: .06, rootMargin: '0px 0px -20px 0px' }) : null;
+  }), { threshold: 0, rootMargin: '0px 0px -10px 0px' }) : null;
   $$('.reveal').forEach((el, i) => { el.style.transitionDelay = (Math.min(i, 6) * 55) + 'ms'; io ? io.observe(el) : el.classList.add('in'); });
 
   // ---- kartalarda nur
@@ -89,21 +89,25 @@
     sortBy = b.dataset.s; $$('[data-s]', sorter).forEach(x => x.classList.toggle('on', x === b)); resort();
   });
   const lists = $$('[data-live-markets]');
+  // faqat ekranda ko'rinib turgan qatorlar yangilanadi (200 qatorni har safar qayta chizmaslik uchun)
+  const seen = new Set();
+  const vio = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)), { rootMargin: '120px 0px' }) : null;
+  lists.forEach(l => $$('.item[data-sym]', l).forEach(it => vio ? vio.observe(it) : seen.add(it)));
   if (lists.length) setInterval(async () => {
-    if (document.hidden) return;
+    if (document.hidden || !seen.size) return;
     try {
       const rows = await (await fetch('/api/markets')).json();
       const by = Object.fromEntries(rows.map(r => [r.symbol, r]));
-      lists.forEach(l => $$('.item[data-sym]', l).forEach(it => {
+      seen.forEach(it => {
         const r = by[it.dataset.sym]; if (!r) return;
         const p = $('.p', it), c = $('.c', it), old = parseFloat(p.dataset.v);
-        if (r.price !== old) { p.dataset.v = r.price; if (window.apexOdo) window.apexOdo(p, px(r.price)); else p.textContent = px(r.price);
-          it.classList.remove('flash-up', 'flash-down'); void it.offsetWidth; it.classList.add(r.price > old ? 'flash-up' : 'flash-down'); }
+        if (r.price !== old) { p.dataset.v = r.price; p.textContent = px(r.price);
+          it.classList.remove('flash-up', 'flash-down'); requestAnimationFrame(() => it.classList.add(r.price > old ? 'flash-up' : 'flash-down')); }
         c.textContent = (r.change >= 0 ? '+' : '') + r.change.toFixed(2) + '%'; c.className = 'chg num c ' + (r.change >= 0 ? 'up' : 'down');
-      }));
+      });
       if (sortBy !== 'vol') resort();
     } catch (e) {}
-  }, 4000);
+  }, 8000);
 
   // ---- savdo formasi
   const f = $('#tf');

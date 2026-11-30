@@ -1,5 +1,5 @@
 <div class="card list" style="padding:0" data-live-markets {% if not markets %}data-empty data-limit="{{ limit or 60 }}"{% endif %}>
-{% for m in markets %}<a class="item" href="/trade?symbol={{ m.symbol }}" data-sym="{{ m.symbol }}" data-name="{{ coin_base(m.symbol)|lower }}">{{ coin(m.symbol) }}
+{% for m in markets %}<a class="item" href="/chart?symbol={{ m.symbol }}" data-sym="{{ m.symbol }}" data-name="{{ coin_base(m.symbol)|lower }}">{{ coin(m.symbol) }}
 <div class="name"><b>{{ coin_base(m.symbol) }}<small>/USDT</small></b><div class="s">Hajm {{ m.volume|compact }}</div></div>
 <div class="px num"><span class="p" data-v="{{ m.price }}">{{ m.price|px }}</span></div>
 <div class="chg num c {{ 'up' if m.change>=0 else 'down' }}">{{ '%+.2f'|format(m.change) }}%</div></a>

@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}{{ coin_base(symbol) }} tahlil · {{ APP_NAME }}{% endblock %}{% block content %}
+<div class="ch-head">
+  <button type="button" class="ch-pick" data-open="symSheet">{{ coin(symbol) }}<b>{{ coin_base(symbol) }}</b><small>/USDT</small><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="ch-px"><span class="num" id="chPx">{{ mk.price|px if mk else '—' }}</span>
+    {% if mk %}<span class="chg num {{ 'up' if mk.change>=0 else 'down' }}">{{ '%+.2f'|format(mk.change) }}%</span>{% endif %}</div>
+</div>
+<div class="chips ch-tf" data-tfs>{% for k, lbl in tfs.items() %}<button class="chip {{ 'on' if k==tf }}" data-tf="{{ k }}">{{ lbl }}</button>{% endfor %}
+  <span class="ch-legend"><i style="background:#60EFFF"></i>EMA20 <i style="background:#C5A3FF"></i>EMA50 <i style="background:#F2995D"></i>EMA200</span></div>
+<div class="ch-box card" style="padding:0"><div id="chart" data-symbol="{{ symbol }}" data-tf="{{ tf }}"></div><div class="ch-load" id="chLoad"><span class="tdots"><i></i><i></i><i></i></span></div></div>
+
+<div class="ch-verdict card" id="chV" hidden>
+  <div class="ch-vtop"><div><div class="k">Xulosa · <span id="vTf"></span></div><div class="ch-vbig" id="vText">—</div></div><div class="ch-gauge" id="vGauge"><i></i></div></div>
+  <div class="ch-stats">
+    <div><div class="k">RSI (14)</div><b class="num" id="vRsi">—</b></div>
+    <div><div class="k">Volatillik</div><b class="num" id="vAtr">—</b></div>
+    <div><div class="k">Qo'llab-quvvatlash</div><b class="num up" id="vSup">—</b></div>
+    <div><div class="k">Qarshilik</div><b class="num down" id="vRes">—</b></div>
+  </div>
+  <ul class="ch-notes" id="vNotes"></ul>
+  <p class="muted small" style="margin:8px 0 0">Avtomatik texnik tahlil. Moliyaviy maslahat emas.</p>
+</div>
+
+<dialog class="sheet" id="symSheet"><div class="sheet-panel">
+  <div class="search">{{ icon('search') }}<input type="search" placeholder="Tanga: BTC, SOL…" data-symq autocomplete="off"></div>
+  <div class="ch-syms" data-syms>{% for s in syms %}<a href="/chart?symbol={{ s }}&tf={{ tf }}" data-n="{{ coin_base(s)|lower }}">{{ coin(s) }}<span>{{ coin_base(s) }}</span></a>{% endfor %}</div>
+  <button type="button" class="btn ghost block" data-close style="margin-top:12px">Yopish</button>
+</div></dialog>
+<script src="/static/lwc.js" defer></script>
+<script src="/static/chart.js?v=1" defer></script>
+{% endblock %}
