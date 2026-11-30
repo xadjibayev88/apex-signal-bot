@@ -1,0 +1,238 @@
+"""Google va Telegram orqali kirish.
+
+- Google: Google Identity Services tugmasi ID token beradi, uni Google tokeninfo orqali tekshiramiz.
+- Telegram Login Widget: hash = HMAC_SHA256(data_check_string, SHA256(bot_token)).
+- Telegram Mini App: initData, secret = HMAC_SHA256("WebAppData", bot_token).
+- Telegram bot orqali: sayt kod oladi -> t.me/<bot>?start=login_<kod> -> botda "Tasdiqlash" -> sayt so'rab turadi.
+"""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import logging
+import os
+import secrets
+import threading
+import time
+import urllib.parse
+import urllib.request
+
+log = logging.getLogger("apex.auth")
+
+GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
+BOT_TOKEN = (os.environ.get("LOGIN_BOT_TOKEN") or os.environ.get("TELEGRAM_BOT_TOKEN") or "").strip()
+BOT_USERNAME = (os.environ.get("LOGIN_BOT_USERNAME") or os.environ.get("TELEGRAM_BOT_USERNAME") or "").strip().lstrip("@")
+CODE_TTL = 600
+MAX_AGE = 86400
+
+
+def google_enabled() -> bool:
+    return bool(GOOGLE_CLIENT_ID)
+
+
+def telegram_enabled() -> bool:
+    return bool(BOT_TOKEN and BOT_USERNAME)
+
+
+# ------------------------------------------------------------------ Google
+def _http_json(url: str, data: dict | None = None, timeout: float = 10) -> dict:
+    body = urllib.parse.urlencode(data).encode() if data is not None else None
+    req = urllib.request.Request(url, data=body, headers={"User-Agent": "apextrader/1"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode())
+
+
+def verify_google(credential: str, fetch=_http_json) -> dict | None:
+    """ID tokenni tekshiradi; to'g'ri bo'lsa {sub, email, name, picture} qaytaradi."""
+    if not GOOGLE_CLIENT_ID or not credential or len(credential) > 4096:
+        return None
+    try:
+        info = fetch("https://oauth2.googleapis.com/tokeninfo?" + urllib.parse.urlencode({"id_token": credential}))
+    except Exception as e:  # tarmoq yoki 400 (yaroqsiz token)
+        log.info("google tokeninfo: %s", e)
+        return None
+    if info.get("aud") != GOOGLE_CLIENT_ID:
+        return None
+    if info.get("iss") not in ("accounts.google.com", "https://accounts.google.com"):
+        return None
+    if int(info.get("exp", 0)) < time.time():
+        return None
+    if str(info.get("email_verified")).lower() != "true" or not info.get("email") or not info.get("sub"):
+        return None
+    return {"sub": info["sub"], "email": info["email"].lower(), "name": info.get("name") or "",
+            "picture": info.get("picture") or ""}
+
+
+# ------------------------------------------------------------------ Telegram widget / mini app
+def verify_telegram_widget(data: dict, token: str | None = None) -> dict | None:
+    token = token or BOT_TOKEN
+    got = str(data.get("hash", ""))
+    if not token or not got:
+        return None
+    fields = {k: str(v) for k, v in data.items() if k != "hash" and v not in (None, "")}
+    check = "\n".join(f"{k}={fields[k]}" for k in sorted(fields))
+    want = hmac.new(hashlib.sha256(token.encode()).digest(), check.encode(), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(want, got):
+        return None
+    if time.time() - int(fields.get("auth_date", 0)) > MAX_AGE:
+        return None
+    return {"id": int(fields["id"]), "name": " ".join(x for x in (fields.get("first_name"), fields.get("last_name")) if x),
+            "username": fields.get("username", ""), "photo": fields.get("photo_url", "")}
+
+
+def verify_telegram_webapp(init_data: str, token: str | None = None) -> dict | None:
+    token = token or BOT_TOKEN
+    if not token or not init_data:
+        return None
+    pairs = dict(urllib.parse.parse_qsl(init_data, keep_blank_values=True))
+    got = pairs.pop("hash", "")
+    check = "\n".join(f"{k}={pairs[k]}" for k in sorted(pairs))
+    secret = hmac.new(b"WebAppData", token.encode(), hashlib.sha256).digest()
+    want = hmac.new(secret, check.encode(), hashlib.sha256).hexdigest()
+    if not got or not hmac.compare_digest(want, got):
+        return None
+    if time.time() - int(pairs.get("auth_date", 0)) > MAX_AGE:
+        return None
+    try:
+        u = json.loads(pairs.get("user", "{}"))
+    except ValueError:
+        return None
+    if not u.get("id"):
+        return None
+    return {"id": int(u["id"]), "name": " ".join(x for x in (u.get("first_name"), u.get("last_name")) if x),
+            "username": u.get("username", ""), "photo": u.get("photo_url", "")}
+
+
+# ------------------------------------------------------------------ Telegram bot orqali kirish
+_codes: dict[str, dict] = {}
+_lock = threading.Lock()
+
+
+def _gc() -> None:
+    t = time.time()
+    for k in [k for k, v in _codes.items() if t - v["t"] > CODE_TTL]:
+        _codes.pop(k, None)
+
+
+def start_login() -> str:
+    code = secrets.token_urlsafe(12).replace("-", "x").replace("_", "y")
+    with _lock:
+        _gc()
+        _codes[code] = {"t": time.time(), "user": None}
+    return code
+
+
+def login_status(code: str) -> str:
+    with _lock:
+        _gc()
+        v = _codes.get(code)
+    if not v:
+        return "expired"
+    return "ok" if v["user"] else "pending"
+
+
+def confirm_login(code: str, tg_user: dict) -> bool:
+    with _lock:
+        _gc()
+        v = _codes.get(code)
+        if not v or v["user"]:
+            return False
+        v["user"] = tg_user
+    return True
+
+
+def take_login(code: str) -> dict | None:
+    with _lock:
+        v = _codes.get(code)
+        if not v or not v["user"] or time.time() - v["t"] > CODE_TTL:
+            return None
+        _codes.pop(code, None)
+    return v["user"]
+
+
+def _tg(method: str, **params) -> dict:
+    data = {k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in params.items()}
+    return _http_json(f"https://api.telegram.org/bot{BOT_TOKEN}/{method}", data, timeout=40)
+
+
+def _user_of(frm: dict) -> dict:
+    return {"id": int(frm["id"]), "name": " ".join(x for x in (frm.get("first_name"), frm.get("last_name")) if x),
+            "username": frm.get("username", ""), "photo": ""}
+
+
+def handle_update(upd: dict, send=None) -> None:
+    send = send or _tg
+    msg = upd.get("message")
+    if msg and str(msg.get("text", "")).startswith("/start"):
+        arg = msg["text"].split(maxsplit=1)[1] if " " in msg["text"] else ""
+        chat = msg["chat"]["id"]
+        if arg.startswith("login_"):
+            code = arg[6:]
+            if login_status(code) != "pending":
+                send("sendMessage", chat_id=chat, text="⏱ Kirish havolasi eskirgan. Saytda qaytadan «Telegram orqali kirish» ni bosing.")
+                return
+            send("sendMessage", chat_id=chat,
+                 text="🔐 ApexTrader hisobiga kirishni tasdiqlaysizmi?\n\nAgar bu siz bo'lmasangiz, tugmani bosmang.",
+                 reply_markup={"inline_keyboard": [[{"text": "✅ Tasdiqlash va kirish", "callback_data": "tgl:" + code}]]})
+        else:
+            on_notify(int(msg["from"]["id"]), True)
+            send("sendMessage", chat_id=chat, text="👋 ApexTrader botiga xush kelibsiz. Saytdagi «Telegram orqali kirish» tugmasi shu yerga olib keladi.\n\n"
+                 "Hisobingiz Telegram bilan bog'langan bo'lsa, yangi signallar shu yerga keladi. To'xtatish: /stop")
+        return
+    if msg and str(msg.get("text", "")).strip() in ("/stop", "/start_signals"):
+        on = msg["text"].strip() == "/start_signals"
+        on_notify(int(msg["from"]["id"]), on)
+        send("sendMessage", chat_id=msg["chat"]["id"],
+             text="🔔 Signal xabarnomalari yoqildi." if on else "🔕 Signal xabarnomalari o'chirildi. Qayta yoqish: /start_signals")
+        return
+    cb = upd.get("callback_query")
+    if cb and str(cb.get("data", "")).startswith("tgl:"):
+        ok = confirm_login(cb["data"][4:], _user_of(cb["from"]))
+        send("answerCallbackQuery", callback_query_id=cb["id"], text="Tasdiqlandi ✅" if ok else "Havola eskirgan")
+        if ok and cb.get("message"):
+            send("editMessageText", chat_id=cb["message"]["chat"]["id"], message_id=cb["message"]["message_id"],
+                 text="✅ Tasdiqlandi. Saytga qayting, kirish avtomatik bo'ladi.")
+
+
+def on_notify(tg_id: int, on: bool) -> None:  # main.py almashtiradi (bazaga yozadi)
+    pass
+
+
+def send_many(chat_ids: list[int], text: str) -> None:
+    """Signal xabarini fon oqimida yuboradi (Telegram limiti: ~25 xabar/soniya)."""
+    if not BOT_TOKEN or not chat_ids:
+        return
+
+    def run():
+        for cid in chat_ids:
+            try:
+                _tg("sendMessage", chat_id=cid, text=text, disable_web_page_preview="true")
+            except Exception as e:
+                log.info("tg send %s: %s", cid, e)
+            time.sleep(0.05)
+    threading.Thread(target=run, daemon=True, name="tg-send").start()
+
+
+def _poll(stop: threading.Event) -> None:
+    offset = 0
+    while not stop.is_set():
+        try:
+            r = _tg("getUpdates", offset=offset, timeout=25, allowed_updates=["message", "callback_query"])
+            for u in r.get("result", []):
+                offset = u["update_id"] + 1
+                try:
+                    handle_update(u)
+                except Exception:
+                    log.exception("tg update")
+        except Exception as e:
+            log.warning("tg poll: %s", e)
+            stop.wait(5)
+
+
+def start_bot() -> threading.Event | None:
+    if not BOT_TOKEN or os.environ.get("LOGIN_BOT_POLLING", "1") == "0":
+        return None
+    stop = threading.Event()
+    threading.Thread(target=_poll, args=(stop,), daemon=True, name="tg-login").start()
+    return stop

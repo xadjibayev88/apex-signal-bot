@@ -1,4 +1,6 @@
 {% extends "base.html" %}{% block content %}
+<div class="card tip reveal" data-dismiss-key="tip-bots" style="margin-bottom:14px;padding-right:46px"><button type="button" class="dismiss-x" aria-label="Yopish"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+<b data-stream>Signal-bot yarating: yangi signal e'lon qilinishi bilan pozitsiya avtomatik ochiladi.</b><div class="small muted" style="margin-top:4px">Botlar → Yangi bot · Binance API kalitini ulang</div></div>
 <div class="bento">
 <div class="card hero-bal b-hero mesh reveal">
  {% if plan.premium %}<div class="k">Obuna <span class="pill prem">★ Premium</span></div>
@@ -30,6 +32,8 @@
 {% else %}<div class="empty">{{ icon('bot') }}<div>Bot yo'q — signal-bot yarating, signallar avtomatik ochiladi.</div><a class="btn sm" href="/bots" style="margin-top:12px">Bot yaratish</a></div>{% endfor %}</div>
 {% if hist %}<div class="head"><h2>Tarix</h2></div><div class="grid g2">{% for t in hist[:10] %}{% include "_position.html" %}{% endfor %}</div>{% endif %}
 <div class="card list reveal" style="padding:0;margin-top:18px">
+{% if user.telegram_id %}<form method="post" action="/me/tg-notify" style="display:contents"><button class="item" style="width:100%;background:none;border:0;font:inherit;text-align:left;cursor:pointer;color:inherit"><img src="/static/icons/telegram.svg" alt="" width="24" height="24"><div class="name"><b>Telegram xabarnomalari</b><div class="s">Yangi signal botga keladi</div></div><span class="pill {{ 'open' if user.tg_notify }}">{{ 'yoqilgan' if user.tg_notify else "o'chiq" }}</span></button></form>
+{% elif telegram_enabled() %}<button type="button" class="item" data-tg-link style="width:100%;background:none;border:0;font:inherit;text-align:left;cursor:pointer;color:inherit"><img src="/static/icons/telegram.svg" alt="" width="24" height="24"><div class="name"><b>Telegramni ulash</b><div class="s" data-tg-status>Signallar darhol Telegramga keladi</div></div>›</button>{% endif %}
 <a class="item" href="/keys">{{ icon('key') }}<div class="name"><b>Binance API kalitlar</b><div class="s">Real savdo uchun ulash</div></div>›</a>
 {% if user.is_admin %}<a class="item" href="/admin">{{ icon('admin') }}<div class="name"><b>Admin panel</b><div class="s">Foydalanuvchilar va statistika</div></div>›</a>{% endif %}
 <form method="post" action="/logout" style="display:contents"><button class="item" style="width:100%;background:none;border:0;font:inherit;text-align:left;cursor:pointer;color:var(--down)">{{ icon('out') }}<div class="name"><b>Chiqish</b></div></button></form></div>

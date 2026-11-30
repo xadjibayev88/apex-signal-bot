@@ -36,7 +36,11 @@ class User(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
     name: Mapped[str] = mapped_column(String(80), default="")
-    password_hash: Mapped[str] = mapped_column(String(255))
+    password_hash: Mapped[str] = mapped_column(String(255), default="")
+    google_sub: Mapped[str | None] = mapped_column(String(64), unique=True, nullable=True)
+    telegram_id: Mapped[int | None] = mapped_column(BigInteger, unique=True, nullable=True)
+    avatar: Mapped[str] = mapped_column(String(500), default="")
+    tg_notify: Mapped[bool] = mapped_column(Boolean, default=True)   # Telegramga signal xabarnomasi
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False)
     paper_balance: Mapped[float] = mapped_column(Float, default=10000.0)
     created: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
@@ -172,5 +176,19 @@ class Receipt(Base):
     data: Mapped[str] = mapped_column(Text)
 
 
+_NEW_COLS = {"users": {"google_sub": "VARCHAR(64)", "telegram_id": "BIGINT", "avatar": "VARCHAR(500) DEFAULT ''",
+                       "tg_notify": "BOOLEAN DEFAULT TRUE"}}
+
+
 def init_db() -> None:
     Base.metadata.create_all(engine)
+    from sqlalchemy import inspect, text
+    insp = inspect(engine)
+    with engine.begin() as c:  # eski bazaga yangi ustunlar (create_all ularni qo'shmaydi)
+        for table, cols in _NEW_COLS.items():
+            have = {x["name"] for x in insp.get_columns(table)}
+            for name, ddl in cols.items():
+                if name not in have:
+                    c.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))
+                    if name in ("google_sub", "telegram_id"):
+                        c.execute(text(f"CREATE UNIQUE INDEX IF NOT EXISTS ix_{table}_{name} ON {table} ({name})"))

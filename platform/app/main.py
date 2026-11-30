@@ -15,6 +15,7 @@ from sqlalchemy import func, select
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
+from . import auth as au
 from . import billing as bl
 from . import engine as eng
 from .binance import Binance, ExchangeError
@@ -31,9 +32,11 @@ APP_NAME = os.environ.get("APP_NAME", "ApexTrader")
 async def lifespan(app: FastAPI):
     init_db()
     stop = eng.start_engine() if os.environ.get("ENGINE_DISABLED") != "1" else None
+    tg = au.start_bot() if os.environ.get("ENGINE_DISABLED") != "1" else None
     yield
-    if stop:
-        stop.set()
+    for ev in (stop, tg):
+        if ev:
+            ev.set()
 
 
 app = FastAPI(title=APP_NAME, lifespan=lifespan, docs_url=None, redoc_url=None)
@@ -137,7 +140,9 @@ def card_brand(n: str, kind: str) -> str:
     return "VISA" if kind in ("visa", "visauzs") else "KARTA"
 
 
-templates.env.globals.update(group_card=group_card, card_brand=card_brand)
+templates.env.globals.update(group_card=group_card, card_brand=card_brand, google_enabled=au.google_enabled,
+                             telegram_enabled=au.telegram_enabled, GOOGLE_CLIENT_ID=au.GOOGLE_CLIENT_ID,
+                             TG_BOT=au.BOT_USERNAME)
 templates.env.globals.update(APP_NAME=APP_NAME, live_enabled=eng.live_enabled, paper_enabled=eng.paper_enabled, GLASS=GLASS, coin=coin, icon=icon,
                              coin_base=coin_base, ladder=ladder)
 templates.env.filters.update(money=lambda v: f"{v:,.2f}".replace(",", " "), px=_px, ago=ago, compact=_compact)
@@ -231,39 +236,162 @@ def signup_page(request: Request, user=Depends(current_user)):
     return render(request, "auth.html", user, mode="signup")
 
 
+def _wants_json(request: Request) -> bool:
+    return "application/json" in request.headers.get("accept", "")
+
+
+def _auth_fail(request: Request, url: str, msg: str):
+    if _wants_json(request):
+        return JSONResponse({"ok": False, "error": msg}, status_code=400)
+    return back(request, url, msg, "err")
+
+
+def _auth_ok(request: Request, u: User, url: str, msg: str = ""):
+    request.session["uid"] = u.id
+    if _wants_json(request):
+        return JSONResponse({"ok": True, "redirect": url, "name": (u.name or u.email.split("@")[0])[:40],
+                             "avatar": u.avatar or "", "initial": (u.name or u.email)[:1].upper()})
+    return back(request, url, msg)
+
+
+def _new_user(s, email: str, name: str, **kw) -> User:
+    first = (s.scalar(select(func.count()).select_from(User)) or 0) == 0
+    u = User(email=email, name=name.strip()[:80], is_admin=first or email in ADMIN_EMAILS, **kw)
+    s.add(u)
+    s.commit()
+    return u
+
+
 @app.post("/signup")
 def signup(request: Request, email: str = Form(...), password: str = Form(...), name: str = Form(""),
            agree: str = Form(""), s=Depends(db)):
     email = email.strip().lower()
     if "@" not in email or len(email) > 255:
-        return back(request, "/signup", "Email noto'g'ri", "err")
+        return _auth_fail(request, "/signup", "Email noto'g'ri")
     if len(password) < 8:
-        return back(request, "/signup", "Parol kamida 8 belgi bo'lsin", "err")
+        return _auth_fail(request, "/signup", "Parol kamida 8 belgi bo'lsin")
     if not agree:
-        return back(request, "/signup", "Xavf haqidagi ogohlantirishga rozilik bering", "err")
+        return _auth_fail(request, "/signup", "Xavf haqidagi ogohlantirishga rozilik bering")
     if s.scalar(select(User).where(User.email == email)):
-        return back(request, "/signup", "Bu email bilan hisob bor", "err")
-    first = (s.scalar(select(func.count()).select_from(User)) or 0) == 0
-    u = User(email=email, name=name.strip()[:80], password_hash=hash_password(password),
-             is_admin=first or email in ADMIN_EMAILS)
-    s.add(u)
-    s.commit()
-    request.session["uid"] = u.id
-    return back(request, "/signals", "Xush kelibsiz! Bepul signallar ochiq. Premium signallar uchun obuna bo'ling.")
+        return _auth_fail(request, "/signup", "Bu email bilan hisob bor")
+    u = _new_user(s, email, name, password_hash=hash_password(password))
+    return _auth_ok(request, u, "/signals", "Xush kelibsiz! Bepul signallar ochiq. Premium signallar uchun obuna bo'ling.")
 
 
 @app.get("/login", response_class=HTMLResponse)
 def login_page(request: Request, user=Depends(current_user)):
+    if user:
+        return RedirectResponse("/dashboard", status_code=303)
     return render(request, "auth.html", user, mode="login")
 
 
 @app.post("/login")
 def login(request: Request, email: str = Form(...), password: str = Form(...), s=Depends(db)):
     u = s.scalar(select(User).where(User.email == email.strip().lower()))
-    if not u or not check_password(password, u.password_hash):
-        return back(request, "/login", "Email yoki parol noto'g'ri", "err")
+    if not u or not u.password_hash or not check_password(password, u.password_hash):
+        return _auth_fail(request, "/login", "Email yoki parol noto'g'ri")
+    return _auth_ok(request, u, "/dashboard")
+
+
+@app.get("/api/auth/email")
+def email_check(email: str = "", s=Depends(db)):
+    """Kirish kartasidagi ✓ belgisi: email formati to'g'rimi va bunday hisob bormi."""
+    e = email.strip().lower()
+    ok = bool(_re.fullmatch(r"[^@\s]+@[^@\s]+\.[a-z]{2,}", e))
+    u = s.scalar(select(User).where(User.email == e)) if ok else None
+    return {"valid": ok, "exists": bool(u), "name": (u.name if u else "")[:40]}
+
+
+def _social_user(s, *, google: dict | None = None, tg: dict | None = None) -> User:
+    if google:
+        u = s.scalar(select(User).where(User.google_sub == google["sub"])) or \
+            s.scalar(select(User).where(User.email == google["email"]))
+        if u:
+            u.google_sub = google["sub"]
+            u.avatar = u.avatar or google["picture"][:500]
+            u.name = u.name or google["name"][:80]
+            s.commit()
+            return u
+        return _new_user(s, google["email"], google["name"], google_sub=google["sub"], avatar=google["picture"][:500])
+    u = s.scalar(select(User).where(User.telegram_id == tg["id"]))
+    if u:
+        if tg.get("photo") and not u.avatar:
+            u.avatar = tg["photo"][:500]
+            s.commit()
+        return u
+    return _new_user(s, f"tg{tg['id']}@telegram.local", tg["name"] or tg.get("username") or "Telegram",
+                     telegram_id=tg["id"], avatar=(tg.get("photo") or "")[:500])
+
+
+@app.post("/auth/google")
+async def auth_google(request: Request, s=Depends(db)):
+    try:
+        body = await request.json()
+    except ValueError:
+        body = {}
+    info = au.verify_google(str(body.get("credential", "")))
+    if not info:
+        return JSONResponse({"ok": False, "error": "Google orqali kirib bo'lmadi"}, status_code=400)
+    return _auth_ok(request, _social_user(s, google=info), "/dashboard")
+
+
+@app.post("/auth/telegram/widget")
+async def auth_tg_widget(request: Request, s=Depends(db)):
+    try:
+        body = await request.json()
+    except ValueError:
+        body = {}
+    tg = au.verify_telegram_widget(body if isinstance(body, dict) else {})
+    if not tg:
+        return JSONResponse({"ok": False, "error": "Telegram ma'lumoti tasdiqlanmadi"}, status_code=400)
+    return _auth_ok(request, _social_user(s, tg=tg), "/dashboard")
+
+
+@app.post("/auth/telegram/webapp")
+async def auth_tg_webapp(request: Request, s=Depends(db)):
+    try:
+        body = await request.json()
+    except ValueError:
+        body = {}
+    tg = au.verify_telegram_webapp(str(body.get("initData", "")))
+    if not tg:
+        return JSONResponse({"ok": False, "error": "Telegram ma'lumoti tasdiqlanmadi"}, status_code=400)
+    return _auth_ok(request, _social_user(s, tg=tg), "/signals")
+
+
+@app.post("/me/tg-notify")
+def me_tg_notify(request: Request, user=Depends(require_user), s=Depends(db)):
+    u = s.get(User, user.id)
+    u.tg_notify = not u.tg_notify
+    s.commit()
+    return back(request, "/dashboard", "Telegram xabarnomalari " + ("yoqildi" if u.tg_notify else "o'chirildi"))
+
+
+@app.post("/auth/telegram/start")
+def auth_tg_start():
+    if not au.BOT_TOKEN or not au.BOT_USERNAME:
+        return JSONResponse({"ok": False, "error": "Telegram bot sozlanmagan"}, status_code=503)
+    code = au.start_login()
+    return {"ok": True, "code": code, "url": f"https://t.me/{au.BOT_USERNAME}?start=login_{code}"}
+
+
+@app.get("/auth/telegram/check")
+def auth_tg_check(request: Request, code: str = "", s=Depends(db)):
+    st = au.login_status(code)
+    if st != "ok":
+        return {"status": st}
+    tg = au.take_login(code)
+    if not tg:
+        return {"status": "expired"}
+    me = s.get(User, request.session.get("uid") or 0)
+    if me and not me.telegram_id and not s.scalar(select(User).where(User.telegram_id == tg["id"])):
+        me.telegram_id, me.tg_notify = tg["id"], True  # kirgan foydalanuvchi Telegramni bog'ladi
+        s.commit()
+        return {"status": "ok", "linked": True, "redirect": "/dashboard", "name": me.name, "initial": (me.name or me.email)[:1].upper()}
+    u = _social_user(s, tg=tg)
     request.session["uid"] = u.id
-    return back(request, "/dashboard")
+    return {"status": "ok", "redirect": "/dashboard", "name": (u.name or "Treyder")[:40], "avatar": u.avatar or "",
+            "initial": (u.name or "T")[:1].upper()}
 
 
 @app.post("/logout")
@@ -489,6 +617,32 @@ def signals_page(request: Request, user=Depends(current_user), s=Depends(db)):
     return render(request, "signals.html", user, signals=sigs, refs=refs, stats=signal_stats(s))
 
 
+PUBLIC_URL = os.environ.get("PUBLIC_URL", "").rstrip("/")
+
+
+def _tg_signal(s, sig: Signal) -> None:
+    """Telegram bilan bog'langan foydalanuvchilarga signal (Premium signal faqat obunachilarga)."""
+    users = list(s.scalars(select(User).where(User.telegram_id.is_not(None), User.tg_notify.is_(True))))
+    ids = [u.telegram_id for u in users if not sig.premium or bl.is_premium(s, u)]
+    arrow = "🟢 LONG" if sig.side == "LONG" else "🔴 SHORT"
+    tps = "\n".join(f"🎯 TP{i}: {_px(t)}" for i, t in enumerate(sig.targets, 1))
+    text = (f"{'⭐ PREMIUM ' if sig.premium else ''}SIGNAL · {sig.symbol.replace('USDT', '/USDT')}\n{arrow} · {sig.leverage}x\n\n"
+            f"Kirish: {_px(sig.entry)}\n{tps}\n🛑 Stop: {_px(sig.stop)}" + (f"\n\n{sig.note[:300]}" if sig.note else "")
+            + (f"\n\n{PUBLIC_URL}/signals" if PUBLIC_URL else "") + "\n\nMoliyaviy maslahat emas. O'chirish: /stop")
+    au.send_many(ids, text)
+
+
+def _tg_notify(tg_id: int, on: bool) -> None:
+    with Session() as s:
+        u = s.scalar(select(User).where(User.telegram_id == tg_id))
+        if u:
+            u.tg_notify = on
+            s.commit()
+
+
+au.on_notify = _tg_notify
+
+
 @app.post("/admin/signals")
 def signal_publish(request: Request, symbol: str = Form(...), side: str = Form(...), entry: float = Form(0),
                    targets: str = Form(...), stop: float = Form(...), leverage: int = Form(5), note: str = Form(""),
@@ -511,6 +665,7 @@ def signal_publish(request: Request, symbol: str = Form(...), side: str = Form(.
         s.rollback()
         return back(request, "/signals", f"Signal e'lon qilinmadi: {e}", "err")
     s.commit()
+    _tg_signal(s, sig)
     msg = f"{'Premium' if sig.premium else 'Bepul'} signal e'lon qilindi. {res['opened']} ta botda ochildi."
     if res["skipped"]:
         msg += " O'tkazib yuborildi: " + "; ".join(res["skipped"][:5])

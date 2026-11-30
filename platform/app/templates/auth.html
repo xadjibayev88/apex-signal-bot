@@ -1,17 +1,54 @@
 {% extends "base.html" %}{% block content %}
-<div class="card ring auth mesh reveal" style="padding:24px 20px"><img class="logo-big" src="/static/brand/mark.svg" alt="">
-{% if mode=='signup' %}<h1 style="text-align:center">Hisob <span class="gtext">yaratish</span></h1><p class="muted" style="text-align:center;margin:-6px 0 8px">Bepul signallar darhol ochiladi</p>
-<form method="post" action="/signup">
-<label>Ism</label><input name="name" maxlength="80" autocomplete="name">
-<label>Email</label><input name="email" type="email" required autocomplete="email" inputmode="email">
-<label>Parol (kamida 8 belgi)</label><input name="password" type="password" minlength="8" required autocomplete="new-password">
-<label class="check"><input type="checkbox" name="agree" value="1" required> Futures savdosi yuqori xavfli ekanini va signallar moliyaviy maslahat emasligini tushunaman</label>
-<button class="btn block lg" style="margin-top:18px">Hisob yaratish</button></form>
-<p class="muted" style="text-align:center;margin-bottom:0">Hisobingiz bormi? <a href="/login">Kirish</a></p>
-{% else %}<h1 style="text-align:center">Xush <span class="gtext">kelibsiz</span></h1>
-<form method="post" action="/login">
-<label>Email</label><input name="email" type="email" required autocomplete="email" inputmode="email">
-<label>Parol</label><input name="password" type="password" required autocomplete="current-password">
-<button class="btn block lg" style="margin-top:18px">Kirish</button></form>
-<p class="muted" style="text-align:center;margin-bottom:0">Hisob yo'qmi? <a href="/signup">Ro'yxatdan o'tish</a></p>{% endif %}
-</div>{% endblock %}
+{% set signup = mode=='signup' %}
+<div class="authx" id="authx" data-mode="{{ mode }}">
+<div class="ax-card" id="axCard">
+  <div class="ax-glow" aria-hidden="true"></div>
+  <section class="ax-pane ax-form" id="axForm">
+    <img class="ax-logo" src="/static/brand/mark.svg" alt="">
+    <h1 class="ax-title" data-rise>{{ 'Hisob yaratish' if signup else 'Yana salom' }}</h1>
+    <p class="ax-sub"><span data-retype="{{ 'Bepul signallar|Botlar 24/7|Premium tahlil' if signup else 'Signallaringiz kutmoqda|Botlaringiz ishlayapti|Bozor ochiq' }}">{{ 'Bepul signallar' if signup else 'Signallaringiz kutmoqda' }}</span><i class="tw-caret"></i></p>
+
+    <div class="ax-social">
+      {% if google_enabled() %}<div class="ax-g" id="gBtn" data-client="{{ GOOGLE_CLIENT_ID }}"><button type="button" class="ax-sbtn" disabled><img src="/static/icons/google.svg" alt="">Google</button></div>{% endif %}
+      <button type="button" class="ax-sbtn tg" id="tgBtn" {% if not telegram_enabled() %}data-off="1"{% endif %}><img src="/static/icons/telegram.svg" alt="">Telegram</button>
+    </div>
+    <div class="ax-or"><span>yoki email bilan</span></div>
+
+    <form method="post" action="{{ '/signup' if signup else '/login' }}" id="axF" novalidate>
+      {% if signup %}<label class="ax-field"><span>Ism</span><input name="name" maxlength="80" autocomplete="name" placeholder="Ismingiz"></label>{% endif %}
+      <label class="ax-field" id="fEmail"><span>Email</span><input name="email" type="email" required autocomplete="email" inputmode="email" placeholder="siz@pochta.uz">
+        <svg class="ax-ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg></label>
+      <p class="ax-hint" id="hEmail"></p>
+      <label class="ax-field" id="fPass"><span>Parol</span><input name="password" type="password" required minlength="{{ 8 if signup else 1 }}" autocomplete="{{ 'new-password' if signup else 'current-password' }}" placeholder="{{ 'Kamida 8 belgi' if signup else '••••••••' }}">
+        <button type="button" class="ax-eye" aria-label="Parolni ko'rsatish"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></label>
+      {% if signup %}<div class="ax-meter" id="meter"><i></i><i></i><i></i><i></i></div>
+      <label class="check"><input type="checkbox" name="agree" value="1" required> Futures savdosi yuqori xavfli ekanini va signallar moliyaviy maslahat emasligini tushunaman</label>{% endif %}
+      <p class="ax-err" id="axErr" role="alert"></p>
+      <button class="ax-go" id="axGo"><span class="t">{{ 'Hisob yaratish' if signup else 'Kirish' }}</span><span class="spin" aria-hidden="true"></span>
+        <svg class="done" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
+    </form>
+    <p class="ax-alt">{% if signup %}Hisobingiz bormi? <a href="/login">Kirish</a>{% else %}Hisob yo'qmi? <a href="/signup">Ro'yxatdan o'tish</a>{% endif %}</p>
+  </section>
+
+  <section class="ax-pane ax-wait" id="axWait" hidden>
+    <div class="ax-tgring"><img src="/static/icons/telegram.svg" alt=""></div>
+    <h2>Botda tasdiqlang</h2>
+    <p class="muted">Telegram ochildi. <b>✅ Tasdiqlash va kirish</b> tugmasini bosing, sahifa o'zi ochiladi.</p>
+    <div class="ax-dots" aria-label="Kutilmoqda"><i></i><i></i><i></i></div>
+    <a class="btn ghost block" id="tgOpen" href="#" target="_blank" rel="noopener">Telegramni qayta ochish</a>
+    <button type="button" class="ax-link" id="tgCancel">Bekor qilish</button>
+  </section>
+
+  <section class="ax-pane ax-hello" id="axHello" hidden>
+    <div class="ax-ava" id="axAva"><span></span></div>
+    <h2 id="axHi">Xush kelibsiz</h2>
+    <p class="muted" id="axHiSub">Hisobingiz ochilmoqda</p>
+    <div class="ax-bar"><i></i></div>
+  </section>
+</div>
+<p class="ax-legal">Kirish orqali shartlarga rozilik bildirasiz. Signallar moliyaviy maslahat emas.</p>
+</div>
+{% if google_enabled() %}<script src="https://accounts.google.com/gsi/client" async defer></script>{% endif %}
+<script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+<script src="/static/auth.js?v=1" defer></script>
+{% endblock %}

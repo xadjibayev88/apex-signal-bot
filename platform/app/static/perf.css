@@ -1,0 +1,22 @@
+/* Tezlik: telefon GPU'sini ezadigan narsalarni o'chirish.
+   Asosiy sabab: fon doim harakatda bo'lgani uchun har bir backdrop-filter (shisha) har kadrda qayta chiziladi.
+   Endi fon harakatsiz, SVG sinish (url(#lg-*)) faqat yirik ekranda va faqat appbar/tabbar'da qoladi. */
+.scene .rib,.aurora,.grain,.mesh,.gtext,.orb,.float,.gcard-blob{animation:none!important}
+.scene .rib{will-change:auto;filter:blur(24px)}
+.aurora{filter:blur(20px)}
+.grain{inset:0;animation:none!important}
+.reveal{filter:none!important;transition:opacity .5s var(--ease),transform .5s var(--ease)!important}
+.blur-words span{filter:none!important}
+
+/* kartalar: oddiy blur, displacement yo'q */
+.glass,.card{-webkit-backdrop-filter:blur(10px) saturate(1.5)!important;backdrop-filter:blur(10px) saturate(1.5)!important}
+.glass.clear,.pillglass,.roundglass,.btn.ghost,.chip,.seg{-webkit-backdrop-filter:blur(6px) saturate(1.6)!important;backdrop-filter:blur(6px) saturate(1.6)!important}
+.card .card,.card .glass,.card .chip,.card .btn.ghost,.card .seg{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* telefon / sensorli ekran: sinish butunlay o'chadi */
+@media (pointer:coarse),(max-width:820px){
+  .appbar,.tabbar{-webkit-backdrop-filter:blur(14px) saturate(1.6)!important;backdrop-filter:blur(14px) saturate(1.6)!important}
+  .glass,.card{-webkit-backdrop-filter:blur(8px) saturate(1.4)!important;backdrop-filter:blur(8px) saturate(1.4)!important}
+  .scene .r3,.grain{display:none}
+  .orb{filter:blur(14px)}
+}

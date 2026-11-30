@@ -10,7 +10,7 @@
  <div class="levels" style="margin-top:14px"><div><div class="k">Ochiq</div><div class="v num">{{ st.open }}</div></div><div><div class="k">Yopilgan</div><div class="v num">{{ st.closed }}</div></div>
   <div><div class="k">PnL</div><div class="v num {{ 'up' if st.pnl>=0 else 'down' }}">{{ '%+.2f'|format(st.pnl) }}</div></div></div>
  <div style="display:flex;gap:8px;align-items:center;margin-top:12px"><span class="pill {{ 'live' if b.mode=='live' else 'paper' }}">{{ b.mode }}</span>{% if b.breakeven_after_tp1 %}<span class="pill">TP1 → zararsiz</span>{% endif %}
-  <span style="flex:1"></span><form class="inline" method="post" action="/bots/{{ b.id }}/delete"><button class="btn ghost sm">Arxivlash</button></form></div>
+  <span style="flex:1"></span><form class="inline" method="post" action="/bots/{{ b.id }}/delete" data-undo="Bot arxivlandi"><button class="btn ghost sm">Arxivlash</button></form></div>
 </article>{% else %}
 <div class="card empty reveal">{{ icon('bot') }}<div>Hali bot yo'q.</div><button class="btn" data-open="newbot" style="margin-top:12px">Birinchi botni yaratish</button></div>{% endfor %}</div>
 <dialog class="sheet" id="newbot"><div class="sheet-panel"><div class="grab"></div>

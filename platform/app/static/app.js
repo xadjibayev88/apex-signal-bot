@@ -23,7 +23,7 @@
   $$('.reveal').forEach((el, i) => { el.style.transitionDelay = (Math.min(i, 6) * 55) + 'ms'; io ? io.observe(el) : el.classList.add('in'); });
 
   // ---- kartalarda nur
-  document.addEventListener('pointermove', e => {
+  if (matchMedia('(pointer:fine)').matches) document.addEventListener('pointermove', e => {
     const c = e.target.closest && e.target.closest('.card'); if (!c) return;
     const r = c.getBoundingClientRect();
     c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
