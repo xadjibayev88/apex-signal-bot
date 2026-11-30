@@ -61,3 +61,7 @@ html.leaving main{opacity:.6;transition:opacity .15s}
 .bn-steps{margin:6px 0 14px;padding-left:20px;line-height:1.6;color:var(--text2);font-size:14px}
 .bn-open{background:linear-gradient(90deg,#F0B90B,#FCD535)!important;color:#1a1300!important}
 .paste-row{display:flex;gap:8px;align-items:center}.paste-row input{flex:1;min-width:0}.paste-row .btn{flex:none;height:46px}
+
+/* 200 qatorli bozor: ekrandan tashqaridagi qatorlar chizilmaydi */
+[data-live-markets] .item{content-visibility:auto;contain-intrinsic-size:auto 66px}
+.ch-syms a{content-visibility:auto;contain-intrinsic-size:auto 48px}
