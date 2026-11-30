@@ -1,0 +1,7 @@
+# ApexTrader
+
+- What it is: a mobile web app and Telegram Mini App that publishes 3–5 crypto futures signals a day (Binance USDT-M, 20x leverage, three take-profits, stop moved to entry after TP1) and can trade them automatically on the user's own Binance account.
+- Who it is for: Uzbek-speaking retail crypto traders, mostly on phones and in Telegram, who trade Binance futures and want ready-made trade ideas instead of doing their own analysis.
+- What it sells, at what price: Premium subscription — $9 / month, $19 / 3 months, $89 / year (shown as discounts from $19 / $49 / $149). Premium unlocks paid signals, instant Telegram alerts and the auto-trading bot. Alternative path: a user who deposits at least $20 into the in-app "Balans" (a pooled account traded by the admin's auto-bot) gets Premium and the auto-bot free.
+- Where and how: online, Uzbekistan first. Delivered at apex-trader-production-9893bde3.up.railway.app and inside the Telegram bot @ApexTrade_Uz_bot; a Telegram channel @Apex_Trader_Uz (17 subscribers on 2026-11-30). Payments: Uzbek bank cards (Uzcard/Humo, Visa in UZS), Visa/Mastercard in USD, USDT on TRC20 and BEP20; the admin approves each receipt by hand in Telegram.
+- Budget and constraints: solo founder; budget not stated. Runs on Railway (one service + Postgres). Rules the founder set: no virtual capital, honest stats only (every signal's result is public), no spending money without approval.
