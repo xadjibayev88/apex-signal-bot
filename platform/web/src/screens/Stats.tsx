@@ -32,9 +32,6 @@ export function StatsPage() {
           {d ? (d.sum > 0 ? '+' : '') : ''}
           <CountUp value={Math.round(d?.sum ?? 0)} />%
         </div>
-        <p className="muted">
-          Har signalga $30 bilan kirilganda: <b className={d && d.usd < 0 ? 'neg' : 'pos'}>{d ? `${sign(d.usd, 2)} $` : '—'}</b>
-        </p>
         {p === 'all' && st?.spark && (
           <svg className="st-spark" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true">
             <defs>

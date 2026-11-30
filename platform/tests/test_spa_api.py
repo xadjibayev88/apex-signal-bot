@@ -65,3 +65,25 @@ def test_telegram_code_flow(c):
     me = cl.get("/api/me").json()
     assert me["user"]["provider"] == "telegram" and me["telegram"]["linked"]
     assert cl.post("/api/me/notify", json={"on": False}).json()["notify"] is False
+
+
+def test_key_connect_enables_autotrade(c, monkeypatch):
+    cl, main = c
+    cl.post("/api/auth/register", json={"email": "t@b.uz", "password": "12345678"})
+
+    class FakeX:
+        def __init__(self, *a, **k): pass
+        def sync_time(self): pass
+        def balance(self): return 250.0
+        def withdrawals_enabled(self): return False
+    monkeypatch.setattr(main, "Binance", FakeX)
+    assert cl.get("/api/autotrade").json() == {"bot": None}
+    r = cl.post("/api/keys", json={"apiKey": "k" * 30, "apiSecret": "s" * 30})
+    assert r.json()["balance"] == 250.0
+    bot = cl.get("/api/autotrade").json()["bot"]
+    assert bot["active"] and bot["leverage"] == 20 and bot["sizePct"] == 5
+    assert cl.post("/api/autotrade", json={"sizePct": 10, "maxPositions": 2}).json()["bot"]["sizePct"] == 10
+    assert cl.post("/api/autotrade", json={"active": False}).json()["bot"]["active"] is False
+    kid = cl.get("/api/keys").json()["keys"][0]["id"]
+    cl.delete(f"/api/keys/{kid}")
+    assert cl.get("/api/autotrade").json()["bot"]["active"] is False

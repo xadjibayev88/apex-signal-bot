@@ -7,7 +7,7 @@ import { Folder } from '../components/Folder';
 import { clearPin, hasPin, setPin, verifyPin } from '../engine/applock';
 import { TAB_MOTIONS, saveTabMotion, useTabMotion } from '../components/TabBar';
 import { themePref, setThemePref, type ThemePref } from '../engine/theme';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useStore } from '../state/store';
 import { AccountCard } from '../components/AccountCard';
@@ -138,8 +138,64 @@ function BinanceCard() {
           ))}
         </>
       )}
+      <AutoTrade />
       <button type="button" className="btn btn-text danger small" disabled={busy} onClick={() => void del()}>Kalitni o'chirish</button>
     </section>
+  );
+}
+
+/** Avto-savdo: signal chiqishi bilan Binance'da balansga nisbatan pozitsiya ochiladi. */
+function AutoTrade() {
+  type Bot = { active: boolean; sizePct: number; leverage: number; maxPositions: number; open: number };
+  const [bot, setBot] = useState<Bot | null | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    void accountApi<{ bot?: Bot | null }>('autotrade').then((r) => setBot(r.body.bot ?? null));
+  }, []);
+  const save = async (patch: Partial<Bot>) => {
+    setBusy(true);
+    const r = await accountApi<{ bot?: Bot | null; message?: string }>('autotrade', { method: 'POST', body: JSON.stringify(patch) });
+    setBusy(false);
+    if (r.ok) setBot(r.body.bot ?? null);
+    else window.alert(r.body.message ?? 'Saqlab bo‘lmadi');
+  };
+  if (bot === undefined) return null;
+  const on = !!bot?.active;
+  return (
+    <div className={`at-box ${on ? 'on' : ''}`}>
+      <label className="setting at-head">
+        <span>
+          <Ic name="bolt" size={18} /> <b>Avto-savdo</b>
+          <br />
+          <small className="muted">{on ? `Yoqilgan · signal chiqishi bilan pozitsiya ochiladi · ochiq: ${bot?.open ?? 0}` : 'O‘chiq — signallar faqat ko‘rsatiladi'}</small>
+        </span>
+        <input type="checkbox" checked={on} disabled={busy} onChange={(e) => void save({ active: e.target.checked })} />
+      </label>
+      {bot && (
+        <>
+          <div className="setting">
+            <span><Ic name="target" size={18} /> Har savdoga<br /><small className="muted">bo‘sh balansning foizi (marja)</small></span>
+            <div className="seg small">
+              {[2, 5, 10, 20].map((v) => (
+                <button key={v} type="button" className={bot.sizePct === v ? 'on' : ''} disabled={busy} onClick={() => void save({ sizePct: v })}>{v}%</button>
+              ))}
+            </div>
+          </div>
+          <div className="setting">
+            <span><Ic name="shield" size={18} /> Bir vaqtda ko‘pi bilan<br /><small className="muted">ochiq pozitsiya</small></span>
+            <div className="seg small">
+              {[1, 2, 3, 5].map((v) => (
+                <button key={v} type="button" className={bot.maxPositions === v ? 'on' : ''} disabled={busy} onClick={() => void save({ maxPositions: v })}>{v}</button>
+              ))}
+            </div>
+          </div>
+          <p className="at-note muted">
+            Yelka {bot.leverage}x · 3 ta Take Profit · TP1 dan keyin stop kirish narxiga ko‘chadi. Masalan, {bot.sizePct}% bilan stop urilsa balansning
+            taxminan {(bot.sizePct * 0.88).toFixed(1)}% i yo‘qoladi. Premium signallar faqat Premium obunada ochiladi.
+          </p>
+        </>
+      )}
+    </div>
   );
 }
 

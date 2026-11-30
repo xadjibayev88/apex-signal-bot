@@ -112,3 +112,8 @@ html[data-theme='light'] .neg { color: #e11d58; }
 .legal-links { text-align: center; font-size: 12.5px; padding: 6px 10px; }
 .lock-logo { border-radius: 22px; box-shadow: 0 14px 34px rgba(0, 0, 0, .35); }
 .authx-logo { border-radius: 26px; box-shadow: 0 16px 40px rgba(0, 0, 0, .35); }
+/* avto-savdo */
+.at-box { margin-top: 10px; border-radius: var(--r-item); background: var(--surface-2); border: 1px solid var(--line); padding: 4px 12px 10px; }
+.at-box.on { border-color: color-mix(in srgb, var(--success) 50%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 12%, transparent); }
+.at-box .setting { padding-left: 0; padding-right: 0; background: none; box-shadow: none; }
+.at-note { font-size: 12.5px; line-height: 1.5; margin-top: 6px; }

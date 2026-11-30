@@ -13,7 +13,7 @@ from . import auth as au
 from . import billing as bl
 from . import main as M
 from .binance import Binance, ExchangeError
-from .db import ApiKey, Order, Receipt, Signal, Trade, User
+from .db import ApiKey, Bot, Order, Receipt, Signal, Trade, User
 from .security import check_password, encrypt, hash_password
 
 router = APIRouter(prefix="/api")
@@ -213,8 +213,11 @@ async def key_add(request: Request, s=Depends(M.db)):
             return _err("Bu kalitda PUL YECHISH ruxsati yoqilgan. Binance'da faqat «Futures» ruxsati bilan yangi kalit yarating.")
     except ExchangeError as e:
         return _err(f"Kalit tekshiruvdan o'tmadi: {e}")
-    s.add(ApiKey(user_id=u.id, label=str(b.get("label") or "Binance")[:60], key_enc=encrypt(k), secret_enc=encrypt(sec),
-                 key_hint=k[:4] + "…" + k[-4:], testnet=test))
+    key = ApiKey(user_id=u.id, label=str(b.get("label") or "Binance")[:60], key_enc=encrypt(k), secret_enc=encrypt(sec),
+                 key_hint=k[:4] + "…" + k[-4:], testnet=test)
+    s.add(key)
+    s.flush()
+    _auto_bot(s, u, key)          # kalit ulanishi bilan avto-savdo boti yoqiladi
     s.commit()
     M._bal_cache.pop(u.id, None)
     return {"ok": True, "balance": bal}
@@ -226,10 +229,64 @@ def key_del(kid: int, request: Request, s=Depends(M.db)):
     k = s.get(ApiKey, kid)
     if not u or not k or k.user_id != u.id:
         return _err("Topilmadi", 404)
+    for bot in s.scalars(select(Bot).where(Bot.api_key_id == k.id)):
+        bot.api_key_id, bot.active = None, False
     s.delete(k)
     s.commit()
     M._bal_cache.pop(u.id, None)
     return {"ok": True}
+
+
+# ------------------------------------------------------------------ avto-savdo (signal → Binance'da pozitsiya)
+AUTO_NAME = "Avto-savdo"
+
+
+def _auto_bot(s, u: User, key: ApiKey | None = None) -> Bot | None:
+    bot = s.scalar(select(Bot).where(Bot.user_id == u.id, Bot.name == AUTO_NAME))
+    key = key or s.scalar(select(ApiKey).where(ApiKey.user_id == u.id).order_by(ApiKey.id.desc()))
+    if not key:
+        return bot
+    if bot is None:
+        bot = Bot(user_id=u.id, name=AUTO_NAME, mode="live", active=True, size_pct=5.0,
+                  leverage=min(20, M.eng.MAX_LEVERAGE), max_positions=3, max_daily_loss_pct=20.0, breakeven_after_tp1=True)
+        s.add(bot)
+    bot.api_key_id, bot.mode = key.id, "live"
+    return bot
+
+
+def _bot_json(s, bot: Bot | None) -> dict:
+    if not bot:
+        return {"bot": None}
+    opened = s.scalar(select(M.func.count()).select_from(Trade).where(Trade.bot_id == bot.id, Trade.status == "open")) or 0
+    return {"bot": {"active": bot.active and bot.api_key_id is not None, "sizePct": bot.size_pct, "leverage": bot.leverage,
+                    "maxPositions": bot.max_positions, "open": opened}}
+
+
+@router.get("/autotrade")
+def autotrade(request: Request, s=Depends(M.db)):
+    u = s.get(User, request.session.get("uid") or 0)
+    if not u:
+        return _err("Avval kiring", 401)
+    return _bot_json(s, s.scalar(select(Bot).where(Bot.user_id == u.id, Bot.name == AUTO_NAME)))
+
+
+@router.post("/autotrade")
+async def autotrade_set(request: Request, s=Depends(M.db)):
+    u = s.get(User, request.session.get("uid") or 0)
+    if not u:
+        return _err("Avval kiring", 401)
+    b = await _body(request)
+    bot = _auto_bot(s, u)
+    if not bot or not bot.api_key_id:
+        return _err("Avval Binance kalitini ulang")
+    if "active" in b:
+        bot.active = bool(b["active"])
+    if "sizePct" in b:
+        bot.size_pct = max(1.0, min(25.0, float(b["sizePct"])))
+    if "maxPositions" in b:
+        bot.max_positions = max(1, min(10, int(b["maxPositions"])))
+    s.commit()
+    return _bot_json(s, bot)
 
 
 # ------------------------------------------------------------------ to'lov
