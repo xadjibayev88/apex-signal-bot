@@ -255,8 +255,8 @@ def app_keyboard() -> dict | None:
     app = lambda path: {"url": PUBLIC_URL + path}  # noqa: E731
     return {"inline_keyboard": [
         [{"text": "📲 Ilovani ochish", "web_app": app("/signals")}],
-        [{"text": "📊 Signallar", "web_app": app("/signals")}, {"text": "📈 Tahlil", "web_app": app("/chart")}],
-        [{"text": "⭐ Premium", "web_app": app("/premium")}, {"text": "✉️ Aloqa", "url": "https://t.me/ApexTrader_Uz"}],
+        [{"text": "📊 Signallar", "web_app": app("/signals")}, {"text": "⭐ Premium", "web_app": app("/premium")}],
+        [{"text": "✉️ Aloqa", "url": "https://t.me/ApexTrader_Uz"}],
     ]}
 
 
@@ -309,10 +309,10 @@ def setup_bot() -> None:
         if PUBLIC_URL:
             _tg("setChatMenuButton", menu_button={"type": "web_app", "text": "📲 Ilova",
                                                   "web_app": {"url": PUBLIC_URL + "/signals"}})
-        _tg("setMyShortDescription", short_description="ApexTrader — kripto futures signallari, tahlil grafigi va Premium signallar. Ilova Telegram ichida ochiladi.")
+        _tg("setMyShortDescription", short_description="ApexTrader — kripto futures signallari va Premium signallar. Ilova Telegram ichida ochiladi.")
         _tg("setMyDescription", description=(
             "⛰ ApexTrader — kripto futures signallari\n\n📊 Kuniga 3–4 ta saralangan bepul signal\n⭐ Premium signallar\n"
-            "📈 Har bir tanga uchun tahlil grafigi\n🔔 Yangi signal shu botga keladi\n\n"
+            "🔔 Yangi signal shu botga keladi\n\n"
             "Boshlash uchun «Start» ni bosing 👇\n\n✉️ Aloqa: @ApexTrader_Uz"))
         log.info("login bot: @%s", BOT_USERNAME)
     except Exception as e:

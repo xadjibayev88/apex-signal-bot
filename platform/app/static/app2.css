@@ -65,3 +65,5 @@ html.leaving main{opacity:.6;transition:opacity .15s}
 /* 200 qatorli bozor: ekrandan tashqaridagi qatorlar chizilmaydi */
 [data-live-markets] .item{content-visibility:auto;contain-intrinsic-size:auto 66px}
 .ch-syms a{content-visibility:auto;contain-intrinsic-size:auto 48px}
+dialog.sheet::backdrop{opacity:var(--sheet-dim,1)}
+.sheet-panel{will-change:transform}

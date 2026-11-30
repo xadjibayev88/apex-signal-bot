@@ -14,7 +14,7 @@
       w.setBottomBarColor && w.setBottomBarColor(dark ? '#0A0A14' : '#F4F5FA');
       w.disableVerticalSwipes && w.disableVerticalSwipes();
       // ichki sahifalarda Telegram'ning "Orqaga" tugmasi
-      const top = ['/', '/signals', '/markets', '/chart', '/dashboard', '/premium', '/login', '/signup'];
+      const top = ['/', '/signals', '/dashboard', '/premium', '/login', '/signup'];
       let backBound = false;
       window.apexTgRoute = () => {
         if (!w.BackButton) return;

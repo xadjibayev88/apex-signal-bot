@@ -509,8 +509,8 @@ def dashboard(request: Request, user=Depends(require_user), s=Depends(db)):
 
 
 @app.get("/markets", response_class=HTMLResponse)
-def markets(request: Request, user=Depends(current_user)):
-    return render(request, "markets.html", user, markets=market_rows(200))
+def markets(request: Request):
+    return RedirectResponse("/signals", status_code=303)   # Bozor bo'limi olib tashlangan
 
 
 @app.get("/api/markets")
@@ -525,6 +525,8 @@ def _norm_sym(symbol: str) -> str:
 
 @app.get("/chart", response_class=HTMLResponse)
 def chart_page(request: Request, symbol: str = "BTCUSDT", tf: str = "1h", user=Depends(current_user)):
+    if os.environ.get("CHART_PAGE") != "1":   # Tahlil sahifasi olib tashlangan (kod qoldi: CHART_PAGE=1 qaytaradi)
+        return RedirectResponse("/signals", status_code=303)
     symbol = _norm_sym(symbol)
     tf = tf if tf in an.TFS else "1h"
     rows = market_rows(200)

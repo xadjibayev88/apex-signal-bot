@@ -131,6 +131,33 @@
     paintStars(); renderChips();
   }
 
+  // ---- Pastki oyna (sheet): tepasidan pastga tortsa yopiladi
+  $$('dialog.sheet .sheet-panel').forEach(panel => {
+    if (panel.dataset.drag) return; panel.dataset.drag = '1';
+    const dlg = panel.closest('dialog'); let y0 = null, dy = 0, t0 = 0;
+    const reset = () => { panel.style.transform = ''; dlg.style.setProperty('--sheet-dim', '1'); };
+    panel.addEventListener('touchstart', e => {
+      if (panel.scrollTop > 2 || e.target.closest('input,textarea,select,.gcard')) { y0 = null; return; }
+      y0 = e.touches[0].clientY; dy = 0; t0 = Date.now(); panel.style.transition = 'none';
+    }, { passive: true });
+    panel.addEventListener('touchmove', e => {
+      if (y0 === null) return;
+      dy = Math.max(0, e.touches[0].clientY - y0);
+      if (dy > 0 && e.cancelable) e.preventDefault();
+      panel.style.transform = `translateY(${dy}px)`;
+      dlg.style.setProperty('--sheet-dim', String(Math.max(0, 1 - dy / 400)));
+    }, { passive: false });
+    panel.addEventListener('touchend', () => {
+      if (y0 === null) return; y0 = null;
+      const fast = dy > 40 && dy / Math.max(1, Date.now() - t0) > 0.6;
+      panel.style.transition = 'transform .28s cubic-bezier(.22,1,.36,1)';
+      if (dy > 110 || fast) {
+        panel.style.transform = 'translateY(105%)';
+        setTimeout(() => { dlg.close(); panel.style.transition = 'none'; reset(); }, 260);
+      } else reset();
+    });
+  });
+
   // ---- Kabinetda Telegramni ulash (bot orqali)
   const link = $('[data-tg-link]');
   if (link) link.addEventListener('click', async () => {
