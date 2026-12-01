@@ -975,7 +975,7 @@ def _admin_signal_confirm(tg_id: int, tok: str, ok: bool) -> str | None:
         s.add(sig)
         s.flush()
         try:
-            res = eng.broadcast_signal(s, sig, risk_pct=mn.RISK_PCT)
+            res = eng.broadcast_signal(s, sig, risk_pct=mn.RISK_PCT or None, cap_leverage=True)
         except eng.TradeError as e:
             s.rollback()
             return f"⚠️ E'lon qilinmadi: {e}"

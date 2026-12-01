@@ -19,7 +19,17 @@ def test_parse_owner_format():
     assert mn.looks_like_signal(MSG)
 
 
-def test_plan_picks_safe_leverage_and_keeps_levels():
+def test_old_mode_keeps_20x_unless_liquidation():
+    pl = mn.plan(mn.parse(MSG), 0.0215525, 0.0000001, 20)
+    assert pl.leverage == 20 and not pl.fixes
+    pl2 = mn.plan(mn.parse(MSG), 0.0217, 0.000001, 20)          # 5.1% x 20 > 89% -> liquidation risk
+    assert pl2.leverage == 17 and pl2.fixes
+    ex = mn.sizing_example(pl)
+    assert abs(ex["margin"] - 5.0) < 1e-9 and abs(ex["notional"] - 100.0) < 1e-9
+
+
+def test_plan_picks_safe_leverage_and_keeps_levels(monkeypatch):
+    monkeypatch.setattr(mn, "RISK_PCT", 2.0)
     pl = mn.plan(mn.parse(MSG), 0.02156, 0.000001, 20)
     assert pl.leverage == 11                      # 4.46% stop -> 0.5/0.0446 = 11x, not 20x
     assert pl.stop_pct * pl.leverage / 100 <= mn.SAFE_LOSS
@@ -38,11 +48,12 @@ def test_plan_sorts_targets_and_rejects_stale():
         mn.plan(mn.parse(MSG.replace("LONG", "SHORT")), 0.02156, None, 20)
 
 
-def test_risk_sizing_loses_risk_pct_at_stop():
+def test_risk_sizing_loses_risk_pct_at_stop(monkeypatch):
+    monkeypatch.setattr(mn, "RISK_PCT", 2.0)
     m = eng.risk_margin(100, 2, 0.02156, 0.020599, 11)
     loss = m * 11 * abs(0.02156 - 0.020599) / 0.02156
     assert abs(loss - 2.0) < 1e-6
-    ex = mn.sizing_example(mn.plan(mn.parse(MSG), 0.02156, None, 20))
+    ex = mn.sizing_example(mn.plan(mn.parse(MSG), 0.02156, None, 20), 100.0, 2.0)
     assert abs(ex["loss"] - 2.0) < 1e-6 and len(ex["gains"]) == 3
 
 

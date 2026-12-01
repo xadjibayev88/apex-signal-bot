@@ -191,7 +191,7 @@ def _open_live(s, user, bot, common, size_pct, margin, price, risk_pct=None) -> 
 
 
 # ---------------------------------------------------------------- signal tarqatish
-def broadcast_signal(s, sig: Signal, risk_pct: float | None = None) -> dict:
+def broadcast_signal(s, sig: Signal, risk_pct: float | None = None, cap_leverage: bool = False) -> dict:
     """Signalni barcha faol botlarga yuboradi. Natija: {'opened': n, 'skipped': [...]}"""
     out = {"opened": 0, "skipped": []}
     try:
@@ -215,7 +215,7 @@ def broadcast_signal(s, sig: Signal, risk_pct: float | None = None) -> dict:
         if reason:
             out["skipped"].append(f"{bot.user.email}/{bot.name}: {reason}")
             continue
-        lev = min(bot.leverage, MAX_LEVERAGE, sig.leverage) if risk_pct else min(bot.leverage, MAX_LEVERAGE)
+        lev = min(bot.leverage, MAX_LEVERAGE, sig.leverage) if (risk_pct or cap_leverage) else min(bot.leverage, MAX_LEVERAGE)
         try:
             t = open_trade(s, user=bot.user, bot=bot, signal=sig, symbol=sig.symbol, side=sig.side, leverage=lev,
                            stop=sig.stop, targets=list(sig.targets), mode=bot.mode, size_pct=bot.size_pct,

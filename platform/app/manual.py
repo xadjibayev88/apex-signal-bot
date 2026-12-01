@@ -22,7 +22,9 @@ from dataclasses import dataclass, field
 
 NUM = r"(\d+(?:[.,]\d+)?)"
 SAFE_LOSS = float(os.environ.get("MANUAL_SAFE_LOSS", "0.5"))       # stopda marjaning ko'pi bilan 50% i
-RISK_PCT = float(os.environ.get("MANUAL_RISK_PCT", "2"))           # har savdoda balansning 2% i xavf ostida
+RISK_PCT = float(os.environ.get("MANUAL_RISK_PCT", "0"))           # 0 = eski usul (balans % i marja); >0 = tavakkal %
+SIZE_PCT = float(os.environ.get("MANUAL_SIZE_PCT", "5"))           # eski usul: har savdoga balansning 5% i marja
+LIQ_LIMIT = 0.89                                                    # stopda marjaning 89% idan ko'pi yo'qolsa — likvidatsiya xavfi
 MAX_DRIFT = float(os.environ.get("MANUAL_MAX_DRIFT_PCT", "1.0"))   # kirishdan shuncha % uzoqlashsa — ogohlantirish
 
 
@@ -116,18 +118,27 @@ def plan(p: Parsed, price: float, tick: float | None, cap: int) -> Plan:
     if drift > MAX_DRIFT:
         warns.append(f"narx kirishdan {drift:.2f}% {'yuqori' if p.side == 'LONG' else 'past'} — foyda/zarar nisbati yomonlashgan")
     stop_frac = abs(price - stop) / price
-    lev = safe_leverage(stop_frac, cap)
-    if p.leverage and p.leverage < lev:
-        lev = p.leverage
-    elif p.leverage and p.leverage > lev:
-        fixes.append(f"yelka {p.leverage}x → {lev}x (stop likvidatsiyadan oldin ishlashi uchun)")
+    if RISK_PCT > 0:
+        lev = safe_leverage(stop_frac, cap)
+        if p.leverage and p.leverage < lev:
+            lev = p.leverage
+        elif p.leverage and p.leverage > lev:
+            fixes.append(f"yelka {p.leverage}x → {lev}x (stop likvidatsiyadan oldin ishlashi uchun)")
+    else:   # eski usul: yozilgan yelka yoki 20x; faqat stop likvidatsiyadan keyin bo'lsa kamaytiriladi
+        want = min(p.leverage or cap, cap)
+        lev = want if stop_frac * want < LIQ_LIMIT else max(1, int(LIQ_LIMIT / stop_frac))
+        if lev != want:
+            fixes.append(f"yelka {want}x → {lev}x (aks holda stopdan oldin likvidatsiya bo'lardi)")
     return Plan(p.symbol, p.side, price, p.entry, tg, stop, lev, round(stop_frac * 100, 2), fixes, warns)
 
 
 def sizing_example(pl: Plan, balance: float = 100.0, risk_pct: float = RISK_PCT) -> dict:
     """$balance balansda: marja, pozitsiya hajmi, stopdagi zarar va har TP dagi foyda (to'liq hajm uchun)."""
     stop_frac = pl.stop_pct / 100
-    notional = min(balance * risk_pct / 100 / stop_frac, balance * 0.25 * pl.leverage)
+    if risk_pct > 0:
+        notional = min(balance * risk_pct / 100 / stop_frac, balance * 0.25 * pl.leverage)
+    else:
+        notional = balance * SIZE_PCT / 100 * pl.leverage
     margin = notional / pl.leverage
     loss = notional * stop_frac
     gains = [notional * abs(t - pl.price) / pl.price for t in pl.targets]
@@ -142,7 +153,8 @@ def preview_text(pl: Plan, bots: int, risk_pct: float = RISK_PCT) -> str:
              "✅ TP: " + " · ".join(f"{x:g}" for x in pl.targets),
              f"🛑 SL: {pl.stop:g} (kirishdan {pl.stop_pct}%)",
              "",
-             f"💰 Hajm: har savdoda balansning {risk_pct:g}% i xavf ostida.",
+             (f"💰 Hajm: har savdoda balansning {risk_pct:g}% i xavf ostida." if risk_pct > 0
+              else f"💰 Hajm: har savdoga balansning {SIZE_PCT:g}% i marja · {pl.leverage}x"),
              f"   $100 balansda: marja ${ex['margin']:.2f}, pozitsiya ${ex['notional']:.2f}",
              f"   stopda: −${ex['loss']:.2f} · TP larda: " + " / ".join(f"+${g:.2f}" for g in ex["gains"]),
              f"🤖 Faol botlar: {bots} ta"]
