@@ -44,6 +44,7 @@ export function Profile({ onPremium }: { onPremium: () => void }) {
           <div className="pf-chips">
             <span className="pf-chip">{premium ? <><Ic name="crown" size={14} /> Premium</> : 'Bepul'}</span>
             {me.admin && <span className="pf-chip"><Ic name="shield" size={14} /> Admin</span>}
+            {me.admin && <a className="pf-chip pf-dash" href="/admin/dashboard">📊 Dashboard</a>}
             {me.telegram?.linked && <span className="pf-chip">✈️ Telegram</span>}
           </div>
         </div>

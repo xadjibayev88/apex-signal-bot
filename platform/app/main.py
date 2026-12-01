@@ -1031,6 +1031,12 @@ def signal_close(request: Request, sid: int, user=Depends(require_admin), s=Depe
     return back(request, "/signals", "Signal yopildi" + (f" (xatolar: {'; '.join(errors[:3])})" if errors else ""))
 
 
+@app.get("/admin/dashboard", response_class=HTMLResponse)
+def admin_dashboard_page(user: User = Depends(require_admin)):
+    """Uch ilova (ApexTrader, Voila, Go Topic) statistikasi — ma'lumot /api/admin/dashboard'dan olinadi."""
+    return HTMLResponse((BASE / "templates" / "dashboard.html").read_text(encoding="utf-8"), headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/admin", response_class=HTMLResponse)
 def admin_page(request: Request, user=Depends(require_admin), s=Depends(db)):
     users = list(s.scalars(select(User).order_by(User.id.desc()).limit(200)))

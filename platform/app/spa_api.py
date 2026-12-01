@@ -48,6 +48,31 @@ def _billing() -> dict:
             "usdt": {k: v for k, v in (("trc20", bl.env("PAY_USDT_TRC20")), ("bep20", bl.env("PAY_USDT_BEP20"))) if v}}
 
 
+@router.post("/ping")
+async def ping(request: Request):
+    """Ilova ochiq turganda har 2 daqiqada: admin dashboard'idagi onlayn / tashrif hisobi uchun."""
+    from . import dashboard as dash
+    b = await _body(request)
+    ok = dash.record_visit(str(b.get("device") or ""), request.session.get("uid"), str(b.get("src") or "web"))
+    return JSONResponse({"ok": ok})
+
+
+@router.get("/dash-key")
+def dash_key():
+    """Dashboard imzosining OCHIQ kaliti (Voila / Go Topic tekshirishi uchun). Maxfiy emas."""
+    from . import dashboard as dash
+    return JSONResponse({"ed25519": dash.public_key_b64()})
+
+
+@router.get("/admin/dashboard")
+def admin_dashboard(request: Request, s=Depends(M.db)):
+    from . import dashboard as dash
+    u = s.get(User, request.session.get("uid") or 0)
+    if not u or not u.is_admin:
+        return JSONResponse({"message": "Faqat admin uchun"}, status_code=403)
+    return JSONResponse(dash.dashboard(force=request.query_params.get("fresh") == "1"))
+
+
 @router.get("/me")
 def me(request: Request, s=Depends(M.db)):
     u = s.get(User, request.session.get("uid") or 0)

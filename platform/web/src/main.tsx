@@ -12,11 +12,13 @@ import './apex.css';
 import { initTheme } from './engine/theme';
 import { initI18n } from './i18n';
 import { installPromptCapture } from './components/Install';
+import { installPresence } from './engine/presence';
 
 initTheme();
 installPromptCapture();
 installSheetDrag();
 installLiveTick();
+installPresence();
 
 // Yengil rejim: sekin qurilmalarda (kam xotira/protsessor) shisha blur o'chiriladi — ilova qotmaydi.
 try {

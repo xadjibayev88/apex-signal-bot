@@ -194,6 +194,18 @@ class WalletTx(Base):
     user: Mapped[User] = relationship()
 
 
+class Visit(Base):
+    """Ilovaga kirgan qurilma (kuniga bitta yozuv): admin dashboard'i uchun onlayn / kunlik tashrif hisobi.
+    device — brauzerdagi tasodifiy ID (shaxsiy ma'lumot emas); src: web | app | tg."""
+    __tablename__ = "visits"
+    day: Mapped[str] = mapped_column(String(10), primary_key=True)
+    device: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    src: Mapped[str] = mapped_column(String(8), default="web")
+    first_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    last_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+
+
 class WalletReceipt(Base):
     __tablename__ = "wallet_receipts"
     tx_id: Mapped[int] = mapped_column(ForeignKey("wallet_tx.id"), primary_key=True)
