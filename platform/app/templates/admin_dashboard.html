@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Boshqaruv paneli</title>
+<link rel="icon" href="/apex-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Unbounded:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#080915; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.07); --line:rgba(255,255,255,.09);
+    --text:#F2F3FF; --muted:#9A9CC2; --green:#2EE6A6; --red:#FF5C7A;
+    --apex1:#FCD535; --apex2:#F08A0B; --voila1:#FF8FD0; --voila2:#9B6BFF; --go1:#5AD8FF; --go2:#7B5CF0;
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--text); font-family:Onest, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+  body { min-height:100vh; overflow-x:hidden; }
+  .mesh { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+  .mesh i { position:absolute; border-radius:50%; filter:blur(110px); opacity:.42; animation:drift 26s ease-in-out infinite alternate; }
+  .mesh i:nth-child(1) { width:620px; height:620px; left:-160px; top:-180px; background:#7B5CF0; }
+  .mesh i:nth-child(2) { width:520px; height:520px; right:-140px; top:120px; background:#FF5DB1; animation-delay:-8s; }
+  .mesh i:nth-child(3) { width:560px; height:560px; left:30%; bottom:-260px; background:#25C6FF; animation-delay:-14s; opacity:.3; }
+  .mesh i:nth-child(4) { width:380px; height:380px; right:18%; bottom:10%; background:#FCD535; animation-delay:-4s; opacity:.18; }
+  @keyframes drift { to { transform:translate(60px, 80px) scale(1.15); } }
+  .grid-bg { position:fixed; inset:0; z-index:0; pointer-events:none; background-image:linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px); background-size:44px 44px; mask-image:radial-gradient(ellipse at 50% 30%, #000 30%, transparent 80%); }
+  main { position:relative; z-index:1; max-width:1320px; margin:0 auto; padding:28px 20px 60px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:26px; }
+  h1 { margin:0; font-family:Unbounded; font-weight:900; font-size:clamp(28px, 4.4vw, 46px); letter-spacing:-.02em; line-height:1;
+       background:linear-gradient(100deg, #FFE27A 0%, #FF8FD0 38%, #9B6BFF 66%, #5AD8FF 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sub { color:var(--muted); font-weight:600; margin-top:10px; font-size:15px; }
+  .live { display:inline-flex; align-items:center; gap:10px; padding:10px 16px; border-radius:999px; background:var(--panel); border:1px solid var(--line); font-weight:700; font-size:14px; }
+  .dot { width:10px; height:10px; border-radius:50%; background:var(--green); box-shadow:0 0 0 0 rgba(46,230,166,.6); animation:pulse 1.8s infinite; }
+  @keyframes pulse { 70% { box-shadow:0 0 0 12px rgba(46,230,166,0); } 100% { box-shadow:0 0 0 0 rgba(46,230,166,0); } }
+  .btn { cursor:pointer; border:0; border-radius:999px; padding:10px 18px; font:700 14px Onest; color:#120f2b; background:linear-gradient(100deg,#FFE27A,#FF8FD0); }
+  .btn:active { transform:scale(.97); }
+
+  /* jami */
+  .totals { display:grid; grid-template-columns:repeat(5, 1fr); gap:14px; margin-bottom:30px; }
+  .tot { position:relative; padding:20px 20px 16px; border-radius:26px; background:var(--panel); border:1px solid var(--line); overflow:hidden; backdrop-filter:blur(14px); }
+  .tot::before { content:""; position:absolute; inset:0; background:radial-gradient(circle at 100% 0%, var(--c, rgba(155,107,255,.35)), transparent 60%); opacity:.55; }
+  .tot .k { position:relative; color:var(--muted); font-weight:700; font-size:13px; letter-spacing:.04em; text-transform:uppercase; }
+  .tot .v { position:relative; font-family:Unbounded; font-weight:800; font-size:clamp(26px, 3vw, 38px); margin:10px 0 12px; }
+  .split { position:relative; display:flex; height:8px; border-radius:4px; overflow:hidden; background:rgba(255,255,255,.06); }
+  .split b { display:block; height:100%; transition:width .8s cubic-bezier(.16,1,.3,1); }
+  .split b:nth-child(1) { background:linear-gradient(90deg,var(--apex1),var(--apex2)); }
+  .split b:nth-child(2) { background:linear-gradient(90deg,var(--voila1),var(--voila2)); }
+  .split b:nth-child(3) { background:linear-gradient(90deg,var(--go1),var(--go2)); }
+  .legend3 { position:relative; display:flex; gap:10px; margin-top:9px; font-size:12px; color:var(--muted); font-weight:600; flex-wrap:wrap; }
+  .legend3 span::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; background:var(--lc); }
+
+  /* ilova tanlash */
+  .tabs { display:flex; gap:10px; margin:0 0 18px; flex-wrap:wrap; }
+  .tab { cursor:pointer; border:1px solid var(--line); background:var(--panel); color:var(--text); border-radius:999px; padding:10px 18px; font:700 14px Onest; display:inline-flex; gap:8px; align-items:center; }
+  .tab.on { background:linear-gradient(100deg, var(--a1), var(--a2)); color:#120f2b; border-color:transparent; }
+
+  /* ilova bo'limi */
+  .app { margin-bottom:34px; border-radius:34px; padding:2px; background:linear-gradient(135deg, var(--a1), var(--a2) 45%, rgba(255,255,255,.06) 75%); }
+  .app-in { border-radius:32px; background:rgba(10,11,26,.88); backdrop-filter:blur(20px); padding:24px; }
+  .app-head { display:flex; align-items:center; gap:16px; margin-bottom:22px; flex-wrap:wrap; }
+  .logo { width:58px; height:58px; border-radius:18px; display:grid; place-items:center; font-family:Unbounded; font-weight:900; font-size:22px; color:#120f2b; background:linear-gradient(135deg, var(--a1), var(--a2)); box-shadow:0 14px 40px -10px var(--a2); }
+  .app-head h2 { margin:0; font-family:Unbounded; font-size:26px; font-weight:800; }
+  .app-head .meta { color:var(--muted); font-weight:600; font-size:14px; margin-top:4px; }
+  .app-head .on-now { margin-left:auto; display:flex; align-items:center; gap:10px; padding:10px 18px; border-radius:999px; background:var(--panel2); font-weight:800; }
+  .kpis { display:grid; grid-template-columns:repeat(6, 1fr); gap:12px; margin-bottom:16px; }
+  .kpi { padding:16px; border-radius:22px; background:var(--panel); border:1px solid var(--line); min-height:116px; display:flex; flex-direction:column; }
+  .kpi .k { font-size:13px; color:var(--muted); font-weight:700; display:flex; gap:8px; align-items:center; }
+  .kpi .v { font-family:Unbounded; font-weight:800; font-size:28px; margin:8px 0 4px; }
+  .kpi .h { font-size:13px; font-weight:600; color:var(--muted); margin-top:auto; }
+  .up { color:var(--green); } .down { color:var(--red); }
+  .row { display:grid; grid-template-columns:1.05fr 1.6fr 1.05fr; gap:12px; }
+  .card { padding:18px; border-radius:24px; background:var(--panel); border:1px solid var(--line); min-width:0; }
+  .card h3 { margin:0 0 14px; font-size:15px; font-weight:800; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .seg { display:inline-flex; background:rgba(255,255,255,.06); border-radius:999px; padding:3px; }
+  .seg button { cursor:pointer; border:0; background:transparent; color:var(--muted); font:700 12px Onest; padding:5px 11px; border-radius:999px; white-space:nowrap; }
+  .seg button.on { background:var(--a1); color:#120f2b; }
+  .donut-wrap { display:flex; gap:16px; align-items:center; }
+  .donut { width:150px; height:150px; flex:none; }
+  .donut text { font-family:Unbounded; font-weight:800; fill:var(--text); }
+  .leg { display:flex; flex-direction:column; gap:9px; flex:1; min-width:0; }
+  .leg div { display:flex; align-items:center; gap:9px; font-weight:700; font-size:14px; }
+  .leg i { width:12px; height:12px; border-radius:4px; flex:none; }
+  .leg span { margin-left:auto; color:var(--muted); font-weight:700; white-space:nowrap; }
+  .chart { width:100%; height:190px; display:block; }
+  .chart .lbl { font:600 10px Onest; fill:#6f7199; }
+  .ck { display:flex; gap:14px; font-size:12px; font-weight:700; color:var(--muted); }
+  .ck span::before { content:""; display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px; background:var(--cc); }
+  .src { display:flex; height:16px; border-radius:8px; overflow:hidden; margin:8px 0 12px; background:rgba(255,255,255,.06); }
+  .src b { height:100%; transition:width .8s cubic-bezier(.16,1,.3,1); }
+  .srcl { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; text-align:center; font-size:12px; color:var(--muted); font-weight:700; }
+  .srcl strong { display:block; font-family:Unbounded; font-size:18px; color:var(--text); margin-bottom:2px; }
+  .money { margin-top:16px; padding-top:14px; border-top:1px solid var(--line); }
+  .money .v { font-family:Unbounded; font-weight:800; font-size:22px; background:linear-gradient(100deg,var(--a1),var(--a2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .money .k { color:var(--muted); font-weight:700; font-size:13px; }
+  .recent { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:8px; max-height:330px; overflow:auto; }
+  .rec { display:flex; align-items:center; gap:11px; padding:8px 10px; border-radius:14px; background:rgba(255,255,255,.035); }
+  .av { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:14px; color:#120f2b; flex:none; background:linear-gradient(135deg,var(--a1),var(--a2)); }
+  .rec .nm { font-weight:700; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rec .tm { font-size:12px; color:var(--muted); font-weight:600; }
+  .badge { margin-left:auto; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:800; color:#0b0c1c; white-space:nowrap; }
+  .off { padding:40px 24px; text-align:center; color:var(--muted); font-weight:600; line-height:1.6; }
+  .off b { display:block; color:var(--text); font-size:18px; margin-bottom:6px; }
+  footer { color:#6f7199; font-size:13px; text-align:center; font-weight:600; margin-top:10px; }
+  .skeleton { animation:sh 1.4s infinite; background:linear-gradient(90deg, rgba(255,255,255,.04), rgba(255,255,255,.09), rgba(255,255,255,.04)); background-size:200% 100%; border-radius:26px; height:120px; }
+  @keyframes sh { to { background-position:-200% 0; } }
+  @media (max-width:1100px) { .kpis { grid-template-columns:repeat(3, 1fr); } .row { grid-template-columns:1fr 1fr; } .row .card.wide { grid-column:1 / -1; order:-1; } .totals { grid-template-columns:repeat(3, 1fr); } }
+  @media (max-width:640px) { main { padding:18px 14px 40px; } .kpis { grid-template-columns:repeat(2, 1fr); } .row { grid-template-columns:1fr; } .totals { grid-template-columns:repeat(2, 1fr); } .tot:first-child { grid-column:1 / -1; } .app-in { padding:16px; } .donut { width:120px; height:120px; } .app-head .on-now { margin-left:0; } }
+  @media (prefers-reduced-motion: reduce) { .mesh i, .dot { animation:none; } }
+</style>
+</head>
+<body>
+<div class="mesh"><i></i><i></i><i></i><i></i></div>
+<div class="grid-bg"></div>
+<main>
+  <header>
+    <div>
+      <h1>Boshqaruv paneli</h1>
+      <div class="sub">ApexTrader · Voilà! · Go Topic — barcha ilovalar bitta joyda</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span class="live"><span class="dot"></span><span id="clock">Jonli</span></span>
+      <button class="btn" id="refresh">↻ Yangilash</button>
+    </div>
+  </header>
+  <section class="totals" id="totals"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></section>
+  <nav class="tabs" id="tabs"></nav>
+  <div id="apps"></div>
+  <footer>Har 30 soniyada yangilanadi · «Onlayn» — so'nggi 5 daqiqada ilovani ochganlar · email va telefon raqamlar ko'rsatilmaydi</footer>
+</main>
+<script>
+(() => {
+  const APPS = [
+    { id: 'apex', name: 'ApexTrader', short: 'Λ', a1: '#FCD535', a2: '#F08A0B', sub: 'Premium', money: 'usd', tag: 'Kripto signallar' },
+    { id: 'voila', name: 'Voilà!', short: 'V', a1: '#FF8FD0', a2: '#9B6BFF', sub: 'Super', money: 'uzs', tag: 'Fransuz tili' },
+    { id: 'gotopic', name: 'Go Topic', short: 'G', a1: '#5AD8FF', a2: '#7B5CF0', sub: 'Super', money: 'uzs', tag: 'Koreys tili' },
+  ];
+  const PROV = {
+    google: { name: 'Google', c: '#34D07F' }, telegram: { name: 'Telegram', c: '#2AABEE' }, email: { name: 'Email', c: '#B49CFF' },
+    facebook: { name: 'Facebook', c: '#4A7BFF' }, apple: { name: 'Apple', c: '#E8E8F0' }, other: { name: 'Boshqa', c: '#8B94A3' },
+  };
+  const fmt = (n) => Math.round(n || 0).toLocaleString('ru-RU').replace(/ /g, ' ');
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const ago = (t) => {
+    const m = Math.round((Date.now() - t) / 60000);
+    if (m < 1) return 'hozirgina';
+    if (m < 60) return `${m} daqiqa oldin`;
+    const h = Math.round(m / 60);
+    if (h < 24) return `${h} soat oldin`;
+    return `${Math.round(h / 24)} kun oldin`;
+  };
+  let data = null;
+  let filter = (() => { try { return localStorage.getItem('dash.tab') || 'all'; } catch { return 'all'; } })();
+  const provMode = {};
+
+  // Raqam sanab chiqadi (birinchi chizishda)
+  function countUp(el, to) {
+    const from = Number(el.dataset.v || 0);
+    el.dataset.v = to;
+    if (from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = fmt(to); return; }
+    const t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmt(from + (to - from) * e);
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function totals() {
+    const rows = [
+      { k: 'Hozir onlayn', f: (s) => s.online, c: 'rgba(46,230,166,.45)' },
+      { k: "Ro'yxatdan o'tganlar", f: (s) => s.users, c: 'rgba(155,107,255,.5)' },
+      { k: 'Bugun yangi', f: (s) => s.newToday, c: 'rgba(255,143,208,.5)' },
+      { k: 'Obunachilar', f: (s) => s.supers, c: 'rgba(252,213,53,.45)' },
+      { k: 'Bugun kirganlar', f: (s) => s.visitorsToday, c: 'rgba(90,216,255,.45)' },
+    ];
+    const el = document.getElementById('totals');
+    if (!el.dataset.ready) {
+      el.innerHTML = rows.map((r, i) => `<div class="tot" style="--c:${r.c}"><div class="k">${r.k}</div><div class="v" id="t${i}">0</div><div class="split" id="s${i}"><b></b><b></b><b></b></div><div class="legend3">${APPS.map((a) => `<span style="--lc:${a.a1}">${a.name}</span>`).join('')}</div></div>`).join('');
+      el.dataset.ready = 1;
+    }
+    rows.forEach((r, i) => {
+      const vals = APPS.map((a) => (data[a.id] ? Number(r.f(data[a.id]) || 0) : 0));
+      const sum = vals.reduce((x, y) => x + y, 0);
+      countUp(document.getElementById(`t${i}`), sum);
+      [...document.getElementById(`s${i}`).children].forEach((b, j) => { b.style.width = sum ? `${(vals[j] / sum) * 100}%` : '0%'; });
+    });
+  }
+
+  function tabs() {
+    const el = document.getElementById('tabs');
+    const all = [{ id: 'all', name: 'Hammasi', a1: '#FFE27A', a2: '#FF8FD0' }, ...APPS];
+    el.innerHTML = all.map((a) => `<button class="tab ${filter === a.id ? 'on' : ''}" data-id="${a.id}" style="--a1:${a.a1};--a2:${a.a2}">${a.id === 'all' ? '✦' : `<b style="font-family:Unbounded">${a.short}</b>`} ${a.name}</button>`).join('');
+    el.querySelectorAll('.tab').forEach((b) => b.onclick = () => { filter = b.dataset.id; try { localStorage.setItem('dash.tab', filter); } catch {} tabs(); apps(); });
+  }
+
+  function donut(prov) {
+    const entries = Object.entries(prov || {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+    const total = entries.reduce((s, [, n]) => s + n, 0);
+    const R = 56, C = 2 * Math.PI * R;
+    let off = 0;
+    const arcs = entries.map(([p, n]) => {
+      const len = (n / total) * C;
+      const seg = `<circle cx="75" cy="75" r="${R}" fill="none" stroke="${(PROV[p] || PROV.other).c}" stroke-width="22" stroke-dasharray="${Math.max(0, len - 2)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 75 75)"><animate attributeName="stroke-dasharray" from="0 ${C}" to="${Math.max(0, len - 2)} ${C}" dur=".9s" fill="freeze"/></circle>`;
+      off += len;
+      return seg;
+    }).join('');
+    const svg = `<svg class="donut" viewBox="0 0 150 150"><circle cx="75" cy="75" r="${R}" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="22"/>${arcs}<text x="75" y="74" text-anchor="middle" font-size="24">${fmt(total)}</text><text x="75" y="94" text-anchor="middle" font-size="10" style="fill:#9A9CC2;font-family:Onest;font-weight:700">kishi</text></svg>`;
+    const leg = entries.length ? entries.map(([p, n]) => `<div><i style="background:${(PROV[p] || PROV.other).c}"></i>${(PROV[p] || { name: p }).name}<span>${fmt(n)} · ${Math.round((n / total) * 100)}%</span></div>`).join('') : '<div style="color:#9A9CC2">Hali hech kim yo\'q</div>';
+    return `<div class="donut-wrap">${svg}<div class="leg">${leg}</div></div>`;
+  }
+
+  function chart(sign, vis, a) {
+    const W = 560, H = 190, pad = 24, n = 14, bw = (W - pad * 2) / n;
+    const ms = Math.max(1, ...sign), mv = Math.max(1, ...vis);
+    const days = Array.from({ length: n }, (_, i) => { const d = new Date(Date.now() - (n - 1 - i) * 86400000); return `${d.getDate()}`; });
+    const bars = sign.map((v, i) => { const h = (v / ms) * (H - 60); return `<rect x="${pad + i * bw + bw * .18}" y="${H - 28 - h}" width="${bw * .64}" height="${Math.max(2, h)}" rx="5" fill="url(#gb-${a.id})"><animate attributeName="height" from="0" to="${Math.max(2, h)}" dur=".7s" fill="freeze"/><animate attributeName="y" from="${H - 28}" to="${H - 28 - h}" dur=".7s" fill="freeze"/></rect>${v ? `<text class="lbl" x="${pad + i * bw + bw / 2}" y="${H - 32 - h}" text-anchor="middle" style="fill:#d9dbff">${v}</text>` : ''}`; }).join('');
+    const pts = vis.map((v, i) => `${pad + i * bw + bw / 2},${H - 28 - (v / mv) * (H - 60)}`).join(' ');
+    const lbls = days.map((d, i) => `<text class="lbl" x="${pad + i * bw + bw / 2}" y="${H - 10}" text-anchor="middle">${d}</text>`).join('');
+    return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="gb-${a.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a.a1}"/><stop offset="1" stop-color="${a.a2}" stop-opacity=".55"/></linearGradient></defs>${bars}<polyline points="${pts}" fill="none" stroke="#ffffff" stroke-opacity=".85" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 5"/>${vis.map((v, i) => `<circle cx="${pad + i * bw + bw / 2}" cy="${H - 28 - (v / mv) * (H - 60)}" r="3.5" fill="#fff"/>`).join('')}${lbls}</svg>`;
+  }
+
+  function kpis(s, a) {
+    const tr = (x, y) => (y ? `<span class="${x >= y ? 'up' : 'down'}">${x >= y ? '▲' : '▼'} kecha ${fmt(y)}</span>` : '<span>kecha —</span>');
+    const base = [
+      { i: '🟢', k: 'Hozir onlayn', v: s.online, h: 'so\'nggi 5 daqiqa' },
+      { i: '👥', k: 'Bugun kirgan', v: s.visitorsToday, h: tr(s.visitorsToday, s.visitorsYesterday) },
+      { i: '✍️', k: "Ro'yxatdan o'tgan", v: s.users, h: `bugun <span class="up">+${fmt(s.newToday)}</span> · 7 kun +${fmt(s.new7d)}` },
+      { i: '💎', k: `${a.sub} obunachilar`, v: s.supers, h: `bugun to'lov: ${fmt(s.paidToday)}` },
+    ];
+    const extra = a.id === 'apex'
+      ? [{ i: '🔑', k: 'Binance ulagan', v: s.binanceUsers, h: `faol botlar: ${fmt(s.botsActive)}` },
+         { i: '📈', k: 'Bugungi savdolar', v: s.tradesToday, h: `signal bugun ${fmt(s.signalsToday)} · ochiq ${fmt(s.signalsOpen)}` }]
+      : [{ i: '📚', k: 'Bugun dars qildi', v: s.activeToday, h: `7 kunda ${fmt(s.active7d)}` },
+         { i: '🎓', k: 'Dars qilganlar', v: s.learners, h: `AI bugun: ${fmt(s.aiUsersToday)} kishi` }];
+    return `<div class="kpis">${[...base, ...extra].map((k) => `<div class="kpi"><div class="k"><span>${k.i}</span>${k.k}</div><div class="v" data-count="${Number(k.v || 0)}">0</div><div class="h">${k.h}</div></div>`).join('')}</div>`;
+  }
+
+  function section(a) {
+    const s = data[a.id];
+    if (!s) {
+      return `<section class="app" style="--a1:${a.a1};--a2:${a.a2}"><div class="app-in"><div class="app-head"><div class="logo">${a.short}</div><div><h2>${a.name}</h2><div class="meta">${a.tag}</div></div></div>
+        <div class="off"><b>Hozircha ulanmagan</b>${a.name} serverining yangi versiyasi (dashboard statistikasi) chiqqach, ma'lumotlar shu yerda avtomatik ko'rinadi.</div></div></section>`;
+    }
+    const pm = provMode[a.id] || 'all';
+    const src = s.bySrc || { web: 0, app: 0, tg: 0 }, st = (src.web || 0) + (src.app || 0) + (src.tg || 0);
+    const money = a.money === 'usd' ? `$${fmt(s.paidMonthUsd)}` : `${fmt(s.paidMonthUzs)} so'm`;
+    const recent = (s.recent || []).map((r) => { const p = PROV[r.provider] || PROV.other; return `<div class="rec"><div class="av">${esc((r.name || '?')[0].toUpperCase())}</div><div style="min-width:0"><div class="nm">${esc(r.name)}</div><div class="tm">${ago(r.at)}</div></div><span class="badge" style="background:${p.c}">${p.name}</span></div>`; }).join('') || '<div style="color:#9A9CC2">Hali yo\'q</div>';
+    return `<section class="app" style="--a1:${a.a1};--a2:${a.a2}"><div class="app-in">
+      <div class="app-head"><div class="logo">${a.short}</div><div><h2>${a.name}</h2><div class="meta">${a.tag} · yangilandi ${new Date(s.at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}</div></div>
+        <div class="on-now"><span class="dot"></span>${fmt(s.online)} onlayn</div></div>
+      ${kpis(s, a)}
+      <div class="row">
+        <div class="card"><h3>Qayerdan ro'yxatdan o'tgan <span class="seg" data-app="${a.id}"><button data-m="all" class="${pm === 'all' ? 'on' : ''}">Hammasi</button><button data-m="7d" class="${pm === '7d' ? 'on' : ''}">7 kun</button></span></h3>${donut(pm === '7d' ? s.providers7d : s.providers)}</div>
+        <div class="card wide"><h3>14 kun <span class="ck"><span style="--cc:${a.a1}">ro'yxatdan o'tgan</span><span style="--cc:#fff">kirgan qurilmalar</span></span></h3>${chart(s.signups14 || Array(14).fill(0), s.visitors14 || Array(14).fill(0), a)}</div>
+        <div class="card"><h3>Bugun qayerdan kirdi</h3>
+          <div class="src"><b style="width:${st ? (src.web / st) * 100 : 0}%;background:#B49CFF"></b><b style="width:${st ? (src.app / st) * 100 : 0}%;background:${a.a1}"></b><b style="width:${st ? (src.tg / st) * 100 : 0}%;background:#2AABEE"></b></div>
+          <div class="srcl"><div><strong>${fmt(src.web)}</strong>🌐 Sayt</div><div><strong>${fmt(src.app)}</strong>📱 Ilova</div><div><strong>${fmt(src.tg)}</strong>✈️ Telegram</div></div>
+          <div class="money"><div class="k">30 kunlik tushum</div><div class="v">${money}</div><div class="k" style="margin-top:6px">${s.pending ? `⏳ Kutilayotgan chek: <b style="color:#fff">${fmt(s.pending)}</b>` : '✓ Kutilayotgan chek yo\'q'}</div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px"><h3>Oxirgi ro'yxatdan o'tganlar</h3><div class="recent">${recent}</div></div>
+    </div></section>`;
+  }
+
+  function apps() {
+    const el = document.getElementById('apps');
+    el.innerHTML = APPS.filter((a) => filter === 'all' || filter === a.id).map(section).join('');
+    el.querySelectorAll('.kpi .v').forEach((v) => countUp(v, Number(v.dataset.count)));
+    el.querySelectorAll('.seg').forEach((sg) => sg.querySelectorAll('button').forEach((b) => b.onclick = () => { provMode[sg.dataset.app] = b.dataset.m; apps(); }));
+  }
+
+  async function load(fresh) {
+    try {
+      const r = await fetch(`/api/admin/dashboard${fresh ? '?fresh=1' : ''}`, { credentials: 'include', headers: { accept: 'application/json' } });
+      if (r.status === 403) { document.getElementById('apps').innerHTML = '<div class="off"><b>Faqat admin uchun</b>Admin hisobi bilan kiring.</div>'; return; }
+      data = await r.json();
+      totals(); tabs(); apps();
+    } catch { /* tarmoq: keyingi urinishda */ }
+  }
+  setInterval(() => {
+    const t = new Date();
+    document.getElementById('clock').textContent = `Jonli · ${t.toLocaleTimeString('ru-RU', { timeZone: 'Asia/Tashkent' })} Toshkent`;
+  }, 1000);
+  document.getElementById('refresh').onclick = () => load(true);
+  load(false);
+  setInterval(() => !document.hidden && load(false), 30000);
+})();
+</script>
+</body>
+</html>
