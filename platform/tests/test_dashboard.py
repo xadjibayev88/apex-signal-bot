@@ -15,6 +15,8 @@ def c(tmp_path, monkeypatch):
     monkeypatch.setenv("ENGINE_DISABLED", "1")
     monkeypatch.setenv("SECRET_KEY", "test-secret-key-0123456789")
     monkeypatch.delenv("DASH_SIGN_KEY", raising=False)
+    monkeypatch.setenv("LOGIN_BOT_TOKEN", "123:abc")
+    monkeypatch.setenv("ADMIN_TELEGRAM_IDS", "777")
     for m in [k for k in sys.modules if k == "app" or k.startswith("app.")]:
         del sys.modules[m]
     from fastapi.testclient import TestClient
@@ -89,3 +91,38 @@ def test_key_derived_from_secret_and_public_endpoint(c):
     pub = cl.get("/api/dash-key").json()["ed25519"]
     assert len(base64.b64decode(pub)) == 32 and pub == dash.public_key_b64()
     assert len(base64.b64decode(dash.sign_key_b64())) == 32
+
+
+def _init_data(uid: int, token: str = "123:abc") -> str:
+    import hashlib
+    import hmac
+    import time
+    import urllib.parse
+    pairs = {"auth_date": str(int(time.time())), "user": json.dumps({"id": uid, "first_name": "Admin"})}
+    check = "\n".join(f"{k}={pairs[k]}" for k in sorted(pairs))
+    secret = hmac.new(b"WebAppData", token.encode(), hashlib.sha256).digest()
+    pairs["hash"] = hmac.new(secret, check.encode(), hashlib.sha256).hexdigest()
+    return urllib.parse.urlencode(pairs)
+
+
+def test_telegram_mini_app_admin_access(c):
+    cl, main, dash = c
+    assert cl.get("/admin/dashboard").status_code == 200          # sahifa ochiq, ma'lumot yo'q
+    assert cl.get("/api/admin/dashboard").status_code == 403       # sessiya ham, initData ham yo'q
+    assert cl.get("/api/admin/dashboard", headers={"x-tg-init": _init_data(555)}).status_code == 403   # admin emas
+    assert cl.get("/api/admin/dashboard", headers={"x-tg-init": _init_data(777, "9:bad")}).status_code == 403  # soxta imzo
+    r = cl.get("/api/admin/dashboard?only=apex", headers={"x-tg-init": _init_data(777)})
+    assert r.status_code == 200 and set(r.json()) == {"at", "apex"}
+
+
+def test_bot_dashboard_command_only_for_admin(c):
+    _, main, _ = c
+    from app import auth as au
+    au.PUBLIC_URL = "https://apex.example"
+    sent = []
+    send = lambda method, **kw: sent.append(kw)  # noqa: E731
+    au.handle_update({"message": {"text": "/dashboard", "chat": {"id": 555}, "from": {"id": 555}}}, send=send)
+    assert sent == []
+    au.handle_update({"message": {"text": "/dashboard", "chat": {"id": 777}, "from": {"id": 777}}}, send=send)
+    btn = sent[0]["reply_markup"]["inline_keyboard"][0][0]
+    assert btn["web_app"]["url"] == "https://apex.example/admin/dashboard?only=apex"

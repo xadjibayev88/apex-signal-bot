@@ -287,6 +287,11 @@ def handle_update(upd: dict, send=None) -> None:
     if msg and str(msg.get("text", "")).strip() == "/admin":
         _send_admin(send, msg["chat"]["id"], int(msg["from"]["id"]))
         return
+    if msg and str(msg.get("text", "")).strip() in ("/dashboard", "/panel"):
+        if is_admin_tg(int((msg.get("from") or {}).get("id", 0))) and PUBLIC_URL:
+            send("sendMessage", chat_id=msg["chat"]["id"], text="📊 ApexTrader boshqaruv paneli — onlayn, ro'yxatdan o'tganlar, obunalar va savdo faolligi.",
+                 reply_markup=dashboard_keyboard())
+        return
     if msg and str(msg.get("text", "")).strip() in ("/settings", "/sozlamalar"):
         _send_settings(send, msg["chat"]["id"], int(msg["from"]["id"]))
         return
@@ -409,12 +414,18 @@ def _send_settings(send, chat, tg_id: int, edit: int | None = None) -> None:
         send("sendMessage", chat_id=chat, text=text, reply_markup=kb)
 
 
+def dashboard_keyboard() -> dict:
+    """Admin paneli — bot ichida Mini App bo'lib ochiladi (faqat ApexTrader bo'limi)."""
+    return {"inline_keyboard": [[{"text": "📊 Dashboard", "web_app": {"url": PUBLIC_URL + "/admin/dashboard?only=apex"}}]]}
+
+
 def _send_admin(send, chat, tg_id: int, edit: int | None = None) -> None:
     text = admin_summary(tg_id)
     if text is None:
         send("sendMessage", chat_id=chat, text="Bu bo‘lim faqat admin uchun.")
         return
-    kb = {"inline_keyboard": [[{"text": "🧾 Kutilayotgan cheklar", "callback_data": "adm:receipts"}],
+    kb = {"inline_keyboard": [*([dashboard_keyboard()["inline_keyboard"][0]] if PUBLIC_URL else []),
+                              [{"text": "🧾 Kutilayotgan cheklar", "callback_data": "adm:receipts"}],
                               [{"text": "🔄 Yangilash", "callback_data": "adm:open"},
                                {"text": "⚙️ Sozlamalar", "callback_data": "set:open"}]]}
     if edit:

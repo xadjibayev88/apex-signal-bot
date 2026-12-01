@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Boshqaruv paneli</title>
 <link rel="icon" href="/apex-mark.svg" type="image/svg+xml">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Unbounded:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -36,6 +37,9 @@
   @keyframes pulse { 70% { box-shadow:0 0 0 12px rgba(46,230,166,0); } 100% { box-shadow:0 0 0 0 rgba(46,230,166,0); } }
   .btn { cursor:pointer; border:0; border-radius:999px; padding:10px 18px; font:700 14px Onest; color:#120f2b; background:linear-gradient(100deg,#FFE27A,#FF8FD0); }
   .btn:active { transform:scale(.97); }
+  .back { display:inline-flex; align-items:center; gap:8px; margin-bottom:16px; padding:9px 16px; border-radius:999px; background:var(--panel); border:1px solid var(--line); color:var(--text); text-decoration:none; font-weight:700; font-size:14px; }
+  .tg .back { display:none; }
+  .single .totals, .single .tabs { display:none; }
 
   /* jami */
   .totals { display:grid; grid-template-columns:repeat(5, 1fr); gap:14px; margin-bottom:30px; }
@@ -114,10 +118,11 @@
 <div class="mesh"><i></i><i></i><i></i><i></i></div>
 <div class="grid-bg"></div>
 <main>
+  <a class="back" id="back" href="/">← Ilovaga qaytish</a>
   <header>
     <div>
-      <h1>Boshqaruv paneli</h1>
-      <div class="sub">ApexTrader · Voilà! · Go Topic — barcha ilovalar bitta joyda</div>
+      <h1 id="ttl">Boshqaruv paneli</h1>
+      <div class="sub" id="subt">ApexTrader · Voilà! · Go Topic — barcha ilovalar bitta joyda</div>
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <span class="live"><span class="dot"></span><span id="clock">Jonli</span></span>
@@ -140,6 +145,25 @@
     google: { name: 'Google', c: '#34D07F' }, telegram: { name: 'Telegram', c: '#2AABEE' }, email: { name: 'Email', c: '#B49CFF' },
     facebook: { name: 'Facebook', c: '#4A7BFF' }, apple: { name: 'Apple', c: '#E8E8F0' }, other: { name: 'Boshqa', c: '#8B94A3' },
   };
+  // Rejim: ?only=voila yoki <html data-only="voila"> — faqat bitta ilova (Telegram bot ichidagi Mini App uchun).
+  const root = document.documentElement;
+  const ONLY = new URLSearchParams(location.search).get('only') || root.dataset.only || '';
+  const API = root.dataset.api || '/api/admin/dashboard';
+  const TG = window.Telegram && window.Telegram.WebApp;
+  const INIT = (TG && TG.initData) || '';
+  if (INIT) {
+    document.body.classList.add('tg');
+    try { TG.ready(); TG.expand(); TG.setHeaderColor('#080915'); TG.setBackgroundColor('#080915'); } catch {}
+  }
+  if (root.dataset.home) document.getElementById('back').href = root.dataset.home;
+  const one = APPS.find((a) => a.id === ONLY);
+  if (one) {
+    APPS.splice(0, APPS.length, one);
+    document.body.classList.add('single');
+    document.getElementById('ttl').textContent = `${one.name} paneli`;
+    document.getElementById('subt').textContent = `${one.tag} · admin statistikasi`;
+    document.title = `${one.name} — panel`;
+  }
   const fmt = (n) => Math.round(n || 0).toLocaleString('ru-RU').replace(/ /g, ' ');
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const ago = (t) => {
@@ -151,7 +175,7 @@
     return `${Math.round(h / 24)} kun oldin`;
   };
   let data = null;
-  let filter = (() => { try { return localStorage.getItem('dash.tab') || 'all'; } catch { return 'all'; } })();
+  let filter = ONLY ? 'all' : (() => { try { return localStorage.getItem('dash.tab') || 'all'; } catch { return 'all'; } })();
   const provMode = {};
 
   // Raqam sanab chiqadi (birinchi chizishda)
@@ -274,7 +298,8 @@
 
   async function load(fresh) {
     try {
-      const r = await fetch(`/api/admin/dashboard${fresh ? '?fresh=1' : ''}`, { credentials: 'include', headers: { accept: 'application/json' } });
+      const q = new URLSearchParams(); if (fresh) q.set('fresh', '1'); if (ONLY && API.startsWith('/api/admin')) q.set('only', ONLY);
+      const r = await fetch(`${API}${q.toString() ? '?' + q : ''}`, { credentials: 'include', headers: { accept: 'application/json', ...(INIT ? { 'x-tg-init': INIT } : {}) } });
       if (r.status === 403) { document.getElementById('apps').innerHTML = '<div class="off"><b>Faqat admin uchun</b>Admin hisobi bilan kiring.</div>'; return; }
       data = await r.json();
       totals(); tabs(); apps();

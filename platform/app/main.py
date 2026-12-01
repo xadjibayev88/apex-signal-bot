@@ -1032,8 +1032,10 @@ def signal_close(request: Request, sid: int, user=Depends(require_admin), s=Depe
 
 
 @app.get("/admin/dashboard", response_class=HTMLResponse)
-def admin_dashboard_page(user: User = Depends(require_admin)):
-    """Uch ilova (ApexTrader, Voila, Go Topic) statistikasi — ma'lumot /api/admin/dashboard'dan olinadi."""
+def admin_dashboard_page():
+    """Uch ilova (ApexTrader, Voila, Go Topic) statistikasi. Sahifada ma'lumot yo'q — u faqat admin uchun ochiq
+    /api/admin/dashboard'dan olinadi (sessiya yoki Telegram Mini App initData). Shuning uchun sahifa o'zi ochiq:
+    bot ichida (sessiyasiz) ham yuklanadi."""
     return HTMLResponse((BASE / "templates" / "admin_dashboard.html").read_text(encoding="utf-8"), headers={"Cache-Control": "no-cache"})
 
 

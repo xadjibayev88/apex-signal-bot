@@ -68,8 +68,14 @@ def dash_key():
 def admin_dashboard(request: Request, s=Depends(M.db)):
     from . import dashboard as dash
     u = s.get(User, request.session.get("uid") or 0)
-    if not u or not u.is_admin:
+    ok = bool(u and u.is_admin)
+    if not ok:  # Telegram bot ichidagi Mini App: initData imzosi + admin Telegram ID
+        tg = au.verify_telegram_webapp(request.headers.get("x-tg-init", ""))
+        ok = bool(tg and au.is_admin_tg(int(tg["id"])))
+    if not ok:
         return JSONResponse({"message": "Faqat admin uchun"}, status_code=403)
+    if request.query_params.get("only") == "apex":
+        return JSONResponse({"at": int(__import__("time").time() * 1000), "apex": dash.collect_own()})
     return JSONResponse(dash.dashboard(force=request.query_params.get("fresh") == "1"))
 
 
