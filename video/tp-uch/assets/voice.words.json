@@ -1,0 +1,310 @@
+{
+ "source": "recording:voice.mp3",
+ "precision": "silence",
+ "offset": 0,
+ "duration": 26.64,
+ "sentences": [
+  {
+   "text": "Signal keldi.",
+   "start": 0,
+   "end": 0.841
+  },
+  {
+   "text": "Siz esa hammasini birinchi teyk profitda yopasizmi?",
+   "start": 1.09,
+   "end": 3.964
+  },
+  {
+   "text": "To'xtating.",
+   "start": 4.408,
+   "end": 4.877
+  },
+  {
+   "text": "ApexTrader pozitsiyani uch qismga bo'ladi: birinchi teyk profitda ellik foiz, ikkinchisida o'ttiz, uchinchisida yigirma foiz.",
+   "start": 5.324,
+   "end": 13.622
+  },
+  {
+   "text": "Birinchi teyk profitdan keyin stop kirish narxiga ko'chadi.",
+   "start": 13.919,
+   "end": 16.894
+  },
+  {
+   "text": "Hammasi avtomatik, Binansning o'zida.",
+   "start": 17.163,
+   "end": 19.508
+  },
+  {
+   "text": "Kanalga obuna bo'ling, videoga layk bosing.",
+   "start": 19.947,
+   "end": 22.908
+  },
+  {
+   "text": "Bot: ApexTrade Uz bot.",
+   "start": 23.242,
+   "end": 24.561
+  },
+  {
+   "text": "Foydali bo'lsa, saqlab qo'ying.",
+   "start": 24.897,
+   "end": 26.428
+  }
+ ],
+ "words": [
+  {
+   "word": "Signal",
+   "start": 0,
+   "end": 0.421
+  },
+  {
+   "word": "keldi",
+   "start": 0.421,
+   "end": 0.841
+  },
+  {
+   "word": "Siz",
+   "start": 1.09,
+   "end": 1.25
+  },
+  {
+   "word": "esa",
+   "start": 1.25,
+   "end": 1.569
+  },
+  {
+   "word": "hammasini",
+   "start": 1.569,
+   "end": 2.208
+  },
+  {
+   "word": "birinchi",
+   "start": 2.208,
+   "end": 2.687
+  },
+  {
+   "word": "teyk",
+   "start": 2.687,
+   "end": 2.846
+  },
+  {
+   "word": "profitda",
+   "start": 2.846,
+   "end": 3.325
+  },
+  {
+   "word": "yopasizmi",
+   "start": 3.325,
+   "end": 3.964
+  },
+  {
+   "word": "To'xtating",
+   "start": 4.408,
+   "end": 4.877
+  },
+  {
+   "word": "ApexTrader",
+   "start": 5.324,
+   "end": 5.981
+  },
+  {
+   "word": "pozitsiyani",
+   "start": 5.981,
+   "end": 6.638
+  },
+  {
+   "word": "uch",
+   "start": 6.638,
+   "end": 6.803
+  },
+  {
+   "word": "qismga",
+   "start": 6.803,
+   "end": 7.131
+  },
+  {
+   "word": "bo'ladi",
+   "start": 7.131,
+   "end": 7.624
+  },
+  {
+   "word": "birinchi",
+   "start": 7.947,
+   "end": 8.537
+  },
+  {
+   "word": "teyk",
+   "start": 8.537,
+   "end": 8.734
+  },
+  {
+   "word": "profitda",
+   "start": 8.734,
+   "end": 9.524
+  },
+  {
+   "word": "ellik",
+   "start": 9.524,
+   "end": 9.917
+  },
+  {
+   "word": "foiz",
+   "start": 9.917,
+   "end": 10.114
+  },
+  {
+   "word": "ikkinchisida",
+   "start": 10.362,
+   "end": 11.356
+  },
+  {
+   "word": "o'ttiz",
+   "start": 11.356,
+   "end": 11.754
+  },
+  {
+   "word": "uchinchisida",
+   "start": 11.968,
+   "end": 12.887
+  },
+  {
+   "word": "yigirma",
+   "start": 12.887,
+   "end": 13.438
+  },
+  {
+   "word": "foiz",
+   "start": 13.438,
+   "end": 13.622
+  },
+  {
+   "word": "Birinchi",
+   "start": 13.919,
+   "end": 14.444
+  },
+  {
+   "word": "teyk",
+   "start": 14.444,
+   "end": 14.619
+  },
+  {
+   "word": "profitdan",
+   "start": 14.619,
+   "end": 15.144
+  },
+  {
+   "word": "keyin",
+   "start": 15.144,
+   "end": 15.319
+  },
+  {
+   "word": "stop",
+   "start": 15.319,
+   "end": 15.494
+  },
+  {
+   "word": "kirish",
+   "start": 15.494,
+   "end": 15.844
+  },
+  {
+   "word": "narxiga",
+   "start": 15.844,
+   "end": 16.369
+  },
+  {
+   "word": "ko'chadi",
+   "start": 16.369,
+   "end": 16.894
+  },
+  {
+   "word": "Hammasi",
+   "start": 17.163,
+   "end": 17.7
+  },
+  {
+   "word": "avtomatik",
+   "start": 17.7,
+   "end": 18.416
+  },
+  {
+   "word": "Binansning",
+   "start": 18.434,
+   "end": 18.971
+  },
+  {
+   "word": "o'zida",
+   "start": 18.971,
+   "end": 19.508
+  },
+  {
+   "word": "Kanalga",
+   "start": 19.947,
+   "end": 20.808
+  },
+  {
+   "word": "obuna",
+   "start": 20.808,
+   "end": 21.668
+  },
+  {
+   "word": "bo'ling",
+   "start": 21.668,
+   "end": 22.242
+  },
+  {
+   "word": "videoga",
+   "start": 22.549,
+   "end": 22.729
+  },
+  {
+   "word": "layk",
+   "start": 22.729,
+   "end": 22.788
+  },
+  {
+   "word": "bosing",
+   "start": 22.788,
+   "end": 22.908
+  },
+  {
+   "word": "Bot",
+   "start": 23.242,
+   "end": 23.428
+  },
+  {
+   "word": "ApexTrade",
+   "start": 23.446,
+   "end": 24.189
+  },
+  {
+   "word": "Uz",
+   "start": 24.189,
+   "end": 24.375
+  },
+  {
+   "word": "bot",
+   "start": 24.375,
+   "end": 24.561
+  },
+  {
+   "word": "Foydali",
+   "start": 24.897,
+   "end": 25.402
+  },
+  {
+   "word": "bo'lsa",
+   "start": 25.402,
+   "end": 25.738
+  },
+  {
+   "word": "saqlab",
+   "start": 25.755,
+   "end": 26.092
+  },
+  {
+   "word": "qo'ying",
+   "start": 26.092,
+   "end": 26.428
+  }
+ ]
+}
