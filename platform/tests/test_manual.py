@@ -25,7 +25,7 @@ def test_old_mode_keeps_20x_unless_liquidation():
     pl2 = mn.plan(mn.parse(MSG), 0.0217, 0.000001, 20)          # 5.1% x 20 > 89% -> liquidation risk
     assert pl2.leverage == 17 and pl2.fixes
     ex = mn.sizing_example(pl)
-    assert abs(ex["margin"] - 5.0) < 1e-9 and abs(ex["notional"] - 100.0) < 1e-9
+    assert abs(ex["margin"] - 10.0) < 1e-9 and abs(ex["notional"] - 200.0) < 1e-9
 
 
 def test_plan_picks_safe_leverage_and_keeps_levels(monkeypatch):

@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 NUM = r"(\d+(?:[.,]\d+)?)"
 SAFE_LOSS = float(os.environ.get("MANUAL_SAFE_LOSS", "0.5"))       # stopda marjaning ko'pi bilan 50% i
 RISK_PCT = float(os.environ.get("MANUAL_RISK_PCT", "0"))           # 0 = eski usul (balans % i marja); >0 = tavakkal %
-SIZE_PCT = float(os.environ.get("MANUAL_SIZE_PCT", "5"))           # eski usul: har savdoga balansning 5% i marja
+SIZE_PCT = float(os.environ.get("MANUAL_SIZE_PCT", "10"))          # eski usul: har savdoga balansning 10% i marja
 LIQ_LIMIT = 0.89                                                    # stopda marjaning 89% idan ko'pi yo'qolsa — likvidatsiya xavfi
 MAX_DRIFT = float(os.environ.get("MANUAL_MAX_DRIFT_PCT", "1.0"))   # kirishdan shuncha % uzoqlashsa — ogohlantirish
 
