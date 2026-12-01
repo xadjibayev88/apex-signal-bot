@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 import os
+import secrets
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -917,6 +918,77 @@ def _support_admins() -> list[int]:
 
 
 au.admin_chats = _support_admins
+
+
+# ---------------------------------------------------------------- admin Telegram'da signal beradi
+from . import manual as mn  # noqa: E402
+
+_PENDING: dict[str, tuple[float, "mn.Parsed"]] = {}
+
+
+def _manual_plan(s, p):
+    rules = eng.public.rules(p.symbol)
+    if rules is None:
+        raise mn.ManualError(f"{p.symbol} Binance Futures'da topilmadi")
+    price = eng.public.mark_price(p.symbol)
+    pl = mn.plan(p, price, float(rules.tick) if getattr(rules, "tick", None) else None, eng.MAX_LEVERAGE)
+    eng.validate(pl.side, price, pl.stop, list(pl.targets), pl.leverage)
+    return pl
+
+
+def _admin_signal(tg_id: int, text: str):
+    if not _is_admin_tg(tg_id) or not mn.looks_like_signal(text):
+        return None
+    try:
+        p = mn.parse(text)
+        with Session() as s:
+            pl = _manual_plan(s, p)
+            bots = s.scalar(select(func.count()).select_from(Bot).where(Bot.active.is_(True))) or 0
+    except (mn.ManualError, eng.TradeError, ExchangeError, ValueError) as e:
+        return f"⚠️ Signal qabul qilinmadi: {e}", None
+    tok = secrets.token_hex(4)
+    now_ts = time.time()
+    for k in [k for k, (t, _) in _PENDING.items() if now_ts - t > 900]:
+        _PENDING.pop(k, None)
+    _PENDING[tok] = (now_ts, p)
+    kb = {"inline_keyboard": [[{"text": "✅ E'lon qilish va savdoga kirish", "callback_data": f"msig:ok:{tok}"}],
+                              [{"text": "❌ Bekor qilish", "callback_data": f"msig:no:{tok}"}]]}
+    return mn.preview_text(pl, bots), kb
+
+
+def _admin_signal_confirm(tg_id: int, tok: str, ok: bool) -> str | None:
+    if not _is_admin_tg(tg_id):
+        return None
+    item = _PENDING.pop(tok, None)
+    if not ok:
+        return "❌ Bekor qilindi."
+    if item is None or time.time() - item[0] > 900:
+        return "⏱ Muddati o'tdi (15 daqiqa). Signalni qayta yuboring."
+    with Session() as s:
+        try:
+            pl = _manual_plan(s, item[1])   # narx o'zgargan bo'lishi mumkin — qayta tekshiriladi
+        except (mn.ManualError, eng.TradeError, ExchangeError, ValueError) as e:
+            return f"⚠️ E'lon qilinmadi: {e}"
+        cfg = autosig.config()
+        sig = Signal(symbol=pl.symbol, side=pl.side, entry=pl.price, targets=list(pl.targets), stop=pl.stop,
+                     leverage=pl.leverage, note="✍️ Muallif signali", premium=cfg["premium"])
+        s.add(sig)
+        s.flush()
+        try:
+            res = eng.broadcast_signal(s, sig, risk_pct=mn.RISK_PCT)
+        except eng.TradeError as e:
+            s.rollback()
+            return f"⚠️ E'lon qilinmadi: {e}"
+        s.commit()
+        _tg_signal(s, sig)
+        out = f"✅ Signal #{sig.id} e'lon qilindi · {pl.leverage}x · {res['opened']} ta botda savdo ochildi."
+        if res["skipped"]:
+            out += "\nO'tkazib yuborildi: " + "; ".join(res["skipped"][:5])
+        return out
+
+
+au.on_admin_signal = _admin_signal
+au.on_admin_signal_confirm = _admin_signal_confirm
 
 
 @app.post("/admin/signals")

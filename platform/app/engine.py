@@ -77,7 +77,8 @@ def validate(side: str, price: float, stop: float, targets: list[float], leverag
 # ---------------------------------------------------------------- ochish
 def open_trade(s, *, user: User | None, symbol: str, side: str, leverage: int, stop: float,
                targets: list[float], mode: str, size_pct: float | None = None, margin: float | None = None,
-               bot: Bot | None = None, signal: Signal | None = None, price: float | None = None) -> Trade:
+               bot: Bot | None = None, signal: Signal | None = None, price: float | None = None,
+               risk_pct: float | None = None) -> Trade:
     symbol = symbol.upper().strip()
     if not symbol.endswith("USDT"):
         symbol += "USDT"
@@ -103,7 +104,8 @@ def open_trade(s, *, user: User | None, symbol: str, side: str, leverage: int, s
     if mode == "paper":
         if user is None:
             raise TradeError("foydalanuvchi yo'q")
-        m = margin if margin is not None else user.paper_balance * (size_pct or 5) / 100
+        m = margin if margin is not None else (risk_margin(user.paper_balance, risk_pct, price, stop, leverage) if risk_pct
+                                               else user.paper_balance * (size_pct or 5) / 100)
         if m <= 0 or m > user.paper_balance:
             raise TradeError(f"virtual balans yetarli emas (bor: {user.paper_balance:.2f} USDT)")
         qty = m * leverage / price
@@ -114,7 +116,7 @@ def open_trade(s, *, user: User | None, symbol: str, side: str, leverage: int, s
         return t
 
     if mode == "live":
-        return _open_live(s, user, bot, common, size_pct, margin, price)
+        return _open_live(s, user, bot, common, size_pct, margin, price, risk_pct)
     raise TradeError("noma'lum rejim")
 
 
@@ -124,7 +126,15 @@ def _client_for(key: ApiKey) -> Binance:
     return x
 
 
-def _open_live(s, user, bot, common, size_pct, margin, price) -> Trade:
+def risk_margin(balance: float, risk_pct: float, price: float, stop: float, leverage: int) -> float:
+    """Stopda balansning risk_pct foizi yo'qoladigan marja (ko'pi bilan balansning 25% i)."""
+    frac = abs(price - stop) / price
+    if frac <= 0 or leverage <= 0:
+        return 0.0
+    return min(balance * risk_pct / 100 / (frac * leverage), balance * 0.25)
+
+
+def _open_live(s, user, bot, common, size_pct, margin, price, risk_pct=None) -> Trade:
     if not live_enabled():
         raise TradeError("real savdo serverda o'chirilgan (LIVE_TRADING_ENABLED=0)")
     key = s.get(ApiKey, bot.api_key_id) if bot and bot.api_key_id else None
@@ -145,7 +155,8 @@ def _open_live(s, user, bot, common, size_pct, margin, price) -> Trade:
         if any(p["symbol"] == symbol for p in x.positions()):
             raise TradeError(f"{symbol} bo'yicha pozitsiya allaqachon ochiq")
         bal = x.balance()
-        m = margin if margin is not None else bal * (size_pct or 5) / 100
+        m = margin if margin is not None else (risk_margin(bal, risk_pct, price, common["stop"], lev) if risk_pct
+                                               else bal * (size_pct or 5) / 100)
         if m <= 0 or m > bal:
             raise TradeError(f"Binance balansi yetarli emas ({bal:.2f} USDT)")
         qty = floor_step(d(m * lev / price), rules.step)
@@ -180,7 +191,7 @@ def _open_live(s, user, bot, common, size_pct, margin, price) -> Trade:
 
 
 # ---------------------------------------------------------------- signal tarqatish
-def broadcast_signal(s, sig: Signal) -> dict:
+def broadcast_signal(s, sig: Signal, risk_pct: float | None = None) -> dict:
     """Signalni barcha faol botlarga yuboradi. Natija: {'opened': n, 'skipped': [...]}"""
     out = {"opened": 0, "skipped": []}
     try:
@@ -204,11 +215,11 @@ def broadcast_signal(s, sig: Signal) -> dict:
         if reason:
             out["skipped"].append(f"{bot.user.email}/{bot.name}: {reason}")
             continue
-        lev = min(bot.leverage, MAX_LEVERAGE)
+        lev = min(bot.leverage, MAX_LEVERAGE, sig.leverage) if risk_pct else min(bot.leverage, MAX_LEVERAGE)
         try:
             t = open_trade(s, user=bot.user, bot=bot, signal=sig, symbol=sig.symbol, side=sig.side, leverage=lev,
                            stop=sig.stop, targets=list(sig.targets), mode=bot.mode, size_pct=bot.size_pct,
-                           price=price if bot.mode == "paper" else None)
+                           price=price if bot.mode == "paper" else None, risk_pct=risk_pct)
             if t.status == "open":
                 out["opened"] += 1
             else:

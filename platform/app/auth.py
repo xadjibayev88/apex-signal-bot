@@ -191,6 +191,14 @@ def is_admin_tg(tg_id: int) -> bool:  # main.py almashtiradi
     return False
 
 
+def on_admin_signal(tg_id: int, text: str):  # main.py almashtiradi; None = admin emas yoki signal emas
+    return None
+
+
+def on_admin_signal_confirm(tg_id: int, token: str, ok: bool) -> str | None:  # main.py almashtiradi
+    return None
+
+
 def admin_chats() -> list[int]:  # main.py almashtiradi
     return []
 
@@ -288,9 +296,24 @@ def handle_update(upd: dict, send=None) -> None:
         send("sendMessage", chat_id=msg["chat"]["id"],
              text="🔔 Signal xabarnomalari yoqildi." if on else "🔕 Signal xabarnomalari o'chirildi. Qayta yoqish: /start_signals")
         return
+    if msg and msg.get("text") and not msg["text"].startswith("/") and is_admin_tg(int((msg.get("from") or {}).get("id", 0))):
+        res = on_admin_signal(int(msg["from"]["id"]), msg["text"])
+        if res is not None:
+            text, kb = res
+            send("sendMessage", chat_id=msg["chat"]["id"], text=text, **({"reply_markup": kb} if kb else {}))
+            return
     if msg and not str(msg.get("text", "")).startswith("/") and _support_in(send, msg):
         return
     cb = upd.get("callback_query")
+    if cb and str(cb.get("data", "")).startswith("msig:"):
+        _, act, tok = (cb["data"].split(":") + ["", ""])[:3]
+        send("answerCallbackQuery", callback_query_id=cb["id"], text="⏳" if act == "ok" else "Bekor qilindi")
+        res = on_admin_signal_confirm(int(cb["from"]["id"]), tok, act == "ok")
+        if cb.get("message"):
+            m = cb["message"]
+            send("editMessageText", chat_id=m["chat"]["id"], message_id=m["message_id"],
+                 text=(m.get("text") or "") + "\n\n" + (res or "Faqat admin uchun"), reply_markup={"inline_keyboard": []})
+        return
     if cb and cb.get("data") == "sup:open":
         send("answerCallbackQuery", callback_query_id=cb["id"])
         send("sendMessage", chat_id=int(cb["from"]["id"]), text=SUP_HELLO)
