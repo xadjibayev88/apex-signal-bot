@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="uz" data-composition-variables='[{"id":"endHold","type":"number","label":"Yakun (s)","default":1.2,"min":0.5,"max":6,"step":0.1}]'>
+<head>
+<meta charset="utf-8">
+<title>ApexTrader — Soat 03:00</title>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/om.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/bg.js"></script>
+<style>
+@font-face { font-family:"Unbounded"; src:url("assets/fonts/Unbounded-900-latin.woff2") format("woff2"); font-weight:900; unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212; }
+@font-face { font-family:"Unbounded"; src:url("assets/fonts/Unbounded-900-latin-ext.woff2") format("woff2"); font-weight:900; unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF; }
+@font-face { font-family:"Onest"; src:url("assets/fonts/Onest-800-latin.woff2") format("woff2"); font-weight:800; unicode-range:U+0000-00FF,U+0131,U+02BB-02BC,U+2000-206F,U+2212; }
+@font-face { font-family:"Onest"; src:url("assets/fonts/Onest-800-latin-ext.woff2") format("woff2"); font-weight:800; unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF; }
+@font-face { font-family:"Onest"; src:url("assets/fonts/Onest-600-latin.woff2") format("woff2"); font-weight:600; unicode-range:U+0000-00FF,U+0131,U+02BB-02BC,U+2000-206F,U+2212; }
+@font-face { font-family:"Onest"; src:url("assets/fonts/Onest-600-latin-ext.woff2") format("woff2"); font-weight:600; unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF; }
+  :root { --bg:#0B0E11; --card:#181C22; --text:#F5F6F8; --muted:#8B94A3; --line:rgba(255,255,255,.1); --y:#FCD535; --g:#0ECB81; --r:#F6465D;
+          --ygrad:linear-gradient(110deg,#FFF3B0 0%,#FCD535 35%,#F0B90B 65%,#FFF3B0 100%); }
+  *, *::before, *::after { box-sizing:border-box; }
+  html, body { margin:0; width:100%; height:100%; overflow:hidden; background:var(--bg); }
+  #film { position:relative; width:1080px; height:1920px; overflow:hidden; background:var(--bg); color:var(--text); font-family:"Onest",sans-serif; font-weight:800; }
+  .disp { font-family:"Unbounded",sans-serif; font-weight:900; letter-spacing:-.02em; line-height:1.02; }
+  .yg { background:var(--ygrad); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .scene { position:absolute; inset:0; opacity:0; } .scene.first { opacity:1; }
+  #risk { position:absolute; left:0; right:0; bottom:46px; text-align:center; font-size:28px; font-weight:600; color:var(--muted); z-index:50; }
+  #night { position:absolute; inset:0; background:linear-gradient(180deg,#05060f 0%,#0b0f26 55%,#0B0E11 100%); }
+  #stars i { position:absolute; width:5px; height:5px; border-radius:50%; background:#fff; }
+  #dawn { position:absolute; inset:0; background:linear-gradient(180deg,#2a1d5c 0%,#c2557a 45%,#f6a34a 75%,#FCD535 100%); opacity:0; }
+  #moon { position:absolute; right:130px; top:230px; width:130px; height:130px; border-radius:50%; box-shadow:-34px 14px 0 0 #F5E9B8; }
+
+  /* qulf ekrani */
+  #lock .date { position:absolute; left:0; right:0; top:420px; text-align:center; font-size:46px; color:rgba(255,255,255,.75); }
+  #lock .time { position:absolute; left:0; right:0; top:470px; text-align:center; font-size:300px; letter-spacing:-.04em; }
+  #lock .zz { position:absolute; left:0; right:0; top:830px; text-align:center; font-size:84px; }
+  .nt { position:absolute; left:70px; right:70px; height:190px; border-radius:46px; background:rgba(40,44,56,.78); backdrop-filter:blur(24px); border:2px solid rgba(255,255,255,.12); display:flex; align-items:center; gap:30px; padding:0 36px; }
+  .nt .ic { width:110px; height:110px; border-radius:28px; flex:none; overflow:hidden; display:grid; place-items:center; font-size:56px; }
+  .nt .ic img { width:100%; height:100%; }
+  .nt .tx { flex:1; } .nt .tx b { display:block; font-size:40px; } .nt .tx span { font-size:36px; color:rgba(255,255,255,.75); font-weight:600; }
+  .nt .ago { position:absolute; right:40px; top:30px; font-size:28px; color:rgba(255,255,255,.5); font-weight:600; }
+  #n0 { top:1060px; }
+
+  /* 24/7 */
+  #s2 .h { position:absolute; left:0; right:0; top:330px; text-align:center; font-size:118px; }
+  #s2 .big { position:absolute; left:0; right:0; top:700px; text-align:center; font-size:360px; }
+  #s2 .s { position:absolute; left:0; right:0; top:1120px; text-align:center; font-size:56px; color:var(--muted); }
+  #ring { position:absolute; left:290px; top:1260px; width:500px; height:500px; }
+
+  /* bildirishnomalar to'plami */
+  #s3 .h { position:absolute; left:0; right:0; top:270px; text-align:center; font-size:64px; }
+  #s3 .clk { position:absolute; left:0; right:0; top:380px; text-align:center; font-size:150px; }
+  #m1 { top:640px; } #m2 { top:860px; } #m3 { top:1080px; } #m4 { top:1300px; }
+
+  /* ertalab */
+  #s4 .h { position:absolute; left:0; right:0; top:300px; text-align:center; font-size:96px; color:#0B0E11; }
+  #s4 .clk { position:absolute; left:0; right:0; top:430px; text-align:center; font-size:180px; color:#0B0E11; }
+  #app { position:absolute; left:120px; right:120px; top:760px; padding:44px; border-radius:52px; background:#0B0E11; box-shadow:0 50px 140px rgba(0,0,0,.45); }
+  #app .t { font-size:46px; margin-bottom:24px; display:flex; justify-content:space-between; }
+  #app .t span { font-size:32px; color:var(--muted); }
+  .rw { display:flex; justify-content:space-between; align-items:center; font-size:40px; padding:22px 0; border-top:2px solid var(--line); }
+  .rw span { font-size:32px; padding:10px 22px; border-radius:999px; }
+  .ok span { color:var(--g); background:rgba(14,203,129,.14); } .no span { color:var(--r); background:rgba(246,70,93,.14); }
+
+  /* CTA */
+  #s5 .h { position:absolute; left:0; right:0; top:420px; text-align:center; font-size:110px; }
+  #tgb { position:absolute; left:120px; right:120px; top:760px; height:200px; border-radius:100px; background:#229ED9; display:flex; align-items:center; justify-content:center; gap:30px; font-size:56px; box-shadow:0 30px 100px rgba(34,158,217,.45); }
+  #fing { position:absolute; left:640px; top:900px; font-size:130px; }
+  #s5 .icon { position:absolute; left:390px; top:1130px; width:300px; height:300px; border-radius:72px; overflow:hidden; box-shadow:0 0 0 3px rgba(252,213,53,.4), 0 40px 140px rgba(252,213,53,.3); }
+  #s5 .icon img { width:100%; height:100%; }
+  #s5 .save { position:absolute; left:50%; top:1500px; transform:translateX(-50%); white-space:nowrap; font-size:46px; padding:24px 50px; border-radius:999px; background:var(--y); color:#0B0E11; }
+</style>
+</head>
+<body>
+<div id="film" data-composition-id="film" data-width="1080" data-height="1920">
+  <div id="night"></div><div id="stars"></div><div id="dawn"></div><div id="moon"></div>
+
+  <section class="scene first" id="lock" data-om-id="hook">
+    <div class="date">🌙 Uyqu rejimi</div>
+    <div class="time disp" id="tm">03:00</div>
+    <div class="zz disp">Siz <span class="yg">uxlayapsiz</span>… 😴</div>
+    <div class="nt" id="n0"><div class="ic"><img src="assets/app-icon-1024.png"></div><div class="tx"><b>🟢 Yangi signal · LONG</b><span>Kirish, 3 ta TP va stop tayyor</span></div><div class="ago">hozir</div></div>
+  </section>
+
+  <section class="scene" id="s2" data-om-id="247">
+    <div class="h disp">Bozor <span class="yg">uxlamaydi</span></div>
+    <div class="big disp yg">24/7</div>
+    <div class="s">kripto bozori hech qachon yopilmaydi</div>
+    <svg id="ring" viewBox="0 0 500 500"><circle cx="250" cy="250" r="210" fill="none" stroke="#2A2F38" stroke-width="30"/><circle id="rg" cx="250" cy="250" r="210" fill="none" stroke="#FCD535" stroke-width="30" stroke-linecap="round" transform="rotate(-90 250 250)"/><text id="rt" x="250" y="280" fill="#F5F6F8" font-size="90" font-family="Unbounded" font-weight="900" text-anchor="middle">03:00</text></svg>
+  </section>
+
+  <section class="scene" id="s3" data-om-id="stack">
+    <div class="h">siz uxlayotganda</div>
+    <div class="clk disp yg" id="ck">03:01</div>
+    <div class="nt" id="m1"><div class="ic"><img src="assets/app-icon-1024.png"></div><div class="tx"><b>ApexTrader</b><span>Signal qabul qilindi</span></div><div class="ago">03:01</div></div>
+    <div class="nt" id="m2"><div class="ic" style="background:#FCD535;color:#0B0E11;font-family:Unbounded">B</div><div class="tx"><b>Binance</b><span>Pozitsiya ochildi ✓</span></div><div class="ago">03:01</div></div>
+    <div class="nt" id="m3"><div class="ic" style="background:#2A2F38">🛡️</div><div class="tx"><b>Stop qo'yildi</b><span>birjaning o'zida turadi</span></div><div class="ago">03:01</div></div>
+    <div class="nt" id="m4"><div class="ic" style="background:#2A2F38">🎯</div><div class="tx"><b>TP 1 · 2 · 3 qo'yildi</b><span>hammasi avtomatik</span></div><div class="ago">03:01</div></div>
+  </section>
+
+  <section class="scene" id="s4" data-om-id="morning">
+    <div class="h disp">Ertalab ☀️</div>
+    <div class="clk disp" id="ck2">07:30</div>
+    <div id="app">
+      <div class="t">Natijalar <span>ilovada · namuna</span></div>
+      <div class="rw ok">Signal #1 <span>TP yopildi</span></div>
+      <div class="rw no">Signal #2 <span>Stop</span></div>
+      <div class="rw ok">Signal #3 <span>TP yopildi</span></div>
+    </div>
+  </section>
+
+  <section class="scene" id="s5" data-om-id="cta">
+    <div class="h disp">Sinab <span class="yg">ko'ring</span></div>
+    <div id="tgb">✈️ @ApexTrade_Uz_bot</div>
+    <div id="fing">👆</div>
+    <div class="icon"><img src="assets/app-icon-1024.png"></div>
+    <div class="save">🔖 Foydali bo'lsa, saqlab qo'ying</div>
+  </section>
+
+  <div id="risk">⚠️ Futures savdosi yuqori xavfli · moliyaviy maslahat emas</div>
+</div>
+<script>
+  const V = OM.vars();
+  const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
+  const K = KIT(tl, 0.3), w = K.w, fx = K.fx;
+  OM.music({ src: 'assets/calm-tech.mp3', start: 0 });
+  const END = w(21.88) + V.endHold;
+  APEXBG(tl, END, { seed: 5, chartOpacity: .1 });
+  document.getElementById('film').insertBefore(document.getElementById('night'), document.getElementById('bgx').nextSibling);
+  ['stars', 'dawn', 'moon'].forEach((id) => document.getElementById('film').insertBefore(document.getElementById(id), document.getElementById('night').nextSibling));
+  let sd = 3; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  document.getElementById('stars').innerHTML = Array.from({ length: 60 }, () => `<i style="left:${r() * 1080}px;top:${r() * 1100}px;opacity:${.2 + r() * .7}"></i>`).join('');
+  tl.fromTo('#stars i', { opacity: (i) => .2 + (i % 5) * .15 }, { opacity: (i) => .9 - (i % 5) * .15, duration: .8, yoyo: true, repeat: 15, ease: 'sine.inOut', stagger: { each: .02 } }, 0)
+    .fromTo('#stars', { y: 0 }, { y: 120, duration: END, ease: 'none' }, 0)
+    .fromTo('#moon', { y: 0, rotation: 0 }, { y: 60, rotation: 12, duration: w(14.4), ease: 'none' }, 0);
+
+  const SC = [['#lock', 0, w(4.55)], ['#s2', w(4.55), w(8.15)], ['#s3', w(8.15), w(14.4)], ['#s4', w(14.4), w(16.85)], ['#s5', w(16.85), END]];
+  SC.forEach(([s, a, b], i) => {
+    if (i) { tl.set(s, { opacity: 1 }, a); tl.fromTo(s, { scale: 1.12, filter: 'blur(14px)' }, { scale: 1, filter: 'blur(0px)', duration: .45 }, a); fx('swish', a, .45); }
+    if (i < SC.length - 1) { tl.to(s, { scale: .92, filter: 'blur(14px)', duration: .28, ease: 'power3.in' }, b - .28); tl.set(s, { opacity: 0 }, b); }
+    const n = Math.max(0, Math.floor((b - a) / 2.2) - 1);
+    tl.fromTo(s + ' .yg', { backgroundPosition: '0% 0' }, { backgroundPosition: '200% 0', duration: 2.2, ease: 'none', repeat: n }, a);
+  });
+
+  // 1 — qulf ekrani, 03:00, signal tushadi (frame 0 = hook)
+  tl.fromTo('#lock .time', { scale: 1.1, opacity: .6 }, { scale: 1, opacity: 1, duration: .7 }, 0)
+    .fromTo('#lock .zz', { y: 30 }, { y: 0, duration: .6 }, 0)
+    .fromTo('#lock .zz', { scale: 1 }, { scale: 1.05, duration: .7, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, .6)
+    .fromTo('#n0', { y: -900, opacity: 0 }, { y: 0, opacity: 1, duration: .55 }, w(2.76))
+    .fromTo('#n0', { x: -10 }, { x: 10, duration: .05, yoyo: true, repeat: 9, ease: 'none', immediateRender: false }, w(3.3))
+    .fromTo('#lock', { x: 0 }, { x: 6, duration: .05, yoyo: true, repeat: 9, ease: 'none', immediateRender: false }, w(3.3));
+  fx('ping', w(2.76), .8); fx('bloop', w(3.3), .5);
+
+  // 2 — 24/7: soat aylanadi
+  const rg = document.getElementById('rg'); const RC = 2 * Math.PI * 210; rg.style.strokeDasharray = RC;
+  const rt = document.getElementById('rt'); const hh = { v: 3 };
+  tl.fromTo('#s2 .big', { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .5 }, w(6.0))
+    .fromTo('#s2 .s', { opacity: 0 }, { opacity: 1, duration: .3, ease: 'none' }, w(6.94))
+    .fromTo(rg, { strokeDashoffset: RC }, { strokeDashoffset: 0, duration: 3.2, ease: 'none' }, w(4.7))
+    .fromTo(hh, { v: 3 }, { v: 27, duration: 3.2, ease: 'none', onUpdate: () => { rt.textContent = String(Math.floor(hh.v) % 24).padStart(2, '0') + ':00'; } }, w(4.7));
+  fx('pop', w(6.0), .7);
+
+  // 3 — bildirishnomalar to'plami
+  [['#m1', 8.28], ['#m2', 10.24], ['#m3', 12.42], ['#m4', 13.08]].forEach(([s, t]) => {
+    tl.fromTo(s, { y: -260, opacity: 0, scale: .9 }, { y: 0, opacity: 1, scale: 1, duration: .45 }, w(t));
+    fx('ping', w(t), .55);
+  });
+  tl.fromTo('#m2', { borderColor: 'rgba(255,255,255,.12)' }, { borderColor: '#0ECB81', duration: .3, ease: 'none', immediateRender: false }, w(11.44))
+    .fromTo('#ck', { scale: 1 }, { scale: 1.06, duration: .5, yoyo: true, repeat: 5, ease: 'sine.inOut', immediateRender: false }, w(8.6));
+  fx('success', w(11.44), .6);
+
+  // 4 — tong: fon iliqlashadi, natija ilovada
+  tl.to('#dawn', { opacity: 1, duration: .8, ease: 'power2.out' }, w(14.3))
+    .to('#moon', { opacity: 0, duration: .4, ease: 'none' }, w(14.3))
+    .fromTo('#app', { y: 300, opacity: 0 }, { y: 0, opacity: 1, duration: .5 }, w(15.0))
+    .fromTo('#app .rw', { x: 120, opacity: 0 }, { x: 0, opacity: 1, duration: .35, stagger: .25 }, w(15.4))
+    .fromTo('#s4 .clk', { scale: 1.2 }, { scale: 1, duration: .5 }, w(14.48))
+    .to('#dawn', { opacity: 0, duration: .5, ease: 'none' }, w(16.6));
+  fx('shine', w(14.48), .7); fx('pop', w(15.0), .5);
+
+  // 5 — CTA
+  tl.fromTo('#tgb', { scale: .7, opacity: 0 }, { scale: 1, opacity: 1, duration: .45 }, w(17.96))
+    .fromTo('#fing', { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: .35 }, w(18.4))
+    .fromTo('#tgb', { scale: 1 }, { scale: .95, duration: .1, yoyo: true, repeat: 3, ease: 'power1.inOut', immediateRender: false }, w(19.0))
+    .fromTo('#fing', { y: 0 }, { y: -30, duration: .1, yoyo: true, repeat: 3, ease: 'power1.inOut', immediateRender: false }, w(19.0))
+    .fromTo('#s5 .icon', { scale: .3, opacity: 0 }, { scale: 1, opacity: 1, duration: .5 }, w(19.5))
+    .fromTo('#s5 .save', { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .45 }, w(20.34))
+    .fromTo('#s5 .icon', { y: 0 }, { y: -24, duration: .8, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, w(20.1))
+    .to({}, { duration: .01 }, END);
+  fx('click', w(19.0), .7); fx('shine', w(20.34), .7);
+
+  window.__timelines['film'] = tl;
+</script>
+</body>
+</html>

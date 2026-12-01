@@ -1,0 +1,320 @@
+{
+ "source": "recording:voice.mp3",
+ "precision": "silence",
+ "offset": 0,
+ "duration": 25.04,
+ "sentences": [
+  {
+   "text": "Yigirma barobar leverej bilan stopsiz savdo qilyapsizmi?",
+   "start": 0,
+   "end": 3.083
+  },
+  {
+   "text": "To'xtating.",
+   "start": 3.458,
+   "end": 3.904
+  },
+  {
+   "text": "Narx taxminan besh foiz teskari ketsa — pozitsiyangiz kuyadi.",
+   "start": 4.319,
+   "end": 7.908
+  },
+  {
+   "text": "Likvidatsiya.",
+   "start": 8.204,
+   "end": 8.922
+  },
+  {
+   "text": "Men ham avval stop kerak emas deb o'ylardim.",
+   "start": 9.402,
+   "end": 11.805
+  },
+  {
+   "text": "Lekin bu yerda bir muammo bor: bozor sizni kutmaydi.",
+   "start": 12.134,
+   "end": 15.436
+  },
+  {
+   "text": "ApexTrader har bir signalda stopni Binansning o'zida qo'yadi, va har savdoga balansning faqat o'n foizini ishlatadi.",
+   "start": 15.871,
+   "end": 22.793
+  },
+  {
+   "text": "Foydali bo'lsa, saqlab qo'ying.",
+   "start": 23.236,
+   "end": 24.835
+  }
+ ],
+ "words": [
+  {
+   "word": "Yigirma",
+   "start": 0,
+   "end": 0.487
+  },
+  {
+   "word": "barobar",
+   "start": 0.487,
+   "end": 0.974
+  },
+  {
+   "word": "leverej",
+   "start": 0.974,
+   "end": 1.46
+  },
+  {
+   "word": "bilan",
+   "start": 1.46,
+   "end": 1.785
+  },
+  {
+   "word": "stopsiz",
+   "start": 1.785,
+   "end": 2.109
+  },
+  {
+   "word": "savdo",
+   "start": 2.109,
+   "end": 2.434
+  },
+  {
+   "word": "qilyapsizmi",
+   "start": 2.434,
+   "end": 3.083
+  },
+  {
+   "word": "To'xtating",
+   "start": 3.458,
+   "end": 3.904
+  },
+  {
+   "word": "Narx",
+   "start": 4.319,
+   "end": 4.529
+  },
+  {
+   "word": "taxminan",
+   "start": 4.529,
+   "end": 5.159
+  },
+  {
+   "word": "besh",
+   "start": 5.159,
+   "end": 5.368
+  },
+  {
+   "word": "foiz",
+   "start": 5.368,
+   "end": 5.578
+  },
+  {
+   "word": "teskari",
+   "start": 5.578,
+   "end": 6.208
+  },
+  {
+   "word": "ketsa",
+   "start": 6.208,
+   "end": 6.628
+  },
+  {
+   "word": "pozitsiyangiz",
+   "start": 6.649,
+   "end": 7.488
+  },
+  {
+   "word": "kuyadi",
+   "start": 7.488,
+   "end": 7.908
+  },
+  {
+   "word": "Likvidatsiya",
+   "start": 8.204,
+   "end": 8.922
+  },
+  {
+   "word": "Men",
+   "start": 9.402,
+   "end": 9.574
+  },
+  {
+   "word": "ham",
+   "start": 9.574,
+   "end": 9.745
+  },
+  {
+   "word": "avval",
+   "start": 9.745,
+   "end": 10.089
+  },
+  {
+   "word": "stop",
+   "start": 10.089,
+   "end": 10.26
+  },
+  {
+   "word": "kerak",
+   "start": 10.26,
+   "end": 10.604
+  },
+  {
+   "word": "emas",
+   "start": 10.604,
+   "end": 10.947
+  },
+  {
+   "word": "deb",
+   "start": 10.947,
+   "end": 11.118
+  },
+  {
+   "word": "o'ylardim",
+   "start": 11.118,
+   "end": 11.805
+  },
+  {
+   "word": "Lekin",
+   "start": 12.134,
+   "end": 12.49
+  },
+  {
+   "word": "bu",
+   "start": 12.49,
+   "end": 12.668
+  },
+  {
+   "word": "yerda",
+   "start": 12.668,
+   "end": 13.025
+  },
+  {
+   "word": "bir",
+   "start": 13.025,
+   "end": 13.203
+  },
+  {
+   "word": "muammo",
+   "start": 13.203,
+   "end": 13.559
+  },
+  {
+   "word": "bor",
+   "start": 13.559,
+   "end": 13.737
+  },
+  {
+   "word": "bozor",
+   "start": 14.166,
+   "end": 14.529
+  },
+  {
+   "word": "sizni",
+   "start": 14.529,
+   "end": 14.892
+  },
+  {
+   "word": "kutmaydi",
+   "start": 14.892,
+   "end": 15.436
+  },
+  {
+   "word": "ApexTrader",
+   "start": 15.871,
+   "end": 16.588
+  },
+  {
+   "word": "har",
+   "start": 16.588,
+   "end": 16.767
+  },
+  {
+   "word": "bir",
+   "start": 16.767,
+   "end": 16.947
+  },
+  {
+   "word": "signalda",
+   "start": 16.947,
+   "end": 17.484
+  },
+  {
+   "word": "stopni",
+   "start": 17.484,
+   "end": 17.843
+  },
+  {
+   "word": "Binansning",
+   "start": 17.843,
+   "end": 18.38
+  },
+  {
+   "word": "o'zida",
+   "start": 18.38,
+   "end": 18.918
+  },
+  {
+   "word": "qo'yadi",
+   "start": 18.918,
+   "end": 19.456
+  },
+  {
+   "word": "va",
+   "start": 19.713,
+   "end": 19.875
+  },
+  {
+   "word": "har",
+   "start": 19.875,
+   "end": 20.037
+  },
+  {
+   "word": "savdoga",
+   "start": 20.037,
+   "end": 20.524
+  },
+  {
+   "word": "balansning",
+   "start": 20.524,
+   "end": 21.01
+  },
+  {
+   "word": "faqat",
+   "start": 21.01,
+   "end": 21.334
+  },
+  {
+   "word": "o'n",
+   "start": 21.334,
+   "end": 21.658
+  },
+  {
+   "word": "foizini",
+   "start": 21.658,
+   "end": 22.145
+  },
+  {
+   "word": "ishlatadi",
+   "start": 22.145,
+   "end": 22.793
+  },
+  {
+   "word": "Foydali",
+   "start": 23.236,
+   "end": 23.763
+  },
+  {
+   "word": "bo'lsa",
+   "start": 23.763,
+   "end": 24.115
+  },
+  {
+   "word": "saqlab",
+   "start": 24.132,
+   "end": 24.484
+  },
+  {
+   "word": "qo'ying",
+   "start": 24.484,
+   "end": 24.835
+  }
+ ]
+}
