@@ -154,6 +154,22 @@ async def notify(request: Request, s=Depends(M.db)):
 
 
 # ------------------------------------------------------------------ signallar
+@router.post("/signals/{sid}/close")
+def signal_close(sid: int, request: Request, s=Depends(M.db)):
+    """Admin signalni qo'lda yopadi: barcha ochiq savdolar bozor narxida yopiladi."""
+    u = s.get(User, request.session.get("uid") or 0)
+    if not u or not u.is_admin:
+        return _err("Faqat admin uchun", 403)
+    sig = s.get(Signal, sid)
+    if not sig:
+        return _err("Signal topilmadi", 404)
+    if sig.closed is not None:
+        return _err("Signal allaqachon yopilgan", 409)
+    errors = M.eng.close_signal(s, sig)
+    s.commit()
+    return {"ok": True, "id": sid, "result": round(sig.result_pct, 2), "errors": errors[:5]}
+
+
 def _sig(g: Signal, ref: Trade | None, prices: dict, can_see: bool) -> dict:
     tp = int(g.status[2:]) if g.status.startswith("tp") and g.status[2:].isdigit() else 0
     locked = g.premium and not can_see and g.closed is None

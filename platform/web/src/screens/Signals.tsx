@@ -1,8 +1,8 @@
 // Signallar: jonli signal kartalari (kirish, TP, SL, jonli PnL), Premium signal qulfi, filtr.
 import { useMemo, useState } from 'react';
 import { Ic } from '../components/Icons';
-import { ago, fmtPx, sign, useSignals, useStats, type Sig } from '../state/data';
-import { useAccount } from '../state/account';
+import { ago, fmtPx, reloadAll, sign, useSignals, useStats, type Sig } from '../state/data';
+import { accountApi, useAccount } from '../state/account';
 
 type Filter = 'all' | 'open' | 'closed';
 
@@ -77,6 +77,30 @@ function statusOf(g: Sig): { text: string; cls: string } {
   return { text: 'Zararsiz', cls: '' };
 }
 
+/** Admin uchun: signalni qo'lda yopish (barcha ochiq savdolar bozor narxida yopiladi). */
+function AdminClose({ id }: { id: number }) {
+  const { me } = useAccount();
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  if (!me.admin) return null;
+  const close = async () => {
+    if (!window.confirm(`#${id} signal yopilsinmi? Barcha ochiq savdolar bozor narxida yopiladi.`)) return;
+    setBusy(true);
+    const r = await accountApi<{ ok?: boolean; result?: number; error?: string; errors?: string[] }>(`signals/${id}/close`, { method: 'POST', body: '{}' });
+    setBusy(false);
+    setMsg(r.ok ? `Yopildi: ${sign(r.body.result ?? 0)}%` + (r.body.errors?.length ? ` · xato: ${r.body.errors[0]}` : '') : r.body.error || 'Yopib bo‘lmadi');
+    reloadAll();
+  };
+  return (
+    <div className="sig-admin">
+      <button type="button" className="sig-close-btn" disabled={busy} onClick={close}>
+        <Ic name="close" size={16} /> {busy ? 'Yopilmoqda…' : 'Signalni yopish'}
+      </button>
+      {msg && <small className="muted">{msg}</small>}
+    </div>
+  );
+}
+
 function SignalCard({ g, onPremium }: { g: Sig; onPremium: () => void }) {
   const s = statusOf(g);
   const long = g.side === 'LONG';
@@ -137,6 +161,7 @@ function SignalCard({ g, onPremium }: { g: Sig; onPremium: () => void }) {
           )}
         </div>
       )}
+      {!g.closed && <AdminClose id={g.id} />}
       {g.closed && (
         <div className={`sig-result ${g.result > 0 ? 'pos' : g.result < 0 ? 'neg' : ''}`}>
           <span>Natija (marjaga nisbatan)</span>

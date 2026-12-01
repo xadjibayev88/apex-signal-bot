@@ -122,3 +122,25 @@ def test_usdt_receipt_order(c, monkeypatch):
         assert main.bl.decide_order(s, oid, True)
         s.commit()
     assert cl.get("/api/me").json()["plan"] == "month"
+
+
+def test_admin_can_close_signal_others_cannot(client_factory=None):
+    import pytest
+    from app import spa_api, engine as eng
+    from app.db import Session, Signal, User
+    from fastapi.testclient import TestClient
+    from app.main import app
+    c = TestClient(app)
+    with Session() as s:
+        sig = Signal(symbol="BTCUSDT", side="LONG", entry=100, targets=[110], stop=95, leverage=10, note="t", premium=False)
+        s.add(sig); s.commit(); sid = sig.id
+    r = c.post(f"/api/signals/{sid}/close")
+    assert r.status_code == 403
+    c.post("/api/auth/register", json={"email": "boss@example.com", "password": "secret123", "name": "Boss"})
+    with Session() as s:
+        u = s.query(User).filter_by(email="boss@example.com").one(); u.is_admin = True; s.commit()
+    r = c.post(f"/api/signals/{sid}/close")
+    assert r.status_code == 200 and r.json()["ok"]
+    with Session() as s:
+        assert s.get(Signal, sid).closed is not None
+    assert c.post(f"/api/signals/{sid}/close").status_code == 409

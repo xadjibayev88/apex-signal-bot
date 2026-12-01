@@ -1026,17 +1026,7 @@ def signal_close(request: Request, sid: int, user=Depends(require_admin), s=Depe
     sig = s.get(Signal, sid)
     if not sig:
         raise HTTPException(404)
-    errors = []
-    for t in s.scalars(select(Trade).where(Trade.signal_id == sid, Trade.status == "open")):
-        try:
-            eng.close_trade(s, t, note="signal muallifi yopdi")
-        except (ExchangeError, ValueError) as e:
-            errors.append(str(e))
-    ref = s.scalar(select(Trade).where(Trade.signal_id == sid, Trade.mode == "reference"))
-    if ref:
-        eng._sync_signal(s, ref)
-    if sig.closed is None:
-        sig.closed = eng.now()
+    errors = eng.close_signal(s, sig)
     s.commit()
     return back(request, "/signals", "Signal yopildi" + (f" (xatolar: {'; '.join(errors[:3])})" if errors else ""))
 

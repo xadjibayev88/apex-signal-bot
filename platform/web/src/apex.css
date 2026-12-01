@@ -192,3 +192,7 @@ html[data-theme='light'] .neg { color: #e11d58; }
 .topbar.compact .stat.install-pill b { display: none; }
 @media (max-width: 360px) { .topbar .stat.install-pill b { display: none; } }
 .install-card .install-ico { background: linear-gradient(135deg, #22d3ee, #6366f1); }
+
+.sig-admin { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+.sig-close-btn { display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid color-mix(in srgb, var(--danger) 55%, transparent); background: var(--danger-bg); color: var(--danger-text); font: 800 14px var(--font); padding: 10px 16px; border-radius: 999px; cursor: pointer; }
+.sig-close-btn:disabled { opacity: .6; }

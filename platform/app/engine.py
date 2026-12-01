@@ -190,6 +190,28 @@ def _open_live(s, user, bot, common, size_pct, margin, price, risk_pct=None) -> 
     return t
 
 
+def close_signal(s, sig: Signal, note: str = "signal muallifi yopdi") -> list[str]:
+    """Signalning barcha ochiq savdolarini bozor narxida yopadi va signalni yopilgan deb belgilaydi. Xatolar ro'yxati."""
+    errors = []
+    for t in s.scalars(select(Trade).where(Trade.signal_id == sig.id, Trade.status == "open", Trade.mode != "reference")):
+        try:
+            close_trade(s, t, note=note)
+        except (ExchangeError, ValueError, TradeError) as e:
+            errors.append(str(e))
+    ref = s.scalar(select(Trade).where(Trade.signal_id == sig.id, Trade.mode == "reference", Trade.status == "open"))
+    if ref:
+        try:
+            close_trade(s, ref, note=note)
+        except (ExchangeError, ValueError, TradeError) as e:
+            errors.append(str(e))
+    ref = ref or s.scalar(select(Trade).where(Trade.signal_id == sig.id, Trade.mode == "reference"))
+    if ref:
+        _sync_signal(s, ref)
+    if sig.closed is None:
+        sig.closed = now()
+    return errors
+
+
 # ---------------------------------------------------------------- signal tarqatish
 def broadcast_signal(s, sig: Signal, risk_pct: float | None = None, cap_leverage: bool = False,
                      size_pct: float | None = None) -> dict:
