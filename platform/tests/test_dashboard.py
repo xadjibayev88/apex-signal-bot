@@ -126,3 +126,16 @@ def test_bot_dashboard_command_only_for_admin(c):
     au.handle_update({"message": {"text": "/dashboard", "chat": {"id": 777}, "from": {"id": 777}}}, send=send)
     btn = sent[0]["reply_markup"]["inline_keyboard"][0][0]
     assert btn["web_app"]["url"] == "https://apex.example/admin/dashboard?only=apex"
+
+
+def test_start_shows_dashboard_button_only_to_admin(c):
+    _, main, _ = c
+    from app import auth as au
+    au.PUBLIC_URL = "https://apex.example"
+    sent = []
+    send = lambda method, **kw: sent.append(kw)  # noqa: E731
+    au.handle_update({"message": {"text": "/start", "chat": {"id": 555}, "from": {"id": 555, "first_name": "A"}}}, send=send)
+    au.handle_update({"message": {"text": "/start", "chat": {"id": 777}, "from": {"id": 777, "first_name": "B"}}}, send=send)
+    flat = lambda kb: [b.get("web_app", {}).get("url", "") for row in kb["inline_keyboard"] for b in row]  # noqa: E731
+    assert not any("admin/dashboard" in u for u in flat(sent[0]["reply_markup"]))
+    assert "https://apex.example/admin/dashboard?only=apex" in flat(sent[1]["reply_markup"])

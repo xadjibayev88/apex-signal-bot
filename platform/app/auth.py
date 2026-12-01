@@ -272,6 +272,8 @@ def handle_update(upd: dict, send=None) -> None:
             on_notify(int(msg["from"]["id"]), True)
             name = (msg.get("from") or {}).get("first_name") or "treyder"
             kb = app_keyboard()
+            if kb and PUBLIC_URL and is_admin_tg(int(msg["from"]["id"])):  # adminga — panel tugmasi ham
+                kb = {"inline_keyboard": [*kb["inline_keyboard"], dashboard_keyboard()["inline_keyboard"][0]]}
             send("sendMessage", chat_id=chat, reply_markup=kb, text=(
                 f"👋 Salom, {name}!\n\n⛰ ApexTrader — kripto futures signallari va avtomatik signal-botlar.\n\n"
                 "📲 «Ilovani ochish» tugmasi ilovani shu yerning o'zida, Telegram ichida ochadi — hisobingizga avtomatik kirasiz.\n"
@@ -481,6 +483,7 @@ def setup_bot() -> None:
                                        {"command": "settings", "description": "Sozlamalar: signal xabarlari"},
                                        {"command": "aloqa", "description": "Admin bilan aloqa"},
                                        {"command": "admin", "description": "Admin panel (faqat admin)"},
+                                       {"command": "dashboard", "description": "📊 Dashboard (faqat admin)"},
                                        {"command": "start_signals", "description": "Signal xabarlarini yoqish"},
                                        {"command": "stop", "description": "Signal xabarlarini o'chirish"}])
         if PUBLIC_URL:
