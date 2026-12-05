@@ -17,6 +17,7 @@ pkg install git python
 git clone https://github.com/xadjibayev88/apex-signal-bot
 cd apex-signal-bot
 pip install telethon
+pkg install tesseract   # rasmli signallar uchun (ixtiyoriy)
 cp .env.example .env
 cp settings.example.json settings.json
 nano .env          # TG_API_ID va TG_API_HASH ni yozing. Saqlash: Volume Down + X, keyin Y, Enter
@@ -59,6 +60,11 @@ python -m apexbot.setup_forwarder    # havolalar va manzil kanalni so'raydi, set
 ```
 «Моя маржа», «Банк марафона», havolalar va «Открыть сделку» tushib qoladi. Raqam har yuborilgan signalda bittaga oshadi (`message_map.sqlite3` da saqlanadi).
 `settings.json` → `forwarder` ichida: `"signal_start": 34` (birinchi raqam), `"signal_link"` (pastdagi havola), `"format_signals": false` — o'chirish.
+
+**Rasmli qisqa signal** (`Открыла шорт: 20х 80$` / `Стоп: 41.30` + birja skrinshoti): coin nomi va kirish narxi skrinshotdan
+o'qiladi (bepul OCR, bir marta o'rnatiladi: `pkg install tesseract`). Take Profit'lar formula bilan: stopgacha masofaning
+1, 2 va 3 barobari (`"tp_rr": [1, 2, 3]` bilan o'zgartiriladi). Coin/narx aniq o'qilmasa yoki stop mantiqan xato bo'lsa
+signal kanalga chiqmaydi — Saved Messages'ga «qo'lda tekshiring» deb keladi.
 
 Havolalar faqat telefondagi `settings.json` da turadi. O'chirish: `setup_forwarder` ni ishga tushirib, birinchi savolga bo'sh Enter.
 Eski javob bog'lanishlarini saqlash uchun: `cp ~/telegram-forwarder/telegram_message_map.sqlite3 message_map.sqlite3`.

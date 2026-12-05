@@ -168,7 +168,15 @@ async def copy_message(client, destination, message, source_chat_id: int, source
             log.info("Javob id=%s (%s): ota xabar nusxalanmagan, javob bog'lanishisiz nusxalanadi", mid, source_title)
     text, entities, media = message.message or "", message.entities or None, message.media
     signal_number = None
-    if block_ads or signal_format:
+    photo_done = False
+    if signal_format and media is not None and isinstance(media, types.MessageMediaPhoto):
+        res = await photo_signal_text(client, message, text, store, signal_format, source_title)
+        if res == "skip":
+            return None
+        if res is not None:  # rasmli signal bizning formatga o'girildi: skrinshot o'rniga matn yuboriladi
+            text, signal_number = res
+            entities, media, photo_done = None, None, True
+    if (block_ads or signal_format) and not photo_done:
         try:
             sig = parse_signal(text)
             is_signal = sig is not None
@@ -245,6 +253,31 @@ async def copy_message(client, destination, message, source_chat_id: int, source
     return copied.id
 
 
+async def photo_signal_text(client, message, text: str, store: MessageMapStore, signal_format: dict, source_title: str):
+    """Rasmli qisqa signal («Открыла шорт: 20х / Стоп: 41.30» + skrinshot) -> (matn, raqam).
+
+    Signal emas — None (oddiy nusxalanadi). O'qib bo'lmasa — egasiga Saved Messages'ga yuboriladi, "skip" qaytadi."""
+    from .photo_signal import PhotoSignalError, build_signal, ocr_image, parse_open_text, parse_screenshot
+
+    try:
+        info = parse_open_text(text)
+        if info is None:
+            return None
+        data = await client.download_media(message, file=bytes)
+        ticker, entry = parse_screenshot(await ocr_image(data))
+        sig = build_signal(info, ticker, entry, tuple(signal_format.get("tp_rr") or (1, 2, 3)))
+    except PhotoSignalError as e:
+        log.warning("Rasmli signal id=%s (%s) kanalga chiqmadi: %s", message.id, source_title, e)
+        try:
+            await client.send_message("me", f"⚠️ Rasmli signal kanalga chiqarilmadi ({source_title}): {e}.\nQo'lda tekshiring:\n\n{text}")
+        except Exception:  # noqa: BLE001
+            pass
+        return "skip"
+    number = store.peek_counter("signal", int(signal_format.get("start", 1)))
+    head = f"{sig.side} {info['leverage']}x" if info.get("leverage") else sig.side
+    return format_signal(sig, head, number, signal_format.get("link", DEFAULT_SIGNAL_LINK)), number
+
+
 async def attach(client, fcfg: dict, db_path: Path) -> list[str]:
     """Manbalarga tinglovchilarni ulaydi. Qaytaradi: foydalanuvchiga ko'rsatiladigan holat satrlari."""
     from telethon import events
@@ -279,7 +312,8 @@ async def attach(client, fcfg: dict, db_path: Path) -> list[str]:
                                chat_protected=bool(getattr(chat, "noforwards", False)),
                                block_ads=bool(fcfg.get("block_ads", True)), signal_format=signal_format)
 
-    signal_format = ({"start": int(fcfg.get("signal_start", 34)), "link": fcfg.get("signal_link", DEFAULT_SIGNAL_LINK)}
+    signal_format = ({"start": int(fcfg.get("signal_start", 34)), "link": fcfg.get("signal_link", DEFAULT_SIGNAL_LINK),
+                      "tp_rr": fcfg.get("tp_rr", [1, 2, 3])}
                      if fcfg.get("format_signals", True) else None)
     for src in sources:
         client.add_event_handler(on_new, events.NewMessage(chats=src))
