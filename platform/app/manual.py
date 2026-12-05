@@ -62,10 +62,87 @@ def _f(x: str) -> float:
 
 def looks_like_signal(text: str) -> bool:
     t = text.lower()
+    if "таргет" in t and "стоп" in t and ("long" in t or "short" in t):   # ruscha shablon: Точка входа / Таргет / Стоп
+        return True
     return ("take" in t or "tp" in t) and ("stop" in t or "sl" in t) and ("long" in t or "short" in t)
 
 
+RU_HEAD = re.compile(r"^\W*\$?([A-Za-z0-9]{2,20})\s*(?:/USDT)?\s*[-–—:>]*\s*(LONG|SHORT)\b", re.I | re.M)
+LEV_RE = re.compile(r"плечо\s*[xх×]?\s*(\d{1,3})|\b[xх×]\s*(\d{1,3})\b|\b(\d{1,3})\s*[xх×](?![a-zа-я])", re.I)
+
+
+def _lev(line: str) -> int | None:
+    m = LEV_RE.search(line or "")
+    return int(next(g for g in m.groups() if g)) if m else None
+
+
+def parse_ru(text: str) -> Parsed:
+    """📉 WLD SHORT плечо x25 / Точка входа: рынок (0.2211) / Таргет 1..N: / Стоп: — «Моя маржа», «Банк» o'qilmaydi."""
+    m = RU_HEAD.search(text)
+    if not m:
+        raise ManualError("juftlik va yo'nalish topilmadi (masalan: WLD SHORT)")
+    base, side = m.group(1).upper(), m.group(2).upper()
+    e = re.search(r"Точка\s+входа\s*:[^\d\n]*" + NUM, text, re.I)
+    if not e:
+        raise ManualError("«Точка входа» topilmadi")
+    targets = [_f(x) for x in re.findall(r"Таргет\s*\d*\s*:\s*" + NUM, text, re.I)]
+    if not targets:
+        block = re.search(r"Таргеты?\s*:\s*([\d.,\s]+)", text, re.I)
+        targets = [_f(x) for x in re.findall(NUM, block.group(1))] if block else []
+    if not targets:
+        raise ManualError("«Таргет» narxlari topilmadi")
+    st = re.search(r"Стоп\s*:\s*" + NUM, text, re.I)
+    if not st:
+        raise ManualError("«Стоп» topilmadi")
+    head_line = text[m.start():].splitlines()[0]
+    return Parsed(base if base.endswith("USDT") else base + "USDT", side, _f(e.group(1)), targets, _f(st.group(1)), _lev(head_line))
+
+
+# ---- rasmli qisqa shablon: «Открыла шорт: 20х 80$ / Стоп: 41.30» + birja skrinshoti (juftlik va narx rasmda)
+OPEN_RE = re.compile(r"откры(?:л|ла|ли|ваю)?\s+(шорт|лонг|short|long)\b", re.I)
+TICKER_RE = re.compile(r"\b([A-Z0-9]{2,15})[-/ ]?USDT\b")
+NUM_LINE_RE = re.compile(r"^\s*\$?(\d{1,7}(?:[.,]\d{1,8})?)\s*$")
+TP_R = tuple(float(x) for x in os.environ.get("MANUAL_TP_R", "1,2,3").split(",") if x.strip())  # TP = stop masofasining 1, 2, 3 barobari
+
+
+def looks_like_open(text: str) -> bool:
+    return bool(OPEN_RE.search(text or "")) and "стоп" in (text or "").lower()
+
+
+def parse_open(caption: str, ocr_text: str) -> Parsed:
+    """Rasmli signal: yo'nalish, yelka, stop — matndan; juftlik va narx — skrinshot OCR matnidan; TP — formula (TP_R)."""
+    m = OPEN_RE.search(caption or "")
+    if not m:
+        raise ManualError("«Открыла шорт/лонг» topilmadi")
+    side = "SHORT" if m.group(1).lower() in ("шорт", "short") else "LONG"
+    st = re.search(r"Стоп\s*:?\s*" + NUM, caption, re.I)
+    if not st:
+        raise ManualError("«Стоп» topilmadi")
+    rest = caption[m.end():]
+    lines = (ocr_text or "").splitlines()
+    ti = next((i for i, ln in enumerate(lines) if TICKER_RE.search(ln)), None)
+    if ti is None:
+        raise ManualError("rasmda juftlik (…USDT) o'qilmadi")
+    base = TICKER_RE.search(lines[ti]).group(1)
+    price = next((_f(mm.group(1)) for ln in lines[ti + 1:] if (mm := NUM_LINE_RE.match(ln))), None)
+    if price is None:
+        raise ManualError("rasmda narx o'qilmadi")
+    stop = _f(st.group(1))
+    if (side == "SHORT" and stop <= price) or (side == "LONG" and stop >= price):
+        raise ManualError(f"{side}: stop narxning noto'g'ri tomonida (rasm noto'g'ri o'qilgan bo'lishi mumkin)")
+    risk = abs(stop - price)
+    if not 0.2 <= risk / price * 100 <= 30:
+        raise ManualError(f"stop masofasi g'ayrioddiy ({risk / price * 100:.2f}%) — rasm noto'g'ri o'qilgan bo'lishi mumkin")
+    sgn = -1 if side == "SHORT" else 1
+    targets = [float(f"{price + sgn * k * risk:.8g}") for k in TP_R]
+    if any(t <= 0 for t in targets):
+        raise ManualError("TP 0 dan past chiqdi")
+    return Parsed(base + "USDT", side, price, targets, stop, _lev(rest.splitlines()[0] if rest else ""))
+
+
 def parse(text: str) -> Parsed:
+    if re.search(r"Точка\s+входа", text, re.I):
+        return parse_ru(text)
     t = text.replace(" ", " ")
     m = re.search(r"\$?\s*([A-Za-z0-9]{2,20})\s*(?:/USDT)?\s*[-–—=]*>?\s*(LONG|SHORT)", t, re.I)
     if not m:

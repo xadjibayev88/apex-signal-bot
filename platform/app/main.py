@@ -941,6 +941,25 @@ def _admin_signal(tg_id: int, text: str):
         return None
     try:
         p = mn.parse(text)
+    except (mn.ManualError, ValueError) as e:
+        return f"⚠️ Signal qabul qilinmadi: {e}", None
+    return _preview(p)
+
+
+def _admin_signal_photo(tg_id: int, caption: str, file_id: str):
+    """Rasmli qisqa signal: juftlik va narx skrinshotdan (OCR), TP lar stop masofasining 1/2/3 barobari."""
+    if not _is_admin_tg(tg_id) or not mn.looks_like_open(caption):
+        return None
+    from . import ocr
+    try:
+        p = mn.parse_open(caption, ocr.image_text(au.download_file(file_id)))
+    except (mn.ManualError, ocr.OcrError, RuntimeError, OSError, ValueError) as e:
+        return f"⚠️ Rasmli signal qabul qilinmadi: {e}\nRasm aniq bo'lsin (juftlik nomi va narx ko'rinsin) yoki signalni matn bilan yuboring.", None
+    return _preview(p, note="📸 Juftlik va narx rasmdan o'qildi · TP: stop masofasining " + "/".join(f"{k:g}" for k in mn.TP_R) + " barobari")
+
+
+def _preview(p, note: str = ""):
+    try:
         with Session() as s:
             pl = _manual_plan(s, p)
             bots = s.scalar(select(func.count()).select_from(Bot).where(Bot.active.is_(True))) or 0
@@ -953,7 +972,7 @@ def _admin_signal(tg_id: int, text: str):
     _PENDING[tok] = (now_ts, p)
     kb = {"inline_keyboard": [[{"text": "✅ E'lon qilish va savdoga kirish", "callback_data": f"msig:ok:{tok}"}],
                               [{"text": "❌ Bekor qilish", "callback_data": f"msig:no:{tok}"}]]}
-    return mn.preview_text(pl, bots), kb
+    return mn.preview_text(pl, bots) + (f"\n\n{note}" if note else ""), kb
 
 
 def _admin_signal_confirm(tg_id: int, tok: str, ok: bool) -> str | None:
@@ -990,6 +1009,7 @@ def _admin_signal_confirm(tg_id: int, tok: str, ok: bool) -> str | None:
 
 au.on_admin_signal = _admin_signal
 au.on_admin_signal_confirm = _admin_signal_confirm
+au.on_admin_signal_photo = _admin_signal_photo
 
 
 @app.post("/admin/signals")
