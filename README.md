@@ -46,6 +46,20 @@ python -m apexbot.setup_forwarder    # havolalar va manzil kanalni so'raydi, set
 ```
 **Izohlar (comment):** `setup_forwarder` izohlarni ham so'raydi. Yoqilsa, manba postlari ostidagi yangi izohlar sizning nusxa postingiz ostiga yoziladi (izohga javoblar ham bog'lanadi). Standart — faqat admin izohlari (kanal nomidan yoki anonim admin); `"comments_from": "all"` — hamma izohlar. Shartlar: manzil kanalda izohlar (muhokama guruhi) yoqilgan bo'lsin; bot hisobi manba muhokama guruhiga avtomatik qo'shiladi (`"join_discussion": false` bilan o'chiriladi). Reklama filtri izohlarga ham ishlaydi; faqat bot ishlay boshlagandan keyin nusxalangan postlarning izohlari ko'chiriladi.
 
+**Signallar bizning formatda:** manba kanaldagi signal (`📉 WLD SHORT плечо x25`, `Точка входа`, `Таргет 1..3`, `Стоп`) kanalga shunday chiqadi:
+```
+🔴 $WLD -> SHORT
+❇️Kirish nuqtasi : 0.2211
+✅Take Profit: 0.2187, 0.2154, 0.2061
+🛑Stop Loss: 0.2334
+
+🤖Signal #34 | 25x | stop 5.56%
+
+📲 https://apex-trader-production-9893bde3.up.railway.app/signals
+```
+«Моя маржа», «Банк марафона», havolalar va «Открыть сделку» tushib qoladi. Raqam har yuborilgan signalda bittaga oshadi (`message_map.sqlite3` da saqlanadi).
+`settings.json` → `forwarder` ichida: `"signal_start": 34` (birinchi raqam), `"signal_link"` (pastdagi havola), `"format_signals": false` — o'chirish.
+
 Havolalar faqat telefondagi `settings.json` da turadi. O'chirish: `setup_forwarder` ni ishga tushirib, birinchi savolga bo'sh Enter.
 Eski javob bog'lanishlarini saqlash uchun: `cp ~/telegram-forwarder/telegram_message_map.sqlite3 message_map.sqlite3`.
 

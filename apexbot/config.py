@@ -27,7 +27,10 @@ DEFAULTS = {
     "notify": "me",
     # Boshqa kanallardan nusxalash (python -m apexbot.setup_forwarder bilan sozlanadi)
     "forwarder": {"enabled": False, "sources": [], "request_join": "", "destination": "",
-                  "copy_comments": False, "comments_from": "admins", "join_discussion": True},
+                  "copy_comments": False, "comments_from": "admins", "join_discussion": True,
+                  # manba signallari kanalimiz formatiga o'giriladi (🟢 $ORDI -> LONG ... 🤖Signal #N | 16x | stop 5.44%)
+                  "format_signals": True, "signal_start": 34,
+                  "signal_link": "https://apex-trader-production-9893bde3.up.railway.app/signals"},
 }
 
 

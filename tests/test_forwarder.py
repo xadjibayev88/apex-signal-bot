@@ -4,7 +4,8 @@ from types import SimpleNamespace as NS
 import pytest
 from telethon import errors, types
 
-from apexbot.forwarder import MessageMapStore, ad_reason, clean_signal_text, copy_message, invite_hash_from_link
+from apexbot.forwarder import MessageMapStore, ad_reason, clean_signal_text, copy_message, format_signal, invite_hash_from_link
+from apexbot.parser import parse_signal
 
 
 class FakeClient:
@@ -149,3 +150,32 @@ def test_comment_author_filter():
     assert comment_allowed(anonymous_admin, 10, 20, "admins")
     assert not comment_allowed(user, 10, 20, "admins")
     assert comment_allowed(user, 10, 20, "all")
+
+
+# ---- signal formati ----
+WLD = ("📉 WLD SHORT плечо x25\n\nТочка входа: рынок (0.2211)\n\nТаргет 1: 0.2187\nТаргет 2: 0.2154\nТаргет 3: 0.2061\n\n"
+       "Стоп: 0.2334\n\nМоя маржа: 20$\nБанк марафона: 222.03$")
+WLD_OUT = ("🔴 $WLD -> SHORT\n❇️Kirish nuqtasi : 0.2211\n✅Take Profit: 0.2187, 0.2154, 0.2061\n🛑Stop Loss: 0.2334\n\n"
+           "🤖Signal #34 | 25x | stop 5.56%\n\n📲 https://apex-trader-production-9893bde3.up.railway.app/signals")
+FMT = {"start": 34, "link": "https://apex-trader-production-9893bde3.up.railway.app/signals"}
+
+
+def test_format_signal_short_matches_channel_style():
+    assert format_signal(parse_signal(WLD), WLD, 34) == WLD_OUT
+
+
+def test_format_signal_long_without_leverage():
+    out = format_signal(parse_signal("$ORDI -> LONG\nТочка входа: 2.64692\nТаргеты: 2.723, 2.786, 2.879\nСтоп: 2.503"), "$ORDI -> LONG", 7, "")
+    assert out == "🟢 $ORDI -> LONG\n❇️Kirish nuqtasi : 2.64692\n✅Take Profit: 2.723, 2.786, 2.879\n🛑Stop Loss: 2.503\n\n🤖Signal #7 | stop 5.44%"
+
+
+def test_signals_reformatted_numbered_and_counter_kept_on_failure(store):
+    c = FakeClient()
+    assert run(copy_message(c, "dest", msg(1, text=WLD), -100, "A", store, block_ads=True, signal_format=FMT)) == 101
+    assert c.sent[0][1] == WLD_OUT and "маржа" not in c.sent[0][1]
+    assert run(copy_message(c, "dest", msg(2, text="Всем привет"), -100, "A", store, block_ads=True, signal_format=FMT)) == 102
+    assert c.sent[1][1] == "Всем привет"  # oddiy post o'zgarmaydi
+    c.fail = [errors.RPCError(None, "X")]   # yuborilmagan signal raqam olmaydi
+    assert run(copy_message(c, "dest", msg(3, text=JTO), -100, "A", store, block_ads=True, signal_format=FMT)) is None
+    assert run(copy_message(c, "dest", msg(4, text=JTO), -100, "A", store, block_ads=True, signal_format=FMT)) == 103
+    assert "🤖Signal #35 | 25x" in c.sent[-1][1] and "🟢 $JTO -> LONG" in c.sent[-1][1]

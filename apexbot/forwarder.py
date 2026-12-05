@@ -26,6 +26,7 @@ class MessageMapStore:
                    source_chat_id INTEGER NOT NULL, source_message_id INTEGER NOT NULL,
                    destination_message_id INTEGER NOT NULL,
                    PRIMARY KEY (source_chat_id, source_message_id))""")
+        self.connection.execute("CREATE TABLE IF NOT EXISTS counters (name TEXT PRIMARY KEY, value INTEGER NOT NULL)")
         self.connection.commit()
 
     def get(self, chat_id: int, message_id: int):
@@ -38,6 +39,15 @@ class MessageMapStore:
         with self.connection:
             self.connection.execute(
                 "INSERT OR REPLACE INTO message_map VALUES (?, ?, ?)", (chat_id, message_id, destination_id))
+
+    def peek_counter(self, name: str, start: int) -> int:
+        """Keyingi raqam (hali band qilinmaydi): birinchi marta — start."""
+        row = self.connection.execute("SELECT value FROM counters WHERE name = ?", (name,)).fetchone()
+        return max(int(row[0]) + 1, start) if row else start
+
+    def commit_counter(self, name: str, value: int) -> None:
+        with self.connection:
+            self.connection.execute("INSERT OR REPLACE INTO counters VALUES (?, ?)", (name, value))
 
     def close(self) -> None:
         self.connection.close()
@@ -54,6 +64,37 @@ def clean_signal_text(text: str) -> str:
     """Signal matnidan begona havola/CTA satrlarini olib tashlaydi ("➡️ Открыть сделку" va h.k.)."""
     lines = [ln for ln in text.splitlines() if not CTA_LINE.search(ln) and not URL_RE.search(ln)]
     return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+
+
+DEFAULT_SIGNAL_LINK = "https://apex-trader-production-9893bde3.up.railway.app/signals"
+LEVERAGE_RE = re.compile(r"плечо\s*[xх×]?\s*(\d{1,3})|\b[xх×](\d{1,3})\b|\b(\d{1,3})\s*[xх×]\b", re.I)
+
+
+def _price(x: float) -> str:
+    return f"{x:.10f}".rstrip("0").rstrip(".")
+
+
+def format_signal(sig, source_text: str, number: int, link: str = DEFAULT_SIGNAL_LINK) -> str:
+    """Manba signalini kanalimiz formatiga o'giradi («Моя маржа», «Банк марафона» va havolalar tushib qoladi).
+
+    🟢 $ORDI -> LONG / ❇️Kirish nuqtasi / ✅Take Profit / 🛑Stop Loss / 🤖Signal #N | 16x | stop 5.44% / 📲 havola
+    """
+    ticker = sig.symbol[:-4] if sig.symbol.endswith("USDT") else sig.symbol
+    head = next((ln for ln in source_text.splitlines() if re.search(r"\b(LONG|SHORT)\b", ln, re.I)), "")
+    lev = LEVERAGE_RE.search(head)
+    lev_txt = f" | {next(g for g in lev.groups() if g)}x" if lev else ""
+    stop_pct = abs(sig.stop - sig.entry) / sig.entry * 100
+    lines = [
+        f"{'🟢' if sig.side == 'LONG' else '🔴'} ${ticker} -> {sig.side}",
+        f"❇️Kirish nuqtasi : {_price(sig.entry)}",
+        f"✅Take Profit: {', '.join(_price(t) for t in sig.targets)}",
+        f"🛑Stop Loss: {_price(sig.stop)}",
+        "",
+        f"🤖Signal #{number}{lev_txt} | stop {stop_pct:.2f}%",
+    ]
+    if link:
+        lines += ["", f"📲 {link}"]
+    return "\n".join(lines)
 
 
 def ad_reason(text: str, has_link_entities: bool = False, has_buttons: bool = False) -> str | None:
@@ -106,7 +147,7 @@ async def resolve_source(client, link: str, submit_join_request: bool):
 
 async def copy_message(client, destination, message, source_chat_id: int, source_title: str,
                        store: MessageMapStore, chat_protected: bool = False, block_ads: bool = False,
-                       comment_to: int | None = None, thread_destination=None):
+                       comment_to: int | None = None, thread_destination=None, signal_format: dict | None = None):
     """Bitta xabarni nusxalaydi. Qaytaradi: manzil xabar ID yoki None (tashlab ketilgan).
 
     Izoh (comment) uchun: comment_to — manzil kanaldagi post ID (izoh shu postning muhokamasiga yoziladi);
@@ -126,14 +167,19 @@ async def copy_message(client, destination, message, source_chat_id: int, source
         if parent is None:  # ota xabar nusxalanmagan: natija postlari yo'qolmasligi uchun javobsiz nusxalaymiz
             log.info("Javob id=%s (%s): ota xabar nusxalanmagan, javob bog'lanishisiz nusxalanadi", mid, source_title)
     text, entities, media = message.message or "", message.entities or None, message.media
-    if block_ads:
+    signal_number = None
+    if block_ads or signal_format:
         try:
-            is_signal = parse_signal(text) is not None
+            sig = parse_signal(text)
+            is_signal = sig is not None
         except SignalError:
-            is_signal = True  # chala signal ham signal: tozalab o'tkazamiz
-        if is_signal:  # signal qoladi, ichidagi begona havola va "Открыть сделку" satri olib tashlanadi
+            sig, is_signal = None, True  # chala signal ham signal: tozalab o'tkazamiz
+        if sig is not None and signal_format:  # to'liq signal: kanalimiz formatiga o'giriladi
+            signal_number = store.peek_counter("signal", int(signal_format.get("start", 1)))
+            text, entities = format_signal(sig, text, signal_number, signal_format.get("link", DEFAULT_SIGNAL_LINK)), None
+        elif is_signal:  # signal qoladi, ichidagi begona havola va "Открыть сделку" satri olib tashlanadi
             text, entities = clean_signal_text(text), None
-        else:
+        elif block_ads:
             links = any(type(e).__name__ in ("MessageEntityTextUrl", "MessageEntityUrl") for e in (entities or []))
             reason = ad_reason(text, links, bool(getattr(message, "reply_markup", None)))
             if reason:
@@ -193,6 +239,8 @@ async def copy_message(client, destination, message, source_chat_id: int, source
         log.warning("Nusxalanadigan matn/media yo'q yoki ID qaytmadi: id=%s (%s)", mid, source_title)
         return None
     store.put(source_chat_id, mid, copied.id)
+    if signal_number is not None:  # raqam faqat muvaffaqiyatli yuborilgan signalga band qilinadi
+        store.commit_counter("signal", signal_number)
     log.info("Nusxalandi: id=%s (%s) -> %s%s", mid, source_title, copied.id, f" (javob: {parent})" if parent else "")
     return copied.id
 
@@ -229,14 +277,17 @@ async def attach(client, fcfg: dict, db_path: Path) -> list[str]:
         async with lock:
             await copy_message(client, destination, event.message, event.chat_id, title, store,
                                chat_protected=bool(getattr(chat, "noforwards", False)),
-                               block_ads=bool(fcfg.get("block_ads", True)))
+                               block_ads=bool(fcfg.get("block_ads", True)), signal_format=signal_format)
 
+    signal_format = ({"start": int(fcfg.get("signal_start", 34)), "link": fcfg.get("signal_link", DEFAULT_SIGNAL_LINK)}
+                     if fcfg.get("format_signals", True) else None)
     for src in sources:
         client.add_event_handler(on_new, events.NewMessage(chats=src))
     if fcfg.get("copy_comments", False):
         report += await attach_comments(client, fcfg, sources, destination, store, lock)
     report.append(f"nusxalash yoqildi: {len(sources)} manba -> manzil kanal"
-                  + (" (reklama filtri yoqilgan)" if fcfg.get("block_ads", True) else ""))
+                  + (" (reklama filtri yoqilgan)" if fcfg.get("block_ads", True) else "")
+                  + (f" · signallar bizning formatda (keyingisi #{store.peek_counter('signal', signal_format['start'])})" if signal_format else ""))
     return report
 
 
