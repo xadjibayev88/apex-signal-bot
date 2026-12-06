@@ -251,7 +251,7 @@ def signal_text(sig: Signal, cfg: dict) -> str:
     if sig.premium:
         return f"{head}\n⭐ Premium signal: kirish, TP va SL ilovada obunachilarga ochiq.\n\n{tag}{link}"
     return "\n".join([head, f"❇️Kirish nuqtasi : {fmt(sig.entry)}",
-                      f"✅Take Profit: {', '.join(fmt(x) for x in sig.targets)}",
+                      "✅Take Profit:", *(fmt(x) for x in sig.targets),
                       f"🛑Stop Loss: {fmt(sig.stop)}", "", tag]) + link
 
 

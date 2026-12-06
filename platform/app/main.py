@@ -952,7 +952,16 @@ def _admin_signal_photo(tg_id: int, caption: str, file_id: str):
         return None
     from . import ocr
     try:
-        p = mn.parse_open(caption, ocr.image_text(au.download_file(file_id)))
+        data = au.download_file(file_id)
+        p, err = None, None
+        for psm in ocr.PSM_RETRY:
+            try:
+                p = mn.parse_open(caption, ocr.image_text(data, psm=psm) if psm else ocr.image_text(data))
+                break
+            except (mn.ManualError, ValueError) as e:
+                err = e
+        if p is None:
+            raise err or mn.ManualError("rasm o'qilmadi")
     except (mn.ManualError, ocr.OcrError, RuntimeError, OSError, ValueError) as e:
         return f"⚠️ Rasmli signal qabul qilinmadi: {e}\nRasm aniq bo'lsin (juftlik nomi va narx ko'rinsin) yoki signalni matn bilan yuboring.", None
     return _preview(p, note="📸 Juftlik va narx rasmdan o'qildi · TP: stop masofasining " + "/".join(f"{k:g}" for k in mn.TP_R) + " barobari")

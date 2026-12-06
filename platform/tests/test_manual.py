@@ -109,12 +109,12 @@ def test_main_photo_signal_uses_ocr(monkeypatch):
     from app import auth as au, main, ocr
     monkeypatch.setattr(main, "_is_admin_tg", lambda i: True)
     monkeypatch.setattr(au, "download_file", lambda f: b"img")
-    monkeypatch.setattr(ocr, "image_text", lambda b: OCR)
+    monkeypatch.setattr(ocr, "image_text", lambda b, **k: OCR)
     got = []
     monkeypatch.setattr(main, "_preview", lambda p, note="": got.append((p, note)) or ("ok", None))
     assert main._admin_signal_photo(1, CAP, "f") == ("ok", None)
     assert got[0][0].symbol == "LTCUSDT" and "rasmdan" in got[0][1]
-    monkeypatch.setattr(ocr, "image_text", lambda b: "nothing")
+    monkeypatch.setattr(ocr, "image_text", lambda b, **k: "nothing")
     text, kb = main._admin_signal_photo(1, CAP, "f")
     assert "qabul qilinmadi" in text and kb is None
 
