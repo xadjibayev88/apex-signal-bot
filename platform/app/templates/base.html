@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#0A0A14"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>{% block title %}{{ APP_NAME }}{% endblock %}</title>
-<link rel="icon" href="/static/brand/mark.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/static/brand/icon-180.png">
+<link rel="icon" href="/static/brand/mark.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/static/brand/icon-180.png?v=2">
 <link rel="manifest" href="/static/manifest.webmanifest">
 <script>(function(){var si=window.setInterval;window.__iv=[];window.setInterval=function(){var id=si.apply(window,arguments);window.__iv.push(id);return id}})();
 try{var t=localStorage.getItem('apex-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
@@ -42,7 +42,7 @@ try{if(/tgWebAppData|tgWebAppVersion/.test(location.hash)||window.TelegramWebvie
 </defs></svg>
 {% set p = request.url.path %}
 <header class="appbar">
-<a class="brand" href="/"><img src="/static/brand/mark.svg" alt=""><span>Apex<b>Trader</b></span></a>
+<a class="brand" href="/"><img src="/static/brand/mark.svg?v=2" alt=""><span>Apex<b>Trader</b></span></a>
 <nav class="topnav">
 <a href="/signals" class="{{ 'on' if p=='/signals' }}">Signallar</a>
 {% if user %}

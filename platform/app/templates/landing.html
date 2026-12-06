@@ -5,7 +5,7 @@
 <h1 class="display">Kripto <span class="gtext">signallari</span><br>va <span class="marker">botlar</span></h1>
 <p data-type>Professional treyding signallari, ularni soniyalar ichida ochadigan botlar va har bir natija ochiq jadvalda. Bepul signallar hammaga ochiq, Premium — $19/oydan.</p>
 <div class="cta"><a class="btn lg" href="/signup">{{ icon('zap') }}Bepul boshlash</a><a class="btn ghost lg" href="/signals">{{ icon('signal') }}Signallarni ko'rish</a></div></div>
-<div class="orb-stage reveal" aria-hidden="true"><div class="orb"></div><div class="orb-glass"></div><img class="logo-in" src="/static/brand/mark.svg" alt="">
+<div class="orb-stage reveal" aria-hidden="true"><div class="orb"></div><div class="orb-glass"></div><img class="logo-in" src="/static/brand/mark.svg?v=2" alt="">
 {% set g0 = signals[0] if signals else None %}
 <div class="float a glass clear">{% if g0 %}<div class="k" style="display:flex;align-items:center;gap:6px">{{ coin(g0.symbol,'sm') }}{{ coin_base(g0.symbol) }} · {{ g0.side }}</div><div class="v num {{ 'up' if g0.result_pct>=0 else 'down' }}">{{ '%+.1f'|format(g0.result_pct) }}%</div>{% else %}<div class="k">Target olingan</div><div class="v gtext">{{ '%.0f'|format(stats.winrate) }}%</div>{% endif %}</div>
 <div class="float b glass clear"><div class="k">Jami signallar</div><div class="v gtext soft num">{{ stats.total }}</div></div>
@@ -29,6 +29,6 @@
 <div class="card feat reveal"><div class="ic">{{ icon('target') }}</div><div><h3>Bosqichli foyda</h3><p>Targetlar 50/30/20 ulushda olinadi, natija shkalada ko'rinadi.</p></div></div>
 <div class="card feat reveal"><div class="ic s">{{ icon('lock') }}</div><div><h3>Shifrlangan kalitlar</h3><p>Pul yechish ruxsati bor API kalit umuman qabul qilinmaydi.</p></div></div>
 <div class="card feat reveal"><div class="ic d">{{ icon('chart') }}</div><div><h3>Ochiq statistika</h3><p>Har bir signalning natijasi hammaga ko'rinadi — yashirish yo'q.</p></div></div></div>
-<div class="card ring reveal" style="margin-top:18px;text-align:center;padding:26px 18px"><img src="/static/brand/mark.svg" alt="" style="width:72px;height:72px;border-radius:18px;margin:0 auto 12px">
+<div class="card ring reveal" style="margin-top:18px;text-align:center;padding:26px 18px"><img src="/static/brand/mark.svg?v=2" alt="" style="width:72px;height:72px;border-radius:18px;margin:0 auto 12px">
 <h2 style="font-size:22px">Bugun boshlang</h2><p class="muted" style="margin:0 0 16px">Ro'yxatdan o'tish 30 soniya. Karta kerak emas.</p><a class="btn lg block" href="/signup">Hisob yaratish</a></div>
 {% endblock %}

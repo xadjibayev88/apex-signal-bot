@@ -189,7 +189,7 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
           </button>
         )}
         <div className="authx-vivi">
-          <img className="authx-logo" src="./apex-mark.svg" alt="ApexTrader" width={96} height={96} />
+          <img className="authx-logo" src="./apex-badge.svg" alt="ApexTrader" width={128} height={128} />
         </div>
         <div className="authx-hello">
           <h2>{login ? 'Yana salom!' : 'Salom, treyder!'}</h2>

@@ -243,7 +243,7 @@ export function LockScreen({
       <span className="lock-aurora a1" aria-hidden="true" />
       <span className="lock-aurora a2" aria-hidden="true" />
       <div className={`lock-vivi m-${mood}`} aria-hidden="true">
-        <img className={`lock-logo ${mood}`} src="./apex-mark.svg" alt="" width={84} height={84} />
+        <img className={`lock-logo ${mood}`} src="./apex-badge.svg" alt="" width={112} height={112} />
         <span className="lock-badge">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
             {mood === 'cheer' ? <path d="M7 10.5V8a5 5 0 0 1 9.6-2" /> : <path d="M7.5 10.5V8a4.5 4.5 0 0 1 9 0v2.5" />}
