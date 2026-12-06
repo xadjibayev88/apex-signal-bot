@@ -1,49 +1,17 @@
 // Signallar: jonli signal kartalari (kirish, TP, SL, jonli PnL), Premium signal qulfi, filtr.
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Ic } from '../components/Icons';
 import { ago, fmtPx, reloadAll, sign, useSignals, useStats, type Sig } from '../state/data';
 import { accountApi, useAccount } from '../state/account';
-import { AlertSheet, CalcSheet } from './SignalTools';
 
-type Filter = 'all' | 'open' | 'closed';
-type Res = '' | 'win' | 'loss';
-type Tool = null | { kind: 'alert'; symbol?: string } | { kind: 'calc'; g?: Sig };
-
-/** Qidiruv yoki natija/davr filtri tanlanganda signallar serverdan alohida olinadi (300 tagacha). */
-function useSearch(q: string, res: Res, days: number) {
-  const [data, setData] = useState<Sig[] | null>(null);
-  const active = q.trim() !== '' || res !== '' || days > 0;
-  useEffect(() => {
-    if (!active) {
-      setData(null);
-      return;
-    }
-    let dead = false;
-    const t = window.setTimeout(async () => {
-      const qs = new URLSearchParams({ q: q.trim(), res, days: String(days), limit: '300' });
-      const r = await accountApi<{ signals?: Sig[] }>(`signals?${qs}`);
-      if (!dead && r.ok) setData(r.body.signals ?? []);
-    }, 300);
-    return () => {
-      dead = true;
-      clearTimeout(t);
-    };
-  }, [q, res, days, active]);
-  return { active, data };
-}
-
+type Filter = 'open' | 'closed';
 export function Signals({ onPremium }: { onPremium: () => void }) {
   const data = useSignals();
   const st = useStats();
   const { premium } = useAccount();
-  const [f, setF] = useState<Filter>('all');
-  const [q, setQ] = useState('');
-  const [res, setRes] = useState<Res>('');
-  const [days, setDays] = useState(0);
-  const [tool, setTool] = useState<Tool>(null);
-  const search = useSearch(q, res, days);
-  const src = search.active ? search.data : data?.signals ?? null;
-  const list = useMemo(() => (src ?? []).filter((g) => (f === 'all' ? true : f === 'open' ? !g.closed : !!g.closed)), [src, f]);
+  const [f, setF] = useState<Filter>('open');
+  const src = data?.signals ?? null;
+  const list = useMemo(() => (src ?? []).filter((g) => (f === 'open' ? !g.closed : !!g.closed)), [src, f]);
   const wk = st?.periods.week;
   return (
     <div className="page sig-page">
@@ -58,36 +26,10 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
         </div>
       </header>
 
-      <div className="sig-tools">
-        <button type="button" className="panel sig-tool" onClick={() => setTool({ kind: 'alert' })}>
-          <Ic name="bell" size={20} /><span><b>Narx ogohlantirishi</b><small className="muted">Telegram'ga xabar</small></span>
-        </button>
-        <button type="button" className="panel sig-tool" onClick={() => setTool({ kind: 'calc' })}>
-          <Ic name="target" size={20} /><span><b>Kalkulyator</b><small className="muted">Hajm va yelka</small></span>
-        </button>
-      </div>
-
-      <div className="sig-search">
-        <span className="bn-row">
-          <Ic name="compass" size={16} />
-          <input value={q} onChange={(e) => setQ(e.target.value.toUpperCase())} placeholder="Juftlikni qidirish: BTC, ALGO…" autoCapitalize="characters" spellCheck={false} />
-          {q && <button type="button" className="tool-del" aria-label="Tozalash" onClick={() => setQ('')}><Ic name="close" size={14} /></button>}
-        </span>
-        <div className="tool-chips">
-          {([['', 'Har qanday'], ['win', '✅ Foyda'], ['loss', '❌ Stop']] as [Res, string][]).map(([k, l]) => (
-            <button key={k || 'any'} type="button" className={res === k ? 'on' : ''} onClick={() => setRes(k)}>{l}</button>
-          ))}
-          <span className="tool-sep" />
-          {([[0, 'Hammasi'], [7, '7 kun'], [30, '30 kun']] as [number, string][]).map(([k, l]) => (
-            <button key={k} type="button" className={days === k ? 'on' : ''} onClick={() => setDays(k)}>{l}</button>
-          ))}
-        </div>
-      </div>
-
       <div className="seg sig-seg" role="tablist">
-        {(['all', 'open', 'closed'] as Filter[]).map((k) => (
+        {(['open', 'closed'] as Filter[]).map((k) => (
           <button key={k} type="button" className={f === k ? 'on' : ''} onClick={() => setF(k)}>
-            {k === 'all' ? 'Barchasi' : k === 'open' ? 'Ochiq' : 'Yopilgan'}
+            {k === 'open' ? 'Ochiq' : 'Yopilgan'}
           </button>
         ))}
       </div>
@@ -107,21 +49,13 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
       {src && list.length === 0 && (
         <div className="panel sig-empty">
           <Ic name="clock" size={28} />
-          <b>{search.active ? 'Bunday signal topilmadi' : f === 'closed' ? 'Hali yopilgan signal yo‘q' : 'Hozir ochiq signal yo‘q'}</b>
+          <b>{f === 'closed' ? 'Hali yopilgan signal yo‘q' : 'Hozir ochiq signal yo‘q'}</b>
           <small className="muted">Yangi signal chiqishi bilan shu yerda va Telegram botda paydo bo‘ladi.</small>
         </div>
       )}
       {list.map((g) => (
-        <SignalCard key={g.id} g={g} onPremium={onPremium} onTool={setTool} />
+        <SignalCard key={g.id} g={g} onPremium={onPremium} />
       ))}
-      {search.active && list.length > 0 && <p className="muted sig-count">{list.length} ta signal topildi</p>}
-      {tool?.kind === 'alert' && <AlertSheet symbol={tool.symbol} onClose={() => setTool(null)} />}
-      {tool?.kind === 'calc' && (
-        <CalcSheet
-          onClose={() => setTool(null)}
-          preset={tool.g ? { entry: tool.g.price ?? tool.g.entry, stop: tool.g.stop, targets: tool.g.targets, leverage: tool.g.leverage, base: tool.g.base } : undefined}
-        />
-      )}
       <p className="sig-fine muted">Futures savdosi yuqori xavfli: mablag'ning hammasini yo'qotish mumkin. Signallar moliyaviy maslahat emas.</p>
     </div>
   );
@@ -167,7 +101,7 @@ function AdminClose({ id }: { id: number }) {
   );
 }
 
-function SignalCard({ g, onPremium, onTool }: { g: Sig; onPremium: () => void; onTool: (t: Tool) => void }) {
+function SignalCard({ g, onPremium }: { g: Sig; onPremium: () => void }) {
   const s = statusOf(g);
   const long = g.side === 'LONG';
   return (
@@ -225,12 +159,6 @@ function SignalCard({ g, onPremium, onTool }: { g: Sig; onPremium: () => void; o
               </b>
             </div>
           )}
-        </div>
-      )}
-      {!g.closed && !g.locked && (
-        <div className="sig-actions">
-          <button type="button" onClick={() => onTool({ kind: 'calc', g })}><Ic name="target" size={15} /> Hajmni hisoblash</button>
-          <button type="button" onClick={() => onTool({ kind: 'alert', symbol: g.base })}><Ic name="bell" size={15} /> Ogohlantirish</button>
         </div>
       )}
       {!g.closed && <AdminClose id={g.id} />}

@@ -15,7 +15,6 @@ import { Avatar, AvatarPicker } from '../components/Avatar';
 import { accountApi, useAccount } from '../state/account';
 import { fmtPx, load, sign, useBalance } from '../state/data';
 import { AuthScreen } from './Auth';
-import { Ludo } from './Ludo';
 import { InstallCard } from '../components/Install';
 import { LANGUAGES, LANG_EVENT, currentLang, type Lang } from '../i18n';
 import { chooseLanguage } from '../i18n/choose';
@@ -34,7 +33,6 @@ export function Profile({ onPremium }: { onPremium: () => void }) {
   const { state, update } = useStore();
   const [picking, setPicking] = useState(false);
   const [auth, setAuth] = useState(false);
-  const [ludo, setLudo] = useState(false);
   const u = me.user;
   return (
     <div className="page profile">
@@ -72,12 +70,6 @@ export function Profile({ onPremium }: { onPremium: () => void }) {
       {u && <TelegramSetting />}
       <InstallCard />
 
-      <button type="button" className="ludo-entry" style={{ ['--le-a' as string]: '#0F766E', ['--le-b' as string]: '#C9962E' }} onClick={() => setLudo(true)}>
-        <span className="ludo-entry-ico" aria-hidden="true"><i /><i /><i /><i /></span>
-        <span><b>Ludo <em>4 KISHI</em></b><small>Signal kutayotganda do'stlar bilan jonli o'yin</small></span>
-        <span className="ludo-entry-go" aria-hidden="true">▶</span>
-      </button>
-      {ludo && <Ludo onExit={() => setLudo(false)} api="./api/ludo" name={u?.name ?? ''} appName="ApexTrader" colors={['#14B8A6', '#E5B84B', '#F87171', '#38BDF8']} bg="#061A1C" />}
 
       <h2 className="section-title">Sozlamalar</h2>
       <div className="settings">
