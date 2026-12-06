@@ -383,6 +383,14 @@ function Game({ snap, colors, act, sfx, onAgain, onLeave }: {
   const [tokens, setTokens] = useState<number[][]>(() => snap.game?.tokens.map((r) => [...r]) ?? []);
   const [rolling, setRolling] = useState<number | null>(null);
   const [hop, setHop] = useState<Anim | null>(null);
+  const [fx, setFx] = useState<Fx[]>([]);
+  const [trail, setTrail] = useState<Trail | null>(null);
+  const fxId = useRef(0);
+  const addFx = useCallback((f: Omit<Fx, 'id'>) => {
+    const id = ++fxId.current;
+    setFx((x) => [...x.slice(-6), { ...f, id }]);
+    window.setTimeout(() => setFx((x) => x.filter((y) => y.id !== id)), 900);
+  }, []);
   const [toast, setToast] = useState('');
   const [bubbles, setBubbles] = useState<{ seat: number; e: string; n: number }[]>([]);
   const [pending, setPending] = useState(false);
@@ -422,12 +430,19 @@ function Game({ snap, colors, act, sfx, onAgain, onLeave }: {
             await wait(STEP_MS);
           }
           setHop(null);
+          const id = ++fxId.current;
+          setTrail({ id, seat: ev.seat, pts: steps.slice(0, -1).map((p) => tokenPos(ev.seat, p, ev.tok as number)) });
+          window.setTimeout(() => setTrail((t) => (t?.id === id ? null : t)), 900);
           if (ev.captured?.length) {
+            const [cx, cy] = tokenPos(ev.seat, ev.to, ev.tok);
+            addFx({ kind: 'capture', seat: ev.captured[0].seat, x: cx, y: cy });
             sfx('capture');
             buzz([30, 40, 60]);
             say(ev.seat === you ? 'Urdingiz! Yana yurasiz 💥' : ev.captured.some((c) => c.seat === you) ? 'Toshingiz urildi 😬' : 'Urildi! 💥');
           } else if (ev.to === FINISH) {
             sfx('home');
+            const [hx, hy] = tokenPos(ev.seat, FINISH, ev.tok);
+            addFx({ kind: 'home', seat: ev.seat, x: hx, y: hy });
             if (ev.seat === you) say('Tosh markazda! Yana yurasiz 🏠');
           }
         }
@@ -438,7 +453,7 @@ function Game({ snap, colors, act, sfx, onAgain, onLeave }: {
       setPending(false);
     }
     working.current = false;
-  }, [sfx, say, you]);
+  }, [sfx, say, you, addFx]);
 
   useEffect(() => {
     queue.current.push(snap);
@@ -530,7 +545,10 @@ function Game({ snap, colors, act, sfx, onAgain, onLeave }: {
         </span>
         <span className="ld-who">
           <b>{s === you ? 'Siz' : seat.name}</b>
-          <small>{seat.left ? 'chiqdi · bot' : seat.bot ? 'bot' : seat.auto ? 'bot yuryapti' : !seat.online ? 'uzildi…' : `🏠 ${home}/4`}</small>
+          <small>{seat.left ? 'chiqdi · bot' : seat.bot ? 'bot' : seat.auto ? 'bot yuryapti' : !seat.online ? 'uzildi…' : `${home}/4 uyda`}</small>
+          <span className="ld-pips" aria-hidden="true">
+            {g.tokens[s].map((p, k) => <i key={k} className={p === FINISH ? 'home' : p === BASE ? '' : 'out'} />)}
+          </span>
         </span>
         {s === you ? (
           <button type="button" className={`ld-die-btn ${canRoll ? 'go' : ''}`} onClick={doRoll} disabled={!canRoll} aria-label="Zar tashlash">
@@ -552,7 +570,7 @@ function Game({ snap, colors, act, sfx, onAgain, onLeave }: {
     <div className="ld-game">
       <div className="ld-row">{panel(0)}{panel(1)}</div>
       <div className="ld-board-wrap">
-        <Board tokens={tokens} active={g?.active ?? []} colors={colors} rot={rot} movable={movable} you={you} hop={hop} onPick={doMove} turn={g?.turn ?? -1} />
+        <Board tokens={tokens} active={g?.active ?? []} colors={colors} rot={rot} movable={movable} you={you} hop={hop} onPick={doMove} turn={g?.turn ?? -1} fx={fx} trail={trail} avs={view.seats.map((x) => x?.av ?? '')} />
       </div>
       <div className="ld-row">{panel(3)}{panel(2)}</div>
       <p className={`ld-status ${myTurn ? 'mine' : ''}`}>{status}</p>
@@ -566,7 +584,20 @@ function Game({ snap, colors, act, sfx, onAgain, onLeave }: {
   );
 }
 
-function Board({ tokens, active, colors, rot, movable, you, hop, onPick, turn }: {
+/** Rangni ochroq (k > 0) yoki to'qroq (k < 0) qiladi. */
+function shade(hex: string, k: number): string {
+  const n = parseInt(hex.replace('#', ''), 16);
+  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => Math.round(k >= 0 ? c + (255 - c) * k : c * (1 + k)));
+  return `#${ch.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+}
+
+export interface Fx { id: number; kind: 'capture' | 'home'; seat: number; x: number; y: number }
+export interface Trail { id: number; seat: number; pts: [number, number][] }
+
+/** Har bir yo'lak katagi uchun yo'nalish (start katagidagi o'q uchun). */
+const START_DIR = [0, 90, 180, 270];
+
+function Board({ tokens, active, colors, rot, movable, you, hop, onPick, turn, fx, trail, avs }: {
   tokens: number[][];
   active: boolean[];
   colors: string[];
@@ -576,101 +607,201 @@ function Board({ tokens, active, colors, rot, movable, you, hop, onPick, turn }:
   hop: Anim | null;
   onPick: (tok: number) => void;
   turn: number;
+  fx: Fx[];
+  trail: Trail | null;
+  avs: string[];
 }) {
   const cells = useMemo(() => {
-    const out: { x: number; y: number; fill?: string; star?: boolean; start?: number }[] = [];
+    const out: { x: number; y: number; seat?: number; star?: boolean; start?: number; home?: number }[] = [];
     PATH.forEach(([x, y], i) => {
       const start = i % 13 === 0 ? i / 13 : undefined;
-      out.push({ x, y, fill: start != null ? `var(--c${start})` : undefined, star: SAFE_CELLS.includes(i) && start == null, start });
+      out.push({ x, y, seat: start, star: SAFE_CELLS.includes(i) && start == null, start });
     });
-    HOME.forEach((col, s) => col.forEach(([x, y]) => out.push({ x, y, fill: `var(--c${s})` })));
+    HOME.forEach((col, s) => col.forEach(([x, y], k) => out.push({ x, y, seat: s, home: k })));
     return out;
   }, []);
 
-  // Bir katakdagi bir nechta tosh — biroz surilib, kichrayib turadi.
+  // Bir katakdagi bir nechta tosh — yonma-yon surilib, kichrayib turadi.
   const placed = useMemo(() => {
+    const keyOf = (s: number, t: number, p: number) => {
+      const [x, y] = tokenPos(s, p, t);
+      return p === BASE || p >= FINISH ? `${s}-${t}-${p}` : `${x},${y}`;
+    };
+    const count = new Map<string, number>();
+    tokens.forEach((row, s) => active[s] && row.forEach((p, t) => { const k = keyOf(s, t, p); count.set(k, (count.get(k) ?? 0) + 1); }));
+    const seen = new Map<string, number>();
     const list: { seat: number; tok: number; x: number; y: number; k: number; n: number }[] = [];
-    const groups = new Map<string, number>();
     tokens.forEach((row, s) => {
       if (!active[s]) return;
       row.forEach((p, t) => {
+        const key = keyOf(s, t, p);
+        const k = seen.get(key) ?? 0;
+        seen.set(key, k + 1);
         const [x, y] = tokenPos(s, p, t);
-        const key = p === BASE || p >= FINISH ? `${s}-${t}-${p}` : `${x},${y}`;
-        const k = groups.get(key) ?? 0;
-        groups.set(key, k + 1);
-        list.push({ seat: s, tok: t, x, y, k, n: 0 });
+        list.push({ seat: s, tok: t, x, y, k, n: count.get(key) ?? 1 });
       });
     });
-    return list.map((it) => {
-      const [x, y] = tokenPos(it.seat, tokens[it.seat][it.tok], it.tok);
-      const p = tokens[it.seat][it.tok];
-      const key = p === BASE || p >= FINISH ? `${it.seat}-${it.tok}-${p}` : `${x},${y}`;
-      return { ...it, n: groups.get(key) ?? 1 };
-    });
+    return list;
   }, [tokens, active]);
 
-  // Tanlanadigan toshlar ustida chiziladi.
-  const order = [...placed].sort((a, b) => Number(a.seat === you && movable.includes(a.tok)) - Number(b.seat === you && movable.includes(b.tok)) || Number(hop?.seat === a.seat && hop.tok === a.tok) - Number(hop?.seat === b.seat && hop.tok === b.tok));
+  // Pastdagi toshlar oldinda (ekrandagi y bo'yicha), tanlanadigan va sakrayotgan tosh — eng ustida.
+  const rad = (rot * Math.PI) / 2;
+  const screenY = (x: number, y: number) => (x - 7.5) * Math.sin(rad) + (y - 7.5) * Math.cos(rad);
+  const order = [...placed].sort((a, b) => {
+    const pa = Number(a.seat === you && movable.includes(a.tok)) * 2 + Number(hop?.seat === a.seat && hop.tok === a.tok) * 4;
+    const pb = Number(b.seat === you && movable.includes(b.tok)) * 2 + Number(hop?.seat === b.seat && hop.tok === b.tok) * 4;
+    return pa - pb || screenY(a.x, a.y) - screenY(b.x, b.y);
+  });
 
   return (
-    <svg className="ld-board" viewBox="-0.3 -0.3 15.6 15.6" role="img" aria-label="Ludo taxtasi">
+    <svg className="ld-board" viewBox="-0.45 -0.45 15.9 15.9" role="img" aria-label="Ludo taxtasi">
       <defs>
         {colors.map((c, i) => (
-          <radialGradient key={i} id={`ldg${i}`} cx="35%" cy="30%" r="75%">
-            <stop offset="0" stopColor="#fff" stopOpacity="0.95" />
-            <stop offset="0.28" stopColor={c} />
-            <stop offset="1" stopColor={c} stopOpacity="0.9" />
-          </radialGradient>
+          <g key={i}>
+            <linearGradient id={`ldq${i}`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor={shade(c, 0.18)} />
+              <stop offset="1" stopColor={shade(c, -0.28)} />
+            </linearGradient>
+            <linearGradient id={`ldp${i}`} x1="0" y1="0" x2="0.6" y2="1">
+              <stop offset="0" stopColor={shade(c, -0.25)} />
+              <stop offset="0.3" stopColor={shade(c, 0.12)} />
+              <stop offset="0.62" stopColor={c} />
+              <stop offset="1" stopColor={shade(c, -0.42)} />
+            </linearGradient>
+            <radialGradient id={`ldh${i}`} cx="38%" cy="32%" r="70%">
+              <stop offset="0" stopColor={shade(c, 0.35)} />
+              <stop offset="0.5" stopColor={c} />
+              <stop offset="1" stopColor={shade(c, -0.38)} />
+            </radialGradient>
+            <radialGradient id={`ldy${i}`} cx="50%" cy="50%" r="70%">
+              <stop offset="0" stopColor={c} stopOpacity="0.04" />
+              <stop offset="1" stopColor={c} stopOpacity="0.26" />
+            </radialGradient>
+            <linearGradient id={`ldc${i}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor={shade(c, 0.12)} />
+              <stop offset="1" stopColor={shade(c, -0.18)} />
+            </linearGradient>
+          </g>
         ))}
-        <filter id="ldsh" x="-50%" y="-50%" width="200%" height="200%">
-          <feDropShadow dx="0" dy="0.08" stdDeviation="0.08" floodColor="#000" floodOpacity="0.45" />
+        <linearGradient id="ldframe" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#2a2a33" />
+          <stop offset="0.5" stopColor="#0c0c10" />
+          <stop offset="1" stopColor="#2a2a33" />
+        </linearGradient>
+        <linearGradient id="ldcell" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#2a2a33" />
+          <stop offset="1" stopColor="#1c1c23" />
+        </linearGradient>
+        <radialGradient id="ldgold" cx="40%" cy="35%" r="70%">
+          <stop offset="0" stopColor="#FFE9A3" />
+          <stop offset="0.5" stopColor="#F5B83D" />
+          <stop offset="1" stopColor="#C98A12" />
+        </radialGradient>
+        <filter id="ldsh" x="-60%" y="-60%" width="220%" height="220%">
+          <feDropShadow dx="0" dy="0.06" stdDeviation="0.05" floodColor="#000" floodOpacity="0.5" />
+        </filter>
+        <filter id="ldin" x="-10%" y="-10%" width="120%" height="120%">
+          <feOffset dy="0.06" />
+          <feGaussianBlur stdDeviation="0.06" result="b" />
+          <feComposite in="SourceGraphic" in2="b" operator="arithmetic" k2="-1" k3="1" result="i" />
+          <feColorMatrix in="i" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.35 0" />
+          <feBlend in="SourceGraphic" mode="normal" />
         </filter>
       </defs>
       <g transform={`rotate(${rot * 90} 7.5 7.5)`}>
-        <rect x="-0.3" y="-0.3" width="15.6" height="15.6" rx="0.9" className="ld-plate" />
+        <rect x="-0.45" y="-0.45" width="15.9" height="15.9" rx="1.05" fill="url(#ldframe)" />
+        <rect x="-0.3" y="-0.3" width="15.6" height="15.6" rx="0.9" fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="0.05" />
+        <rect x="0" y="0" width="15" height="15" rx="0.6" className="ld-plate" />
+
         {QUAD.map(([qx, qy], s) => (
           <g key={s} className={`ld-quad ${turn === s ? 'live' : ''} ${active[s] ? '' : 'off'}`}>
-            <rect x={qx + 0.15} y={qy + 0.15} width="5.7" height="5.7" rx="0.75" fill={`var(--c${s})`} />
-            <rect x={qx + 0.85} y={qy + 0.85} width="4.3" height="4.3" rx="0.6" className="ld-yard" />
+            <rect x={qx + 0.1} y={qy + 0.1} width="5.8" height="5.8" rx="0.7" fill={`url(#ldq${s})`} />
+            <rect x={qx + 0.1} y={qy + 0.1} width="5.8" height="5.8" rx="0.7" className="ld-quad-gloss" />
+            {turn === s && <rect x={qx + 0.1} y={qy + 0.1} width="5.8" height="5.8" rx="0.7" className="ld-quad-glow" style={{ stroke: shade(colors[s], 0.5) }} />}
+            <rect x={qx + 0.8} y={qy + 0.8} width="4.4" height="4.4" rx="0.55" className="ld-yard" filter="url(#ldin)" />
+            <rect x={qx + 0.8} y={qy + 0.8} width="4.4" height="4.4" rx="0.55" fill={`url(#ldy${s})`} />
+            {avs[s] && (
+              <g transform={`translate(${qx + 3} ${qy + 3}) rotate(${-rot * 90})`}>
+                <circle r="0.62" fill="#141419" stroke={colors[s]} strokeWidth="0.07" filter="url(#ldsh)" />
+                <text y="0.25" textAnchor="middle" fontSize="0.72">{avs[s]}</text>
+              </g>
+            )}
             {[0, 1, 2, 3].map((t) => {
               const [x, y] = basePos(s, t);
-              return <circle key={t} cx={x} cy={y} r="0.52" fill={`var(--c${s})`} opacity="0.28" />;
+              return (
+                <g key={t}>
+                  <circle cx={x} cy={y} r="0.62" fill={shade(colors[s], -0.72)} />
+                  <circle cx={x} cy={y} r="0.6" fill="none" stroke={colors[s]} strokeOpacity="0.35" strokeWidth="0.06" />
+                  <circle cx={x} cy={y} r="0.42" fill="none" stroke={colors[s]} strokeOpacity="0.45" strokeWidth="0.04" strokeDasharray="0.12 0.1" />
+                </g>
+              );
             })}
           </g>
         ))}
-        {cells.map((c, i) => (
-          <g key={i}>
-            <rect x={c.x + 0.04} y={c.y + 0.04} width="0.92" height="0.92" rx="0.18" className="ld-cell" style={c.fill ? { fill: c.fill, opacity: c.start != null ? 0.95 : 0.78 } : undefined} />
-            {c.star && <path d={starPath(c.x + 0.5, c.y + 0.5, 0.34, 0.15)} className="ld-star" />}
-            {c.start != null && <path d={starPath(c.x + 0.5, c.y + 0.5, 0.3, 0.13)} className="ld-star on" />}
-          </g>
+
+        {cells.map((c, i) => {
+          const tint = c.seat != null ? `url(#ldc${c.seat})` : 'url(#ldcell)';
+          return (
+            <g key={i}>
+              <rect x={c.x + 0.05} y={c.y + 0.05} width="0.9" height="0.9" rx="0.2" fill={tint} className={c.seat != null ? 'ld-cell tinted' : 'ld-cell'} />
+              {c.star && (
+                <>
+                  <circle cx={c.x + 0.5} cy={c.y + 0.5} r="0.36" fill="rgba(245,184,61,0.14)" />
+                  <path d={starPath(c.x + 0.5, c.y + 0.5, 0.32, 0.14)} fill="url(#ldgold)" stroke="#fff" strokeWidth="0.03" />
+                </>
+              )}
+              {c.start != null && (
+                <path d="M-0.22 -0.14 L0.06 -0.14 L0.06 -0.27 L0.3 0 L0.06 0.27 L0.06 0.14 L-0.22 0.14 Z" fill="#fff" opacity="0.95" transform={`translate(${c.x + 0.5} ${c.y + 0.5}) rotate(${START_DIR[c.start]})`} />
+              )}
+              {c.home === 4 && <circle cx={c.x + 0.5} cy={c.y + 0.5} r="0.12" fill="#fff" opacity="0.8" />}
+            </g>
+          );
+        })}
+
+        {TRI.map((pts, s) => <polygon key={s} points={pts} fill={`url(#ldq${s})`} className="ld-tri" />)}
+        <circle cx="7.5" cy="7.5" r="0.78" fill="url(#ldframe)" stroke="#fff" strokeWidth="0.08" filter="url(#ldsh)" />
+        <path d={starPath(7.5, 7.5, 0.48, 0.21)} fill="url(#ldgold)" className="ld-hubstar" />
+
+        {trail && trail.pts.map(([x, y], i) => (
+          <circle key={`${trail.id}-${i}`} cx={x} cy={y} r="0.17" fill={colors[trail.seat]} className="ld-trail" style={{ animationDelay: `${i * 40}ms` }} />
         ))}
-        {TRI.map((pts, s) => <polygon key={s} points={pts} fill={`var(--c${s})`} className="ld-tri" />)}
-        <circle cx="7.5" cy="7.5" r="0.55" className="ld-hub" />
+
         {order.map((t) => {
           const can = t.seat === you && movable.includes(t.tok);
           const isHop = hop?.seat === t.seat && hop.tok === t.tok;
-          const off = t.n > 1 ? (t.k - (t.n - 1) / 2) * 0.22 : 0;
-          const sc = t.n > 1 ? 0.78 : 1;
+          const off = t.n > 1 ? (t.k - (t.n - 1) / 2) * 0.3 : 0;
+          const sc = t.n > 1 ? 0.72 : 1;
+          const c = colors[t.seat];
           return (
             <g
               key={`${t.seat}-${t.tok}`}
               className={`ld-tok ${can ? 'can' : ''} ${isHop ? 'hop' : ''}`}
-              style={{ transform: `translate(${t.x + off}px, ${t.y + off * 0.4}px) rotate(${-rot * 90}deg) scale(${sc})` }}
+              style={{ transform: `translate(${t.x}px, ${t.y}px) rotate(${-rot * 90}deg) translate(${off}px, ${Math.abs(off) * 0.2}px) scale(${sc})` }}
               onClick={() => can && onPick(t.tok)}
             >
-              {can && <circle r="0.56" className="ld-tok-pulse" style={{ stroke: `var(--c${t.seat})` }} />}
-              {can && <circle r="0.5" className="ld-tok-ring" />}
+              <ellipse cx="0" cy="0.12" rx="0.4" ry="0.36" className="ld-tok-shadow" />
+              {can && <circle r="0.5" className="ld-tok-pulse" style={{ stroke: shade(c, 0.4) }} />}
+              {can && <circle r="0.5" className="ld-tok-ring" style={{ stroke: '#fff' }} />}
               <g className="ld-tok-body">
-                <ellipse cx="0" cy="0.26" rx="0.3" ry="0.1" className="ld-tok-shadow" />
-                <circle r="0.36" fill={`url(#ldg${t.seat})`} stroke="#fff" strokeWidth="0.07" filter="url(#ldsh)" />
-                <circle r="0.15" fill="#fff" opacity="0.92" />
-                <circle r="0.09" fill={`var(--c${t.seat})`} />
+                <circle r="0.42" fill={`url(#ldh${t.seat})`} stroke={shade(c, -0.6)} strokeWidth="0.04" filter="url(#ldsh)" />
+                <circle r="0.33" fill="none" stroke="#fff" strokeWidth="0.06" opacity="0.95" />
+                <circle r="0.2" fill={`url(#ldp${t.seat})`} stroke={shade(c, -0.45)} strokeWidth="0.025" />
+                <circle r="0.08" fill="#fff" opacity="0.9" />
+                <ellipse cx="-0.13" cy="-0.17" rx="0.12" ry="0.07" fill="#fff" opacity="0.5" transform="rotate(-30 -0.13 -0.17)" />
               </g>
               <circle r="0.6" fill="transparent" />
             </g>
           );
         })}
+
+        {fx.map((f) => (
+          <g key={f.id} transform={`translate(${f.x} ${f.y})`} className={`ld-fx ${f.kind}`}>
+            <circle r="0.4" fill="none" stroke={f.kind === 'home' ? '#F5B83D' : colors[f.seat]} strokeWidth="0.12" className="ld-fx-ring" />
+            {Array.from({ length: 8 }, (_, i) => (
+              <circle key={i} r="0.09" fill={f.kind === 'home' ? '#FFE9A3' : colors[f.seat]} className="ld-fx-dot" style={{ ['--a' as string]: `${i * 45}deg` }} />
+            ))}
+          </g>
+        ))}
       </g>
     </svg>
   );

@@ -5,7 +5,7 @@
   z-index: 1000;
   display: flex;
   flex-direction: column;
-  background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--c0) 22%, var(--ld-bg)) 0%, var(--ld-bg) 60%);
+  background: radial-gradient(120% 70% at 50% 0%, #141419 0%, #000 62%);
   color: #f4f3ff;
   overflow-x: hidden;
   overflow-y: auto;
@@ -15,7 +15,7 @@
   font-variant-numeric: tabular-nums;
 }
 .ld * { box-sizing: border-box; }
-.ld-glow { position: fixed; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(70px); opacity: 0.28; pointer-events: none; animation: ld-drift 14s ease-in-out infinite alternate; }
+.ld-glow { position: fixed; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(80px); opacity: 0.13; pointer-events: none; animation: ld-drift 14s ease-in-out infinite alternate; }
 .ld-glow.g1 { background: var(--c1); top: -25vmax; right: -20vmax; }
 .ld-glow.g2 { background: var(--c3); bottom: -30vmax; left: -25vmax; animation-delay: -7s; }
 @keyframes ld-drift { to { transform: translate(6vmax, 4vmax) scale(1.1); } }
@@ -86,12 +86,14 @@
 .ld-wait { text-align: center; opacity: 0.7; margin: 4px 0; font-size: 14px; }
 
 /* O'yin */
-.ld-game { position: relative; flex: 1; width: 100%; max-width: 520px; margin: 0 auto; padding: 4px 12px 18px; display: flex; flex-direction: column; gap: 8px; }
+.ld-game { position: relative; flex: 1; width: 100%; max-width: 520px; margin: 0 auto; padding: 4px 12px 18px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
 .ld-row { display: flex; justify-content: space-between; gap: 8px; }
 .ld-panel { position: relative; flex: 1; max-width: 49%; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 18px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); transition: background 0.3s, border-color 0.3s, transform 0.3s; min-height: 62px; }
 .ld-panel.right { flex-direction: row-reverse; text-align: right; }
 .ld-panel.empty { visibility: hidden; }
-.ld-panel.turn { background: color-mix(in srgb, var(--c) 22%, transparent); border-color: color-mix(in srgb, var(--c) 70%, transparent); transform: scale(1.02); }
+.ld-panel::before { content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 3px; border-radius: 3px; background: var(--c); opacity: 0.55; }
+.ld-panel.turn { background: linear-gradient(135deg, color-mix(in srgb, var(--c) 34%, transparent), color-mix(in srgb, var(--c) 12%, transparent)); border-color: var(--c); transform: scale(1.03); box-shadow: 0 0 0 1px var(--c), 0 10px 26px -10px var(--c); }
+.ld-panel.turn::before { opacity: 1; }
 .ld-av { position: relative; width: 44px; height: 44px; flex: none; }
 .ld-av svg { position: absolute; inset: 0; transform: rotate(-90deg); }
 .ld-av .ring-bg { fill: var(--c); stroke: rgba(255, 255, 255, 0.85); stroke-width: 2.5; }
@@ -100,6 +102,11 @@
 .ld-who { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .ld-who b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ld-who small { font-size: 11.5px; opacity: 0.65; white-space: nowrap; }
+.ld-pips { display: flex; gap: 3px; margin-top: 3px; }
+.ld-panel.right .ld-pips { justify-content: flex-end; }
+.ld-pips i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--c); background: transparent; }
+.ld-pips i.out { background: color-mix(in srgb, var(--c) 45%, transparent); }
+.ld-pips i.home { background: var(--c); box-shadow: 0 0 6px var(--c); }
 .ld-die-slot { width: 40px; height: 40px; flex: none; }
 .ld-die-slot .ld-die { width: 40px; height: 40px; }
 .ld-die-btn { width: 50px; height: 50px; flex: none; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 14px; }
@@ -121,29 +128,36 @@
 @keyframes ld-bub { 0% { transform: scale(0) translateY(10px); opacity: 0; } 15% { transform: scale(1.3); opacity: 1; } 25% { transform: scale(1); } 80% { opacity: 1; } 100% { transform: translateY(-26px); opacity: 0; } }
 
 .ld-board-wrap { position: relative; width: 100%; aspect-ratio: 1; max-height: 62vh; margin: 0 auto; display: grid; place-items: center; }
-.ld-board { width: 100%; height: 100%; max-width: 62vh; filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.45)); overflow: visible; }
-.ld-plate { fill: #fbfaff; }
-.ld-yard { fill: #fff; opacity: 0.94; }
+.ld-board { width: 100%; height: 100%; max-width: 62vh; filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.55)); overflow: visible; }
+.ld-board-wrap::before { content: ''; position: absolute; inset: 8%; border-radius: 30%; background: conic-gradient(from 45deg, var(--c0), var(--c1), var(--c2), var(--c3), var(--c0)); filter: blur(46px); opacity: 0.22; animation: ld-spin 18s linear infinite; }
+.ld-plate { fill: #101015; }
+.ld-yard { fill: #0a0a0d; }
 .ld-quad { transition: opacity 0.3s; }
-.ld-quad.off { opacity: 0.35; }
-.ld-quad.live rect:first-child { animation: ld-live 1.4s ease-in-out infinite; }
-@keyframes ld-live { 50% { opacity: 0.75; } }
-.ld-cell { fill: #eeecf6; stroke: rgba(26, 22, 64, 0.08); stroke-width: 0.03; }
-.ld-star { fill: rgba(26, 22, 64, 0.32); }
-.ld-star.on { fill: #fff; opacity: 0.95; }
-.ld-tri { opacity: 0.92; stroke: #fff; stroke-width: 0.06; }
-.ld-hub { fill: #fff; filter: drop-shadow(0 0.05px 0.1px rgba(0, 0, 0, 0.3)); }
-.ld-tok { transition: transform 0.14s cubic-bezier(0.3, 0.7, 0.4, 1); cursor: default; }
+.ld-quad.off { opacity: 0.32; filter: grayscale(0.6); }
+.ld-quad-gloss { fill: none; stroke: rgba(255, 255, 255, 0.35); stroke-width: 0.06; }
+.ld-quad-glow { fill: none; stroke-width: 0.16; animation: ld-glow 1.2s ease-in-out infinite; }
+@keyframes ld-glow { 50% { stroke-opacity: 0.2; } }
+.ld-cell { stroke: rgba(255, 255, 255, 0.07); stroke-width: 0.03; }
+.ld-cell.tinted { stroke: rgba(255, 255, 255, 0.3); stroke-width: 0.04; }
+.ld-tri { stroke: #0c0c10; stroke-width: 0.07; stroke-linejoin: round; }
+.ld-hubstar { animation: ld-spin 12s linear infinite; transform-origin: 7.5px 7.5px; }
+.ld-tok { transition: transform 0.15s cubic-bezier(0.3, 0.7, 0.4, 1); cursor: default; }
 .ld-tok.can { cursor: pointer; }
 .ld-tok.hop .ld-tok-body { animation: ld-hop 0.15s ease-out; }
-@keyframes ld-hop { 50% { transform: translateY(-0.28px) scale(1.12); } }
-.ld-tok.can .ld-tok-body { animation: ld-bob 0.9s ease-in-out infinite; }
-@keyframes ld-bob { 50% { transform: translateY(-0.12px) scale(1.08); } }
+@keyframes ld-hop { 50% { transform: translateY(-0.32px) scale(1.06); } }
+.ld-tok.can .ld-tok-body { animation: ld-bob 0.8s ease-in-out infinite; }
+@keyframes ld-bob { 50% { transform: scale(1.1); } }
 .ld-tok-pulse { fill: none; stroke-width: 0.08; animation: ld-pulse 1s ease-out infinite; transform-origin: 0 0; }
-@keyframes ld-pulse { from { transform: scale(0.75); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
-.ld-tok-ring { fill: rgba(255, 255, 255, 0.35); stroke: #1a1640; stroke-width: 0.07; stroke-dasharray: 0.26 0.13; animation: ld-spin 2.4s linear infinite; transform-origin: 0 0; }
+@keyframes ld-pulse { from { transform: scale(0.8); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+.ld-tok-ring { fill: none; stroke-width: 0.06; stroke-dasharray: 0.22 0.12; animation: ld-spin 2.4s linear infinite; transform-origin: 0 0; }
 @keyframes ld-spin { to { transform: rotate(360deg); } }
-.ld-tok-shadow { fill: rgba(0, 0, 0, 0.25); }
+.ld-tok-shadow { fill: rgba(0, 0, 0, 0.55); filter: blur(0.04px); }
+.ld-trail { opacity: 0; animation: ld-trail 0.8s ease-out forwards; }
+@keyframes ld-trail { 0% { opacity: 0.7; } 100% { opacity: 0; } }
+.ld-fx-ring { animation: ld-fx-ring 0.8s ease-out forwards; transform-origin: 0 0; }
+@keyframes ld-fx-ring { from { transform: scale(0.3); opacity: 1; } to { transform: scale(2.2); opacity: 0; stroke-width: 0.02; } }
+.ld-fx-dot { animation: ld-fx-dot 0.8s ease-out forwards; }
+@keyframes ld-fx-dot { from { transform: rotate(var(--a)) translateX(0.2px); opacity: 1; } to { transform: rotate(var(--a)) translateX(1.1px) scale(0.3); opacity: 0; } }
 
 .ld-status { margin: 4px 0 0; text-align: center; font-size: 14px; font-weight: 700; opacity: 0.75; min-height: 20px; }
 .ld-status.mine { opacity: 1; color: #fff; }
