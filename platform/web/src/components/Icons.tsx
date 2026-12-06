@@ -182,7 +182,7 @@ const P: Record<IconName, ReactNode> = {
   palette: (
     <>
       <path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 1.5-2.2-.6-1.4.3-2.6 1.8-2.6H18a3 3 0 0 0 3-3C21 7 17 3 12 3z" fill={C} stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round" />
-      <circle cx="7.5" cy="11" r="1.4" fill="#FFD23F" /><circle cx="10" cy="7" r="1.4" fill="#FF6B9A" /><circle cx="15" cy="7.2" r="1.4" fill="#7FE3FF" />
+      <circle cx="7.5" cy="11" r="1.4" fill="#FFD23F" /><circle cx="10" cy="7" r="1.4" fill="#FF6B9A" /><circle cx="15" cy="7.2" r="1.4" fill="#5EEAD4" />
     </>
   ),
   sun: (
@@ -274,14 +274,14 @@ export function IconDefs() {
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="ic-candy" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#7FE3FF" />
-          <stop offset=".5" stopColor="#B49CFF" />
-          <stop offset="1" stopColor="#FF8FD0" />
+          <stop offset="0" stopColor="#5EEAD4" />
+          <stop offset=".5" stopColor="#2DD4BF" />
+          <stop offset="1" stopColor="#E5B84B" />
         </linearGradient>
         <linearGradient id="ic-sunset" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#FFD23F" />
           <stop offset=".5" stopColor="#FF6B9A" />
-          <stop offset="1" stopColor="#9B5CFF" />
+          <stop offset="1" stopColor="#14B8A6" />
         </linearGradient>
         <linearGradient id="ic-gold" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#FFE680" />
