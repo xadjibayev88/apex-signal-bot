@@ -230,14 +230,39 @@ export function LockScreen({
   onUnlock,
   verify,
   onForgot,
+  bio,
 }: {
   onUnlock: () => void;
   verify: (pin: string) => Promise<true | string>;
   onForgot: () => void;
+  /** Barmoq izi / Face ID yoqilgan bo'lsa: ochilishi bilan avtomatik so'raladi, tugma bilan qayta. */
+  bio?: { label: string; run: () => Promise<true | string> };
 }) {
   const [mood, setMood] = useState<'think' | 'sad' | 'cheer'>('think');
+  const [bioMsg, setBioMsg] = useState('');
+  const [bioBusy, setBioBusy] = useState(false);
   const moodTimer = useRef(0);
+  const asked = useRef(false);
   useEffect(() => () => clearTimeout(moodTimer.current), []);
+  const runBio = async () => {
+    if (!bio || bioBusy) return;
+    setBioBusy(true);
+    setBioMsg('');
+    const r = await bio.run();
+    setBioBusy(false);
+    if (r === true) {
+      setMood('cheer');
+      if (navigator.vibrate) navigator.vibrate(12);
+      onUnlock();
+    } else setBioMsg(r);
+  };
+  useEffect(() => {
+    if (!bio || asked.current) return;
+    asked.current = true;
+    const t = window.setTimeout(() => void runBio(), 350);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <div className="lock-screen" role="dialog" aria-modal="true" aria-label="Ilova qulfi">
       <span className="lock-aurora a1" aria-hidden="true" />
@@ -253,7 +278,7 @@ export function LockScreen({
       </div>
       <PinPad
         title="PIN kodni kiriting"
-        subtitle="Voilà! shaxsiy PIN bilan himoyalangan."
+        subtitle="ApexTrader shaxsiy PIN bilan himoyalangan."
         onSubmit={verify}
         onSuccess={onUnlock}
         onResult={(ok) => {
@@ -262,12 +287,34 @@ export function LockScreen({
           if (!ok) moodTimer.current = window.setTimeout(() => setMood('think'), 1400);
         }}
         footer={
-          <button type="button" className="pin-forgot" onClick={onForgot}>
-            PINni unutdingizmi?
-          </button>
+          <>
+            {bio && (
+              <button type="button" className="pin-bio" onClick={() => void runBio()} disabled={bioBusy}>
+                <FingerIcon />
+                {bio.label} bilan ochish
+              </button>
+            )}
+            {bioMsg && <small className="pin-bio-msg">{bioMsg}</small>}
+            <button type="button" className="pin-forgot" onClick={onForgot}>
+              PINni unutdingizmi?
+            </button>
+          </>
         }
       />
     </div>
+  );
+}
+
+export function FingerIcon({ size = 20 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <path d="M12 11v3.5a6 6 0 0 1-1.2 3.6" />
+      <path d="M8.6 9.4A3.5 3.5 0 0 1 15.5 11v2.2c0 2.2-.6 4.3-1.6 6.1" />
+      <path d="M6 13.5V11a6 6 0 0 1 10.6-3.9" />
+      <path d="M18 10.4c.1.5.2 1 .2 1.6v1.4c0 1.7-.3 3.3-.8 4.8" />
+      <path d="M8.9 15.6c-.3 1.4-.9 2.7-1.7 3.8" />
+      <path d="M4.7 8.3A8 8 0 0 1 19 6.2" />
+    </svg>
   );
 }
 

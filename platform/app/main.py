@@ -1241,6 +1241,9 @@ async def forbidden(request: Request, exc):
 from .spa_api import router as _spa_router  # noqa: E402
 
 app.include_router(_spa_router)
+from .ludo import router as _ludo_router  # noqa: E402
+
+app.include_router(_ludo_router)
 if (SPA_DIR / "assets").exists():
     app.mount("/assets", StaticFiles(directory=SPA_DIR / "assets"), name="spa-assets")
 

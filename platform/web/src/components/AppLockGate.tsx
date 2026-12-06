@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { clearPin, hasPin, lockedForMs, RELOCK_AFTER_MS, verifyPin } from '../engine/applock';
 import { LockScreen } from './PinLock';
+import { bioEnabled, bioLabel, disableBio, verifyBio } from '../engine/biometric';
 import { useAccount } from '../state/account';
 import { useStore } from '../state/store';
 
@@ -45,9 +46,10 @@ export function AppLockGate({ children }: { children: ReactNode }) {
     if (me.user) await signOut();
     else reset();
     clearPin();
+    disableBio();
     setLocked(false);
   }, [me.user, signOut, reset]);
 
-  if (locked) return <LockScreen verify={verify} onUnlock={() => setLocked(false)} onForgot={() => void forgot()} />;
+  if (locked) return <LockScreen verify={verify} onUnlock={() => setLocked(false)} onForgot={() => void forgot()} bio={bioEnabled() ? { label: bioLabel(), run: verifyBio } : undefined} />;
   return <>{children}</>;
 }
