@@ -72,8 +72,10 @@ async def lifespan(app: FastAPI):
     stop = eng.start_engine() if os.environ.get("ENGINE_DISABLED") != "1" else None
     tg = au.start_bot() if os.environ.get("ENGINE_DISABLED") != "1" else None
     auto_stop = autosig.start() if os.environ.get("ENGINE_DISABLED") != "1" else None
+    from . import alerts as _alerts
+    alert_stop = _alerts.start() if os.environ.get("ENGINE_DISABLED") != "1" else None
     yield
-    for ev in (stop, tg, auto_stop):
+    for ev in (stop, tg, auto_stop, alert_stop):
         if ev:
             ev.set()
 
@@ -1108,7 +1110,22 @@ def premium_stats(s, user: User) -> dict:
         lo_, hi_ = min(eq + [0]), max(eq + [0])
         span = (hi_ - lo_) or 1
         pts = " ".join(f"{i / (len(eq) - 1) * 300:.1f},{80 - (v - lo_) / span * 76 - 2:.1f}" for i, v in enumerate(eq))
+    months: dict[str, list] = {}
+    for g in closed:
+        months.setdefault(aware(g.closed).strftime("%Y-%m"), []).append(g.result_pct)
+    month_rows = [{"m": k, "n": len(v), "w": sum(1 for x in v if x > 0.0001), "sum": round(sum(v), 1),
+                   "wr": round(sum(1 for x in v if x > 0.0001) / len(v) * 100)} for k, v in sorted(months.items())[-6:]]
+    dist = {"tp1": 0, "tp2": 0, "tp3": 0, "stop": 0, "be": 0}
+    for g in closed:
+        tp = int(g.status[2:]) if g.status.startswith("tp") and g.status[2:].isdigit() else 0
+        if tp:
+            dist[f"tp{min(tp, 3)}"] += 1
+        elif g.result_pct < -0.0001:
+            dist["stop"] += 1
+        else:
+            dist["be"] += 1
     return {"periods": {"day": period(1), "week": period(7), "month": period(30), "all": period(None)},
+            "months": month_rows, "dist": dist,
             "recent": list(reversed(closed[-8:])), "spark": pts, "spark_up": (eq[-1] if eq else 0) >= 0,
             "open": s.scalar(select(func.count()).select_from(Signal).where(Signal.closed.is_(None))) or 0,
             "mine": user_summary(s, user)}
