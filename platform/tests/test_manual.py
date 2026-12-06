@@ -117,3 +117,17 @@ def test_main_photo_signal_uses_ocr(monkeypatch):
     monkeypatch.setattr(ocr, "image_text", lambda b: "nothing")
     text, kb = main._admin_signal_photo(1, CAP, "f")
     assert "qabul qilinmadi" in text and kb is None
+
+
+ALGO_OCR = ("« ALGOUSDT v aw.\n\n[pagduk Kapta nuksugaunn\n\nNocnegHaar ueHa V\n\n0. 1 1941 Makc. 244 0.13590\n\nMun. 244 0.09796\n"
+            "$0.119302 +16.12% O6vem 24u(USDT) 5.17M\n\nUexa mapxuposku 0.11948 O6vem 244 (ALGO) 42.11M\n")
+
+
+def test_photo_template_reads_split_price_on_shared_line():
+    p = mn.parse_open("Открыла шорт: 20x 100$\nСтоп: 0.12720", ALGO_OCR)
+    assert (p.symbol, p.side, p.entry, p.stop, p.leverage) == ("ALGOUSDT", "SHORT", 0.11941, 0.1272, 20)
+
+
+def test_photo_template_falls_back_to_usd_and_mark_price():
+    p = mn.parse_open("Открыла шорт: 20x 100$\nСтоп: 0.12720", ALGO_OCR.replace("0. 1 1941", "O.I I941"))
+    assert p.entry == 0.119302

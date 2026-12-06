@@ -101,12 +101,42 @@ def parse_ru(text: str) -> Parsed:
 # ---- rasmli qisqa shablon: «Открыла шорт: 20х 80$ / Стоп: 41.30» + birja skrinshoti (juftlik va narx rasmda)
 OPEN_RE = re.compile(r"откры(?:л|ла|ли|ваю)?\s+(шорт|лонг|short|long)\b", re.I)
 TICKER_RE = re.compile(r"\b([A-Z0-9]{2,15})[-/ ]?USDT\b")
-NUM_LINE_RE = re.compile(r"^\s*\$?(\d{1,7}(?:[.,]\d{1,8})?)\s*$")
+LEAD_NUM_RE = re.compile(r"^\s*\$?(\d{1,7}(?:\s?[.,]\s?\d[\d ]{0,12})?)(?!\d)")  # «0. 1 1941 Макс…» → 0.11941
+USD_RE = re.compile(r"\$\s?(\d{1,7}[.,]\d{1,8})")
+MARK_RE = re.compile(r"(?:маркиров|mapkupo|mark)\w*\W{0,3}(\d{1,7}[.,]\d{1,8})", re.I)
 TP_R = tuple(float(x) for x in os.environ.get("MANUAL_TP_R", "1,2,3").split(",") if x.strip())  # TP = stop masofasining 1, 2, 3 barobari
 
 
 def looks_like_open(text: str) -> bool:
     return bool(OPEN_RE.search(text or "")) and "стоп" in (text or "").lower()
+
+
+def _close(a: float, b: float, tol: float = 0.02) -> bool:
+    return a > 0 and b > 0 and abs(a - b) / b <= tol
+
+
+def _ocr_price(lines: list[str]) -> float | None:
+    """Oxirgi narx: juftlikdan keyingi birinchi raqamli qator boshi (OCR bo'lib yuborgan raqamlar birlashtiriladi).
+    U «$…» narx yoki markirovka narxiga yaqin bo'lsa olinadi; aks holda o'sha ikkisidan biri."""
+    text = "\n".join(lines)
+    refs = [_f(m.group(1)) for r in (USD_RE, MARK_RE) for m in r.finditer(text)]
+    lead = None
+    for ln in lines:
+        if ln.strip().startswith("$"):
+            continue
+        mm = LEAD_NUM_RE.match(ln)
+        if mm and re.search(r"\d", mm.group(1)):
+            try:
+                lead = _f(re.sub(r"\s", "", mm.group(1)))
+            except ValueError:
+                lead = None
+            break
+    if lead and (not refs or any(_close(lead, r) for r in refs)):
+        return lead
+    for r in refs:  # $ narx va markirovka bir-biriga mos bo'lsa
+        if any(_close(r, o) for o in refs if o is not r) or len(refs) == 1:
+            return r
+    return None
 
 
 def parse_open(caption: str, ocr_text: str) -> Parsed:
@@ -124,7 +154,7 @@ def parse_open(caption: str, ocr_text: str) -> Parsed:
     if ti is None:
         raise ManualError("rasmda juftlik (…USDT) o'qilmadi")
     base = TICKER_RE.search(lines[ti]).group(1)
-    price = next((_f(mm.group(1)) for ln in lines[ti + 1:] if (mm := NUM_LINE_RE.match(ln))), None)
+    price = _ocr_price(lines[ti + 1:])
     if price is None:
         raise ManualError("rasmda narx o'qilmadi")
     stop = _f(st.group(1))
