@@ -67,7 +67,7 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
   const { me, signIn, signInGoogle } = useAccount();
   const [mode, setMode] = useState(initial);
   const [panelDown, setPanelDown] = useState(initial === 'login');
-  const [agree, setAgree] = useState(false);
+  const [agree] = useState(true);
   const agreeRef = useRef(false);
   agreeRef.current = agree;
   const modeRef = useRef(initial);
@@ -247,15 +247,6 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
                 {showPass ? Icon.eyeOff : Icon.eye}
               </button>
             </label>
-            {!login && (
-              <label className={`authx-consent ${agree ? 'on' : ''}`}>
-                <span>
-                  <b>Shartlarga roziman: futures savdosi yuqori xavfli, signallar moliyaviy maslahat emas</b>
-                  <small>Mablag'ning hammasini yo'qotish mumkin. Faqat yo'qotishga tayyor summa bilan savdo qiling.</small>
-                </span>
-                <input type="checkbox" checked={agree} onChange={(e) => { setAgree(e.target.checked); setError(null); }} />
-              </label>
-            )}
             {error && <p className="auth-error" role="alert">{error}</p>}
             <button type="submit" className="authx-submit" disabled={busy || locked}>
               {busy ? 'Kuting…' : login ? 'Kirish' : 'Profil yaratish'} {!busy && Icon.arrow}
@@ -264,8 +255,6 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
 
           <p className="authx-legal">
             <a href="https://t.me/ApexTrade_Uz_bot?start=aloqa" target="_blank" rel="noreferrer">Aloqa</a>
-            <i aria-hidden="true">·</i>
-            <span>Signallar moliyaviy maslahat emas</span>
             {onSkip && (
               <>
                 <i aria-hidden="true">·</i>

@@ -260,3 +260,4 @@ html[data-theme='light'] .neg { color: #e11d58; }
 .bottombar .tab small { font-size: 9.5px; }
 .bottombar .tab-lens { top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--tabs)); border-radius: 22px; }
 .sig-page > .sig-hero { padding-top: 4px; }
+.sig-page { padding-top: 6px; }

@@ -270,12 +270,6 @@ function SidePanel({ onGo }: { onGo: (t: Tab) => void }) {
         </div>
         <p className="muted">Pullik signallar, 20x, 3 ta Take Profit. Yangi signal Telegram botga darhol keladi.</p>
       </div>
-      <div className="panel tip">
-        <img src="./apex-mark.svg?v=2" alt="" width={48} height={48} style={{ borderRadius: 14 }} />
-        <p>
-          <b>Eslatma:</b> futures savdosi yuqori xavfli. Signallar moliyaviy maslahat emas.
-        </p>
-      </div>
     </>
   );
 }
