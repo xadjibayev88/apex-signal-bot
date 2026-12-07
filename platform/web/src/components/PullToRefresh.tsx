@@ -23,7 +23,7 @@ function ViviFill({ progress, spinning }: { progress: number; spinning: boolean 
         </clipPath>
         <linearGradient id="ptrFill" x1="0" y1="1" x2="0" y2="0">
           <stop offset="0" stopColor="#22d3ee" />
-          <stop offset="1" stopColor="#14B8A6" />
+          <stop offset="1" stopColor="#1FB5B1" />
         </linearGradient>
       </defs>
       <g clipPath="url(#ptrHead)">
