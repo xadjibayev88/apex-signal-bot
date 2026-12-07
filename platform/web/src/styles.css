@@ -3469,3 +3469,12 @@ input[type='checkbox']:active:not(:disabled)::before { width: 28px; }
 input[type='checkbox']:checked:active:not(:disabled)::before { transform: translateX(14px); width: 28px; }
 html:not([data-theme='light']) input[type='checkbox']:not(:checked) { background: rgba(192, 235, 251, .14) !important; box-shadow: inset 0 0 0 1.5px rgba(192, 235, 251, .25) !important; }
 @media (prefers-reduced-motion: reduce) { input[type='checkbox']::before { transition: none; } input[type='checkbox']:checked::after { animation: none; } }
+
+/* Tortib yangilash: ilova belgisi */
+.ptr-mark { position: relative; display: block; width: 44px; height: 44px; }
+.ptr-mark img { position: absolute; inset: 0; width: 44px; height: 44px; border-radius: 13px; }
+.ptr-mark-base { filter: grayscale(1) brightness(1.35) opacity(.55); }
+.ptr-mark-fill { transition: clip-path .08s linear; box-shadow: 0 0 0 2px #fff; }
+.ptr-mark.spinning { animation: ptr-bob .7s ease-in-out infinite alternate; }
+.ptr-vivi.ptr-mark { filter: drop-shadow(0 4px 14px rgba(94, 42, 92, .4)); }
+.ptr small { background: #5E2A5C !important; }
