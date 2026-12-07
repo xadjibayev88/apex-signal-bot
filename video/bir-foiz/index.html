@@ -136,7 +136,7 @@
       fx('swish', a, .45);
     }
     if (i < SC.length - 1) { tl.to(s, { scale: .92, filter: 'blur(14px)', duration: .28, ease: 'power3.in' }, b - .28); tl.set(s, { opacity: 0 }, b); }
-    tl.fromTo(s, { scale: 1 }, { scale: 1.06, duration: Math.max(.3, b - a - .75), ease: 'none', immediateRender: false }, a + .45);
+    tl.fromTo(s, { scale: 1, y: 0, rotation: 0 }, { scale: 1.14, y: -100, rotation: i % 2 ? 1.5 : -1.5, duration: Math.max(.3, b - a - .75), ease: 'sine.inOut', immediateRender: false }, a + .45);
     const n = Math.max(0, Math.floor((b - a) / 2.2) - 1);
     tl.fromTo(s + ' .yg', { backgroundPosition: '0% 0' }, { backgroundPosition: '200% 0', duration: 2.2, ease: 'none', repeat: n }, a);
   });
@@ -169,7 +169,8 @@
     .fromTo('#s3 .r3', { x: -500, opacity: 0 }, { x: 0, opacity: 1, duration: .45 }, A('urilganda'))
     .fromTo(pl, { strokeDashoffset: PL }, { strokeDashoffset: 0, duration: A('urilganda') - s3, ease: 'none' }, s3)
     .fromTo('#hit', { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: .3 }, A('urilganda'))
-    .fromTo('#hit', { scale: 1 }, { scale: 1.5, duration: .3, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, A('urilganda') + .3)
+    .fromTo('#hit', { scale: 1 }, { scale: 1.5, duration: .3, yoyo: true, repeat: 7, ease: 'sine.inOut', immediateRender: false }, A('urilganda') + .3)
+    .fromTo('#s3 .r3', { x: 0 }, { x: 14, duration: .06, yoyo: true, repeat: 7, ease: 'none', immediateRender: false }, A('urilganda') + .4)
     .fromTo('#s3 .row', { y: 0 }, { y: -12, duration: .5, yoyo: true, repeat: 3, ease: 'sine.inOut', stagger: .15, immediateRender: false }, A('oshmasin'));
   fx('click', A('depozit'), .5); fx('click', A('ming') + .2, .5); fx('ping', A('urilganda'), .7);
 
@@ -204,7 +205,9 @@
     .fromTo('#s6 .tg', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .4 }, A('Telegramda'))
     .fromTo('#s6 .save', { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .45 }, A('Foydali'))
     .fromTo('#s6 .warn', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .45 }, A('Savdo', 2))
-    .fromTo('#s6 .icon', { y: 0 }, { y: -26, duration: .9, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, s6 + .6)
+    .fromTo('#s6 .icon', { y: 0, rotation: -4 }, { y: -30, rotation: 4, duration: .8, yoyo: true, repeat: Math.ceil((END - s6) / .8), ease: 'sine.inOut', immediateRender: false }, s6 + .6)
+    .fromTo('#s6 .save', { scale: 1 }, { scale: 1.06, duration: .5, yoyo: true, repeat: 7, ease: 'sine.inOut', immediateRender: false }, A('Foydali') + .5)
+    .fromTo('#s6 .warn', { x: 0 }, { x: 10, duration: .4, yoyo: true, repeat: 5, ease: 'sine.inOut', immediateRender: false }, A('Savdo', 2) + .5)
     .to({}, { duration: .01 }, END);
   fx('shine', s6, .8); fx('ping', A('Savdo', 2), .5);
 
