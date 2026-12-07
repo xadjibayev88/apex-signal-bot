@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { BorderBeam, NumberTicker } from '../components/fx/Fx';
+import { Odometer } from '../components/fx/Clay';
 // Signallar: jonli signal kartalari (kirish, TP, SL, jonli PnL), Premium signal qulfi, filtr.
 import { useMemo, useState } from 'react';
 import { Ic } from '../components/Icons';
@@ -21,7 +22,7 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
         <div className="sig-kpis">
           <div><b><NumberTicker value={st?.open ?? 0} /></b><small>ochiq</small></div>
           <div><b>{wk ? <NumberTicker value={wk.wr} suffix="%" /> : '—'}</b><small>win rate (hafta)</small></div>
-          <div><b className={wk && wk.sum < 0 ? 'neg' : 'pos'}>{wk ? <NumberTicker value={wk.sum} decimals={Math.abs(wk.sum) < 10 ? 1 : 0} suffix="%" signed /> : '—'}</b><small>PnL (hafta)</small></div>
+          <div><b className={wk && wk.sum < 0 ? 'neg' : 'pos'}>{wk ? <Odometer value={wk.sum} decimals={Math.abs(wk.sum) < 10 ? 1 : 0} suffix="%" signed /> : '—'}</b><small>PnL (hafta)</small></div>
         </div>
       </header>
 

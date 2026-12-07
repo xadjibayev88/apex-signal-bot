@@ -9,11 +9,12 @@ import { lazy, memo, Suspense, useEffect, useLayoutEffect, useRef, useState, use
 import { useAccount } from './state/account';
 import { TabIcon } from './components/TabIcons';
 import { CountUp } from './components/CountUp';
-import { TabBar, type TabItem } from './components/TabBar';
+import type { TabItem } from './components/TabBar';
 import { PullToRefresh } from './components/PullToRefresh';
 import { Signals } from './screens/Signals';
 import { useStats } from './state/data';
 import { FxLayer } from './components/fx/Fx';
+import { ClayBubbles, PageCurtain, RailNav, useClayScroll } from './components/fx/Clay';
 import { Confetti } from './components/Confetti';
 import { BurstCheck } from './components/StripeFx';
 
@@ -150,6 +151,7 @@ export function App() {
   const wide = useMedia('(min-width: 1180px)');
   const [dir, setDir] = useState<'fwd' | 'back'>('fwd');
   useEffect(() => startScrollReveal(), []);
+  useClayScroll();
   const go = useRef((t: Tab) => void t);
   go.current = (t: Tab) => {
     if (t === tab) {
@@ -198,7 +200,9 @@ export function App() {
 
       <FxLayer />
       <PremiumCelebrate />
-      <TabBar tabs={TAB_ITEMS} active={tab} onSelect={goStable} />
+      <RailNav tabs={TAB_ITEMS} active={tab} onSelect={goStable} />
+      <PageCurtain tab={tab} />
+      <ClayBubbles />
       <PullToRefresh onRefresh={sync} />
     </div>
   );

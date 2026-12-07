@@ -1,4 +1,5 @@
 import { BorderBeam } from '../components/fx/Fx';
+import { Odometer } from '../components/fx/Clay';
 // Natijalar: davrlar bo'yicha PnL, win rate, egri chiziq, o'z savdolaringiz va so'nggi yopilgan signallar.
 import { useState } from 'react';
 import { CountUp } from '../components/CountUp';
@@ -26,8 +27,7 @@ export function StatsPage() {
         <BorderBeam duration={8} />
         <small className="muted">Signallar natijasi</small>
         <div className={`st-big ${d && d.sum < 0 ? 'neg' : 'pos'}`}>
-          {d ? (d.sum > 0 ? '+' : '') : ''}
-          <CountUp value={Math.round(d?.sum ?? 0)} />%
+          <Odometer key={p} value={Math.round(d?.sum ?? 0)} suffix="%" signed />
         </div>
         {p === 'all' && st?.spark && (
           <svg className="st-spark" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true">
