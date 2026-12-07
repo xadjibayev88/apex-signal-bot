@@ -5,7 +5,7 @@ import { GlassRefraction, useLiquidGlassOn } from './components/LiquidGlass';
 import { motionAllowed, startScrollReveal } from './engine/motion';
 import { BoltIcon } from './components/TopBarIcons';
 import { Ic } from './components/Icons';
-import { lazy, memo, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { type CSSProperties, lazy, memo, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useAccount } from './state/account';
 import { TabIcon } from './components/TabIcons';
 import { CountUp } from './components/CountUp';
@@ -14,7 +14,7 @@ import { PullToRefresh } from './components/PullToRefresh';
 import { Signals } from './screens/Signals';
 import { useStats } from './state/data';
 import { FxLayer } from './components/fx/Fx';
-import { ClayBubbles, PageCurtain, RailNav, useClayScroll } from './components/fx/Clay';
+import { ClayBubbles, RailNav, WipeEdge, useClayScroll } from './components/fx/Clay';
 import { Confetti } from './components/Confetti';
 import { BurstCheck } from './components/StripeFx';
 
@@ -77,7 +77,7 @@ const PaneBody = memo(function PaneBody({ id, go }: { id: Tab; go: (t: Tab) => v
 /** Tab almashganda ko'rinayotgan bloklar navbatma-navbat prujinadek o'z joyiga tushadi (Voila). */
 function morphPaneIn(): (() => void) | undefined {
   if (!motionAllowed() || document.documentElement.classList.contains('lite')) return;
-  const pane = document.querySelector<HTMLElement>('.content > .tab-pane:not([hidden])');
+  const pane = document.querySelector<HTMLElement>('.content > .tab-pane:not([hidden]):not(.pane-out)');
   const root = pane?.firstElementChild as HTMLElement | null;
   if (!pane || !root) return;
   const vh = window.innerHeight;
@@ -103,9 +103,15 @@ function morphPaneIn(): (() => void) | undefined {
   };
 }
 
-const Pane = memo(function Pane({ id, on, dir, go }: { id: Tab; on: boolean; dir: 'fwd' | 'back'; go: (t: Tab) => void }) {
+const Pane = memo(function Pane({ id, on, dir, go, wipe, leaveY }: { id: Tab; on: boolean; dir: 'fwd' | 'back'; go: (t: Tab) => void; wipe?: number; leaveY?: number }) {
+  const out = !on && leaveY !== undefined;
   return (
-    <div className={`tab-pane page-${dir}`} hidden={!on} aria-hidden={!on}>
+    <div
+      className={`tab-pane page-${dir}${on && wipe ? ' pane-in' : ''}${out ? ' pane-out' : ''}`}
+      hidden={!on && !out}
+      aria-hidden={!on}
+      style={out ? ({ '--oy': `${-leaveY}px` } as CSSProperties) : undefined}
+    >
       <PaneBody id={id} go={go} />
     </div>
   );
@@ -116,6 +122,8 @@ export function App() {
   const [tab, setTab] = useState<Tab>(readTab);
   const [visited, setVisited] = useState<Tab[]>(() => [readTab()]);
   const scrolls = useRef<Partial<Record<Tab, number>>>({});
+  const [leaving, setLeaving] = useState<{ id: Tab; y: number; n: number } | null>(null);
+  const leaveTimer = useRef(0);
   useEffect(() => setVisited((v) => (v.includes(tab) ? v : [...v, tab])), [tab]);
   // Bo'sh paytda qolgan bo'limlar yashirin chizib qo'yiladi — keyin o'tish bir zumda.
   useEffect(() => {
@@ -159,6 +167,12 @@ export function App() {
       return;
     }
     scrolls.current[tab] = window.scrollY;
+    if (motionAllowed() && !document.documentElement.classList.contains('lite')) {
+      const n = (leaving?.n ?? 0) + 1;
+      setLeaving({ id: tab, y: window.scrollY, n });
+      window.clearTimeout(leaveTimer.current);
+      leaveTimer.current = window.setTimeout(() => setLeaving(null), 600);
+    }
     const from = TABS.findIndex((x) => x.id === tab);
     const to = TABS.findIndex((x) => x.id === t);
     setDir(to >= from ? 'fwd' : 'back');
@@ -186,7 +200,7 @@ export function App() {
         <TopBar onGo={goStable} />
         <div className="content">
           {visited.map((id) => (
-            <Pane key={id} id={id} on={id === tab} dir={dir} go={goStable} />
+            <Pane key={id} id={id} on={id === tab} dir={dir} go={goStable} wipe={id === tab ? leaving?.n : undefined} leaveY={leaving && leaving.id === id && id !== tab ? leaving.y : undefined} />
           ))}
         </div>
       </div>
@@ -201,7 +215,7 @@ export function App() {
       <FxLayer />
       <PremiumCelebrate />
       <RailNav tabs={TAB_ITEMS} active={tab} onSelect={goStable} />
-      <PageCurtain tab={tab} />
+      {leaving && <WipeEdge key={leaving.n} />}
       <ClayBubbles />
       <PullToRefresh onRefresh={sync} />
     </div>

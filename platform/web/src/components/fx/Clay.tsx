@@ -44,19 +44,9 @@ export function RailNav<T extends string>({ tabs, active, onSelect }: { tabs: re
   );
 }
 
-/** Sahifa almashganda o'ngdan (menyu tomondan) loy parda o'tadi: kinetik pardali chiqish + jele. */
-export function PageCurtain({ tab }: { tab: string }) {
-  const [n, setN] = useState(0);
-  const first = useRef(true);
-  useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    if (fxOn()) setN((x) => x + 1);
-  }, [tab]);
-  if (!n) return null;
-  return <span key={n} className="curtain" aria-hidden="true"><i /><i /></span>;
+/** Sahifa almashganda eski va yangi sahifa chegarasi bo'ylab o'ngdan chapga yuradigan ingichka loy chiziq. */
+export function WipeEdge() {
+  return <span className="wipe-edge" aria-hidden="true" />;
 }
 
 /**
