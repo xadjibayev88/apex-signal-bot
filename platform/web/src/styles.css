@@ -3425,3 +3425,47 @@ html.lite .vivi-cue-motion * { animation: none !important; transition: none !imp
 html[data-theme='light'] .tab-pill-body { background: linear-gradient(135deg, #5E2A5C, #8A4386); box-shadow: 0 6px 18px rgba(94, 42, 92, .4), inset 0 1px 0 rgba(255, 255, 255, .3); }
 html[data-theme='light'] .seg button.on { background: #5E2A5C !important; color: #fff !important; border-color: transparent !important; }
 html[data-theme='light'] body { background: linear-gradient(170deg, #F1FAFE 0%, #DDF2FC 60%, #F2EEF4 100%) fixed; }
+
+/* ===== Ixcham sozlamalar ===== */
+.settings .setting { padding: 11px 14px; font-size: 15px; }
+.settings .setting-folder { --pad: 11px; }
+.sx-row { flex-wrap: nowrap; }
+.sx-row > span:first-child { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.sx-seg { display: inline-flex; padding: 3px; border-radius: 12px; background: rgba(42, 18, 48, .06); gap: 2px; }
+.sx-seg button { border: 0; background: none; padding: 6px 11px; border-radius: 9px; font: inherit; font-size: 13px; font-weight: 700; color: var(--muted); transition: background .25s, color .25s, transform .15s; }
+.sx-seg button:active { transform: scale(.94); }
+.sx-seg button.on { background: linear-gradient(135deg, #2ED3CE, #8BD45B); color: #160A1A; box-shadow: 0 3px 10px rgba(46, 211, 206, .35); }
+html:not([data-theme='light']) .sx-seg { background: rgba(255, 255, 255, .07); }
+.pin-actions { display: inline-flex; gap: 6px; }
+.sx-chip { border: 1px solid var(--line); background: var(--surface-solid, #fff); color: var(--text); padding: 6px 11px; border-radius: 10px; font: inherit; font-size: 13px; font-weight: 700; }
+.sx-chip.danger { color: #E2361A; border-color: rgba(226, 54, 26, .25); background: rgba(226, 54, 26, .06); }
+html:not([data-theme='light']) .sx-chip:not(.danger) { background: rgba(255, 255, 255, .06); }
+
+/* ===== Yangi toggle: Fresh Lime yo'lak, Mystic Purple tugmacha, to'lqin effekti ===== */
+input[type='checkbox'] {
+  width: 48px; height: 28px; background: #C0EBFB !important; border: 0 !important;
+  box-shadow: inset 0 0 0 1.5px rgba(46, 211, 206, .45) !important;
+}
+input[type='checkbox']::before {
+  top: 3px; left: 3px; width: 22px; height: 22px;
+  background: #fff; box-shadow: 0 2px 6px rgba(42, 18, 48, .25);
+  transition: transform .5s cubic-bezier(.5, 1.8, .4, .8), background .3s, border-radius .3s, width .3s;
+}
+input[type='checkbox']::after {
+  content: ''; top: 50%; left: 50%; width: 48px; height: 28px; margin: -14px 0 0 -24px; border-radius: 999px;
+  background: none; box-shadow: 0 0 0 0 rgba(139, 212, 91, .6); opacity: 0; transform: none !important;
+}
+input[type='checkbox']:checked {
+  background: linear-gradient(90deg, #8BD45B, #2ED3CE) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .12), 0 4px 14px rgba(139, 212, 91, .45) !important;
+}
+input[type='checkbox']:checked::before {
+  transform: translateX(20px) rotate(360deg); background: #5E2A5C;
+  box-shadow: 0 2px 8px rgba(94, 42, 92, .5), inset 0 0 0 5px #5E2A5C, inset 0 0 0 7px #fff;
+}
+input[type='checkbox']:checked::after { animation: tg-ripple .6s ease-out; }
+@keyframes tg-ripple { 0% { opacity: 1; box-shadow: 0 0 0 0 rgba(139, 212, 91, .7); } 100% { opacity: 0; box-shadow: 0 0 0 12px rgba(139, 212, 91, 0); } }
+input[type='checkbox']:active:not(:disabled)::before { width: 28px; }
+input[type='checkbox']:checked:active:not(:disabled)::before { transform: translateX(14px); width: 28px; }
+html:not([data-theme='light']) input[type='checkbox']:not(:checked) { background: rgba(192, 235, 251, .14) !important; box-shadow: inset 0 0 0 1.5px rgba(192, 235, 251, .25) !important; }
+@media (prefers-reduced-motion: reduce) { input[type='checkbox']::before { transition: none; } input[type='checkbox']:checked::after { animation: none; } }

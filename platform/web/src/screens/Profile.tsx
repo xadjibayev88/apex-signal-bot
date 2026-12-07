@@ -3,7 +3,6 @@ import { Ic } from '../components/Icons';
 import { liquidGlassSupported, readLiquidGlass, saveLiquidGlass } from '../components/LiquidGlass';
 import { FingerIcon, PinSetupSheet } from '../components/PinLock';
 import { bioAvailable, bioEnabled, bioLabel, disableBio, enableBio } from '../engine/biometric';
-import { ThemeToggle } from '../components/ThemeToggle';
 import { Folder } from '../components/Folder';
 import { clearPin, hasPin, setPin, verifyPin } from '../engine/applock';
 import { themePref, setThemePref, type ThemePref } from '../engine/theme';
@@ -77,13 +76,13 @@ export function Profile({ onPremium }: { onPremium: () => void }) {
         <ThemeSetting />
         {liquidGlassSupported() && (
           <label className="setting">
-            <span><Ic name="sparkle" size={18} /> Suyuq shisha (Liquid Glass)</span>
+            <span><Ic name="sparkle" size={18} /> Liquid Glass</span>
             <input type="checkbox" defaultChecked={readLiquidGlass()} onChange={(e) => saveLiquidGlass(e.target.checked)} />
           </label>
         )}
         <PinSetting />
         <label className="setting">
-          <span><Ic name="bolt" size={18} /> Yengil rejim (sekin telefonlar uchun)</span>
+          <span><Ic name="bolt" size={18} /> Yengil rejim</span>
           <input
             type="checkbox"
             defaultChecked={document.documentElement.classList.contains('lite')}
@@ -404,17 +403,12 @@ function ThemeSetting() {
     window.setTimeout(() => html.classList.remove('theme-anim'), 700);
   };
   return (
-    <div className="setting theme-setting">
-      <span>
-        <Ic name="palette" size={18} /> Ko'rinish
-        <br />
-        <small className="muted">{pref === 'auto' ? 'Avto — telefon sozlamasiga qarab' : dark ? 'Tungi rejim' : 'Kunduzgi rejim'}</small>
-      </span>
-      <div className="theme-controls">
-        <ThemeToggle dark={dark} onToggle={(next) => apply(next ? 'dark' : 'light')} />
-        <button type="button" className={`theme-auto ${pref === 'auto' ? 'on' : ''}`} aria-pressed={pref === 'auto'} onClick={() => apply(pref === 'auto' ? (dark ? 'dark' : 'light') : 'auto')}>
-          <Ic name="moon" size={14} /> Avto
-        </button>
+    <div className="setting theme-setting sx-row">
+      <span><Ic name="palette" size={18} /> Ko'rinish</span>
+      <div className="sx-seg" role="radiogroup" data-dark={dark ? '1' : '0'}>
+        {([['light', 'Kun'], ['dark', 'Tun'], ['auto', 'Avto']] as [ThemePref, string][]).map(([k, t]) => (
+          <button key={k} type="button" role="radio" aria-checked={pref === k} className={pref === k ? 'on' : ''} onClick={() => apply(k)}>{t}</button>
+        ))}
       </div>
     </div>
   );
@@ -432,19 +426,17 @@ function PinSetting() {
   };
   return (
     <>
-    <div className="setting pin-setting">
+    <div className="setting pin-setting sx-row">
       <span>
-        <Ic name="lock" size={18} /> Kirish paroli (PIN)
-        <br />
-        <small className="muted">{on ? 'Yoqilgan — ilova ochilganda PIN so‘raladi.' : 'O‘chiq. Shaxsiy 4 xonali PIN qo‘ying.'}</small>
+        <Ic name="lock" size={18} /> PIN kod
       </span>
       {on ? (
         <span className="pin-actions">
-          <button type="button" className="btn btn-ghost small" onClick={() => setSheet('change')}>O'zgartirish</button>
-          <button type="button" className="btn btn-text small" onClick={() => setSheet('off')}>O'chirish</button>
+          <button type="button" className="sx-chip" onClick={() => setSheet('change')}>O'zgartirish</button>
+          <button type="button" className="sx-chip danger" onClick={() => setSheet('off')}>O'chirish</button>
         </span>
       ) : (
-        <button type="button" className="btn btn-primary small" onClick={() => setSheet('set')}>PIN qo'yish</button>
+        <button type="button" className="sx-chip" onClick={() => setSheet('set')}>PIN qo'yish</button>
       )}
       {sheet && (
         <PinSetupSheet
@@ -489,7 +481,7 @@ function BioSetting() {
     else setMsg(r);
   };
   return (
-    <div className="setting pin-setting">
+    <div className="setting pin-setting sx-row">
       <span>
         <FingerIcon size={18} /> {label} bilan ochish
         <br />
