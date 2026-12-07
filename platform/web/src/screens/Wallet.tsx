@@ -129,7 +129,6 @@ export function WalletPage() {
           </div>
         ))}
       </div>
-      <p className="sig-fine muted">Savdo yuqori xavfli: balansning bir qismi yoki hammasi yo'qolishi mumkin. O'tgan natijalar kelajakni kafolatlamaydi.</p>
       {sheet === 'deposit' && <DepositSheet w={w} onClose={() => setSheet(null)} onDone={() => { setSheet(null); void load(); }} />}
       {sheet === 'withdraw' && <WithdrawSheet w={w} onClose={() => setSheet(null)} onDone={() => { setSheet(null); void load(); }} />}
     </div>

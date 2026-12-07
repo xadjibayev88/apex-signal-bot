@@ -16,9 +16,6 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
   return (
     <div className="page sig-page">
       <header className="sig-hero">
-        <span className="sig-live"><i /> Jonli signallar</span>
-        <h1 className="sig-title">Signallar</h1>
-        <p className="muted">Kuniga 3–5 ta saralangan signal · har birining natijasi ochiq · 20x · 3 ta TP</p>
         <div className="sig-kpis">
           <div><b>{st?.open ?? 0}</b><small>ochiq</small></div>
           <div><b>{wk ? `${wk.wr}%` : '—'}</b><small>win rate (hafta)</small></div>
@@ -56,7 +53,6 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
       {list.map((g) => (
         <SignalCard key={g.id} g={g} onPremium={onPremium} />
       ))}
-      <p className="sig-fine muted">Futures savdosi yuqori xavfli: mablag'ning hammasini yo'qotish mumkin. Signallar moliyaviy maslahat emas.</p>
     </div>
   );
 }

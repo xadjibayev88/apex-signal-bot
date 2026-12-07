@@ -13,11 +13,6 @@ export function StatsPage() {
   const d = st?.periods[p];
   return (
     <div className="page st-page">
-      <header className="sig-hero">
-        <span className="sig-live"><i /> Shaffof natijalar</span>
-        <h1 className="sig-title">Natijalar</h1>
-        <p className="muted">Har bir signal TP yoki stopda avtomatik yopiladi. PnL — yelka bilan, marjaga nisbatan.</p>
-      </header>
       <div className="seg sig-seg" role="tablist">
         {(Object.keys(LBL) as P[]).map((k) => (
           <button key={k} type="button" className={p === k ? 'on' : ''} onClick={() => setP(k)}>

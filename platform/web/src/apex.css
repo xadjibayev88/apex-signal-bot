@@ -252,3 +252,11 @@ html[data-theme='light'] .neg { color: #e11d58; }
 .tool-sheet { align-items: stretch; }
 .tool-grid2 > * { min-width: 0; }
 .tool-grid2 .bn-row { min-width: 0; }
+
+/* Ixcham pastki menyu */
+.bottombar { left: 22px; right: 22px; padding: 4px; border-radius: 26px; }
+.bottombar .tab { padding: 5px 0 4px; gap: 1px; }
+.bottombar .tab-ico { width: 21px; height: 21px; }
+.bottombar .tab small { font-size: 9.5px; }
+.bottombar .tab-lens { top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--tabs)); border-radius: 22px; }
+.sig-page > .sig-hero { padding-top: 4px; }
