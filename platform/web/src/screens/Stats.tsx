@@ -1,3 +1,4 @@
+import { BorderBeam } from '../components/fx/Fx';
 // Natijalar: davrlar bo'yicha PnL, win rate, egri chiziq, o'z savdolaringiz va so'nggi yopilgan signallar.
 import { useState } from 'react';
 import { CountUp } from '../components/CountUp';
@@ -22,6 +23,7 @@ export function StatsPage() {
       </div>
 
       <section className="panel st-main" key={p}>
+        <BorderBeam duration={8} />
         <small className="muted">Signallar natijasi</small>
         <div className={`st-big ${d && d.sum < 0 ? 'neg' : 'pos'}`}>
           {d ? (d.sum > 0 ? '+' : '') : ''}

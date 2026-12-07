@@ -13,6 +13,7 @@ import { TabBar, type TabItem } from './components/TabBar';
 import { PullToRefresh } from './components/PullToRefresh';
 import { Signals } from './screens/Signals';
 import { useStats } from './state/data';
+import { FxLayer } from './components/fx/Fx';
 import { Confetti } from './components/Confetti';
 import { BurstCheck } from './components/StripeFx';
 
@@ -195,6 +196,7 @@ export function App() {
         </aside>
       )}
 
+      <FxLayer />
       <PremiumCelebrate />
       <TabBar tabs={TAB_ITEMS} active={tab} onSelect={goStable} />
       <PullToRefresh onRefresh={sync} />

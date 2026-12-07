@@ -1,0 +1,94 @@
+/* Motion qatlami: Magic UI (MIT) va React Bits (MIT + Commons Clause) g'oyalari, oddiy CSS. */
+
+/* ClickSpark kanvasi */
+.fx-sparks { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; }
+
+/* Aurora fon */
+.fx-aurora { position: fixed; inset: -10%; z-index: -1; pointer-events: none; overflow: hidden; filter: blur(60px); opacity: .55; }
+.fx-aurora i { position: absolute; width: 55vmax; height: 55vmax; border-radius: 50%; mix-blend-mode: normal; will-change: transform; }
+.fx-aurora i:nth-child(1) { background: radial-gradient(circle, rgba(46,211,206,.55), transparent 65%); left: -15%; top: -10%; animation: fx-drift1 22s ease-in-out infinite alternate; }
+.fx-aurora i:nth-child(2) { background: radial-gradient(circle, rgba(94,42,92,.42), transparent 65%); right: -20%; top: 15%; animation: fx-drift2 26s ease-in-out infinite alternate; }
+.fx-aurora i:nth-child(3) { background: radial-gradient(circle, rgba(139,212,91,.40), transparent 65%); left: 10%; bottom: -25%; animation: fx-drift3 30s ease-in-out infinite alternate; }
+.fx-aurora i:nth-child(4) { background: radial-gradient(circle, rgba(192,235,251,.7), transparent 60%); right: 0; bottom: 5%; width: 40vmax; height: 40vmax; animation: fx-drift1 34s ease-in-out infinite alternate-reverse; }
+html:not([data-theme='light']) .fx-aurora { opacity: .32; }
+@keyframes fx-drift1 { to { transform: translate(18vw, 14vh) scale(1.15); } }
+@keyframes fx-drift2 { to { transform: translate(-16vw, 20vh) scale(.9); } }
+@keyframes fx-drift3 { to { transform: translate(12vw, -18vh) scale(1.2); } }
+
+/* SpotlightCard / MagicCard: barmoq tekkan joyda yorug'lik dog'i */
+.panel, .plan-card, .sig-upsell, .super, .setting { --mx: 50%; --my: 50%; }
+.panel, .plan-card, .sig-upsell, .super { position: relative; }
+.panel::after, .plan-card::after, .sig-upsell::after, .super::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
+  background: radial-gradient(220px circle at var(--mx) var(--my), rgba(46,211,206,.22), rgba(139,212,91,.10) 40%, transparent 70%);
+  opacity: 0; transition: opacity .5s ease;
+}
+.fx-lit::after { opacity: 1; transition: opacity .08s ease; }
+@media (hover: hover) { .panel:hover::after, .plan-card:hover::after, .sig-upsell:hover::after { opacity: .8; } }
+.btn, .seg button { position: relative; overflow: hidden; }
+.stat { position: relative; }
+.btn.fx-lit, .seg button.fx-lit, .stat.fx-lit { background-image: radial-gradient(120px circle at var(--mx) var(--my), rgba(255,255,255,.35), transparent 60%); }
+
+/* Bosilganda prujinadek siqilish */
+.panel, .plan-card, .btn, .sig-upsell, .stat, .seg button, .setting { transition: transform .35s cubic-bezier(.34,1.56,.64,1), box-shadow .3s ease; }
+.btn:active, .plan-card:active, .sig-upsell:active, .stat:active, .seg button:active { transform: scale(.95); transition-duration: .08s; }
+.panel.sig-card:active, .setting:active { transform: scale(.985); transition-duration: .1s; }
+
+/* BorderBeam */
+@property --fx-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.fx-beam {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+  padding: var(--fx-beam-w, 2px);
+  background: conic-gradient(from var(--fx-a), transparent 0deg, transparent 260deg, var(--fx-beam-to) 310deg, var(--fx-beam-from) 350deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: fx-beam var(--fx-beam-d, 6s) linear infinite; animation-delay: var(--fx-beam-delay, 0s);
+}
+@keyframes fx-beam { to { --fx-a: 360deg; } }
+
+/* ShimmerButton: asosiy tugmalar ustidan nur o'tadi */
+.btn-primary { isolation: isolate; }
+.btn-primary::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.45) 50%, transparent 65%);
+  background-size: 250% 100%; animation: fx-shimmer 2.8s ease-in-out infinite;
+}
+@keyframes fx-shimmer { 0% { background-position: 150% 0; } 60%, 100% { background-position: -100% 0; } }
+
+/* ShinyText */
+.super-badge, .apex-pro {
+  background: linear-gradient(110deg, transparent 38%, rgba(255,255,255,.6) 50%, transparent 62%) 150% 0 / 250% 100% no-repeat, var(--grad);
+  animation: fx-shine-bg 3.2s ease-in-out infinite;
+}
+@keyframes fx-shine-bg { 0% { background-position: 150% 0, 0 0; } 60%, 100% { background-position: -100% 0, 0 0; } }
+.fx-shiny {
+  background-image: linear-gradient(110deg, currentColor 40%, #fff 50%, currentColor 60%);
+  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text;
+  animation: fx-shine var(--fx-shiny-s, 3s) linear infinite;
+}
+.fx-shiny { color: inherit; -webkit-text-fill-color: transparent; }
+@keyframes fx-shine { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+
+/* BlurFade: tab almashganda va kartalar paydo bo'lganda */
+.pane-morph { animation: fx-blurfade .55s cubic-bezier(.22,1,.36,1) both !important; animation-delay: calc(var(--mi, 0) * 70ms) !important; }
+.fx-in { animation: fx-blurfade .6s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes fx-blurfade { from { opacity: 0; transform: translateY(14px) scale(.98); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(0); } }
+
+/* AnimatedList: yangi signal yuqoridan sakrab tushadi */
+.sig-card.fx-in { animation-name: fx-listin; }
+@keyframes fx-listin { 0% { opacity: 0; transform: translateY(-18px) scale(.94); filter: blur(6px); } 70% { transform: translateY(2px) scale(1.01); filter: blur(0); } 100% { opacity: 1; transform: none; } }
+
+/* KPI raqamlari kirib kelganda yaltiraydi */
+.fx-ticker { font-variant-numeric: tabular-nums; display: inline-block; }
+
+/* Seg tugma: tanlanganda jele effekti */
+.seg button.on { animation: fx-jelly .5s cubic-bezier(.34,1.56,.64,1); }
+@keyframes fx-jelly { 0% { transform: scale(.9, 1.08); } 50% { transform: scale(1.06, .95); } 100% { transform: none; } }
+
+/* Kamaytirilgan harakat va yengil rejim */
+@media (prefers-reduced-motion: reduce) {
+  .fx-aurora, .fx-beam, .btn-primary::before, .fx-shiny, .super-badge, .apex-pro, .fx-in, .pane-morph, .seg button.on { animation: none !important; }
+  .fx-aurora i { animation: none; }
+}
+html.lite .fx-aurora { display: none; }
+html.lite .fx-beam, html.lite .btn-primary::before, html.lite .fx-shiny, html.lite .super-badge, html.lite .apex-pro, html.lite .fx-in { animation: none !important; }

@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+import { BorderBeam, NumberTicker } from '../components/fx/Fx';
 // Signallar: jonli signal kartalari (kirish, TP, SL, jonli PnL), Premium signal qulfi, filtr.
 import { useMemo, useState } from 'react';
 import { Ic } from '../components/Icons';
@@ -17,9 +19,9 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
     <div className="page sig-page">
       <header className="sig-hero">
         <div className="sig-kpis">
-          <div><b>{st?.open ?? 0}</b><small>ochiq</small></div>
-          <div><b>{wk ? `${wk.wr}%` : '—'}</b><small>win rate (hafta)</small></div>
-          <div><b className={wk && wk.sum < 0 ? 'neg' : 'pos'}>{wk ? `${sign(wk.sum)}%` : '—'}</b><small>PnL (hafta)</small></div>
+          <div><b><NumberTicker value={st?.open ?? 0} /></b><small>ochiq</small></div>
+          <div><b>{wk ? <NumberTicker value={wk.wr} suffix="%" /> : '—'}</b><small>win rate (hafta)</small></div>
+          <div><b className={wk && wk.sum < 0 ? 'neg' : 'pos'}>{wk ? <NumberTicker value={wk.sum} decimals={Math.abs(wk.sum) < 10 ? 1 : 0} suffix="%" signed /> : '—'}</b><small>PnL (hafta)</small></div>
         </div>
       </header>
 
@@ -39,6 +41,7 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
             <small>Pullik signallar ochiladi va Telegram botga darhol keladi</small>
           </span>
           <Ic name="arrow" size={18} />
+          <BorderBeam duration={5} from="#E2361A" to="#5E2A5C" />
         </button>
       )}
 
@@ -50,8 +53,8 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
           <small className="muted">Yangi signal chiqishi bilan shu yerda va Telegram botda paydo bo‘ladi.</small>
         </div>
       )}
-      {list.map((g) => (
-        <SignalCard key={g.id} g={g} onPremium={onPremium} />
+      {list.map((g, i) => (
+        <SignalCard key={`${f}-${g.id}`} g={g} i={i} onPremium={onPremium} />
       ))}
     </div>
   );
@@ -97,11 +100,12 @@ function AdminClose({ id }: { id: number }) {
   );
 }
 
-function SignalCard({ g, onPremium }: { g: Sig; onPremium: () => void }) {
+function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => void }) {
   const s = statusOf(g);
   const long = g.side === 'LONG';
   return (
-    <article className={`panel sig-card ${long ? 'long' : 'short'} ${g.locked ? 'locked' : ''}`}>
+    <article className={`panel sig-card fx-in ${long ? 'long' : 'short'} ${g.locked ? 'locked' : ''}`} style={{ '--i': Math.min(i, 6) } as CSSProperties}>
+      {!g.closed && i === 0 && !g.locked && <BorderBeam duration={7} />}
       <div className="sig-top">
         <Coin g={g} />
         <div className="sig-name">

@@ -1,3 +1,4 @@
+import { BorderBeam } from '../components/fx/Fx';
 import { Ic } from '../components/Icons';
 // ApexTrader Premium (Voila Super 1:1): obuna sahifasi — taqqoslash narxi, tariflar (chegirma bilan), to'lov usullari:
 // Payme / Click (avtomatik) va karta orqali o'tkazma (chek yuklanadi, admin tasdiqlaydi).
@@ -276,6 +277,7 @@ export function SuperPage({ onClose, onStats }: { onClose?: () => void; onStats?
   if (premium) {
     return (
       <div className="super super-active">
+        <BorderBeam duration={6} from="#8BD45B" to="#2ED3CE" width={2} />
         <SuperFlow />
         <div className="super-badge">PREMIUM</div>
         {celebrate ? <BurstCheck label="Tabriklaymiz! Premium yoqildi" /> : <h2>Siz Premium'dasiz</h2>}
@@ -308,6 +310,7 @@ export function SuperPage({ onClose, onStats }: { onClose?: () => void; onStats?
 
   return (
     <div className="super">
+      <BorderBeam duration={6} from="#E2361A" to="#2ED3CE" width={2} />
       <SuperFlow />
       <div className="super-badge">PREMIUM</div>
       <KineticTitle lines={['Premium', 'signallar —', 'birinchi bo‘lib.']} />
