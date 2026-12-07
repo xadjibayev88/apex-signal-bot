@@ -26,7 +26,9 @@ export interface Sig {
 export interface Period { n: number; w: number; l: number; wr: number; sum: number; usd: number; best: number; worst: number }
 export interface Stats {
   periods: Record<'day' | 'week' | 'month' | 'all', Period>;
-  recent: { id: number; base: string; side: string; leverage: number; result: number; premium: boolean; closed: number }[];
+  recent: { id: number; base: string; side: string; leverage: number; result: number; premium: boolean; closed: number; tp?: number }[];
+  months?: { m: string; n: number; w: number; sum: number; wr: number }[];
+  dist?: { tp1: number; tp2: number; tp3: number; stop: number; be: number };
   spark: string;
   sparkUp: boolean;
   open: number;

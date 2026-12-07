@@ -65,3 +65,69 @@ def test_admin_signal_message_routes_to_hook(monkeypatch):
     au.handle_update({"message": {"message_id": 1, "chat": {"id": 900, "type": "private"}, "from": {"id": 900}, "text": MSG}},
                      lambda m, **kw: sent.append((m, kw)) or {"ok": True})
     assert sent and sent[0][1]["text"] == "preview"
+
+
+RU = ("📉 WLD SHORT плечо x25\n\nТочка входа: рынок (0.2211)\n\nТаргет 1: 0.2187\nТаргет 2: 0.2154\nТаргет 3: 0.2061\n\n"
+      "Стоп: 0.2334\n\nМоя маржа: 20$\nБанк марафона: 222.03$")
+CAP = "Открыла шорт: 20х 80$ \nСтоп: 41.30 😊"
+OCR = "< LTCUSDT v\n\nTpaouk Kapta nukBugaunn\n\nNocnegHar weHa VY\n\n39.27\n\n$39.21 -0.10%\nLleHa MapKupoBku 39.29\n\nMake. 24u. 41.17\n"
+
+
+def test_parse_russian_template_ignores_margin_and_bank():
+    assert mn.looks_like_signal(RU)
+    p = mn.parse(RU)
+    assert (p.symbol, p.side, p.entry, p.targets, p.stop, p.leverage) == ("WLDUSDT", "SHORT", 0.2211, [0.2187, 0.2154, 0.2061], 0.2334, 25)
+    assert mn.plan(p, 0.2210, None, 25).targets == [0.2187, 0.2154, 0.2061]
+
+
+def test_parse_photo_template_targets_1_2_3_r():
+    assert mn.looks_like_open(CAP) and not mn.looks_like_open("Всем привет")
+    p = mn.parse_open(CAP, OCR)
+    assert (p.symbol, p.side, p.entry, p.stop, p.leverage) == ("LTCUSDT", "SHORT", 39.27, 41.3, 20)
+    assert p.targets == [37.24, 35.21, 33.18]
+
+
+@pytest.mark.parametrize("cap,ocr", [(CAP, "xira rasm 39.27"), (CAP.replace("41.30", "38.00"), OCR), (CAP.replace("41.30", "90"), OCR)])
+def test_photo_template_rejects_bad_reads(cap, ocr):
+    with pytest.raises(mn.ManualError):
+        mn.parse_open(cap, ocr)
+
+
+def test_admin_photo_routes_to_photo_hook(monkeypatch):
+    from app import auth as au
+    monkeypatch.setattr(au, "is_admin_tg", lambda i: i == 900)
+    seen = []
+    monkeypatch.setattr(au, "on_admin_signal_photo", lambda i, c, f: seen.append((c, f)) or ("photo-preview", None))
+    sent = []
+    au.handle_update({"message": {"message_id": 2, "chat": {"id": 900, "type": "private"}, "from": {"id": 900}, "caption": CAP,
+                                  "photo": [{"file_id": "small"}, {"file_id": "big"}]}},
+                     lambda m, **kw: sent.append((m, kw)) or {"ok": True})
+    assert seen == [(CAP, "big")] and sent[0][1]["text"] == "photo-preview"
+
+
+def test_main_photo_signal_uses_ocr(monkeypatch):
+    from app import auth as au, main, ocr
+    monkeypatch.setattr(main, "_is_admin_tg", lambda i: True)
+    monkeypatch.setattr(au, "download_file", lambda f: b"img")
+    monkeypatch.setattr(ocr, "image_text", lambda b, **k: OCR)
+    got = []
+    monkeypatch.setattr(main, "_preview", lambda p, note="": got.append((p, note)) or ("ok", None))
+    assert main._admin_signal_photo(1, CAP, "f") == ("ok", None)
+    assert got[0][0].symbol == "LTCUSDT" and "rasmdan" in got[0][1]
+    monkeypatch.setattr(ocr, "image_text", lambda b, **k: "nothing")
+    text, kb = main._admin_signal_photo(1, CAP, "f")
+    assert "qabul qilinmadi" in text and kb is None
+
+
+ALGO_OCR = ("« ALGOUSDT v aw.\n\n[pagduk Kapta nuksugaunn\n\nNocnegHaar ueHa V\n\n0. 1 1941 Makc. 244 0.13590\n\nMun. 244 0.09796\n"
+            "$0.119302 +16.12% O6vem 24u(USDT) 5.17M\n\nUexa mapxuposku 0.11948 O6vem 244 (ALGO) 42.11M\n")
+
+
+def test_photo_template_reads_split_price_on_shared_line():
+    p = mn.parse_open("Открыла шорт: 20x 100$\nСтоп: 0.12720", ALGO_OCR)
+    assert (p.symbol, p.side, p.entry, p.stop, p.leverage) == ("ALGOUSDT", "SHORT", 0.11941, 0.1272, 20)
+
+
+def test_photo_template_falls_back_to_usd_and_mark_price():
+    p = mn.parse_open("Открыла шорт: 20x 100$\nСтоп: 0.12720", ALGO_OCR.replace("0. 1 1941", "O.I I941"))
+    assert p.entry == 0.119302

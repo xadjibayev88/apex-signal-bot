@@ -206,6 +206,19 @@ class Visit(Base):
     last_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
 
 
+class PriceAlert(Base):
+    """Narx ogohlantirishi: narx belgilangan darajaga yetganda foydalanuvchiga Telegram xabari (bir martalik)."""
+    __tablename__ = "price_alerts"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    symbol: Mapped[str] = mapped_column(String(30))
+    above: Mapped[bool] = mapped_column(Boolean)          # True: narx >= price bo'lsa; False: narx <= price bo'lsa
+    price: Mapped[float] = mapped_column(Float)
+    created: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    fired: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
+    fired_price: Mapped[float | None] = mapped_column(Float, nullable=True)
+
+
 class WalletReceipt(Base):
     __tablename__ = "wallet_receipts"
     tx_id: Mapped[int] = mapped_column(ForeignKey("wallet_tx.id"), primary_key=True)

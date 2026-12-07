@@ -120,9 +120,9 @@ function ElasticString({ count, active, change }: { count: number; active: numbe
     <svg className="tab-string" viewBox={`0 0 ${W} 20`} preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id="tabStringGrad" x1="0" x2="1">
-          <stop offset="0" stopColor="#6366f1" stopOpacity=".35" />
-          <stop offset=".5" stopColor="#B49CFF" />
-          <stop offset="1" stopColor="#6366f1" stopOpacity=".35" />
+          <stop offset="0" stopColor="#0D9488" stopOpacity=".35" />
+          <stop offset=".5" stopColor="#2DD4BF" />
+          <stop offset="1" stopColor="#0D9488" stopOpacity=".35" />
         </linearGradient>
       </defs>
       <circle cx="6" cy="10" r="3" className="ts-pin" />
@@ -239,7 +239,7 @@ function LiquidBulge({ count, active, notch = false, onFrame }: { count: number;
     <svg ref={svg} className={`tab-bulge ${notch ? 'is-notch' : ''}`} preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id="bulgeGrad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#7c5cff" />
+          <stop offset="0" stopColor="#0D9488" />
           <stop offset=".55" stopColor="#5b8cff" />
           <stop offset="1" stopColor="#38c8ff" />
         </linearGradient>

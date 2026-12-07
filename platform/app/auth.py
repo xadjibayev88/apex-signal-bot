@@ -199,6 +199,20 @@ def on_admin_signal_confirm(tg_id: int, token: str, ok: bool) -> str | None:  # 
     return None
 
 
+def on_admin_signal_photo(tg_id: int, caption: str, file_id: str):  # main.py almashtiradi; None = signal emas
+    return None
+
+
+def download_file(file_id: str, limit: int = 10_000_000) -> bytes:
+    """Telegram'dagi faylni (rasm) yuklab oladi."""
+    info = _tg("getFile", file_id=file_id)
+    path = ((info or {}).get("result") or {}).get("file_path")
+    if not path:
+        raise RuntimeError("fayl topilmadi")
+    with urllib.request.urlopen(f"https://api.telegram.org/file/bot{BOT_TOKEN}/{path}", timeout=40) as r:
+        return r.read(limit)
+
+
 def admin_chats() -> list[int]:  # main.py almashtiradi
     return []
 
@@ -305,6 +319,16 @@ def handle_update(upd: dict, send=None) -> None:
         return
     if msg and msg.get("text") and not msg["text"].startswith("/") and is_admin_tg(int((msg.get("from") or {}).get("id", 0))):
         res = on_admin_signal(int(msg["from"]["id"]), msg["text"])
+        if res is not None:
+            text, kb = res
+            send("sendMessage", chat_id=msg["chat"]["id"], text=text, **({"reply_markup": kb} if kb else {}))
+            return
+    if msg and msg.get("photo") and msg.get("caption") and is_admin_tg(int((msg.get("from") or {}).get("id", 0))):
+        # admin rasmli signal: «Открыла шорт: 20х / Стоп: 41.30» + skrinshot (yoki to'liq signal rasm ostida)
+        frm, cap = int(msg["from"]["id"]), msg["caption"]
+        res = on_admin_signal_photo(frm, cap, msg["photo"][-1]["file_id"])
+        if res is None:
+            res = on_admin_signal(frm, cap)
         if res is not None:
             text, kb = res
             send("sendMessage", chat_id=msg["chat"]["id"], text=text, **({"reply_markup": kb} if kb else {}))

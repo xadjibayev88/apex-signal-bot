@@ -7,13 +7,13 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from . import auth as au
 from . import billing as bl
 from . import main as M
 from .binance import Binance, ExchangeError
-from .db import ApiKey, Bot, Order, Receipt, Signal, Trade, User
+from .db import ApiKey, Bot, Order, PriceAlert, Receipt, Signal, Trade, User
 from .security import check_password, encrypt, hash_password
 
 router = APIRouter(prefix="/api")
@@ -216,10 +216,24 @@ def _sig(g: Signal, ref: Trade | None, prices: dict, can_see: bool) -> dict:
 
 
 @router.get("/signals")
-def signals(request: Request, s=Depends(M.db)):
+def signals(request: Request, q: str = "", res: str = "", days: int = 0, limit: int = 100, s=Depends(M.db)):
+    """Signallar ro'yxati. Qidiruv: q — juftlik (ALGO), res — win|loss|open, days — so'nggi N kun."""
     u = s.get(User, request.session.get("uid") or 0)
     see = bl.is_premium(s, u) if u else False
-    sigs = list(s.scalars(select(Signal).order_by(Signal.id.desc()).limit(100)))
+    st = select(Signal)
+    q = "".join(ch for ch in q.upper() if ch.isalnum())[:20]
+    if q:
+        st = st.where(Signal.symbol.like(f"%{q}%"))
+    if res == "win":
+        st = st.where(Signal.closed.is_not(None), Signal.result_pct > 0.0001)
+    elif res == "loss":
+        st = st.where(Signal.closed.is_not(None), Signal.result_pct < -0.0001)
+    elif res == "open":
+        st = st.where(Signal.closed.is_(None))
+    if days > 0:
+        from datetime import datetime, timedelta, timezone
+        st = st.where(Signal.created >= datetime.now(timezone.utc) - timedelta(days=min(days, 3650)))
+    sigs = list(s.scalars(st.order_by(Signal.id.desc()).limit(max(1, min(limit, 300)))))
     refs = {t.signal_id: t for t in s.scalars(select(Trade).where(Trade.mode == "reference",
                                                                   Trade.signal_id.in_([g.id for g in sigs] or [0])))}
     prices = {r["symbol"]: r["price"] for r in M.market_rows(200)}
@@ -231,9 +245,70 @@ def stats(request: Request, s=Depends(M.db)):
     u = s.get(User, request.session.get("uid") or 0)
     st = M.premium_stats(s, u) if u else M.premium_stats(s, User(id=0))
     rec = [{"id": g.id, "base": M.coin_base(g.symbol), "side": g.side, "leverage": g.leverage, "result": round(g.result_pct, 2),
-            "premium": g.premium, "closed": _ms(g.closed)} for g in st["recent"]]
-    return {"periods": st["periods"], "recent": rec, "spark": st["spark"], "sparkUp": st["spark_up"], "open": st["open"],
+            "premium": g.premium, "closed": _ms(g.closed),
+            "tp": int(g.status[2:]) if g.status.startswith("tp") and g.status[2:].isdigit() else 0} for g in st["recent"]]
+    return {"periods": st["periods"], "months": st["months"], "dist": st["dist"], "recent": rec, "spark": st["spark"], "sparkUp": st["spark_up"], "open": st["open"],
             "mine": st["mine"] if u else None}
+
+
+# ------------------------------------------------------------------ narx ogohlantirishlari
+def _alert(a: PriceAlert) -> dict:
+    return {"id": a.id, "symbol": a.symbol, "base": M.coin_base(a.symbol), "above": a.above, "price": a.price,
+            "created": _ms(a.created), "fired": _ms(a.fired), "firedPrice": a.fired_price}
+
+
+@router.get("/alerts")
+def alerts_list(request: Request, s=Depends(M.db)):
+    u = s.get(User, request.session.get("uid") or 0)
+    if not u:
+        return _err("Avval kiring", 401)
+    rows = list(s.scalars(select(PriceAlert).where(PriceAlert.user_id == u.id).order_by(PriceAlert.id.desc()).limit(50)))
+    return {"alerts": [_alert(a) for a in rows], "telegram": bool(u.telegram_id)}
+
+
+@router.post("/alerts")
+async def alerts_add(request: Request, s=Depends(M.db)):
+    from .alerts import MAX_ACTIVE
+    u = s.get(User, request.session.get("uid") or 0)
+    if not u:
+        return _err("Avval kiring", 401)
+    b = await _body(request)
+    base = "".join(ch for ch in str(b.get("symbol", "")).upper() if ch.isalnum())[:20]
+    if not base:
+        return _err("Juftlikni kiriting (masalan: BTC)")
+    sym = base if base.endswith("USDT") else base + "USDT"
+    try:
+        price = float(str(b.get("price", "")).replace(",", "."))
+    except ValueError:
+        return _err("Narxni to'g'ri kiriting")
+    if not 0 < price < 1e9:
+        return _err("Narxni to'g'ri kiriting")
+    try:
+        if M.eng.public.rules(sym) is None:
+            return _err(f"{sym} Binance Futures'da topilmadi", 404)
+        cur = float(M.eng.public.mark_price(sym))
+    except Exception:
+        return _err("Narxni olib bo'lmadi, birozdan keyin qayta urining", 503)
+    if abs(price - cur) / cur < 0.0005:
+        return _err("Narx hozirgi narxga juda yaqin")
+    active = s.scalar(select(func.count()).select_from(PriceAlert).where(PriceAlert.user_id == u.id, PriceAlert.fired.is_(None))) or 0
+    if active >= MAX_ACTIVE:
+        return _err(f"Ko'pi bilan {MAX_ACTIVE} ta faol ogohlantirish")
+    a = PriceAlert(user_id=u.id, symbol=sym, above=price > cur, price=price)
+    s.add(a)
+    s.commit()
+    return {"alert": _alert(a), "current": cur, "telegram": bool(u.telegram_id)}
+
+
+@router.delete("/alerts/{aid}")
+def alerts_del(aid: int, request: Request, s=Depends(M.db)):
+    u = s.get(User, request.session.get("uid") or 0)
+    a = s.get(PriceAlert, aid)
+    if not u or not a or a.user_id != u.id:
+        return _err("Topilmadi", 404)
+    s.delete(a)
+    s.commit()
+    return {"ok": True}
 
 
 # ------------------------------------------------------------------ Binance kalitlari

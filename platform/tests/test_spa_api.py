@@ -144,3 +144,49 @@ def test_admin_can_close_signal_others_cannot(client_factory=None):
     with Session() as s:
         assert s.get(Signal, sid).closed is not None
     assert c.post(f"/api/signals/{sid}/close").status_code == 409
+
+
+def test_signal_search_and_monthly_stats(c):
+    cl, main = c
+    from datetime import datetime, timezone
+    t = datetime(2026, 11, 3, tzinfo=timezone.utc)
+    with main.Session() as s:
+        s.add(main.Signal(symbol="ALGOUSDT", side="SHORT", entry=1, targets=[0.9, 0.8], stop=1.1, note="x", status="tp2", result_pct=30, closed=t))
+        s.add(main.Signal(symbol="BTCUSDT", side="LONG", entry=100, targets=[104], stop=96, note="x", status="stopped", result_pct=-40, closed=t))
+        s.add(main.Signal(symbol="ETHUSDT", side="LONG", entry=10, targets=[11], stop=9, note="x"))
+        s.commit()
+    get = lambda q: [g["base"] for g in cl.get("/api/signals" + q).json()["signals"]]
+    assert get("?q=algo") == ["ALGO"]
+    assert get("?res=win") == ["ALGO"] and get("?res=loss") == ["BTC"] and get("?res=open") == ["ETH"]
+    assert get("?q=%25'%3B") == ["ETH", "BTC", "ALGO"]   # belgilar tozalanadi
+    st = cl.get("/api/stats").json()
+    assert st["months"] == [{"m": "2026-11", "n": 2, "w": 1, "sum": -10.0, "wr": 50}]
+    assert st["dist"] == {"tp1": 0, "tp2": 1, "tp3": 0, "stop": 1, "be": 0}
+    assert {r["base"]: r["tp"] for r in st["recent"]} == {"ALGO": 2, "BTC": 0}
+
+
+def test_price_alerts(c, monkeypatch):
+    cl, main = c
+    from app import alerts
+    assert cl.get("/api/alerts").status_code == 401
+    cl.post("/api/auth/register", json={"email": "a@b.uz", "password": "12345678", "name": "Ali"})
+    monkeypatch.setattr(main.eng.public, "mark_price", lambda sym: 100.0)
+    monkeypatch.setattr(main.eng.public, "rules", lambda sym: None if sym == "NOPEUSDT" else object())
+    assert cl.post("/api/alerts", json={"symbol": "nope", "price": "1"}).status_code == 404
+    r = cl.post("/api/alerts", json={"symbol": "btc", "price": "110"}).json()
+    assert r["alert"]["symbol"] == "BTCUSDT" and r["alert"]["above"] is True and r["telegram"] is False
+    assert cl.post("/api/alerts", json={"symbol": "btc", "price": "90,5"}).json()["alert"]["above"] is False
+    assert cl.post("/api/alerts", json={"symbol": "btc", "price": "100"}).status_code == 400
+    assert cl.post("/api/alerts", json={"symbol": "", "price": "1"}).status_code == 400
+    with main.Session() as s:
+        s.get(main.User, 1).telegram_id = 777
+        s.commit()
+    sent = []
+    assert alerts.check({"BTCUSDT": 105}, send=lambda ids, txt: sent.append((ids, txt))) == 0
+    assert alerts.check({"BTCUSDT": 111}, send=lambda ids, txt: sent.append((ids, txt))) == 1
+    assert sent[0][0] == [777] and "$BTC 110 dan yuqoriga chiqdi" in sent[0][1]
+    assert alerts.check({"BTCUSDT": 120}, send=lambda ids, txt: sent.append((ids, txt))) == 0   # bir marta
+    lst = cl.get("/api/alerts").json()["alerts"]
+    assert [a["fired"] is not None for a in lst] == [False, True]
+    assert cl.delete(f"/api/alerts/{lst[0]['id']}").json()["ok"]
+    assert len(cl.get("/api/alerts").json()["alerts"]) == 1

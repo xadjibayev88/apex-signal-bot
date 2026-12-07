@@ -4,14 +4,14 @@ import { Ic } from '../components/Icons';
 import { ago, fmtPx, reloadAll, sign, useSignals, useStats, type Sig } from '../state/data';
 import { accountApi, useAccount } from '../state/account';
 
-type Filter = 'all' | 'open' | 'closed';
-
+type Filter = 'open' | 'closed';
 export function Signals({ onPremium }: { onPremium: () => void }) {
   const data = useSignals();
   const st = useStats();
   const { premium } = useAccount();
-  const [f, setF] = useState<Filter>('all');
-  const list = useMemo(() => (data?.signals ?? []).filter((g) => (f === 'all' ? true : f === 'open' ? !g.closed : !!g.closed)), [data, f]);
+  const [f, setF] = useState<Filter>('open');
+  const src = data?.signals ?? null;
+  const list = useMemo(() => (src ?? []).filter((g) => (f === 'open' ? !g.closed : !!g.closed)), [src, f]);
   const wk = st?.periods.week;
   return (
     <div className="page sig-page">
@@ -27,9 +27,9 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
       </header>
 
       <div className="seg sig-seg" role="tablist">
-        {(['all', 'open', 'closed'] as Filter[]).map((k) => (
+        {(['open', 'closed'] as Filter[]).map((k) => (
           <button key={k} type="button" className={f === k ? 'on' : ''} onClick={() => setF(k)}>
-            {k === 'all' ? 'Barchasi' : k === 'open' ? 'Ochiq' : 'Yopilgan'}
+            {k === 'open' ? 'Ochiq' : 'Yopilgan'}
           </button>
         ))}
       </div>
@@ -45,8 +45,8 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
         </button>
       )}
 
-      {!data && Array.from({ length: 3 }, (_, i) => <div key={i} className="panel sig-card sig-skel" />)}
-      {data && list.length === 0 && (
+      {!src && Array.from({ length: 3 }, (_, i) => <div key={i} className="panel sig-card sig-skel" />)}
+      {src && list.length === 0 && (
         <div className="panel sig-empty">
           <Ic name="clock" size={28} />
           <b>{f === 'closed' ? 'Hali yopilgan signal yo‘q' : 'Hozir ochiq signal yo‘q'}</b>

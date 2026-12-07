@@ -72,8 +72,10 @@ async def lifespan(app: FastAPI):
     stop = eng.start_engine() if os.environ.get("ENGINE_DISABLED") != "1" else None
     tg = au.start_bot() if os.environ.get("ENGINE_DISABLED") != "1" else None
     auto_stop = autosig.start() if os.environ.get("ENGINE_DISABLED") != "1" else None
+    from . import alerts as _alerts
+    alert_stop = _alerts.start() if os.environ.get("ENGINE_DISABLED") != "1" else None
     yield
-    for ev in (stop, tg, auto_stop):
+    for ev in (stop, tg, auto_stop, alert_stop):
         if ev:
             ev.set()
 
@@ -941,6 +943,34 @@ def _admin_signal(tg_id: int, text: str):
         return None
     try:
         p = mn.parse(text)
+    except (mn.ManualError, ValueError) as e:
+        return f"⚠️ Signal qabul qilinmadi: {e}", None
+    return _preview(p)
+
+
+def _admin_signal_photo(tg_id: int, caption: str, file_id: str):
+    """Rasmli qisqa signal: juftlik va narx skrinshotdan (OCR), TP lar stop masofasining 1/2/3 barobari."""
+    if not _is_admin_tg(tg_id) or not mn.looks_like_open(caption):
+        return None
+    from . import ocr
+    try:
+        data = au.download_file(file_id)
+        p, err = None, None
+        for psm in ocr.PSM_RETRY:
+            try:
+                p = mn.parse_open(caption, ocr.image_text(data, psm=psm) if psm else ocr.image_text(data))
+                break
+            except (mn.ManualError, ValueError) as e:
+                err = e
+        if p is None:
+            raise err or mn.ManualError("rasm o'qilmadi")
+    except (mn.ManualError, ocr.OcrError, RuntimeError, OSError, ValueError) as e:
+        return f"⚠️ Rasmli signal qabul qilinmadi: {e}\nRasm aniq bo'lsin (juftlik nomi va narx ko'rinsin) yoki signalni matn bilan yuboring.", None
+    return _preview(p, note="📸 Juftlik va narx rasmdan o'qildi · TP: stop masofasining " + "/".join(f"{k:g}" for k in mn.TP_R) + " barobari")
+
+
+def _preview(p, note: str = ""):
+    try:
         with Session() as s:
             pl = _manual_plan(s, p)
             bots = s.scalar(select(func.count()).select_from(Bot).where(Bot.active.is_(True))) or 0
@@ -953,7 +983,7 @@ def _admin_signal(tg_id: int, text: str):
     _PENDING[tok] = (now_ts, p)
     kb = {"inline_keyboard": [[{"text": "✅ E'lon qilish va savdoga kirish", "callback_data": f"msig:ok:{tok}"}],
                               [{"text": "❌ Bekor qilish", "callback_data": f"msig:no:{tok}"}]]}
-    return mn.preview_text(pl, bots), kb
+    return mn.preview_text(pl, bots) + (f"\n\n{note}" if note else ""), kb
 
 
 def _admin_signal_confirm(tg_id: int, tok: str, ok: bool) -> str | None:
@@ -990,6 +1020,7 @@ def _admin_signal_confirm(tg_id: int, tok: str, ok: bool) -> str | None:
 
 au.on_admin_signal = _admin_signal
 au.on_admin_signal_confirm = _admin_signal_confirm
+au.on_admin_signal_photo = _admin_signal_photo
 
 
 @app.post("/admin/signals")
@@ -1079,7 +1110,22 @@ def premium_stats(s, user: User) -> dict:
         lo_, hi_ = min(eq + [0]), max(eq + [0])
         span = (hi_ - lo_) or 1
         pts = " ".join(f"{i / (len(eq) - 1) * 300:.1f},{80 - (v - lo_) / span * 76 - 2:.1f}" for i, v in enumerate(eq))
+    months: dict[str, list] = {}
+    for g in closed:
+        months.setdefault(aware(g.closed).strftime("%Y-%m"), []).append(g.result_pct)
+    month_rows = [{"m": k, "n": len(v), "w": sum(1 for x in v if x > 0.0001), "sum": round(sum(v), 1),
+                   "wr": round(sum(1 for x in v if x > 0.0001) / len(v) * 100)} for k, v in sorted(months.items())[-6:]]
+    dist = {"tp1": 0, "tp2": 0, "tp3": 0, "stop": 0, "be": 0}
+    for g in closed:
+        tp = int(g.status[2:]) if g.status.startswith("tp") and g.status[2:].isdigit() else 0
+        if tp:
+            dist[f"tp{min(tp, 3)}"] += 1
+        elif g.result_pct < -0.0001:
+            dist["stop"] += 1
+        else:
+            dist["be"] += 1
     return {"periods": {"day": period(1), "week": period(7), "month": period(30), "all": period(None)},
+            "months": month_rows, "dist": dist,
             "recent": list(reversed(closed[-8:])), "spark": pts, "spark_up": (eq[-1] if eq else 0) >= 0,
             "open": s.scalar(select(func.count()).select_from(Signal).where(Signal.closed.is_(None))) or 0,
             "mine": user_summary(s, user)}
@@ -1221,6 +1267,9 @@ async def forbidden(request: Request, exc):
 from .spa_api import router as _spa_router  # noqa: E402
 
 app.include_router(_spa_router)
+from .ludo import router as _ludo_router  # noqa: E402
+
+app.include_router(_ludo_router)
 if (SPA_DIR / "assets").exists():
     app.mount("/assets", StaticFiles(directory=SPA_DIR / "assets"), name="spa-assets")
 
