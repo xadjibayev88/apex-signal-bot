@@ -1,3 +1,4 @@
+import { ResultDots } from '../components/fx/Watch';
 import { BorderBeam } from '../components/fx/Fx';
 import { Odometer } from '../components/fx/Clay';
 // Natijalar: davrlar bo'yicha PnL, win rate, egri chiziq, o'z savdolaringiz va so'nggi yopilgan signallar.
@@ -62,6 +63,7 @@ export function StatsPage() {
       )}
 
       {st?.months && st.months.length > 0 && <Months rows={st.months} />}
+      {st && st.recent.length > 0 && <ResultDots rows={st.recent} />}
       {st?.dist && <Dist d={st.dist} />}
 
       <h2 className="section-title">So'nggi natijalar</h2>

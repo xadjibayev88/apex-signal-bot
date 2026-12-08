@@ -1,3 +1,4 @@
+import { PriceMeter, RollNum, SwipeConfirm } from '../components/fx/Watch';
 import type { CSSProperties } from 'react';
 import { BorderBeam, NumberTicker } from '../components/fx/Fx';
 import { Odometer } from '../components/fx/Clay';
@@ -84,7 +85,6 @@ function AdminClose({ id }: { id: number }) {
   const [msg, setMsg] = useState('');
   if (!me.admin) return null;
   const close = async () => {
-    if (!window.confirm(`#${id} signal yopilsinmi? Barcha ochiq savdolar bozor narxida yopiladi.`)) return;
     setBusy(true);
     const r = await accountApi<{ ok?: boolean; result?: number; error?: string; errors?: string[] }>(`signals/${id}/close`, { method: 'POST', body: '{}' });
     setBusy(false);
@@ -93,9 +93,7 @@ function AdminClose({ id }: { id: number }) {
   };
   return (
     <div className="sig-admin">
-      <button type="button" className="sig-close-btn" disabled={busy} onClick={close}>
-        <Ic name="close" size={16} /> {busy ? 'Yopilmoqda…' : 'Signalni yopish'}
-      </button>
+      <SwipeConfirm label="Yopish uchun suring" busyLabel="Yopilmoqda…" busy={busy} onConfirm={() => void close()} />
       {msg && <small className="muted">{msg}</small>}
     </div>
   );
@@ -151,12 +149,15 @@ function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => v
             <span>🛑 Stop Loss</span>
             <b className="neg">{fmtPx(g.stop)}</b>
           </div>
+          {!g.closed && g.price != null && g.entry != null && g.stop != null && g.targets?.length ? (
+            <PriceMeter stop={g.stop} entry={g.entry} targets={g.targets} price={g.price} hit={g.tp} />
+          ) : null}
           {!g.closed && g.price != null && (
             <div className="sig-row live">
               <span>Hozirgi narx</span>
               <b>
-                {fmtPx(g.price)}
-                {g.pnl != null && <em className={g.pnl >= 0 ? 'pos' : 'neg'}> {sign(g.pnl)}%</em>}
+                <RollNum text={fmtPx(g.price)} />
+                {g.pnl != null && <em className={g.pnl >= 0 ? 'pos' : 'neg'}> <RollNum text={`${sign(g.pnl)}%`} /></em>}
               </b>
             </div>
           )}

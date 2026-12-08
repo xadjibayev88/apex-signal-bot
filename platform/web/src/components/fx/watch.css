@@ -1,0 +1,55 @@
+/* Soat uslubidagi mikro-effektlar (2026-12-08) */
+
+/* Aylanuvchi raqamlar */
+.rn { display: inline-flex; line-height: 1; font-variant-numeric: tabular-nums; vertical-align: baseline; }
+.rn-c { display: inline-block; }
+.rn-d { display: inline-block; height: 1em; overflow: hidden; }
+.rn-s { display: flex; flex-direction: column; transition: transform .55s cubic-bezier(.2, .8, .2, 1); }
+.rn-s span { height: 1em; display: block; }
+
+/* Narx o'lchagichi */
+.pm { position: relative; height: 34px; margin: 4px 2px 2px; }
+.pm-ticks { position: absolute; left: 0; right: 0; top: 4px; height: 14px; display: flex; justify-content: space-between; }
+.pm-ticks i { width: 3px; border-radius: 2px; background: rgba(120, 130, 140, .28); transition: background-color .4s ease, transform .4s ease; transform-origin: bottom; }
+.pm.good .pm-ticks i.on { background: #8BD45B; transform: scaleY(1.15); }
+.pm.bad .pm-ticks i.on { background: #FF6B5A; transform: scaleY(1.15); }
+.pm-mark.entry { position: absolute; top: 0; width: 2px; height: 22px; margin-left: -1px; background: currentColor; opacity: .55; border-radius: 2px; }
+.pm-now { position: absolute; top: 5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #8BD45B, 0 2px 6px rgba(0, 0, 0, .25); transition: left .7s cubic-bezier(.2, .8, .2, 1); }
+.pm.bad .pm-now { box-shadow: 0 0 0 3px #FF6B5A, 0 2px 6px rgba(0, 0, 0, .25); }
+.pm-tp, .pm-sl { position: absolute; top: 21px; transform: translateX(-50%); font-size: 9.5px; font-weight: 800; opacity: .55; }
+.pm-tp.hit { color: #4FB526; opacity: 1; }
+.pm-sl { left: 0; transform: none; color: #FF6B5A; opacity: .8; }
+
+/* "Ochiq" belgisida jonli puls */
+.sig-tag.st.open { position: relative; padding-left: 20px !important; }
+.sig-tag.st.open::before { content: ''; position: absolute; left: 8px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: #4FB526; }
+.sig-tag.st.open::after { content: ''; position: absolute; left: 8px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: #8BD45B; animation: st-ping 2.2s ease-out infinite; }
+@keyframes st-ping { 0% { transform: scale(1); opacity: .7; } 80%, 100% { transform: scale(3); opacity: 0; } }
+
+/* Surib tasdiqlash */
+.swc { position: relative; height: 52px; border-radius: 999px; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  background: rgba(255, 107, 90, .1); box-shadow: inset 0 0 0 1.5px rgba(255, 107, 90, .45); }
+.swc-fill { position: absolute; left: 2px; top: 2px; bottom: 2px; border-radius: 999px; background: rgba(255, 107, 90, .22); transition: width .35s cubic-bezier(.2, .8, .2, 1); }
+.swc.drag .swc-fill, .swc.drag .swc-knob { transition: none; }
+.swc-label { position: absolute; inset: 0; display: grid; place-items: center; padding-left: 40px; font-weight: 800; font-size: 14px; color: #FF6B5A; opacity: calc(1 - var(--p, 0) * 1.4); pointer-events: none; }
+.swc.busy .swc-label { opacity: 1; padding-left: 0; }
+.swc-knob { position: absolute; left: 2px; top: 2px; width: 48px; height: 48px; border-radius: 50%; border: 0; display: grid; place-items: center; color: #fff;
+  background: #FF6B5A; box-shadow: 0 4px 12px rgba(255, 107, 90, .45); touch-action: none; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.swc-knob:disabled { opacity: .6; }
+
+/* Natija nuqtalari */
+.rdots { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; padding-top: 6px; }
+.rdots i { aspect-ratio: 1; border-radius: 50%; background: rgba(120, 130, 140, .22); transform: scale(.3); opacity: 0; }
+.rdots i.w { background: #8BD45B; }
+.rdots i.l { background: #FF6B5A; }
+.rdots.in i { animation: rd-in .45s cubic-bezier(.2, .9, .3, 1.3) both; animation-delay: calc(var(--k) * 22ms); }
+@keyframes rd-in { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rn-s, .pm-now, .swc-fill, .swc-knob { transition: none; }
+  .sig-tag.st.open::after { animation: none; }
+  .rdots i { transform: none; opacity: 1; }
+  .rdots.in i { animation: none; }
+}
+html.lite .sig-tag.st.open::after { animation: none; }
+.sig-admin .swc { flex: 1 1 100%; max-width: 360px; }
