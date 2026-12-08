@@ -294,3 +294,45 @@ html body .sig-upsell-ico, html body .prem-free-ico, html body .folder-icon {
   background: var(--pk-bg) !important; color: #173A0B !important; box-shadow: var(--pk-ring), 0 3px 10px rgba(139, 212, 91, .3) !important;
 }
 html body .sig-upsell-ico *, html body .prem-free-ico *, html body .folder-icon .ic { color: #173A0B !important; stroke: currentColor; }
+
+/* ===== PIN ekrani ilova ranglarida (egasi 2026-12-08): kunduz — och fon, tun — neytral qora; urg'u — och yashil ===== */
+html body .lock-screen { background: linear-gradient(180deg, #E9F7FD, #DDF2FB) !important; }
+html:not([data-theme='light']) body .lock-screen { background: #0D0F12 !important; }
+html body .lock-screen.sheet-mode { background: rgba(233, 247, 253, .9) !important; }
+html:not([data-theme='light']) body .lock-screen.sheet-mode { background: rgba(13, 15, 18, .9) !important; }
+html body .lock-aurora.a1 { background: radial-gradient(closest-side, rgba(180, 236, 140, .55), transparent) !important; }
+html body .lock-aurora.a2 { background: radial-gradient(closest-side, rgba(139, 212, 91, .35), transparent) !important; }
+html:not([data-theme='light']) body .lock-aurora { opacity: .25; }
+html body .lock-screen .pin-card {
+  background: rgba(255, 255, 255, .86) !important; border: 1px solid rgba(155, 220, 108, .35) !important; color: #1A2410 !important;
+  box-shadow: 0 24px 50px -20px rgba(60, 110, 30, .25), inset 0 1px 0 #fff !important;
+}
+html:not([data-theme='light']) body .lock-screen .pin-card {
+  background: #181B20 !important; border-color: rgba(155, 227, 106, .18) !important; color: #F1F3F5 !important;
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .06) !important;
+}
+html body .lock-screen .pin-sub { color: #6B7568 !important; }
+html:not([data-theme='light']) body .lock-screen .pin-sub { color: #A3AAB3 !important; }
+html body .lock-screen .pin-box { background: #F3F8EF !important; border-color: rgba(120, 170, 90, .25) !important; color: #1A2410 !important; }
+html:not([data-theme='light']) body .lock-screen .pin-box { background: #0F1215 !important; border-color: rgba(255, 255, 255, .1) !important; color: #fff !important; }
+html body .lock-screen .pin-box.filled { background: var(--pk-bg) !important; border-color: #9BDC6C !important; }
+html body .lock-screen .pin-box.filled b { background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; color: #173A0B !important; }
+html body .lock-screen .pin-box.active { border-color: #8BD45B !important; box-shadow: 0 0 0 3px rgba(139, 212, 91, .25), 0 0 16px rgba(139, 212, 91, .35) !important; }
+html body .lock-screen .pin-st-grid .pin-box, html body .lock-screen .pin-st-link .pin-box { border-color: #8BD45B !important; box-shadow: 0 0 14px rgba(139, 212, 91, .4) !important; }
+html body .lock-screen .pin-links path { stroke: #8BD45B !important; }
+html body .lock-screen .pin-caret { background: #4FB526 !important; }
+html body .lock-screen .pin-key {
+  background: #fff !important; color: #1A2410 !important; border: 1px solid rgba(120, 170, 90, .22) !important;
+  box-shadow: inset 0 1px 0 #fff, 0 3px 10px -4px rgba(60, 110, 30, .2) !important;
+}
+html:not([data-theme='light']) body .lock-screen .pin-key {
+  background: rgba(255, 255, 255, .06) !important; color: #F1F3F5 !important; border-color: rgba(255, 255, 255, .08) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08) !important;
+}
+html body .lock-screen .pin-key.del { background: none !important; border-color: transparent !important; box-shadow: none !important; color: #4FB526 !important; }
+html body .lock-screen .pin-forgot, html body .lock-screen .pin-bio svg { color: #4FB526 !important; }
+html:not([data-theme='light']) body .lock-screen .pin-forgot { color: #9BE36A !important; }
+html body .lock-screen .pin-bio { background: var(--pk-bg) !important; color: var(--pk-ink) !important; border-color: transparent !important; box-shadow: var(--pk-ring) !important; }
+html body .lock-badge { background: var(--pk-bg) !important; color: #173A0B !important; box-shadow: var(--pk-ring), 0 0 0 3px #fff !important; }
+html:not([data-theme='light']) body .lock-badge { box-shadow: var(--pk-ring), 0 0 0 3px #181B20 !important; }
+html body .m-sad .lock-badge { background: linear-gradient(135deg, #FF8A7A, #FF6B5A) !important; color: #fff !important; }
+html body .lock-vivi .vivi, html body .lock-vivi svg.vivi, html body .lock-logo { filter: drop-shadow(0 10px 18px rgba(60, 110, 30, .25)) !important; }
