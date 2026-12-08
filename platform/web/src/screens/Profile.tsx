@@ -1,4 +1,5 @@
 // Profil: hisob, Binance balansi va kalitlari, Telegram xabarlari, Voila sozlamalari (mavzu, menyu, shisha, PIN).
+import { DaysRing } from '../components/fx/Watch';
 import { Ic } from '../components/Icons';
 import { liquidGlassSupported, readLiquidGlass, saveLiquidGlass } from '../components/LiquidGlass';
 import { FingerIcon, PinSetupSheet } from '../components/PinLock';
@@ -48,6 +49,9 @@ export function Profile({ onPremium }: { onPremium: () => void }) {
             {me.telegram?.linked && <span className="pf-chip">✈️ Telegram</span>}
           </div>
         </div>
+        {premium && me.expiresAt && !me.admin && (
+          <span className="pf-ring"><DaysRing expiresAt={me.expiresAt} total={me.billing.plans.find((p) => p.id === me.plan)?.days ?? 30} size={72} /></span>
+        )}
       </div>
       {picking && <AvatarPicker value={state.avatar} googlePhoto={u?.avatar} onPick={(v) => update((s) => ({ ...s, avatar: v }))} onClose={() => setPicking(false)} />}
       <AccountCard />

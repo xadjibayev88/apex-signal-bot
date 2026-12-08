@@ -129,3 +129,54 @@ export function ResultDots({ rows }: { rows: { id: number; result: number }[] })
     </section>
   );
 }
+
+/** Chiziqli shkala: qiymat maqsadga qancha yaqin (masalan balans → Premium chegarasi). */
+export function TickMeter({ value, max, label, done }: { value: number; max: number; label: string; done: string }) {
+  const f = Math.max(0, Math.min(1, max > 0 ? value / max : 0));
+  const on = Math.round(f * (TICKS - 1));
+  return (
+    <div className="tm">
+      <div className="tm-h"><small>{label}</small><b>{f >= 1 ? done : `${Math.round(f * 100)}%`}</b></div>
+      <div className="tm-ticks" aria-hidden="true">
+        {Array.from({ length: TICKS }, (_, k) => <i key={k} className={k <= on && f > 0 ? 'on' : ''} style={{ '--k': k } as CSSProperties} />)}
+      </div>
+    </div>
+  );
+}
+
+/** Obuna muddati halqasi: qolgan kunlar, strelka bilan (soatdagi kompas kabi). */
+export function DaysRing({ expiresAt, total, size = 92 }: { expiresAt: number; total: number; size?: number }) {
+  const left = Math.max(0, Math.ceil((expiresAt - Date.now()) / 86400000));
+  const f = Math.max(0, Math.min(1, left / Math.max(1, total)));
+  const r = 40;
+  const c = 2 * Math.PI * r;
+  return (
+    <span className="dring" style={{ width: size, height: size, '--f': f } as CSSProperties} role="img" aria-label={`${left} kun qoldi`}>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r={r} className="dring-bg" />
+        <circle cx="50" cy="50" r={r} className="dring-fg" strokeDasharray={c} style={{ strokeDashoffset: c * (1 - f) }} />
+      </svg>
+      <span className="dring-needle" style={{ transform: `rotate(${f * 360}deg)` }} />
+      <span className="dring-t"><b>{left}</b><small>kun</small></span>
+    </span>
+  );
+}
+
+/** Ro'yxat bandlari ko'rinishga kirganda birin-ketin chiqadi (bir marta). */
+export function useSeq<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') return void el.classList.add('wseq-in');
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting && e.target.getClientRects().length)) {
+        el.classList.add('wseq-in');
+        io.disconnect();
+      }
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return ref;
+}
