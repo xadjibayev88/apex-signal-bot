@@ -115,3 +115,8 @@ html.clay .authx-submit { background: linear-gradient(120deg, #2ED3CE, #8BD45B);
 html.clay .authx-input { background: var(--clay-card); box-shadow: var(--clay-sh); }
 html.clay .authx-legal a, html.clay .authx-legal button { color: #1FA8A4; }
 html.clay .btn-social.tg { border-radius: 22px; }
+
+/* Sahifa ochilganda faqat BITTA animatsiya (pane-in). Qolgan kirish effektlari o'chiq, aks holda sahifa 2-3 marta lipillaydi. */
+html.clay .pane-morph, html.clay .cv, html.clay .cv.cv-in, html.clay .fx-in, html.clay .sig-card.fx-in .sig-row, html.clay .sig-card.cv-in .sig-row { animation: none !important; }
+html.clay .rv, html.clay .rv.rv-in { opacity: 1 !important; animation: none !important; transform: none !important; }
+html.clay .st-main { animation: none !important; }

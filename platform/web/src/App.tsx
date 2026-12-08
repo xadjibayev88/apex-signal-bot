@@ -125,6 +125,12 @@ export function App() {
   const [leaving, setLeaving] = useState<{ id: Tab; y: number; n: number } | null>(null);
   const leaveTimer = useRef(0);
   useEffect(() => setVisited((v) => (v.includes(tab) ? v : [...v, tab])), [tab]);
+  // Boshqa sahifalarni ham fonda (yashirin) oldindan tayyorlab qo'yamiz: birinchi o'tishda bo'sh ekran lipillamaydi.
+  useEffect(() => {
+    const all = TAB_ITEMS.map((t) => t.id);
+    const id = window.setTimeout(() => setVisited((v) => [...v, ...all.filter((t) => !v.includes(t))]), 1200);
+    return () => window.clearTimeout(id);
+  }, []);
   // Bo'sh paytda qolgan bo'limlar yashirin chizib qo'yiladi — keyin o'tish bir zumda.
   useEffect(() => {
     const order: Tab[] = ['stats', 'wallet', 'premium', 'profile', 'signals'];
