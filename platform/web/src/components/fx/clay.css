@@ -163,3 +163,8 @@ html.clay .st-main { animation: none !important; }
   html.clay:not([data-theme='light']) .arail.min .arail-pf::after { background: rgba(139, 212, 91, .22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18); }
 }
 @media (prefers-reduced-motion: reduce) { .arail-tab { transition: none; } }
+
+/* Qotmaslik va prujinasiz (2026-12-08): fon pufakchalari harakatsiz, tortganda sahifa cho'zilmaydi */
+.clay-bubbles i { animation: none !important; }
+html, body { overscroll-behavior: none !important; }
+html.clay.sq-on .tab-pane:not([hidden]) .page > * { transform: none !important; will-change: auto !important; }

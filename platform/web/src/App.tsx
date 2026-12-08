@@ -2,7 +2,7 @@
 // ichi signal botga moslangan: Signallar · Natijalar · Premium · Profil.
 import { InstallPill } from './components/Install';
 import { GlassRefraction, useLiquidGlassOn } from './components/LiquidGlass';
-import { motionAllowed, startScrollReveal } from './engine/motion';
+import { motionAllowed } from './engine/motion';
 import { BoltIcon } from './components/TopBarIcons';
 import { Ic } from './components/Icons';
 import { type CSSProperties, lazy, memo, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -10,7 +10,6 @@ import { useAccount } from './state/account';
 import { TabIcon } from './components/TabIcons';
 import { CountUp } from './components/CountUp';
 import type { TabItem } from './components/TabBar';
-import { PullToRefresh } from './components/PullToRefresh';
 import { Signals } from './screens/Signals';
 import { useStats } from './state/data';
 import { FxLayer } from './components/fx/Fx';
@@ -118,7 +117,7 @@ const Pane = memo(function Pane({ id, on, dir, go, wipe, leaveY }: { id: Tab; on
 }, (a, b) => a.on === b.on && a.id === b.id && (!b.on || a.dir === b.dir) && a.wipe === b.wipe && a.leaveY === b.leaveY);
 
 export function App() {
-  const { sync } = useAccount();
+  useAccount();
   const [tab, setTab] = useState<Tab>(readTab);
   const [visited, setVisited] = useState<Tab[]>(() => [readTab()]);
   const scrolls = useRef<Partial<Record<Tab, number>>>({});
@@ -164,7 +163,6 @@ export function App() {
   }, []);
   const wide = useMedia('(min-width: 1180px)');
   const [dir, setDir] = useState<'fwd' | 'back'>('fwd');
-  useEffect(() => startScrollReveal(), []);
   useClayScroll();
   const go = useRef((t: Tab) => void t);
   go.current = (t: Tab) => {
@@ -222,7 +220,6 @@ export function App() {
       <PremiumCelebrate />
       <RailNav tabs={TAB_ITEMS} active={tab} onSelect={goStable} />
       <ClayBubbles />
-      <PullToRefresh onRefresh={sync} />
     </div>
   );
 }

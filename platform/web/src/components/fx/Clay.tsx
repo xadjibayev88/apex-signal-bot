@@ -14,14 +14,13 @@ export function RailNav<T extends string>({ tabs, active, onSelect }: { tabs: re
   const prev = useRef(idx);
   const [stretch, setStretch] = useState<{ n: number; dir: number }>({ n: 0, dir: 1 });
   const [hop, setHop] = useState(0);
-  // Profil (oxirgi tugma) bosilganda menyu shu tugma ichiga yig'iladi; yig'ilgan tugma bosilsa qayta ochiladi
+  // Faol tugma ikkinchi marta bosilganda menyu shu tugma ichiga yig'iladi; yig'ilgan tugma bosilsa qayta ochiladi
   const [min, setMin] = useState(() => {
     try { return localStorage.getItem('apex.railMin') === '1'; } catch { return false; }
   });
   useEffect(() => {
     try { localStorage.setItem('apex.railMin', min ? '1' : '0'); } catch { /* e'tiborsiz */ }
   }, [min]);
-  const last = tabs.length - 1;
   useEffect(() => {
     if (prev.current !== idx) {
       setStretch((s) => ({ n: s.n + 1, dir: idx > prev.current ? 1 : -1 }));
@@ -37,18 +36,22 @@ export function RailNav<T extends string>({ tabs, active, onSelect }: { tabs: re
         <button
           key={t.id}
           type="button"
-          className={`arail-tab ${i === idx ? 'on' : ''}${i === last ? ' arail-pf' : ''}`}
+          className={`arail-tab ${i === idx ? 'on arail-pf' : ''}`}
           aria-current={i === idx ? 'page' : undefined}
-          aria-expanded={i === last ? !min : undefined}
-          tabIndex={min && i !== last ? -1 : undefined}
+          aria-expanded={i === idx ? !min : undefined}
+          tabIndex={min && i !== idx ? -1 : undefined}
           onClick={() => {
             if (min) {
               setMin(false);
               return;
             }
+            // Faol tugma yana bosilsa menyu shu tugma ichiga yig'iladi
+            if (i === idx) {
+              setMin(true);
+              return;
+            }
             setHop((h) => h + 1);
             onSelect(t.id);
-            if (i === last) setMin(true);
           }}
         >
           <span key={i === idx ? hop : 0} className="arail-ico">{t.icon(i === idx)}</span>
@@ -72,69 +75,8 @@ export function useClayScroll() {
   useEffect(() => {
     const root = document.documentElement;
     root.classList.add('clay');
-    if (!fxOn()) return () => root.classList.remove('clay');
-    let last = scrollY;
-    let v = 0;
-    let s = 0;
-    let sv = 0;
-    let raf = 0;
-    let running = false;
-    const tick = () => {
-      const y = scrollY;
-      const dy = y - last;
-      last = y;
-      v = v * 0.7 + dy * 0.3;
-      const target = Math.max(-1, Math.min(1, v / 40));
-      // prujina: s target ga yetib, ortib ketib, qaytadi
-      sv = (target - s) * 0.2; // so'nuvchi, ortib ketmaydi (prujinasiz)
-      s += sv;
-      root.style.setProperty('--sq', s.toFixed(4));
-      if (Math.abs(s) > 0.001 || Math.abs(v) > 0.05 || Math.abs(sv) > 0.001) raf = requestAnimationFrame(tick);
-      else {
-        running = false;
-        root.style.setProperty('--sq', '0');
-        root.classList.remove('sq-on');
-      }
-    };
-    const onScroll = () => {
-      if (!running) {
-        running = true;
-        root.classList.add('sq-on');
-        raf = requestAnimationFrame(tick);
-      }
-    };
-    addEventListener('scroll', onScroll, { passive: true });
-
-    const io = new IntersectionObserver(
-      (es) => es.forEach((e) => {
-        if (e.isIntersecting) {
-          (e.target as HTMLElement).classList.add('cv-in');
-          io.unobserve(e.target);
-        }
-      }),
-      { rootMargin: '0px 0px -8% 0px' },
-    );
-    const seen = new WeakSet<Element>();
-    const scan = () => {
-      document.querySelectorAll('.tab-pane:not([hidden]) .page > *, .tab-pane:not([hidden]) .sig-row, .tab-pane:not([hidden]) .st-list > *').forEach((el) => {
-        if (seen.has(el)) return;
-        seen.add(el);
-        const r = el.getBoundingClientRect();
-        if (r.top < innerHeight && r.bottom > 0) return; // ekrandagisi tab animatsiyasiga qoladi
-        el.classList.add('cv');
-        io.observe(el);
-      });
-    };
-    const mo = new MutationObserver(() => requestAnimationFrame(scan));
-    mo.observe(document.body, { childList: true, subtree: true });
-    scan();
-    return () => {
-      removeEventListener('scroll', onScroll);
-      cancelAnimationFrame(raf);
-      io.disconnect();
-      mo.disconnect();
-      root.classList.remove('clay');
-    };
+    // Jele/prujina scroll va har DOM o'zgarishida skanerlash olib tashlandi: ilova qotmasin (2026-12-08)
+    return () => root.classList.remove('clay');
   }, []);
 }
 
