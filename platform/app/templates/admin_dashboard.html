@@ -13,29 +13,29 @@
 <style>
   :root {
     --bg:#080915; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.07); --line:rgba(255,255,255,.09);
-    --text:#F2F3FF; --muted:#9A9CC2; --green:#2EE6A6; --red:#FF5C7A;
-    --apex1:#FCD535; --apex2:#F08A0B; --voila1:#FF8FD0; --voila2:#9B6BFF; --go1:#5AD8FF; --go2:#7B5CF0;
+    --text:#F2F3FF; --muted:#9A9CC2; --green:#9BE36A; --red:#FF5C7A;
+    --apex1:#C8F2A8; --apex2:#8BD45B; --voila1:#FF8FD0; --voila2:#9B6BFF; --go1:#5AD8FF; --go2:#7B5CF0;
   }
   * { box-sizing:border-box; }
   html, body { margin:0; background:var(--bg); color:var(--text); font-family:Onest, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
   body { min-height:100vh; overflow-x:hidden; }
   .mesh { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
   .mesh i { position:absolute; border-radius:50%; filter:blur(110px); opacity:.42; animation:drift 26s ease-in-out infinite alternate; }
-  .mesh i:nth-child(1) { width:620px; height:620px; left:-160px; top:-180px; background:#7B5CF0; }
-  .mesh i:nth-child(2) { width:520px; height:520px; right:-140px; top:120px; background:#FF5DB1; animation-delay:-8s; }
-  .mesh i:nth-child(3) { width:560px; height:560px; left:30%; bottom:-260px; background:#25C6FF; animation-delay:-14s; opacity:.3; }
-  .mesh i:nth-child(4) { width:380px; height:380px; right:18%; bottom:10%; background:#FCD535; animation-delay:-4s; opacity:.18; }
+  .mesh i:nth-child(1) { width:620px; height:620px; left:-160px; top:-180px; background:#8BD45B; }
+  .mesh i:nth-child(2) { width:520px; height:520px; right:-140px; top:120px; background:#B4EC8C; animation-delay:-8s; }
+  .mesh i:nth-child(3) { width:560px; height:560px; left:30%; bottom:-260px; background:#5FCF6F; animation-delay:-14s; opacity:.3; }
+  .mesh i:nth-child(4) { width:380px; height:380px; right:18%; bottom:10%; background:#DDF9C8; animation-delay:-4s; opacity:.18; }
   @keyframes drift { to { transform:translate(60px, 80px) scale(1.15); } }
   .grid-bg { position:fixed; inset:0; z-index:0; pointer-events:none; background-image:linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px); background-size:44px 44px; mask-image:radial-gradient(ellipse at 50% 30%, #000 30%, transparent 80%); }
   main { position:relative; z-index:1; max-width:1320px; margin:0 auto; padding:28px 20px 60px; }
   header { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:26px; }
   h1 { margin:0; font-family:Unbounded; font-weight:900; font-size:clamp(28px, 4.4vw, 46px); letter-spacing:-.02em; line-height:1;
-       background:linear-gradient(100deg, #FFE27A 0%, #FF8FD0 38%, #9B6BFF 66%, #5AD8FF 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+       background:linear-gradient(100deg, #EFFFE2 0%, #C8F2A8 45%, #9BE36A 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
   .sub { color:var(--muted); font-weight:600; margin-top:10px; font-size:15px; }
   .live { display:inline-flex; align-items:center; gap:10px; padding:10px 16px; border-radius:999px; background:var(--panel); border:1px solid var(--line); font-weight:700; font-size:14px; }
   .dot { width:10px; height:10px; border-radius:50%; background:var(--green); box-shadow:0 0 0 0 rgba(46,230,166,.6); animation:pulse 1.8s infinite; }
   @keyframes pulse { 70% { box-shadow:0 0 0 12px rgba(46,230,166,0); } 100% { box-shadow:0 0 0 0 rgba(46,230,166,0); } }
-  .btn { cursor:pointer; border:0; border-radius:999px; padding:10px 18px; font:700 14px Onest; color:#120f2b; background:linear-gradient(100deg,#FFE27A,#FF8FD0); }
+  .btn { cursor:pointer; border:0; border-radius:999px; padding:10px 18px; font:700 14px Onest; color:#173A0B; background:linear-gradient(180deg,#DDF9C8,#B4EC8C); }
   .btn:active { transform:scale(.97); }
   .back { display:inline-flex; align-items:center; gap:8px; margin-bottom:16px; padding:9px 16px; border-radius:999px; background:var(--panel); border:1px solid var(--line); color:var(--text); text-decoration:none; font-weight:700; font-size:14px; }
   .single .totals, .single .tabs { display:none; }
@@ -136,7 +136,7 @@
 <script>
 (() => {
   const APPS = [
-    { id: 'apex', name: 'ApexTrader', short: 'Λ', a1: '#FCD535', a2: '#F08A0B', sub: 'Premium', money: 'usd', tag: 'Kripto signallar' },
+    { id: 'apex', name: 'ApexTrader', short: 'Λ', a1: '#C8F2A8', a2: '#8BD45B', sub: 'Premium', money: 'usd', tag: 'Kripto signallar' },
     { id: 'voila', name: 'Voilà!', short: 'V', a1: '#FF8FD0', a2: '#9B6BFF', sub: 'Super', money: 'uzs', tag: 'Fransuz tili' },
     { id: 'gotopic', name: 'Go Topic', short: 'G', a1: '#5AD8FF', a2: '#7B5CF0', sub: 'Super', money: 'uzs', tag: 'Koreys tili' },
   ];
@@ -222,7 +222,7 @@
 
   function tabs() {
     const el = document.getElementById('tabs');
-    const all = [{ id: 'all', name: 'Hammasi', a1: '#FFE27A', a2: '#FF8FD0' }, ...APPS];
+    const all = [{ id: 'all', name: 'Hammasi', a1: '#DDF9C8', a2: '#9BE36A' }, ...APPS];
     el.innerHTML = all.map((a) => `<button class="tab ${filter === a.id ? 'on' : ''}" data-id="${a.id}" style="--a1:${a.a1};--a2:${a.a2}">${a.id === 'all' ? '✦' : `<b style="font-family:Unbounded">${a.short}</b>`} ${a.name}</button>`).join('');
     el.querySelectorAll('.tab').forEach((b) => b.onclick = () => { filter = b.dataset.id; try { localStorage.setItem('dash.tab', filter); } catch {} tabs(); apps(); });
   }
