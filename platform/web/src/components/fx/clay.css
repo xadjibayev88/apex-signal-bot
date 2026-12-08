@@ -150,3 +150,16 @@ html.clay .st-main { animation: none !important; }
   html.lite .arail { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 255, 255, .92) !important; }
   html.lite:not([data-theme='light']) .arail { background: rgba(24, 26, 30, .94) !important; }
 }
+
+/* Yig'iladigan menyu: Profil bosilganda qolgan tugmalar Profil ichiga kiradi */
+@media (max-width: 899px) {
+  .arail-tab { transition: height .32s cubic-bezier(.4, 0, .2, 1), opacity .2s ease, transform .32s cubic-bezier(.4, 0, .2, 1); }
+  .arail-ind { transition: transform .45s cubic-bezier(.65, 0, .35, 1), opacity .2s ease; }
+  .arail.min .arail-tab:not(.arail-pf) { height: 0; opacity: 0; transform: scale(.5) translateY(30px); pointer-events: none; }
+  .arail.min .arail-ind { opacity: 0; }
+  .arail.min .arail-pf { color: #1F7A3A; }
+  .arail.min .arail-pf::after { content: ''; position: absolute; inset: 3px 1px; border-radius: 22px; background: rgba(139, 212, 91, .32); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7); z-index: -1; }
+  html.clay:not([data-theme='light']) .arail.min .arail-pf { color: #9BE36A; }
+  html.clay:not([data-theme='light']) .arail.min .arail-pf::after { background: rgba(139, 212, 91, .22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18); }
+}
+@media (prefers-reduced-motion: reduce) { .arail-tab { transition: none; } }

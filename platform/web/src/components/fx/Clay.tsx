@@ -14,6 +14,14 @@ export function RailNav<T extends string>({ tabs, active, onSelect }: { tabs: re
   const prev = useRef(idx);
   const [stretch, setStretch] = useState<{ n: number; dir: number }>({ n: 0, dir: 1 });
   const [hop, setHop] = useState(0);
+  // Profil (oxirgi tugma) bosilganda menyu shu tugma ichiga yig'iladi; yig'ilgan tugma bosilsa qayta ochiladi
+  const [min, setMin] = useState(() => {
+    try { return localStorage.getItem('apex.railMin') === '1'; } catch { return false; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem('apex.railMin', min ? '1' : '0'); } catch { /* e'tiborsiz */ }
+  }, [min]);
+  const last = tabs.length - 1;
   useEffect(() => {
     if (prev.current !== idx) {
       setStretch((s) => ({ n: s.n + 1, dir: idx > prev.current ? 1 : -1 }));
@@ -21,7 +29,7 @@ export function RailNav<T extends string>({ tabs, active, onSelect }: { tabs: re
     }
   }, [idx]);
   return (
-    <nav className="arail" style={{ '--tabs': tabs.length, '--i': idx } as CSSProperties} aria-label="Bo'limlar">
+    <nav className={`arail${min ? ' min' : ''}`} style={{ '--tabs': tabs.length, '--i': idx } as CSSProperties} aria-label="Bo'limlar">
       <span className="arail-ind" aria-hidden="true">
         <span key={stretch.n} className="arail-ind-body" style={{ '--dir': stretch.dir } as CSSProperties} />
       </span>
@@ -29,11 +37,18 @@ export function RailNav<T extends string>({ tabs, active, onSelect }: { tabs: re
         <button
           key={t.id}
           type="button"
-          className={`arail-tab ${i === idx ? 'on' : ''}`}
+          className={`arail-tab ${i === idx ? 'on' : ''}${i === last ? ' arail-pf' : ''}`}
           aria-current={i === idx ? 'page' : undefined}
+          aria-expanded={i === last ? !min : undefined}
+          tabIndex={min && i !== last ? -1 : undefined}
           onClick={() => {
+            if (min) {
+              setMin(false);
+              return;
+            }
             setHop((h) => h + 1);
             onSelect(t.id);
+            if (i === last) setMin(true);
           }}
         >
           <span key={i === idx ? hop : 0} className="arail-ico">{t.icon(i === idx)}</span>
