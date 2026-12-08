@@ -1,7 +1,7 @@
 /* ApexTrader ekranlari — Voila dizayn tokenlari (--surface, --primary, --grad, --r-card) ustida. */
 .pos { color: var(--success-text, #B5E896); }
 .neg { color: var(--danger, #FF5A3D); }
-html[data-theme='light'] .pos { color: #0f9d6e; }
+html[data-theme='light'] .pos { color: #4FB526; }
 html[data-theme='light'] .neg { color: #e11d58; }
 
 /* yuqori panel */
