@@ -168,3 +168,37 @@ html.clay .st-main { animation: none !important; }
 .clay-bubbles i { animation: none !important; }
 html, body { overscroll-behavior: none !important; }
 html.clay.sq-on .tab-pane:not([hidden]) .page > * { transform: none !important; will-change: auto !important; }
+
+/* YouTube "Home" chip rangi (egasi 2026-12-08): menyudagi faol tugma va toggle — och pushti shisha pill */
+@media (max-width: 899px) {
+  .arail-ind-body::after, .arail.min .arail-pf::after {
+    background: linear-gradient(180deg, #FDF0F3, #F9DDE4) !important;
+    box-shadow: inset 0 0 0 1px #F0C3CD, inset 0 1px 0 rgba(255, 255, 255, .9), 0 2px 8px rgba(232, 150, 170, .22) !important;
+  }
+  .arail-tab.on, .arail.min .arail-pf { color: #0F0F0F !important; }
+  html.clay:not([data-theme='light']) .arail-ind-body::after,
+  html.clay:not([data-theme='light']) .arail.min .arail-pf::after {
+    background: linear-gradient(180deg, rgba(253, 220, 228, .28), rgba(240, 170, 188, .18)) !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 200, 212, .4), inset 0 1px 0 rgba(255, 255, 255, .2) !important;
+  }
+  html.clay:not([data-theme='light']) .arail-tab.on,
+  html.clay:not([data-theme='light']) .arail.min .arail-pf { color: #fff !important; }
+}
+html body input[type='checkbox']:checked {
+  background: linear-gradient(180deg, #FDF0F3, #F6D3DC) !important;
+  box-shadow: inset 0 0 0 1.5px #EDB6C3, inset 0 1px 0 rgba(255, 255, 255, .9), 0 2px 8px rgba(232, 150, 170, .3) !important;
+}
+html body input[type='checkbox']:checked::before { background: #fff !important; box-shadow: 0 0 0 1px #EDB6C3, 0 2px 6px rgba(200, 110, 135, .35) !important; }
+html:not([data-theme='light']) body input[type='checkbox']:checked {
+  background: linear-gradient(180deg, rgba(253, 220, 228, .45), rgba(240, 170, 188, .32)) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 200, 212, .55) !important;
+}
+/* Tanlov chiplari (Kun/Tun, Kun/Hafta/Oy) ham YouTube chip kabi */
+html .sx-seg button.on, html .seg button.on {
+  background: linear-gradient(180deg, #FDF0F3, #F9DDE4) !important; color: #0F0F0F !important;
+  box-shadow: inset 0 0 0 1px #F0C3CD, inset 0 1px 0 rgba(255, 255, 255, .9) !important; border-color: transparent !important;
+}
+html:not([data-theme='light']) .sx-seg button.on, html:not([data-theme='light']) .seg button.on {
+  background: linear-gradient(180deg, rgba(253, 220, 228, .28), rgba(240, 170, 188, .18)) !important; color: #fff !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 200, 212, .4) !important;
+}
