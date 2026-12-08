@@ -1,8 +1,8 @@
 /* Loy (claymorphism) + kinetik shrift. Ilhom: React Bits Elastic Slider, Magic UI Number Ticker. */
 html.clay { --font: 'Nunito', 'Onest', system-ui, sans-serif; --font-display: 'Inter Tight', 'Onest', system-ui, sans-serif;
   --clay-bg: #E6F6FD; --clay-card: #fff; --clay-ink: #2A1230; --clay-mut: #6A5470;
-  --clay-sh: 0 14px 30px rgba(94, 42, 92, .13), 0 2px 4px rgba(94, 42, 92, .06);
-  --clay-in: inset -4px -4px 10px rgba(94, 42, 92, .05), inset 4px 4px 10px rgba(255, 255, 255, .9); }
+  --clay-sh: 0 14px 30px rgba(22, 10, 26, .13), 0 2px 4px rgba(22, 10, 26, .06);
+  --clay-in: inset -4px -4px 10px rgba(22, 10, 26, .05), inset 4px 4px 10px rgba(255, 255, 255, .9); }
 html.clay:not([data-theme='light']) { --clay-bg: #150D1A; --clay-card: #231628; --clay-ink: #F1EEF3; --clay-mut: #B5A6BC;
   --clay-sh: 0 14px 30px rgba(0, 0, 0, .45); --clay-in: inset -4px -4px 10px rgba(0, 0, 0, .25), inset 4px 4px 10px rgba(255, 255, 255, .05); }
 html.clay body { background: var(--clay-bg) !important; color: var(--clay-ink); }
@@ -30,7 +30,7 @@ html.clay .sig-kpis b { font-size: 26px; font-weight: 800; }
 html.clay .st-big { font-size: clamp(56px, 18vw, 80px); font-weight: 800; line-height: 1; letter-spacing: -.05em; }
 html.clay .sig-name b { font-family: var(--font-display); font-weight: 800; letter-spacing: -.03em; font-size: 20px; }
 html.clay .sig-row { border-radius: 16px; }
-html.clay .btn-primary { border-radius: 22px; box-shadow: inset -4px -4px 8px rgba(0, 0, 0, .14), inset 4px 4px 8px rgba(255, 255, 255, .35), 0 8px 18px rgba(94, 42, 92, .3) !important; }
+html.clay .btn-primary { border-radius: 22px; box-shadow: inset -4px -4px 8px rgba(0, 0, 0, .14), inset 4px 4px 8px rgba(255, 255, 255, .35), 0 8px 18px rgba(22, 10, 26, .3) !important; }
 html.clay .sig-side { box-shadow: inset -3px -3px 6px rgba(0, 0, 0, .18); }
 
 /* Hisoblagich */
@@ -63,30 +63,18 @@ html.clay .sig-side { box-shadow: inset -3px -3px 6px rgba(0, 0, 0, .18); }
 .arail-ind-body { position: absolute; inset: 0; background: radial-gradient(70px 40px at 100% 50%, rgba(139, 212, 91, .45), transparent 70%); }
 .arail-ind-body::after { content: ''; position: absolute; right: 2px; top: 14px; bottom: 14px; width: 4px; border-radius: 4px; background: #8BD45B; box-shadow: 0 0 14px #8BD45B; }
 
-/* Sahifa almashishi: eski sahifa chapga yopiladi, yangisi o'ngdan ochiladi; ikkalasi ham ko'rinib turadi */
+/* Sahifa almashishi: eski sahifa darhol yo'qoladi, yangisi tez paydo bo'ladi; rangli parda yoki ustma-ust tushish yo'q */
 html.clay .content { position: relative; }
-.tab-pane.pane-out { position: absolute; left: 16px; right: 16px; top: var(--oy, 0); z-index: 0; pointer-events: none;
-  animation: pane-out .52s cubic-bezier(.77, 0, .18, 1) both; }
-@keyframes pane-out { to { opacity: .35; transform: translateX(-24px) scale(.97); } }
-.tab-pane.pane-in { position: relative; z-index: 1; background: var(--clay-bg); animation: pane-in .52s cubic-bezier(.77, 0, .18, 1) both; }
-@keyframes pane-in { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
-.wipe-edge { position: fixed; top: 0; bottom: 0; left: 0; width: 6px; z-index: 50; pointer-events: none; border-radius: 6px;
-  background: linear-gradient(180deg, #8BD45B, #2ED3CE 50%, #5E2A5C); box-shadow: 0 0 18px rgba(46, 211, 206, .55);
-  animation: wipe-edge .52s cubic-bezier(.77, 0, .18, 1) both, wipe-fade .52s linear both; }
-@keyframes wipe-edge { from { left: calc(100vw - 93px); } to { left: 13px; } }
-@keyframes wipe-fade { 0%, 100% { opacity: 0; } 12%, 88% { opacity: 1; } }
+.tab-pane.pane-out { display: none !important; }
+.tab-pane.pane-in { animation: pane-in .22s ease-out both; }
+@keyframes pane-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 /* Tab ochilganda bloklar parda ortidan jeledek chiqadi */
-html.clay .pane-morph { animation: clay-in .8s cubic-bezier(.34, 1.4, .64, 1) both !important; animation-delay: calc(.2s + var(--mi, 0) * 70ms) !important; }
-@keyframes clay-in {
-  0% { opacity: 0; clip-path: inset(0 0 100% 0 round 28px); transform: translateY(28px) scale(.96, 1.05); }
-  55% { opacity: 1; clip-path: inset(0 0 0 0 round 28px); transform: scale(1.03, .97); }
-  80% { transform: scale(.99, 1.01); }
-  100% { clip-path: inset(-20px -20px -20px -20px); transform: none; } }
+html.clay .pane-morph { animation: clay-in .5s cubic-bezier(.22, 1, .36, 1) both !important; animation-delay: calc(var(--mi, 0) * 50ms) !important; }
+@keyframes clay-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
 /* Scroll: pastdan kirgan bloklar ham parda ortidan chiqadi */
-html.clay .cv { opacity: 0; }
-html.clay .cv.cv-in { opacity: 1; animation: clay-in .8s cubic-bezier(.34, 1.4, .64, 1) both; }
+html.clay .cv.cv-in { animation: clay-in .5s cubic-bezier(.22, 1, .36, 1) both; }
 /* Qatorlar chapdan chiziladi */
 html.clay .sig-card.fx-in .sig-row, html.clay .sig-card.cv-in .sig-row { animation: clay-line .7s cubic-bezier(.77, 0, .18, 1) both; }
 html.clay .sig-card .sig-row:nth-child(2) { animation-delay: .1s; }
@@ -107,11 +95,23 @@ html.clay .btn:active, html.clay .plan-card:active, html.clay .sig-upsell:active
 html.clay .seg button.on { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pane-in, .pane-out, .wipe-edge, .clay-bubbles i, .arail-ind-body, .arail-tab.on .arail-ico, html.clay .pane-morph, html.clay .cv.cv-in, html.clay .sig-row { animation: none !important; }
-  html.clay .cv { opacity: 1; }
+  .pane-in, .pane-out, .clay-bubbles i, .arail-ind-body, .arail-tab.on .arail-ico, html.clay .pane-morph, html.clay .cv.cv-in, html.clay .sig-row { animation: none !important; }
   .odo-col { transition: none; }
 }
 html.lite .clay-bubbles { display: none; }
-html.lite .wipe-edge { display: none; }
+html.lite .pane-in, html.lite .pane-out { animation: none; }
 html.clay .pane-in .pane-morph { animation: none !important; }
 html.clay:not([data-theme='light']) .arail { box-shadow: 0 0 0 1px rgba(255, 255, 255, .09), 0 14px 30px rgba(0, 0, 0, .5); }
+
+/* Kirish ekrani: palitra (qora + yashil nur + feruza), binafsha/pushti yo'q */
+html.clay .authx { background: var(--clay-bg); }
+html.clay .authx-panel { background: radial-gradient(120% 90% at 100% 0%, rgba(139, 212, 91, .35), transparent 55%), radial-gradient(90% 80% at 0% 100%, rgba(46, 211, 206, .35), transparent 60%), #160A1A;
+  box-shadow: 0 18px 40px -14px rgba(22, 10, 26, .55); }
+html.clay .authx-blob.b1 { background: radial-gradient(circle, rgba(139, 212, 91, .45), transparent 65%); }
+html.clay .authx-blob.b2 { background: radial-gradient(circle, rgba(46, 211, 206, .4), transparent 65%); }
+html.clay .authx-ghost { border-color: #8BD45B; color: #8BD45B; background: rgba(139, 212, 91, .1); }
+html.clay .authx-inner h1 { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--clay-ink); font-family: var(--font-display); letter-spacing: -.03em; }
+html.clay .authx-submit { background: linear-gradient(120deg, #2ED3CE, #8BD45B); color: #0E1A10; box-shadow: 0 10px 24px -8px rgba(46, 211, 206, .55); }
+html.clay .authx-input { background: var(--clay-card); box-shadow: var(--clay-sh); }
+html.clay .authx-legal a, html.clay .authx-legal button { color: #1FA8A4; }
+html.clay .btn-social.tg { border-radius: 22px; }

@@ -7,7 +7,7 @@
 .fx-aurora { position: fixed; inset: -10%; z-index: -1; pointer-events: none; overflow: hidden; filter: blur(60px); opacity: .55; }
 .fx-aurora i { position: absolute; width: 55vmax; height: 55vmax; border-radius: 50%; mix-blend-mode: normal; will-change: transform; }
 .fx-aurora i:nth-child(1) { background: radial-gradient(circle, rgba(46,211,206,.55), transparent 65%); left: -15%; top: -10%; animation: fx-drift1 22s ease-in-out infinite alternate; }
-.fx-aurora i:nth-child(2) { background: radial-gradient(circle, rgba(94,42,92,.42), transparent 65%); right: -20%; top: 15%; animation: fx-drift2 26s ease-in-out infinite alternate; }
+.fx-aurora i:nth-child(2) { background: radial-gradient(circle, rgba(22, 10, 26,.42), transparent 65%); right: -20%; top: 15%; animation: fx-drift2 26s ease-in-out infinite alternate; }
 .fx-aurora i:nth-child(3) { background: radial-gradient(circle, rgba(139,212,91,.40), transparent 65%); left: 10%; bottom: -25%; animation: fx-drift3 30s ease-in-out infinite alternate; }
 .fx-aurora i:nth-child(4) { background: radial-gradient(circle, rgba(192,235,251,.7), transparent 60%); right: 0; bottom: 5%; width: 40vmax; height: 40vmax; animation: fx-drift1 34s ease-in-out infinite alternate-reverse; }
 html:not([data-theme='light']) .fx-aurora { opacity: .32; }

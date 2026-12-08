@@ -6,7 +6,7 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { uiMotionAllowed } from '../../engine/motion';
 import './fx.css';
 
-const PALETTE = ['#2ED3CE', '#8BD45B', '#E2361A', '#5E2A5C', '#C0EBFB'];
+const PALETTE = ['#2ED3CE', '#8BD45B', '#E2361A', '#160A1A', '#C0EBFB'];
 
 function fxOn(): boolean {
   return uiMotionAllowed() && !document.documentElement.classList.contains('lite');

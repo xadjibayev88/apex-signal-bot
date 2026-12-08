@@ -168,10 +168,14 @@ function AutoTrade({ onDelete, busyDel }: { onDelete: () => void; busyDel: boole
   }, [premium]);
   const save = async (patch: Partial<Bot>) => {
     setBusy(true);
+    setBot((b) => (b ? { ...b, ...patch } : b));
     const r = await accountApi<{ bot?: Bot | null; message?: string }>('autotrade', { method: 'POST', body: JSON.stringify(patch) });
     setBusy(false);
     if (r.ok) setBot(r.body.bot ?? null);
-    else window.alert(r.body.message ?? 'Saqlab bo‘lmadi');
+    else {
+      void accountApi<{ bot?: Bot | null }>('autotrade').then((x) => setBot(x.body.bot ?? null));
+      window.alert(r.body.message ?? 'Saqlab bo‘lmadi');
+    }
   };
   if (bot === undefined) return null;
   if (!premium) {
@@ -328,9 +332,13 @@ function TelegramSetting() {
   const { me, refresh } = useAccount();
   const t = me.telegram;
   const [wait, setWait] = useState(false);
+  const [notify, setNotify] = useState<boolean | null>(null);
   const toggle = async (on: boolean) => {
-    await accountApi('me/notify', { method: 'POST', body: JSON.stringify({ on }) });
+    setNotify(on);
+    const r = await accountApi('me/notify', { method: 'POST', body: JSON.stringify({ on }) });
+    if (!r.ok) setNotify(!on);
     await refresh();
+    setNotify(null);
   };
   const link = async () => {
     const r = await accountApi<{ code?: string; bot?: string }>('auth/telegram/start', { method: 'POST', body: '{}' });
@@ -357,7 +365,7 @@ function TelegramSetting() {
       {t?.linked ? (
         <label className="setting">
           <span><Ic name="bell" size={18} /> Telegram signal xabarlari<br /><small className="muted">Yangi signal botga keladi</small></span>
-          <input type="checkbox" checked={t.notify} onChange={(e) => void toggle(e.target.checked)} />
+          <input type="checkbox" checked={notify ?? t.notify} onChange={(e) => void toggle(e.target.checked)} />
         </label>
       ) : (
         <div className="setting">

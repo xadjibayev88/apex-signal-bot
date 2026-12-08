@@ -39,7 +39,7 @@ export function CoinIcon() {
           <circle cx="13" cy="13" r="11" />
         </clipPath>
       </defs>
-      <circle cx="13" cy="13" r="11" fill="url(#tbi-coin-g)" stroke="#5E2A5C" strokeWidth="1.4" />
+      <circle cx="13" cy="13" r="11" fill="url(#tbi-coin-g)" stroke="#160A1A" strokeWidth="1.4" />
       <circle cx="13" cy="13" r="7.8" fill="none" stroke="#FDE68A" strokeWidth="1.2" opacity=".9" />
       <path d="M9.4 9.2 L13 17.2 L16.6 9.2" fill="none" stroke="#92400E" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
       <g clipPath="url(#tbi-coin-clip)">

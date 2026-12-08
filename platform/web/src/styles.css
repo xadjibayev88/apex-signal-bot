@@ -35,7 +35,7 @@
   --coffee: #e2b07a;
   --sunset: linear-gradient(120deg, #A8E27E 0%, #8BD45B 45%, #2ED3CE 100%);
   --candy: linear-gradient(120deg, #C0EBFB 0%, #2ED3CE 50%, #8BD45B 100%);
-  --purple: #5E2A5C;
+  --purple: #160A1A;
   --arctic: #C0EBFB;
   --lime: #8BD45B;
   --paprika: #E2361A;
@@ -649,7 +649,7 @@ body::before {
     radial-gradient(40% 32% at 12% 8%, rgba(127, 227, 224, 0.20), transparent 70%),
     radial-gradient(42% 36% at 92% 18%, rgba(46, 211, 206, 0.26), transparent 72%),
     radial-gradient(48% 40% at 70% 92%, rgba(139, 212, 91, 0.22), transparent 72%),
-    radial-gradient(46% 38% at 10% 78%, rgba(94, 42, 92, 0.55), transparent 72%),
+    radial-gradient(46% 38% at 10% 78%, rgba(22, 10, 26, 0.55), transparent 72%),
     linear-gradient(170deg, #07211f 0%, #160A1A 55%, #0a1f1a 100%);
   animation: aurora 26s ease-in-out infinite alternate;
 }
@@ -1222,12 +1222,12 @@ html[data-theme='light'] {
   --text: #2A1230;
   --muted: #6A5470;
   --line: rgba(42, 18, 48, 0.1);
-  --primary: #5E2A5C;
+  --primary: #160A1A;
   --primary-2: #2ED3CE;
-  --teal: #5E2A5C;
-  --grad: linear-gradient(120deg, #5E2A5C 0%, #7A3A77 55%, #2ED3CE 130%);
-  --grad-soft: linear-gradient(120deg, rgba(94, 42, 92, 0.12), rgba(46, 211, 206, 0.16) 52%, rgba(139, 212, 91, 0.16));
-  --primary-tint: rgba(94, 42, 92, 0.1);
+  --teal: #160A1A;
+  --grad: linear-gradient(120deg, #160A1A 0%, #1F4E4C 55%, #2ED3CE 130%);
+  --grad-soft: linear-gradient(120deg, rgba(22, 10, 26, 0.12), rgba(46, 211, 206, 0.16) 52%, rgba(139, 212, 91, 0.16));
+  --primary-tint: rgba(22, 10, 26, 0.1);
   --on-primary: #ffffff;
   --accent: #E2361A;
   --success-bg: rgba(139, 212, 91, 0.12);
@@ -1235,7 +1235,7 @@ html[data-theme='light'] {
   --danger-bg: rgba(199, 37, 12, 0.1);
   --danger-text: #C7250C;
   --gold: #4E9E2A;
-  --coin: #5E2A5C;
+  --coin: #160A1A;
   --coffee: #92400e;
   --glass-edge: rgba(42, 18, 48, 0.08);
   --glass-hi: rgba(255, 255, 255, 0.95);
@@ -1250,12 +1250,12 @@ html[data-theme='light'] {
   --lens-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.7));
   --lens-shadow: inset 0 1px 0.5px #fff, 0 4px 14px rgba(60, 24, 64, 0.16), 0 0 0 0.5px rgba(42, 18, 48, 0.06);
   --tab-ink: rgba(42, 18, 48, 0.55);
-  --tab-on: #5E2A5C;
+  --tab-on: #160A1A;
   color-scheme: light;
 }
 html[data-theme='light'] body::before {
   background:
-    radial-gradient(40% 32% at 12% 8%, rgba(94, 42, 92, 0.16), transparent 70%),
+    radial-gradient(40% 32% at 12% 8%, rgba(22, 10, 26, 0.16), transparent 70%),
     radial-gradient(42% 36% at 92% 18%, rgba(192, 235, 251, 0.9), transparent 72%),
     radial-gradient(48% 40% at 70% 92%, rgba(139, 212, 91, 0.2), transparent 72%),
     linear-gradient(170deg, #F1FAFE 0%, #E3F5FD 55%, #F4F1F6 100%);
@@ -1279,10 +1279,10 @@ html[data-theme='light'] .btn-text { color: var(--primary); }
 html[data-theme='light'] .btn-gem, html[data-theme='light'] .btn-ghost { background: rgba(255, 255, 255, 0.85); color: var(--text); border-color: rgba(42, 18, 48, 0.1); }
 html[data-theme='light'] .btn:disabled { background: rgba(42, 18, 48, 0.06) !important; color: rgba(42, 18, 48, 0.35) !important; }
 html[data-theme='light'] :is(.pick-card.selected, .choice.selected, .option.selected, .match-card.selected, .role-chip.on, .scenario.on, .seg button.on) {
-  background: var(--grad-soft) !important; color: var(--primary) !important; border-color: rgba(94, 42, 92, 0.35) !important;
+  background: var(--grad-soft) !important; color: var(--primary) !important; border-color: rgba(22, 10, 26, 0.35) !important;
 }
 html[data-theme='light'] .seg { background: rgba(42, 18, 48, 0.05); }
-html[data-theme='light'] .fr-chip { background: rgba(94, 42, 92, 0.12); color: #5E2A5C; }
+html[data-theme='light'] .fr-chip { background: rgba(22, 10, 26, 0.12); color: #160A1A; }
 html[data-theme='light'] .sub-user { color: var(--primary); }
 html[data-theme='light'] .progress, html[data-theme='light'] .st-card { background: rgba(42, 18, 48, 0.07); }
 html[data-theme='light'] .st-dot { background: #fff; }
@@ -1443,8 +1443,8 @@ html[data-theme='light'] :is(.call, .live-call) :is(.mic-lang-pill, .sub-tutor, 
   border: 2px solid rgba(255, 255, 255, .85); animation: bulge-ripple .6s ease-out forwards;
 }
 @keyframes bulge-ripple { 0% { transform: scale(.4); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
-html[data-theme='light'] .tm-slot .tab-ico-wrap { background: rgba(94, 42, 92, .08); box-shadow: inset 0 1px 2px rgba(10, 40, 40, .12); }
-html[data-theme='light'] .tab-bulge { filter: drop-shadow(0 8px 18px rgba(94, 42, 92, .35)); }
+html[data-theme='light'] .tm-slot .tab-ico-wrap { background: rgba(22, 10, 26, .08); box-shadow: inset 0 1px 2px rgba(10, 40, 40, .12); }
+html[data-theme='light'] .tab-bulge { filter: drop-shadow(0 8px 18px rgba(22, 10, 26, .35)); }
 
 /* Floating Notch — botiq o'yiqli menyu va ustida suzuvchi gradient shar */
 .bottombar.tm-notch { background: none !important; border-color: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
@@ -2052,8 +2052,8 @@ html.theme-anim, html.theme-anim body, html.theme-anim * { transition: backgroun
 @keyframes rd-ripple { from { transform: scale(.5); opacity: .9; } to { transform: scale(7); opacity: 0; } }
 html[data-theme='light'] .rdrop { background: #f4f7fb; color: #1e293b; border-color: rgba(100, 116, 139, .3); }
 html[data-theme='light'] .rd-idle small, html[data-theme='light'] .rd-ok small, html[data-theme='light'] .rd-progress small { color: #64748b; }
-html[data-theme='light'] .rd-file, html[data-theme='light'] .rd-ok b { color: #5E2A5C; }
-html[data-theme='light'] .rd-over .rd-idle b { color: #5E2A5C; }
+html[data-theme='light'] .rd-file, html[data-theme='light'] .rd-ok b { color: #160A1A; }
+html[data-theme='light'] .rd-over .rd-idle b { color: #160A1A; }
 @media (prefers-reduced-motion: reduce) { .rd-arrow, .rd-ripple, .rd-check, .rd-badge { animation: none !important; } .rd-check svg path { stroke-dashoffset: 0; } }
 
 /* ==========================================================================
@@ -2283,7 +2283,7 @@ html.lite .gcard, html.lite .gcard-blob, html.lite .gcard-shine, html.lite .supe
 
 .main > .topbar.compact .vw-pos { bottom: -3px; }
 html[data-theme='light'] .tbi-cup { color: #a8a29e; }
-html[data-theme='light'] .vw-z { color: #5E2A5C; }
+html[data-theme='light'] .vw-z { color: #160A1A; }
 
 @media (prefers-reduced-motion: reduce) {
   .vw-tail2, .vw-tail, .vw-eye, .vw-cat, .vw-leg, .vw-z, .tbi-coin-shine, .tbi-steam path, .vw-heart { animation: none !important; }
@@ -2303,7 +2303,7 @@ html.lite .vw-tail, html.lite .vw-tail2, html.lite .vw-eye, html.lite .tbi-coin-
   animation: drop-neck .95s cubic-bezier(.3, .7, .3, 1) both; }
 .drop-neck path, .drop-bubble { fill: #8b7cf6; }
 .drop-bubble { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff;
-  background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .55), transparent 42%), linear-gradient(150deg, #2ED3CE, #5E2A5C 70%);
+  background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .55), transparent 42%), linear-gradient(150deg, #2ED3CE, #160A1A 70%);
   box-shadow: 0 10px 22px -8px rgba(10, 70, 66, .75), inset 0 -3px 6px rgba(49, 16, 112, .35);
   animation: drop-bubble .95s both; will-change: transform, opacity; }
 .drop-bubble svg { width: 22px; height: 22px; }
@@ -2409,7 +2409,7 @@ input[type='checkbox']:checked:active:not(:disabled)::before { transform-origin:
 input[type='checkbox']:focus-visible { box-shadow: 0 0 0 3px rgba(46, 211, 206, .55); }
 input[type='checkbox']:disabled { opacity: .45; cursor: not-allowed; }
 html[data-theme='light'] input[type='checkbox'] { background: rgba(42, 18, 48, .12); border-color: rgba(42, 18, 48, .08); box-shadow: inset 0 1px 3px rgba(42, 18, 48, .18); }
-html[data-theme='light'] input[type='checkbox']:checked { background: linear-gradient(120deg, #5E2A5C 0%, #5E2A5C 55%, #5E2A5C 100%); border-color: transparent; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .12), 0 0 12px rgba(94, 42, 92, .4); }
+html[data-theme='light'] input[type='checkbox']:checked { background: linear-gradient(120deg, #160A1A 0%, #160A1A 55%, #160A1A 100%); border-color: transparent; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .12), 0 0 12px rgba(22, 10, 26, .4); }
 
 /* ==========================================================================
    YUGURUVCHI NUR — tugma cheti bo'ylab aylanib yuruvchi yorug'lik (border beam).
@@ -2431,7 +2431,7 @@ html[data-theme='light'] input[type='checkbox']:checked { background: linear-gra
 .btn-beam.btn-primary:not(:disabled) { background: transparent; }
 @keyframes btn-beam { to { transform: translate(-50%, -50%) rotate(360deg); } }
 html[data-theme='light'] .btn-gem:not(:disabled)::after { background: linear-gradient(160deg, #ffffff, #eefaf8); }
-html[data-theme='light'] .btn-gem:not(:disabled), html[data-theme='light'] .btn-beam:not(:disabled) { box-shadow: 0 0 14px -3px rgba(94, 42, 92, .35) !important; }
+html[data-theme='light'] .btn-gem:not(:disabled), html[data-theme='light'] .btn-beam:not(:disabled) { box-shadow: 0 0 14px -3px rgba(22, 10, 26, .35) !important; }
 @media (prefers-reduced-motion: reduce) {
   input[type='checkbox']::before, input[type='checkbox']::after { transition: none; }
   .btn-gem:not(:disabled)::before, .btn-beam:not(:disabled)::before { animation: none; transform: translate(-50%, -50%) rotate(200deg); }
@@ -2610,7 +2610,7 @@ html[data-theme='light'] .onboard-lang { background: rgba(255, 255, 255, .8); }
 .gbub-b.up { background: #dcfce7; }
 .gbub-b.down { background: #ffe4e6; }
 .gbub-b.me { background: linear-gradient(135deg, #2ED3CE, #8BD45B); box-shadow: 0 0 0 3px #fff, 0 0 0 5px #1FB5B1, 0 8px 18px -6px rgba(124, 58, 237, .7); z-index: 2; }
-.gbub-me { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); font: 800 10px/1 var(--font-display, inherit); font-style: normal; color: #fff; background: #5E2A5C; padding: 3px 7px; border-radius: 999px; white-space: nowrap; }
+.gbub-me { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); font: 800 10px/1 var(--font-display, inherit); font-style: normal; color: #fff; background: #160A1A; padding: 3px 7px; border-radius: 999px; white-space: nowrap; }
 @keyframes gbub-in { from { transform: scale(0); opacity: 0; } }
 .gbub-note { margin: 10px 0 0; text-align: center; font-size: 12.5px; color: #4c1d95 !important; opacity: .8; }
 /* Ro'yxat ↔ Kartalar */
@@ -2686,7 +2686,7 @@ html[data-theme='light'] .onboard-lang { background: rgba(255, 255, 255, .8); }
 @keyframes ib-spin { to { transform: rotate(360deg); } }
 html[data-theme='light'] .hang-card, html[data-theme='light'] .item-big { background: linear-gradient(180deg, #ffffff, #eefaf8); border-color: rgba(42, 18, 48, .1); }
 html[data-theme='light'] .item-sheet { background: linear-gradient(180deg, color-mix(in srgb, var(--lc) 14%, #ffffff), #ffffff) !important; }
-html[data-theme='light'] .item-price { color: #5E2A5C; }
+html[data-theme='light'] .item-price { color: #160A1A; }
 html[data-theme='light'] .hook { color: #94a3b8; }
 @media (prefers-reduced-motion: reduce) { .hanger-swing, .item-hang, .liq-wave { animation: none !important; } .hanger-swing, .liq-body { transition: none; } }
 html.lite .liq-wave, html.lite .hanger-swing { animation: none; }
@@ -2724,8 +2724,8 @@ html:is([lang='ja'], [lang='ko'], [lang='zh'], [lang='hi']) .tab small { font-si
 .vpay-perks li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .08); font-weight: 700; font-size: 14px; }
 .vpay-perks span { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 10px; background: rgba(46, 211, 206, .2); }
 .vpay-cta { width: 100%; }
-html[data-theme='light'] .vpay-card { background: linear-gradient(180deg, #ffffff, #eefaf8); border-color: rgba(94, 42, 92, .2); }
-html[data-theme='light'] .vpay-perks li { background: rgba(94, 42, 92, .06); border-color: rgba(94, 42, 92, .12); }
+html[data-theme='light'] .vpay-card { background: linear-gradient(180deg, #ffffff, #eefaf8); border-color: rgba(22, 10, 26, .2); }
+html[data-theme='light'] .vpay-perks li { background: rgba(22, 10, 26, .06); border-color: rgba(22, 10, 26, .12); }
 html[data-theme='light'] .vpay-msg.in { background: rgba(42, 18, 48, .07); }
 @media (prefers-reduced-motion: reduce) { .vpay-wave i { animation: none; } }
 
@@ -2761,7 +2761,7 @@ html:not([data-theme='light']) .pr-chips span.warn { color: #fde68a; }
 html:not([data-theme='light']) .pr-chips span.bad { color: #fca5a5; }
 /* asosiy karta */
 .pr-main { position: relative; overflow: hidden; width: 100%; display: flex; align-items: center; gap: 14px; padding: 18px 16px; border: 0; border-radius: 24px; cursor: pointer; text-align: left; color: #fff;
-  background: radial-gradient(120% 140% at 100% 0%, rgba(139, 212, 91, .45), transparent 55%), linear-gradient(135deg, #4f46e5, #5E2A5C 60%, #1FB5B1);
+  background: radial-gradient(120% 140% at 100% 0%, rgba(139, 212, 91, .45), transparent 55%), linear-gradient(135deg, #4f46e5, #160A1A 60%, #1FB5B1);
   box-shadow: 0 16px 30px -14px rgba(79, 70, 229, .8), inset 0 1px 0 rgba(255, 255, 255, .25); transition: transform .15s; }
 .pr-main::after { content: ''; position: absolute; right: -30px; bottom: -40px; width: 140px; height: 140px; border-radius: 50%; background: rgba(255, 255, 255, .08); }
 .pr-main:active:not(:disabled) { transform: scale(.98); }
@@ -3029,7 +3029,7 @@ html.lite .lpath-line.done { filter: none; }
 .vh2-who { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 .vh2-who b { font-size: 19px; line-height: 1.15; }
 .vh2-who small { opacity: .9; font-size: 12.5px; font-weight: 600; }
-.vh2-sample { margin-top: 5px; border: none; border-radius: 99px; padding: 4px 10px; font-size: 12px; font-weight: 800; color: #5E2A5C; background: rgba(255,255,255,.92); }
+.vh2-sample { margin-top: 5px; border: none; border-radius: 99px; padding: 4px 10px; font-size: 12px; font-weight: 800; color: #160A1A; background: rgba(255,255,255,.92); }
 .vh2-chars { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 2px 14px; position: relative; z-index: 1; scroll-snap-type: x proximity; }
 .vh2-chars::-webkit-scrollbar { display: none; }
 .vh2-char { flex: none; scroll-snap-align: start; width: 62px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 2px 6px; border-radius: 18px; border: 1.5px solid rgba(255,255,255,.3); background: rgba(255,255,255,.14); color: #fff; transition: transform .15s, background .2s; }
@@ -3089,8 +3089,8 @@ html.lite .vh2-avatar { animation: none; }
 .vh2-icon .ic, .vh2-live-ic .ic { color: #fff; }
 .vh2-icon .ic [fill^='url'] { fill: rgba(255, 255, 255, .25); }
 .vh2-icon .ic [fill='#fff'] { fill: #fff; }
-.vh2-sample .ic { color: #5E2A5C; vertical-align: -0.15em; }
-.vh2-sample .ic [fill^='url'] { fill: #5E2A5C; }
+.vh2-sample .ic { color: #160A1A; vertical-align: -0.15em; }
+.vh2-sample .ic [fill^='url'] { fill: #160A1A; }
 .vh2-live-ic .ic [fill^='url'] { fill: #fff; }
 .pr-main-icon .ic, .pr-tile-icon .ic { color: #fff; filter: drop-shadow(0 2px 3px rgba(0,0,0,.2)); }
 .pr-main-icon .ic [fill^='url'], .pr-tile-icon .ic [fill^='url'] { fill: rgba(255,255,255,.3); }
@@ -3422,8 +3422,8 @@ html.lite .vivi-cue-motion * { animation: none !important; transition: none !imp
 .vclose { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px; width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(255, 255, 255, .2); color: #fff; font-size: 20px; }
 
 /* Kunduzgi rejim — Mystic Purple yetakchi */
-html[data-theme='light'] .tab-pill-body { background: linear-gradient(135deg, #5E2A5C, #8A4386); box-shadow: 0 6px 18px rgba(94, 42, 92, .4), inset 0 1px 0 rgba(255, 255, 255, .3); }
-html[data-theme='light'] .seg button.on { background: #5E2A5C !important; color: #fff !important; border-color: transparent !important; }
+html[data-theme='light'] .tab-pill-body { background: linear-gradient(135deg, #160A1A, #1F4E4C); box-shadow: 0 6px 18px rgba(22, 10, 26, .4), inset 0 1px 0 rgba(255, 255, 255, .3); }
+html[data-theme='light'] .seg button.on { background: #160A1A !important; color: #fff !important; border-color: transparent !important; }
 html[data-theme='light'] body { background: linear-gradient(170deg, #F1FAFE 0%, #DDF2FC 60%, #F2EEF4 100%) fixed; }
 
 /* ===== Ixcham sozlamalar ===== */
@@ -3441,34 +3441,28 @@ html:not([data-theme='light']) .sx-seg { background: rgba(255, 255, 255, .07); }
 .sx-chip.danger { color: #E2361A; border-color: rgba(226, 54, 26, .25); background: rgba(226, 54, 26, .06); }
 html:not([data-theme='light']) .sx-chip:not(.danger) { background: rgba(255, 255, 255, .06); }
 
-/* ===== Yangi toggle: Fresh Lime yo'lak, Mystic Purple tugmacha, to'lqin effekti ===== */
+/* ===== Toggle: bitta toza qatlam, prujinasiz, yopishib qolmaydi ===== */
 input[type='checkbox'] {
   width: 48px; height: 28px; background: #C0EBFB !important; border: 0 !important;
   box-shadow: inset 0 0 0 1.5px rgba(46, 211, 206, .45) !important;
+  transition: background-color .2s ease, box-shadow .2s ease !important;
+  touch-action: manipulation;
 }
 input[type='checkbox']::before {
-  top: 3px; left: 3px; width: 22px; height: 22px;
-  background: #fff; box-shadow: 0 2px 6px rgba(42, 18, 48, .25);
-  transition: transform .5s cubic-bezier(.5, 1.8, .4, .8), background .3s, border-radius .3s, width .3s;
+  top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 6px rgba(22, 10, 26, .25);
+  transform: translateX(0) !important; transform-origin: center !important;
+  transition: transform .22s cubic-bezier(.4, 0, .2, 1), background-color .2s ease !important;
 }
-input[type='checkbox']::after {
-  content: ''; top: 50%; left: 50%; width: 48px; height: 28px; margin: -14px 0 0 -24px; border-radius: 999px;
-  background: none; box-shadow: 0 0 0 0 rgba(139, 212, 91, .6); opacity: 0; transform: none !important;
-}
+input[type='checkbox']::after { display: none !important; }
 input[type='checkbox']:checked {
   background: linear-gradient(90deg, #8BD45B, #2ED3CE) !important;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .12), 0 4px 14px rgba(139, 212, 91, .45) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .12), 0 3px 10px rgba(139, 212, 91, .35) !important;
 }
-input[type='checkbox']:checked::before {
-  transform: translateX(20px) rotate(360deg); background: #5E2A5C;
-  box-shadow: 0 2px 8px rgba(94, 42, 92, .5), inset 0 0 0 5px #5E2A5C, inset 0 0 0 7px #fff;
-}
-input[type='checkbox']:checked::after { animation: tg-ripple .6s ease-out; }
-@keyframes tg-ripple { 0% { opacity: 1; box-shadow: 0 0 0 0 rgba(139, 212, 91, .7); } 100% { opacity: 0; box-shadow: 0 0 0 12px rgba(139, 212, 91, 0); } }
-input[type='checkbox']:active:not(:disabled)::before { width: 28px; }
-input[type='checkbox']:checked:active:not(:disabled)::before { transform: translateX(14px); width: 28px; }
+input[type='checkbox']:checked::before { transform: translateX(20px) !important; background: #fff; }
 html:not([data-theme='light']) input[type='checkbox']:not(:checked) { background: rgba(192, 235, 251, .14) !important; box-shadow: inset 0 0 0 1.5px rgba(192, 235, 251, .25) !important; }
-@media (prefers-reduced-motion: reduce) { input[type='checkbox']::before { transition: none; } input[type='checkbox']:checked::after { animation: none; } }
+input[type='checkbox']:disabled { opacity: .55; }
+@media (prefers-reduced-motion: reduce) { input[type='checkbox']::before { transition: none !important; } }
 
 /* Tortib yangilash: ilova belgisi */
 .ptr-mark { position: relative; display: block; width: 44px; height: 44px; }
@@ -3476,5 +3470,5 @@ html:not([data-theme='light']) input[type='checkbox']:not(:checked) { background
 .ptr-mark-base { filter: grayscale(1) brightness(1.35) opacity(.55); }
 .ptr-mark-fill { transition: clip-path .08s linear; box-shadow: 0 0 0 2px #fff; }
 .ptr-mark.spinning { animation: ptr-bob .7s ease-in-out infinite alternate; }
-.ptr-vivi.ptr-mark { filter: drop-shadow(0 4px 14px rgba(94, 42, 92, .4)); }
-.ptr small { background: #5E2A5C !important; }
+.ptr-vivi.ptr-mark { filter: drop-shadow(0 4px 14px rgba(22, 10, 26, .4)); }
+.ptr small { background: #160A1A !important; }

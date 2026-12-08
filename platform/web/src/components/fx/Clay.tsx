@@ -71,8 +71,7 @@ export function useClayScroll() {
       v = v * 0.7 + dy * 0.3;
       const target = Math.max(-1, Math.min(1, v / 40));
       // prujina: s target ga yetib, ortib ketib, qaytadi
-      sv += (target - s) * 0.18;
-      sv *= 0.78;
+      sv = (target - s) * 0.2; // so'nuvchi, ortib ketmaydi (prujinasiz)
       s += sv;
       root.style.setProperty('--sq', s.toFixed(4));
       if (Math.abs(s) > 0.001 || Math.abs(v) > 0.05 || Math.abs(sv) > 0.001) raf = requestAnimationFrame(tick);

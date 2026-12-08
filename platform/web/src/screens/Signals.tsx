@@ -42,7 +42,7 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
             <small>Pullik signallar ochiladi va Telegram botga darhol keladi</small>
           </span>
           <Ic name="arrow" size={18} />
-          <BorderBeam duration={5} from="#E2361A" to="#5E2A5C" />
+          <BorderBeam duration={5} from="#E2361A" to="#2ED3CE" />
         </button>
       )}
 

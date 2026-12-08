@@ -14,7 +14,7 @@ import { PullToRefresh } from './components/PullToRefresh';
 import { Signals } from './screens/Signals';
 import { useStats } from './state/data';
 import { FxLayer } from './components/fx/Fx';
-import { ClayBubbles, RailNav, WipeEdge, useClayScroll } from './components/fx/Clay';
+import { ClayBubbles, RailNav, useClayScroll } from './components/fx/Clay';
 import { Confetti } from './components/Confetti';
 import { BurstCheck } from './components/StripeFx';
 
@@ -171,7 +171,7 @@ export function App() {
       const n = (leaving?.n ?? 0) + 1;
       setLeaving({ id: tab, y: window.scrollY, n });
       window.clearTimeout(leaveTimer.current);
-      leaveTimer.current = window.setTimeout(() => setLeaving(null), 600);
+      leaveTimer.current = window.setTimeout(() => setLeaving(null), 420);
     }
     const from = TABS.findIndex((x) => x.id === tab);
     const to = TABS.findIndex((x) => x.id === t);
@@ -215,7 +215,6 @@ export function App() {
       <FxLayer />
       <PremiumCelebrate />
       <RailNav tabs={TAB_ITEMS} active={tab} onSelect={goStable} />
-      {leaving && <WipeEdge key={leaving.n} />}
       <ClayBubbles />
       <PullToRefresh onRefresh={sync} />
     </div>
