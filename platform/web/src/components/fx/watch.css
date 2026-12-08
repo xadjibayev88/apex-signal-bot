@@ -86,3 +86,35 @@ html:not([data-theme='light']) .tm-h b { color: #9BE36A; }
 @media (prefers-reduced-motion: reduce) { .wseq > * { opacity: 1; transform: none; } .wseq.wseq-in > * { animation: none; } .tm-ticks i.on, .dring-fg { animation: none; } }
 html.lite .wseq > * { opacity: 1; transform: none; animation: none !important; }
 .pf-ring { margin-left: auto; align-self: center; } .pf-ring .dring-t b { font-size: 19px; }
+
+/* Signal mini-grafigi */
+.sch { position: relative; height: 112px; margin: 2px 0 10px; color: #4FB526; border-radius: 16px; overflow: hidden; background: rgba(120, 130, 140, .07); }
+.sch.down { color: #FF6B5A; }
+.sch-skel { background: linear-gradient(90deg, rgba(120, 130, 140, .08), rgba(120, 130, 140, .16), rgba(120, 130, 140, .08)); background-size: 200% 100%; animation: sch-sk 1.4s linear infinite; }
+@keyframes sch-sk { to { background-position: -200% 0; } }
+.sch svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sch-line { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1; stroke-dashoffset: 0; animation: sch-draw 1.2s cubic-bezier(.3, .7, .2, 1) both; }
+@keyframes sch-draw { from { stroke-dashoffset: 1; } }
+.sch-area { animation: sch-fade 1.2s ease both; }
+@keyframes sch-fade { from { opacity: 0; } }
+.sch-l { stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-dasharray: 4 4; }
+.sch-l.en { stroke: rgba(120, 130, 140, .8); }
+.sch-l.sl { stroke: #FF6B5A; }
+.sch-l.tp { stroke: #8BD45B; opacity: .8; }
+.sch-l.tp.hit { stroke-dasharray: none; }
+.sch-dot { position: absolute; right: 2px; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px rgba(255, 255, 255, .6); }
+.sch-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: currentColor; animation: st-ping 2.2s ease-out infinite; }
+.sch-tag { position: absolute; left: 8px; transform: translateY(-50%); font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, .75); color: #555; }
+html:not([data-theme='light']) .sch-tag { background: rgba(20, 22, 26, .75); color: #ccc; }
+.sch-tag.sl { color: #E2452F; } .sch-tag.tp { color: #3E9A1A; }
+html:not([data-theme='light']) .sch-tag.tp { color: #9BE36A; }
+.sch-cap { position: absolute; right: 10px; top: 6px; font-size: 10px; font-weight: 700; opacity: .6; color: var(--text, #333); }
+@media (prefers-reduced-motion: reduce) { .sch-line, .sch-area, .sch-skel, .sch-dot::after { animation: none; } }
+html.lite .sch-dot::after, html.lite .sch-skel { animation: none; }
+
+/* Signal asboblari tugmalari */
+.sig-tools { display: flex; gap: 8px; margin-top: 10px; }
+.sig-tools button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; border-radius: 999px; border: 0; font: inherit; font-size: 13px; font-weight: 800;
+  background: var(--pk-bg); color: var(--pk-ink); box-shadow: var(--pk-ring); }
+html body .tool-chips button.on { background: var(--pk-bg) !important; color: var(--pk-ink) !important; box-shadow: var(--pk-ring) !important; border-color: transparent !important; }

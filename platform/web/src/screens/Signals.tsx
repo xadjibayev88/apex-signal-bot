@@ -1,3 +1,5 @@
+import { SignalChart } from '../components/SignalChart';
+import { AlertSheet, CalcSheet } from './SignalTools';
 import { PriceMeter, RollNum, SwipeConfirm } from '../components/fx/Watch';
 import type { CSSProperties } from 'react';
 import { BorderBeam, NumberTicker } from '../components/fx/Fx';
@@ -102,6 +104,7 @@ function AdminClose({ id }: { id: number }) {
 function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => void }) {
   const s = statusOf(g);
   const long = g.side === 'LONG';
+  const [tool, setTool] = useState<'alert' | 'calc' | null>(null);
   return (
     <article className={`panel sig-card fx-in ${long ? 'long' : 'short'} ${g.locked ? 'locked' : ''}`} style={{ '--i': Math.min(i, 6) } as CSSProperties}>
       {!g.closed && i === 0 && !g.locked && <BorderBeam duration={7} />}
@@ -132,6 +135,10 @@ function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => v
           <span className="sig-lock-cta"><Ic name="lock" size={18} /> Premium signal — ochish</span>
         </button>
       ) : (
+        <>
+        {!g.closed && g.entry != null && g.stop != null && g.targets?.length ? (
+          <SignalChart base={g.base} entry={g.entry} stop={g.stop} targets={g.targets} hit={g.tp} long={long} />
+        ) : null}
         <div className="sig-levels">
           <div className="sig-row">
             <span>❇️ Kirish nuqtasi</span>
@@ -162,7 +169,16 @@ function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => v
             </div>
           )}
         </div>
+        {!g.closed && (
+          <div className="sig-tools">
+            <button type="button" onClick={() => setTool('alert')}><Ic name="bell" size={16} /> Ogohlantirish</button>
+            <button type="button" onClick={() => setTool('calc')}><Ic name="target" size={16} /> Kalkulyator</button>
+          </div>
+        )}
+        </>
       )}
+      {tool === 'alert' && <AlertSheet symbol={g.base} onClose={() => setTool(null)} />}
+      {tool === 'calc' && <CalcSheet preset={{ entry: g.entry, stop: g.stop, targets: g.targets, leverage: g.leverage, base: g.base }} onClose={() => setTool(null)} />}
       {!g.closed && <AdminClose id={g.id} />}
       {g.closed && (
         <div className={`sig-result ${g.result > 0 ? 'pos' : g.result < 0 ? 'neg' : ''}`}>

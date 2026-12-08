@@ -251,6 +251,34 @@ def stats(request: Request, s=Depends(M.db)):
             "mine": st["mine"] if u else None}
 
 
+# ------------------------------------------------------------------ signal kartasi uchun mini-grafik
+_SPARK: dict[tuple[str, str], tuple[float, dict]] = {}
+_SPARK_TF = {"15m": 96, "1h": 72, "4h": 60}
+
+
+@router.get("/spark/{symbol}")
+def spark(symbol: str, tf: str = "15m"):
+    """Yopilish narxlari (eskidan yangiga). 60 soniya keshlanadi — har karta Binance'ga alohida so'rov yubormaydi."""
+    import time as _t
+    base = "".join(ch for ch in symbol.upper() if ch.isalnum())[:20]
+    sym = base if base.endswith("USDT") else base + "USDT"
+    tf = tf if tf in _SPARK_TF else "15m"
+    key = (sym, tf)
+    hit = _SPARK.get(key)
+    if hit and _t.time() - hit[0] < 60:
+        return hit[1]
+    try:
+        rows = M.eng.public.klines(sym, tf, _SPARK_TF[tf])
+    except Exception:
+        return _err("Grafik hozir ochilmadi", 503)
+    out = {"symbol": sym, "tf": tf, "t0": int(rows[0][0]) if rows else 0, "t1": int(rows[-1][0]) if rows else 0,
+           "c": [float(r[4]) for r in rows], "h": max((float(r[2]) for r in rows), default=0), "l": min((float(r[3]) for r in rows), default=0)}
+    if len(_SPARK) > 400:
+        _SPARK.clear()
+    _SPARK[key] = (_t.time(), out)
+    return out
+
+
 # ------------------------------------------------------------------ narx ogohlantirishlari
 def _alert(a: PriceAlert) -> dict:
     return {"id": a.id, "symbol": a.symbol, "base": M.coin_base(a.symbol), "above": a.above, "price": a.price,
