@@ -228,3 +228,36 @@ html body .sig-tag, html body .plan-pop {
   background: var(--pk-bg) !important; color: var(--pk-ink) !important; border-color: transparent !important; box-shadow: var(--pk-ring) !important;
 }
 html:not([data-theme='light']) { --pk-bg: linear-gradient(180deg, rgba(253, 210, 222, .4), rgba(236, 160, 182, .26)); }
+
+/* Bosish effekti yo'q (egasi 2026-12-08) */
+html body .btn:active, html body .plan-card:active, html body .sig-upsell:active, html body .stat:active, html body .seg button:active,
+html body .panel:active, html body .setting:active, html body button:active { transform: none !important; filter: none !important; }
+html body .fx-lit::after, html body .fx-lit::before { display: none !important; }
+.fx-sparks, .rd-ripple, .pin-ripple, .bulge-ripple { display: none !important; }
+* { -webkit-tap-highlight-color: transparent; }
+
+/* Tungi rejimda yarim pushti o'rniga "+244%" yashil shisha (egasi 2026-12-08) */
+html:not([data-theme='light']) {
+  --pk-bg: linear-gradient(180deg, rgba(155, 227, 106, .30), rgba(120, 200, 80, .16)) !important;
+  --pk-ring: inset 0 0 0 1px rgba(170, 235, 125, .45), inset 0 1px 0 rgba(255, 255, 255, .14) !important;
+  --pk-ink: #DDF7C8 !important;
+}
+html:not([data-theme='light']) body .btn-primary, html:not([data-theme='light']) body .btn-ghost, html:not([data-theme='light']) body .acc-line .btn,
+html:not([data-theme='light']) body .pf-chip, html:not([data-theme='light']) body .sx-chip:not(.danger), html:not([data-theme='light']) body .tab-pill-body,
+html:not([data-theme='light']) body .super-badge, html:not([data-theme='light']) body .wl-badge:not(.off), html:not([data-theme='light']) body .rd-badge,
+html:not([data-theme='light']) body .lock-badge, html:not([data-theme='light']) body .gcard-chip { box-shadow: var(--pk-ring), 0 2px 12px rgba(139, 212, 91, .15) !important; }
+@media (max-width: 899px) {
+  html.clay:not([data-theme='light']) .arail-ind-body::after,
+  html.clay:not([data-theme='light']) .arail.min .arail-pf::after { background: var(--pk-bg) !important; box-shadow: var(--pk-ring) !important; }
+  html.clay:not([data-theme='light']) .arail-tab.on,
+  html.clay:not([data-theme='light']) .arail.min .arail-pf { color: #9BE36A !important; }
+}
+html:not([data-theme='light']) body input[type='checkbox']:checked {
+  background: linear-gradient(180deg, rgba(155, 227, 106, .55), rgba(120, 200, 80, .38)) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(170, 235, 125, .6) !important;
+}
+html:not([data-theme='light']) body input[type='checkbox']:checked::before { box-shadow: 0 0 0 1px rgba(170, 235, 125, .7), 0 2px 6px rgba(0, 0, 0, .35) !important; }
+html:not([data-theme='light']) body .seg button.on, html:not([data-theme='light']) body .sx-seg button.on,
+html[data-theme='dark'] body .seg button.on, html[data-theme='dark'] body .sx-seg button.on { background: var(--pk-bg) !important; color: var(--pk-ink) !important; box-shadow: var(--pk-ring) !important; }
+/* Yuqori panel olib tashlandi: tepadagi bo'sh joy ham */
+@media (max-width: 899px) { html body .main { padding-top: calc(14px + env(safe-area-inset-top, 0px)) !important; } }

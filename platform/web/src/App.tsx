@@ -201,7 +201,6 @@ export function App() {
       </nav>
 
       <div className="main">
-        <TopBar onGo={goStable} />
         <div className="content">
           {visited.map((id) => (
             <Pane key={id} id={id} on={id === tab} dir={dir} go={goStable} wipe={id === tab ? leaving?.n : undefined} leaveY={leaving && leaving.id === id && id !== tab ? leaving.y : undefined} />

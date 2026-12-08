@@ -181,11 +181,10 @@ export function FxLayer() {
     const move = (e: PointerEvent) => {
       if (e.pointerType === 'mouse' && fxOn()) spot(e);
     };
-    addEventListener('pointerdown', down, { passive: true });
+    void down; // bosish effekti (uchqun, yorug'lik) o'chirildi — egasi 2026-12-08
     addEventListener('pointermove', move, { passive: true });
     addEventListener('resize', size);
     return () => {
-      removeEventListener('pointerdown', down);
       removeEventListener('pointermove', move);
       removeEventListener('resize', size);
       cancelAnimationFrame(raf);
