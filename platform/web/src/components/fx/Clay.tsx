@@ -90,15 +90,6 @@ export function useClayScroll() {
       }
     };
     addEventListener('scroll', onScroll, { passive: true });
-    const press = (e: PointerEvent) => {
-      const t = (e.target as Element | null)?.closest?.('button, .panel, .plan-card, .stat') as HTMLElement | null;
-      if (!t || t.closest('.arail')) return;
-      t.classList.remove('jelly');
-      void t.offsetWidth;
-      t.classList.add('jelly');
-      window.setTimeout(() => t.classList.remove('jelly'), 600);
-    };
-    addEventListener('pointerdown', press, { passive: true });
 
     const io = new IntersectionObserver(
       (es) => es.forEach((e) => {
@@ -125,7 +116,6 @@ export function useClayScroll() {
     scan();
     return () => {
       removeEventListener('scroll', onScroll);
-      removeEventListener('pointerdown', press);
       cancelAnimationFrame(raf);
       io.disconnect();
       mo.disconnect();

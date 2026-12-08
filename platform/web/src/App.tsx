@@ -115,7 +115,7 @@ const Pane = memo(function Pane({ id, on, dir, go, wipe, leaveY }: { id: Tab; on
       <PaneBody id={id} go={go} />
     </div>
   );
-}, (a, b) => a.on === b.on && a.id === b.id && (!b.on || a.dir === b.dir));
+}, (a, b) => a.on === b.on && a.id === b.id && (!b.on || a.dir === b.dir) && a.wipe === b.wipe && a.leaveY === b.leaveY);
 
 export function App() {
   const { sync } = useAccount();
