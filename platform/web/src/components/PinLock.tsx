@@ -6,6 +6,8 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom';
 import { uiMotionAllowed as motionAllowed } from '../engine/motion';
 import { PIN_LENGTH } from '../engine/applock';
+import { AuroraSky, type SkyPhase } from './AuroraSky';
+import '../screens/aurora-login.css';
 
 type Stage = 'input' | 'checking' | 'grid' | 'link' | 'collapse' | 'burst' | 'error';
 
@@ -20,7 +22,9 @@ export function PinPad({
   resetKey,
   instant = false,
   onResult,
+  badge,
 }: {
+  badge?: React.ReactNode;
   title: string;
   subtitle: string;
   successTitle?: string;
@@ -112,8 +116,9 @@ export function PinPad({
   return (
     <div className={`pin-card pin-st-${stage}`} onClick={() => !busy && input.current?.focus()}>
       <span className="pin-grabber" aria-hidden="true" />
+      {badge}
       <h2 className="pin-title">{done ? successTitle : title}</h2>
-      <p className="pin-sub">{done ? 'Xush kelibsiz! Ilova ochilmoqda…' : message || subtitle}</p>
+      <p className="pin-sub">{done ? (badge ? 'Ilova ochilmoqda…' : 'Xush kelibsiz! Ilova ochilmoqda…') : message || subtitle}</p>
 
       <div className="pin-stage">
         <input
@@ -238,7 +243,7 @@ export function LockScreen({
   /** Barmoq izi / Face ID yoqilgan bo'lsa: ochilishi bilan avtomatik so'raladi, tugma bilan qayta. */
   bio?: { label: string; run: () => Promise<true | string> };
 }) {
-  const [mood, setMood] = useState<'think' | 'sad' | 'cheer'>('think');
+  const [phase, setPhase] = useState<SkyPhase>('idle');
   const [bioMsg, setBioMsg] = useState('');
   const [bioBusy, setBioBusy] = useState(false);
   const moodTimer = useRef(0);
@@ -251,7 +256,7 @@ export function LockScreen({
     const r = await bio.run();
     setBioBusy(false);
     if (r === true) {
-      setMood('cheer');
+      setPhase('flood');
       if (navigator.vibrate) navigator.vibrate(12);
       onUnlock();
     } else setBioMsg(r);
@@ -264,27 +269,23 @@ export function LockScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
-    <div className="lock-screen" role="dialog" aria-modal="true" aria-label="Ilova qulfi">
-      <span className="lock-aurora a1" aria-hidden="true" />
-      <span className="lock-aurora a2" aria-hidden="true" />
-      <div className={`lock-vivi m-${mood}`} aria-hidden="true">
-        <img className={`lock-logo ${mood}`} src="./apex-badge.svg" alt="" width={112} height={112} />
-        <span className="lock-badge">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-            {mood === 'cheer' ? <path d="M7 10.5V8a5 5 0 0 1 9.6-2" /> : <path d="M7.5 10.5V8a4.5 4.5 0 0 1 9 0v2.5" />}
-            <rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor" stroke="none" />
-          </svg>
-        </span>
-      </div>
+    <div className={`lock-screen lock-aur is-${phase}`} role="dialog" aria-modal="true" aria-label="Ilova qulfi">
+      <AuroraSky phase={phase} />
+      <header className="aur-top">
+        <span className="aur-brand">APEXTRADER</span>
+      </header>
       <PinPad
-        title="PIN kodni kiriting"
-        subtitle="ApexTrader shaxsiy PIN bilan himoyalangan."
+        badge={<img className="aur-logo" src="./apex-badge.svg" alt="" width={36} height={36} />}
+        title="Xush kelibsiz"
+        subtitle="Signallar osmonini ochish uchun PIN kodingizni kiriting."
+        successTitle="Osmonga xush kelibsiz"
+        successNote="Himoyalangan"
         onSubmit={verify}
         onSuccess={onUnlock}
         onResult={(ok) => {
           clearTimeout(moodTimer.current);
-          setMood(ok ? 'cheer' : 'sad');
-          if (!ok) moodTimer.current = window.setTimeout(() => setMood('think'), 1400);
+          setPhase(ok ? 'flood' : 'error');
+          if (!ok) moodTimer.current = window.setTimeout(() => setPhase('idle'), 1500);
         }}
         footer={
           <>

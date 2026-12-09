@@ -15,7 +15,7 @@ html body .aur * { box-sizing: border-box; }
 .aur-aurora { position: absolute; inset: 0; width: 100%; height: 100%; filter: blur(7px) saturate(1.2); transform: scale(1.05); }
 .aur-mtn { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 24vh; min-height: 130px; }
 .aur-flash { position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 70%, #fff 0%, rgba(255,255,255,.75) 40%, rgba(255,255,255,0) 75%); opacity: 0; }
-.aur.is-flood .aur-flash { animation: aurFlash 1.6s ease-out .15s both; }
+.aur.is-flood .aur-flash, .lock-aur.is-flood .aur-flash { animation: aurFlash 1.6s ease-out .15s both; }
 
 .aur-shoot { position: absolute; width: 110px; height: 2px; border-radius: 2px; opacity: 0;
   background: linear-gradient(90deg, rgba(255,255,255,0), #fff); transform: rotate(-24deg); }
@@ -106,3 +106,44 @@ html body .aur-welcome button { height: 38px; padding: 0 20px; border-radius: 99
 @media (prefers-reduced-motion: reduce) {
   .aur-stars, .aur-shoot, .aur-card, .aur-bits i, .aur-welcome, .aur.is-flood .aur-flash { animation: none !important; }
 }
+
+/* PIN qulf ekrani — o'sha aurora uslubida (egasi 2026-12-09: ilova ochilganda shu ko'rinsin). */
+html body .lock-screen.lock-aur, html:not([data-theme='light']) body .lock-screen.lock-aur {
+  background: #050816 !important; color: #f4f7fb; justify-content: center;
+}
+html body .lock-aur .aur-top { position: absolute; top: 0; left: 0; right: 0; }
+html body .lock-aur .pin-card, html:not([data-theme='light']) body .lock-aur .pin-card {
+  position: relative; z-index: 2; width: min(360px, calc(100% - 32px)); margin: 0 auto 10vh; padding: 22px 20px 16px; text-align: left;
+  border-radius: 20px !important; color: #fff !important;
+  background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.05)) !important;
+  border: 1px solid rgba(255,255,255,.2) !important;
+  box-shadow: 0 30px 80px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.25) !important;
+  backdrop-filter: blur(22px) saturate(150%) !important; -webkit-backdrop-filter: blur(22px) saturate(150%) !important;
+  animation: aurIn .8s cubic-bezier(.2,.8,.2,1) both; transition: border-color .5s, box-shadow .5s;
+}
+html body .lock-aur .pin-grabber { display: none !important; }
+html body .lock-aur .aur-logo { margin-bottom: 12px; }
+html body .lock-aur .pin-title { color: #fff !important; font-size: 20px; font-weight: 650; }
+html body .lock-aur .pin-card.pin-st-burst .pin-title { color: #fff !important; }
+html body .lock-aur .pin-sub, html:not([data-theme='light']) body .lock-aur .pin-sub { color: rgba(255,255,255,.62) !important; margin: 4px 0 0; max-width: none; font-size: 12.5px; min-height: 34px; }
+html body .lock-aur .pin-st-error .pin-sub { color: #ffb4a8 !important; }
+html body .lock-aur .pin-st-error { border-color: rgba(255,120,110,.55) !important; box-shadow: 0 30px 80px rgba(0,0,0,.45), 0 0 40px rgba(255,80,80,.35) !important; }
+html body .lock-aur .pin-box, html:not([data-theme='light']) body .lock-aur .pin-box {
+  background: rgba(5,12,28,.55) !important; border-color: rgba(255,255,255,.16) !important; color: #fff !important; }
+html body .lock-aur .pin-box.filled { background: rgba(94,240,200,.16) !important; border-color: rgba(94,240,200,.6) !important; }
+html body .lock-aur .pin-box.filled b { color: #fff !important; }
+html body .lock-aur .pin-box.active { border-color: rgba(94,231,200,.85) !important; box-shadow: 0 0 0 3px rgba(94,231,200,.18), 0 0 16px rgba(94,231,200,.35) !important; }
+html body .lock-aur .pin-st-error .pin-box { border-color: #ff6b6b !important; }
+html body .lock-aur .pin-st-grid .pin-box, html body .lock-aur .pin-st-link .pin-box { border-color: #5ef0c8 !important; box-shadow: 0 0 14px rgba(94,240,200,.45) !important; }
+html body .lock-aur .pin-links path { stroke: #5ef0c8 !important; }
+html body .lock-aur .pin-caret { background: #5ef0c8 !important; }
+html body .lock-aur .pin-key, html:not([data-theme='light']) body .lock-aur .pin-key {
+  background: rgba(255,255,255,.07) !important; border: 1px solid rgba(255,255,255,.12) !important; box-shadow: none !important; color: #fff !important; }
+html body .lock-aur .pin-key.del { background: none !important; border-color: transparent !important; color: rgba(255,255,255,.8) !important; }
+html body .lock-aur .pin-forgot, html:not([data-theme='light']) body .lock-aur .pin-forgot { color: #7ff0d0 !important; }
+html body .lock-aur .pin-bio { background: linear-gradient(90deg, #5ef0c8, #3fd0e8 55%, #7aa8ff) !important; color: #04221c !important; border-color: transparent !important; box-shadow: 0 10px 28px rgba(63,208,200,.35) !important; }
+html body .lock-aur .pin-bio svg { color: #04221c !important; }
+html body .lock-aur .pin-bio-msg { color: rgba(255,255,255,.75); }
+html body .lock-aur .pin-secure { color: rgba(255,255,255,.75) !important; }
+html body .lock-aur.is-flood .pin-card { box-shadow: 0 0 60px rgba(255,255,255,.35) !important; }
+html body .lock-aur .pin-st-burst .pin-title, html body .lock-aur .pin-st-burst .pin-sub { color: #fff !important; text-shadow: 0 1px 12px rgba(0,30,40,.7); }
