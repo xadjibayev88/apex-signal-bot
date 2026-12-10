@@ -41,7 +41,7 @@ const ICONS: Record<string, (on: boolean) => ReactNode> = {
       <path d="M3.2 6.4 8.8 4l6.4 2.4L20.8 4v13.6L15.2 20l-6.4-2.4-5.6 2.4z" {...S} fill={on ? 'url(#ic-candy)' : 'none'} />
       <path d="M8.8 4v13.6M15.2 6.4V20" {...S} strokeWidth={1.4} opacity={0.55} />
       <path className="ti-m" d="M6 15.6c1.8-1 2.4-3.4 4.6-3.6s2.6 1.6 4.6.4 1.6-3.6 2.8-4.4" {...S} strokeWidth={1.7} strokeDasharray="0.1 2.8" />
-      <circle cx="18" cy="8" r="1.6" fill={on ? '#FF6B9A' : 'currentColor'} stroke="none" />
+      <circle cx="18" cy="8" r="1.6" fill={on ? '#FF5A3D' : 'currentColor'} stroke="none" />
     </>
   ),
   // Vivi — mushukcha boshi

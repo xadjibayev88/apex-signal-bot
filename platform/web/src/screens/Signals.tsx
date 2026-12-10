@@ -1,3 +1,9 @@
+import { SignalChart } from '../components/SignalChart';
+import { AlertSheet, CalcSheet } from './SignalTools';
+import { PriceMeter, RollNum, SwipeConfirm } from '../components/fx/Watch';
+import type { CSSProperties } from 'react';
+import { BorderBeam, NumberTicker } from '../components/fx/Fx';
+import { Odometer } from '../components/fx/Clay';
 // Signallar: jonli signal kartalari (kirish, TP, SL, jonli PnL), Premium signal qulfi, filtr.
 import { useMemo, useState } from 'react';
 import { Ic } from '../components/Icons';
@@ -16,13 +22,10 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
   return (
     <div className="page sig-page">
       <header className="sig-hero">
-        <span className="sig-live"><i /> Jonli signallar</span>
-        <h1 className="sig-title">Signallar</h1>
-        <p className="muted">Kuniga 3–5 ta saralangan signal · har birining natijasi ochiq · 20x · 3 ta TP</p>
         <div className="sig-kpis">
-          <div><b>{st?.open ?? 0}</b><small>ochiq</small></div>
-          <div><b>{wk ? `${wk.wr}%` : '—'}</b><small>win rate (hafta)</small></div>
-          <div><b className={wk && wk.sum < 0 ? 'neg' : 'pos'}>{wk ? `${sign(wk.sum)}%` : '—'}</b><small>PnL (hafta)</small></div>
+          <div><b><NumberTicker value={st?.open ?? 0} /></b><small>ochiq</small></div>
+          <div><b>{wk ? <NumberTicker value={wk.wr} suffix="%" /> : '—'}</b><small>win rate (hafta)</small></div>
+          <div><b className={wk && wk.sum < 0 ? 'neg' : 'pos'}>{wk ? <Odometer value={wk.sum} decimals={Math.abs(wk.sum) < 10 ? 1 : 0} suffix="%" signed /> : '—'}</b><small>PnL (hafta)</small></div>
         </div>
       </header>
 
@@ -42,6 +45,7 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
             <small>Pullik signallar ochiladi va Telegram botga darhol keladi</small>
           </span>
           <Ic name="arrow" size={18} />
+          <BorderBeam duration={5} from="#E2361A" to="#2ED3CE" />
         </button>
       )}
 
@@ -53,10 +57,9 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
           <small className="muted">Yangi signal chiqishi bilan shu yerda va Telegram botda paydo bo‘ladi.</small>
         </div>
       )}
-      {list.map((g) => (
-        <SignalCard key={g.id} g={g} onPremium={onPremium} />
+      {list.map((g, i) => (
+        <SignalCard key={`${f}-${g.id}`} g={g} i={i} onPremium={onPremium} />
       ))}
-      <p className="sig-fine muted">Futures savdosi yuqori xavfli: mablag'ning hammasini yo'qotish mumkin. Signallar moliyaviy maslahat emas.</p>
     </div>
   );
 }
@@ -84,7 +87,6 @@ function AdminClose({ id }: { id: number }) {
   const [msg, setMsg] = useState('');
   if (!me.admin) return null;
   const close = async () => {
-    if (!window.confirm(`#${id} signal yopilsinmi? Barcha ochiq savdolar bozor narxida yopiladi.`)) return;
     setBusy(true);
     const r = await accountApi<{ ok?: boolean; result?: number; error?: string; errors?: string[] }>(`signals/${id}/close`, { method: 'POST', body: '{}' });
     setBusy(false);
@@ -93,19 +95,19 @@ function AdminClose({ id }: { id: number }) {
   };
   return (
     <div className="sig-admin">
-      <button type="button" className="sig-close-btn" disabled={busy} onClick={close}>
-        <Ic name="close" size={16} /> {busy ? 'Yopilmoqda…' : 'Signalni yopish'}
-      </button>
+      <SwipeConfirm label="Yopish uchun suring" busyLabel="Yopilmoqda…" busy={busy} onConfirm={() => void close()} />
       {msg && <small className="muted">{msg}</small>}
     </div>
   );
 }
 
-function SignalCard({ g, onPremium }: { g: Sig; onPremium: () => void }) {
+function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => void }) {
   const s = statusOf(g);
   const long = g.side === 'LONG';
+  const [tool, setTool] = useState<'alert' | 'calc' | null>(null);
   return (
-    <article className={`panel sig-card ${long ? 'long' : 'short'} ${g.locked ? 'locked' : ''}`}>
+    <article className={`panel sig-card fx-in ${long ? 'long' : 'short'} ${g.locked ? 'locked' : ''}`} style={{ '--i': Math.min(i, 6) } as CSSProperties}>
+      {!g.closed && i === 0 && !g.locked && <BorderBeam duration={7} />}
       <div className="sig-top">
         <Coin g={g} />
         <div className="sig-name">
@@ -133,6 +135,10 @@ function SignalCard({ g, onPremium }: { g: Sig; onPremium: () => void }) {
           <span className="sig-lock-cta"><Ic name="lock" size={18} /> Premium signal — ochish</span>
         </button>
       ) : (
+        <>
+        {!g.closed && g.entry != null && g.stop != null && g.targets?.length ? (
+          <SignalChart base={g.base} entry={g.entry} stop={g.stop} targets={g.targets} hit={g.tp} long={long} />
+        ) : null}
         <div className="sig-levels">
           <div className="sig-row">
             <span>❇️ Kirish nuqtasi</span>
@@ -150,17 +156,29 @@ function SignalCard({ g, onPremium }: { g: Sig; onPremium: () => void }) {
             <span>🛑 Stop Loss</span>
             <b className="neg">{fmtPx(g.stop)}</b>
           </div>
+          {!g.closed && g.price != null && g.entry != null && g.stop != null && g.targets?.length ? (
+            <PriceMeter stop={g.stop} entry={g.entry} targets={g.targets} price={g.price} hit={g.tp} />
+          ) : null}
           {!g.closed && g.price != null && (
             <div className="sig-row live">
               <span>Hozirgi narx</span>
               <b>
-                {fmtPx(g.price)}
-                {g.pnl != null && <em className={g.pnl >= 0 ? 'pos' : 'neg'}> {sign(g.pnl)}%</em>}
+                <RollNum text={fmtPx(g.price)} />
+                {g.pnl != null && <em className={g.pnl >= 0 ? 'pos' : 'neg'}> <RollNum text={`${sign(g.pnl)}%`} /></em>}
               </b>
             </div>
           )}
         </div>
+        {!g.closed && (
+          <div className="sig-tools">
+            <button type="button" onClick={() => setTool('alert')}><Ic name="bell" size={16} /> Ogohlantirish</button>
+            <button type="button" onClick={() => setTool('calc')}><Ic name="target" size={16} /> Kalkulyator</button>
+          </div>
+        )}
+        </>
       )}
+      {tool === 'alert' && <AlertSheet symbol={g.base} onClose={() => setTool(null)} />}
+      {tool === 'calc' && <CalcSheet preset={{ entry: g.entry, stop: g.stop, targets: g.targets, leverage: g.leverage, base: g.base }} onClose={() => setTool(null)} />}
       {!g.closed && <AdminClose id={g.id} />}
       {g.closed && (
         <div className={`sig-result ${g.result > 0 ? 'pos' : g.result < 0 ? 'neg' : ''}`}>

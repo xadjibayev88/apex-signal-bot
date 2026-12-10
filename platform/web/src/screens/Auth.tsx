@@ -5,6 +5,8 @@ import { SocialLogin } from '../components/SocialLogin';
 import { uiMotionAllowed as motionAllowed } from '../engine/motion';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
+import { AuroraSky, type SkyPhase } from '../components/AuroraSky';
+import './aurora-login.css';
 
 type GoogleId = {
   initialize: (o: { client_id: string; callback: (r: { credential: string }) => void; ux_mode?: string; auto_select?: boolean; itp_support?: boolean }) => void;
@@ -66,8 +68,7 @@ type Field = 'name' | 'email' | 'pass' | null;
 export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { initial?: 'login' | 'register'; onDone: () => void; onSkip?: () => void; title?: string; backdrop?: boolean }) {
   const { me, signIn, signInGoogle } = useAccount();
   const [mode, setMode] = useState(initial);
-  const [panelDown, setPanelDown] = useState(initial === 'login');
-  const [agree, setAgree] = useState(false);
+  const [agree] = useState(true);
   const agreeRef = useRef(false);
   agreeRef.current = agree;
   const modeRef = useRef(initial);
@@ -77,13 +78,24 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setErrorRaw] = useState<string | null>(null);
+  const [phase, setPhase] = useState<SkyPhase>('idle');
+  const [shake, setShake] = useState(0);
+  const phaseTimer = useRef(0);
+  /** Xato: osmon qizaradi, karta silkinadi, so'ng yana yashil. */
+  const setError = (m: string | null) => {
+    setErrorRaw(m);
+    if (!m) return;
+    setPhase('error');
+    setShake((n) => n + 1);
+    clearTimeout(phaseTimer.current);
+    phaseTimer.current = window.setTimeout(() => setPhase((p) => (p === 'error' ? 'idle' : p)), 1700);
+  };
   const [, setFocus] = useState<Field>(null);
   const [done, setDone] = useState(false);
-  const [switching, setSwitching] = useState(false);
   const gBtn = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => () => (timers.current.forEach(clearTimeout), clearTimeout(phaseTimer.current)), []);
   const clientId = me.googleClientId;
   const native = !!window.AndroidAuth;
   const login = mode === 'login';
@@ -99,25 +111,18 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
     };
   }, []);
 
+  /** To'g'ri parol: aurora ekranni bosadi, karta zarrachalarga sochiladi, so'ng salomlashuv. */
   const finish = () => {
+    clearTimeout(phaseTimer.current);
+    setErrorRaw(null);
+    setPhase('flood');
     setDone(true);
-    timers.current.push(window.setTimeout(onDone, motionAllowed() ? 650 : 0));
+    timers.current.push(window.setTimeout(onDone, motionAllowed() ? 3600 : 0));
   };
 
-  /** Panel sirpanadi; forma o'rtada almashadi. */
   const switchMode = () => {
-    if (switching) return;
-    const next = login ? 'register' : 'login';
-    setError(null);
-    if (!motionAllowed()) {
-      setMode(next);
-      setPanelDown(next === 'login');
-      return;
-    }
-    setSwitching(true);
-    setPanelDown(next === 'login');
-    timers.current.push(window.setTimeout(() => setMode(next), 330));
-    timers.current.push(window.setTimeout(() => setSwitching(false), 760));
+    setErrorRaw(null);
+    setMode(login ? 'register' : 'login');
   };
 
   useEffect(() => {
@@ -175,106 +180,122 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
     else finish();
   };
 
-  // Jonli Vivi: forma bilan birga «yashaydi».
   const hasSocial = !!(clientId || me.auth?.facebookAppId || me.auth?.appleClientId || me.auth?.telegramBot);
   const locked = !login && !agree;
+  const firstName = (me.user?.name || name || '').trim().split(/\s+/)[0];
+  // Karta sochilganda zarrachalar (bir marta yaratiladi).
+  const bits = useRef(
+    Array.from({ length: 70 }, () => ({
+      x: Math.random() * 100,
+      y: Math.random() * 100,
+      dx: (Math.random() - 0.5) * 260,
+      dy: -60 - Math.random() * 260,
+      d: Math.random() * 0.35,
+      s: 2 + Math.random() * 4,
+    })),
+  ).current;
   return createPortal(
-    <div className={`authx ${panelDown ? 'is-down' : ''} ${switching ? 'is-switching' : ''} ${done ? 'is-done' : ''}`} role="dialog" aria-modal="true" aria-label={login ? 'Kirish' : "Ro'yxatdan o'tish"}>
-      <section className="authx-panel">
-        <span className="authx-blob b1" aria-hidden="true" />
-        <span className="authx-blob b2" aria-hidden="true" />
-        {onSkip && (
-          <button type="button" className="authx-close" onClick={onSkip} aria-label="Yopish">
-            <Ic name="close" size={18} />
+    <div className={`aur ${done ? 'is-done' : ''} is-${phase}`} role="dialog" aria-modal="true" aria-label={login ? 'Kirish' : "Ro'yxatdan o'tish"}>
+      <AuroraSky phase={phase} />
+      <header className="aur-top">
+        <span className="aur-brand">APEXTRADER</span>
+        {onSkip && !done && (
+          <button type="button" className="aur-close" onClick={onSkip} aria-label="Yopish">
+            <Ic name="close" size={16} />
           </button>
         )}
-        <div className="authx-vivi">
-          <img className="authx-logo" src="./apex-badge.svg" alt="ApexTrader" width={128} height={128} />
-        </div>
-        <div className="authx-hello">
-          <h2>{login ? 'Yana salom!' : 'Salom, treyder!'}</h2>
-          <p>{login ? "Hisobingiz yo'qmi? Bir daqiqada yarating." : 'Hisobingiz bormi? Kirib, signallarni oling.'}</p>
-          <button type="button" className="authx-ghost" onClick={switchMode} disabled={switching || busy}>
-            {login ? 'Profil yaratish' : 'Kirish'}
-          </button>
-        </div>
-      </section>
+      </header>
 
-      <section className="authx-form">
-        <div className="authx-inner" key={mode}>
-          <h1>{login ? 'Kirish' : title ?? 'Profil yarating'}</h1>
-          {hasSocial && (
-            <div className={`authx-social ${locked ? 'ga-locked' : ''}`} aria-disabled={locked}>
-              {clientId &&
-                (native ? (
-                  <button type="button" className="ga-social-btn" disabled={busy} onClick={nativeGoogle}>
-                    <span className="g-logo">G</span> Google
+      <main className="aur-stage">
+        <div className="aur-card-wrap">
+          <section className={`aur-card ${shake ? 'shake-' + (shake % 2) : ''}`} key={mode}>
+            <img className="aur-logo" src="./apex-badge.svg" alt="" width={36} height={36} />
+            <h1>{login ? 'Xush kelibsiz' : title ?? 'Profil yarating'}</h1>
+            <p className="aur-sub">{login ? "Signallar osmonini ochish uchun hisobingizga kiring." : 'Bir daqiqada hisob oching va signallarni oling.'}</p>
+
+            <form onSubmit={submit} className="aur-fields">
+              {!login && (
+                <label className="aur-field">
+                  <span>Ism</span>
+                  <input placeholder="Ismingiz" autoComplete="given-name" value={name} maxLength={40} onFocus={() => setFocus('name')} onBlur={() => setFocus(null)} onChange={(e) => setName(e.target.value)} />
+                </label>
+              )}
+              <label className="aur-field">
+                <span>Email</span>
+                <input type="email" placeholder="siz@example.com" autoComplete="email" required value={email} onFocus={() => setFocus('email')} onBlur={() => setFocus(null)} onChange={(e) => setEmail(e.target.value)} />
+              </label>
+              <label className="aur-field">
+                <span>Parol</span>
+                <div className="aur-pass">
+                  <input
+                    type={showPass ? 'text' : 'password'}
+                    placeholder={login ? '••••••••' : 'Kamida 8 ta belgi'}
+                    autoComplete={login ? 'current-password' : 'new-password'}
+                    required
+                    minLength={login ? 1 : 8}
+                    value={password}
+                    onFocus={() => setFocus('pass')}
+                    onBlur={() => setFocus(null)}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                  <button type="button" className="aur-eye" aria-label={showPass ? 'Parolni yashirish' : "Parolni ko'rsatish"} onClick={() => setShowPass((v) => !v)}>
+                    {showPass ? Icon.eyeOff : Icon.eye}
                   </button>
-                ) : (
-                  <div className="ga-slot gis-wrap" ref={gBtn} />
-                ))}
-              <SocialLogin onDone={finish} onError={setError} />
-            </div>
-          )}
-          {hasSocial && <div className="authx-or"><span>yoki email bilan</span></div>}
-
-          <form onSubmit={submit} className="authx-fields">
-            {!login && (
-              <label className="authx-input">
-                {Icon.user}
-                <input placeholder="Ismingiz" aria-label="Ismingiz" autoComplete="given-name" value={name} maxLength={40} onFocus={() => setFocus('name')} onBlur={() => setFocus(null)} onChange={(e) => setName(e.target.value)} />
+                </div>
               </label>
-            )}
-            <label className="authx-input">
-              {Icon.mail}
-              <input type="email" placeholder="Email manzil" aria-label="Email manzil" autoComplete="email" required value={email} onFocus={() => setFocus('email')} onBlur={() => setFocus(null)} onChange={(e) => setEmail(e.target.value)} />
-            </label>
-            <label className="authx-input">
-              {Icon.lock}
-              <input
-                type={showPass ? 'text' : 'password'}
-                placeholder={login ? 'Parol' : 'Parol (kamida 8 ta belgi)'}
-                aria-label="Parol"
-                autoComplete={login ? 'current-password' : 'new-password'}
-                required
-                minLength={login ? 1 : 8}
-                value={password}
-                onFocus={() => setFocus('pass')}
-                onBlur={() => setFocus(null)}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-              <button type="button" className="ga-eye" aria-label={showPass ? 'Parolni yashirish' : "Parolni ko'rsatish"} onClick={() => setShowPass((v) => !v)}>
-                {showPass ? Icon.eyeOff : Icon.eye}
+              {error && <p className="aur-error" role="alert">{error}</p>}
+              <button type="submit" className="aur-submit" disabled={busy || locked || done}>
+                {busy ? 'Kuting…' : login ? 'Kirish' : 'Profil yaratish'}
               </button>
-            </label>
-            {!login && (
-              <label className={`authx-consent ${agree ? 'on' : ''}`}>
-                <span>
-                  <b>Shartlarga roziman: futures savdosi yuqori xavfli, signallar moliyaviy maslahat emas</b>
-                  <small>Mablag'ning hammasini yo'qotish mumkin. Faqat yo'qotishga tayyor summa bilan savdo qiling.</small>
-                </span>
-                <input type="checkbox" checked={agree} onChange={(e) => { setAgree(e.target.checked); setError(null); }} />
-              </label>
-            )}
-            {error && <p className="auth-error" role="alert">{error}</p>}
-            <button type="submit" className="authx-submit" disabled={busy || locked}>
-              {busy ? 'Kuting…' : login ? 'Kirish' : 'Profil yaratish'} {!busy && Icon.arrow}
-            </button>
-          </form>
+            </form>
 
-          <p className="authx-legal">
-            <a href="https://t.me/ApexTrade_Uz_bot?start=aloqa" target="_blank" rel="noreferrer">Aloqa</a>
-            <i aria-hidden="true">·</i>
-            <span>Signallar moliyaviy maslahat emas</span>
-            {onSkip && (
+            {hasSocial && (
               <>
-                <i aria-hidden="true">·</i>
-                <button type="button" onClick={onSkip}>Keyinroq</button>
+                <div className="aur-or"><span>yoki</span></div>
+                <div className="aur-social">
+                  {clientId &&
+                    (native ? (
+                      <button type="button" className="ga-social-btn" disabled={busy} onClick={nativeGoogle}>
+                        <span className="g-logo">G</span> Google
+                      </button>
+                    ) : (
+                      <div className="ga-slot gis-wrap" ref={gBtn} />
+                    ))}
+                  <SocialLogin onDone={finish} onError={setError} />
+                </div>
               </>
             )}
-          </p>
+
+            <p className="aur-switch">
+              {login ? "Hisobingiz yo'qmi?" : 'Hisobingiz bormi?'}{' '}
+              <button type="button" onClick={switchMode} disabled={busy || done}>
+                {login ? "Ro'yxatdan o'tish" : 'Kirish'}
+              </button>
+              {onSkip && (
+                <>
+                  <i aria-hidden="true">·</i>
+                  <button type="button" onClick={onSkip}>Keyinroq</button>
+                </>
+              )}
+            </p>
+          </section>
+          {done && (
+            <div className="aur-bits" aria-hidden="true">
+              {bits.map((b, i) => (
+                <i key={i} style={{ left: `${b.x}%`, top: `${b.y}%`, width: b.s, height: b.s, '--dx': `${b.dx}px`, '--dy': `${b.dy}px`, animationDelay: `${b.d}s` } as React.CSSProperties} />
+              ))}
+            </div>
+          )}
         </div>
-      </section>
+
+        {done && (
+          <div className="aur-welcome" role="status">
+            <h2>{firstName ? `Osmonga xush kelibsiz, ${firstName}` : 'Osmonga xush kelibsiz'}</h2>
+            <p>Siz tizimga kirdingiz. Bugungi signallar sizni kutmoqda.</p>
+            <button type="button" onClick={onDone}>Davom etish</button>
+          </div>
+        )}
+      </main>
     </div>,
     document.body,
   );

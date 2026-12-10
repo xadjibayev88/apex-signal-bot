@@ -289,10 +289,10 @@ def handle_update(upd: dict, send=None) -> None:
             if kb and PUBLIC_URL and is_admin_tg(int(msg["from"]["id"])):  # adminga — panel tugmasi ham
                 kb = {"inline_keyboard": [*kb["inline_keyboard"], dashboard_keyboard()["inline_keyboard"][0]]}
             send("sendMessage", chat_id=chat, reply_markup=kb, text=(
-                f"👋 Salom, {name}!\n\n⛰ ApexTrader — kripto futures signallari va avtomatik signal-botlar.\n\n"
-                "📲 «Ilovani ochish» tugmasi ilovani shu yerning o'zida, Telegram ichida ochadi — hisobingizga avtomatik kirasiz.\n"
-                "🔔 Yangi signallar shu botga keladi. O'chirish: /stop, yoqish: /start_signals\n\n"
-                "⚠️ Signallar moliyaviy maslahat emas."))
+                f"👋 Salom, {name}!\n\n"
+                "⛰ ApexTrader — kripto futures signallari.\n"
+                "📲 Ilovani ochish uchun pastdagi tugmani bosing.\n\n"
+                "⚠️ Moliyaviy maslahat emas."))
         return
     if msg and str(msg.get("text", "")).strip() == "/id":
         send("sendMessage", chat_id=msg["chat"]["id"], text=f"🆔 Telegram ID: {msg['from']['id']}")
@@ -409,8 +409,6 @@ def app_keyboard() -> dict | None:
     app = lambda path: {"url": PUBLIC_URL + path}  # noqa: E731
     return {"inline_keyboard": [
         [{"text": "📲 Ilovani ochish", "web_app": app("/#/signals")}],
-        [{"text": "📊 Natijalar", "web_app": app("/#/stats")}, {"text": "⭐ Premium", "web_app": app("/#/premium")}],
-        [{"text": "⚙️ Sozlamalar", "callback_data": "set:open"}, {"text": "✉️ Aloqa", "callback_data": "sup:open"}],
     ]}
 
 
@@ -504,20 +502,15 @@ def setup_bot() -> None:
         me = _tg("getMe").get("result", {})
         BOT_USERNAME = BOT_USERNAME or me.get("username", "")
         _tg("setMyCommands", commands=[{"command": "start", "description": "Ilovani ochish"},
-                                       {"command": "settings", "description": "Sozlamalar: signal xabarlari"},
-                                       {"command": "aloqa", "description": "Admin bilan aloqa"},
-                                       {"command": "admin", "description": "Admin panel (faqat admin)"},
-                                       {"command": "dashboard", "description": "📊 Dashboard (faqat admin)"},
                                        {"command": "start_signals", "description": "Signal xabarlarini yoqish"},
                                        {"command": "stop", "description": "Signal xabarlarini o'chirish"}])
         if PUBLIC_URL:
             _tg("setChatMenuButton", menu_button={"type": "web_app", "text": "📲 Ilova",
                                                   "web_app": {"url": PUBLIC_URL + "/#/signals"}})
-        _tg("setMyShortDescription", short_description="ApexTrader — kripto futures signallari va Premium signallar. Ilova Telegram ichida ochiladi.")
+        _tg("setMyShortDescription", short_description="ApexTrader — kripto futures signallari.")
         _tg("setMyDescription", description=(
-            "⛰ ApexTrader — kripto futures signallari\n\n📊 Kuniga 3–4 ta saralangan bepul signal\n⭐ Premium signallar\n"
-            "🔔 Yangi signal shu botga keladi\n\n"
-            "Boshlash uchun «Start» ni bosing 👇\n\n✉️ Savol bo'lsa — shu botga yozing, admin javob beradi."))
+            "⛰ ApexTrader — kripto futures signallari.\n\n"
+            "Boshlash uchun «Start» ni bosing 👇"))
         log.info("login bot: @%s", BOT_USERNAME)
     except Exception as e:
         log.warning("bot setup: %s", e)

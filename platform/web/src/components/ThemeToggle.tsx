@@ -158,7 +158,7 @@ export function ThemeToggle({ dark, onToggle }: { dark: boolean; onToggle: (next
           </g>
         </svg>
         <svg className="tt-moon" viewBox="0 0 24 24" width="24" height="24">
-          <path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z" fill="#2DD4BF" />
+          <path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z" fill="#2ED3CE" />
         </svg>
       </span>
       <svg className="tt-stage" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">

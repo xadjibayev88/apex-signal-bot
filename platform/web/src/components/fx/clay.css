@@ -1,0 +1,338 @@
+/* Loy (claymorphism) + kinetik shrift. Ilhom: React Bits Elastic Slider, Magic UI Number Ticker. */
+html.clay { --font: 'Nunito', 'Onest', system-ui, sans-serif; --font-display: 'Inter Tight', 'Onest', system-ui, sans-serif;
+  --clay-bg: #E6F6FD; --clay-card: #fff; --clay-ink: #2A1230; --clay-mut: #6A5470;
+  --clay-sh: 0 14px 30px rgba(22, 10, 26, .13), 0 2px 4px rgba(22, 10, 26, .06);
+  --clay-in: inset -4px -4px 10px rgba(22, 10, 26, .05), inset 4px 4px 10px rgba(255, 255, 255, .9); }
+html.clay:not([data-theme='light']) { --clay-bg: #0D0F12; --clay-card: #181B20; --clay-ink: #F1F3F5; --clay-mut: #A3AAB3;
+  --clay-sh: 0 14px 30px rgba(0, 0, 0, .45); --clay-in: inset -4px -4px 10px rgba(0, 0, 0, .25), inset 4px 4px 10px rgba(255, 255, 255, .05); }
+html.clay body { background: var(--clay-bg) !important; color: var(--clay-ink); }
+html.clay .fx-aurora { display: none; }
+
+/* Fon pufakchalari */
+.clay-bubbles { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.clay-bubbles i { position: absolute; border-radius: 50%; box-shadow: var(--clay-in); animation: clay-bob 7s ease-in-out infinite alternate; }
+.clay-bubbles i:nth-child(1) { width: 120px; height: 120px; background: #C0EBFB; right: 40px; top: 18%; }
+.clay-bubbles i:nth-child(2) { width: 70px; height: 70px; background: #d6f2c4; left: -18px; top: 46%; animation-duration: 8s; }
+.clay-bubbles i:nth-child(3) { width: 46px; height: 46px; background: #f6d7cf; right: 90px; bottom: 16%; animation-duration: 6s; }
+.clay-bubbles i:nth-child(4) { width: 90px; height: 90px; background: #e7d8ea; left: 30%; bottom: -30px; animation-duration: 9s; }
+.clay-bubbles i:nth-child(5) { width: 30px; height: 30px; background: #2ED3CE; left: 12%; top: 12%; opacity: .5; animation-duration: 5s; }
+html.clay:not([data-theme='light']) .clay-bubbles i { opacity: .12; }
+@keyframes clay-bob { to { transform: translateY(-34px) scale(1.12); } }
+
+/* Kartalar — loy */
+html.clay .panel, html.clay .settings, html.clay .plan-card, html.clay .stat, html.clay .seg {
+  background: var(--clay-card) !important; border: 0 !important; box-shadow: var(--clay-sh), var(--clay-in) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.clay .panel { border-radius: 28px; }
+html.clay .sig-kpis > div { background: var(--clay-card); border-radius: 22px; box-shadow: var(--clay-sh), var(--clay-in); border: 0; }
+html.clay .sig-kpis b, html.clay .st-big, html.clay .plan-price { font-family: var(--font-display); letter-spacing: -.04em; }
+html.clay .sig-kpis b { font-size: 26px; font-weight: 800; }
+html.clay .st-big { font-size: clamp(56px, 18vw, 80px); font-weight: 800; line-height: 1; letter-spacing: -.05em; }
+html.clay .sig-name b { font-family: var(--font-display); font-weight: 800; letter-spacing: -.03em; font-size: 20px; }
+html.clay .sig-row { border-radius: 16px; }
+html.clay .btn-primary { border-radius: 22px; box-shadow: inset -4px -4px 8px rgba(0, 0, 0, .14), inset 4px 4px 8px rgba(255, 255, 255, .35), 0 8px 18px rgba(22, 10, 26, .3) !important; }
+html.clay .sig-side { box-shadow: inset -3px -3px 6px rgba(0, 0, 0, .18); }
+
+/* Hisoblagich */
+.odo { display: inline-flex; line-height: 1; vertical-align: baseline; }
+.odo-d { display: inline-block; height: 1em; overflow: hidden; }
+.odo-col { display: flex; flex-direction: column; transform: translateY(calc(var(--v) * -1em)); transition: transform 1.7s cubic-bezier(.16, 1, .3, 1) calc(var(--k) * 110ms); }
+.odo-col span { display: block; height: 1em; line-height: 1; }
+
+/* O'ng menyu */
+.arail { display: none; }
+@media (max-width: 899px) {
+  html.clay .bottombar { display: none !important; }
+  html.clay .main { padding-right: 74px; padding-bottom: 24px; }
+  .arail {
+    display: flex; flex-direction: column; position: fixed; z-index: 30; right: max(8px, env(safe-area-inset-right)); top: 50%;
+    width: 62px; padding: 6px; border-radius: 31px; background: #160A1A; box-shadow: 0 14px 30px rgba(22, 10, 26, .35), inset 0 1px 0 rgba(255, 255, 255, .06); overflow: hidden;
+    transform: translateY(-50%) scale(calc(1 - var(--sq, 0) * .03), calc(1 + var(--sq, 0) * .05)); isolation: isolate; }
+}
+.arail-tab { position: relative; height: 64px; border: 0; background: none; color: #9C8AA3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .35s, text-shadow .35s; }
+.arail-tab small { font-size: 9px; font-weight: 800; letter-spacing: .01em; }
+.arail-ico { display: grid; place-items: center; width: 24px; height: 24px; transition: filter .35s; }
+.arail-ico svg { width: 23px; height: 23px; }
+/* Nur projektor: qora menyu, chetda yashil nur chizig'i va undan tarqalgan nur */
+.arail-tab.on { color: #8BD45B; text-shadow: 0 0 12px rgba(139, 212, 91, .8); }
+.arail-tab.on .arail-ico { filter: drop-shadow(0 0 6px rgba(139, 212, 91, .85)); }
+.arail-tab.on .arail-ico svg * { stroke: currentColor; }
+.arail-ind { position: absolute; left: 0; right: 0; top: 6px; height: calc((100% - 12px) / var(--tabs)); z-index: -1; pointer-events: none;
+  transform: translateY(calc(var(--i) * 100%)); transition: transform .45s cubic-bezier(.65, 0, .35, 1); }
+.arail-ind-body { position: absolute; inset: 0; background: radial-gradient(70px 40px at 100% 50%, rgba(139, 212, 91, .45), transparent 70%); }
+.arail-ind-body::after { content: ''; position: absolute; right: 2px; top: 14px; bottom: 14px; width: 4px; border-radius: 4px; background: #8BD45B; box-shadow: 0 0 14px #8BD45B; }
+
+/* Sahifa almashishi: eski sahifa darhol yo'qoladi, yangisi tez paydo bo'ladi; rangli parda yoki ustma-ust tushish yo'q */
+html.clay .content { position: relative; }
+.tab-pane.pane-out { display: none !important; }
+.tab-pane.pane-in { animation: pane-in .22s ease-out both; }
+@keyframes pane-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Tab ochilganda bloklar parda ortidan jeledek chiqadi */
+html.clay .pane-morph { animation: clay-in .5s cubic-bezier(.22, 1, .36, 1) both !important; animation-delay: calc(var(--mi, 0) * 50ms) !important; }
+@keyframes clay-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* Scroll: pastdan kirgan bloklar ham parda ortidan chiqadi */
+html.clay .cv.cv-in { animation: clay-in .5s cubic-bezier(.22, 1, .36, 1) both; }
+/* Qatorlar chapdan chiziladi */
+html.clay .sig-card.fx-in .sig-row, html.clay .sig-card.cv-in .sig-row { animation: clay-line .7s cubic-bezier(.77, 0, .18, 1) both; }
+html.clay .sig-card .sig-row:nth-child(2) { animation-delay: .1s; }
+html.clay .sig-card .sig-row:nth-child(3) { animation-delay: .2s; }
+html.clay .sig-card .sig-row:nth-child(4) { animation-delay: .3s; }
+@keyframes clay-line { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* Scroll jele: tez aylantirganda bloklar zanjirdek cho'ziladi, to'xtaganda prujinadek qaytadi */
+html.clay.sq-on .tab-pane:not([hidden]) .page > * { transform: translateY(calc(var(--sq, 0) * var(--j, 1) * -9px)) scaleY(calc(1 + var(--sq, 0) * .015)); will-change: transform; }
+html.clay .page > :nth-child(2) { --j: 1.5; } html.clay .page > :nth-child(3) { --j: 2; } html.clay .page > :nth-child(4) { --j: 2.5; }
+html.clay .page > :nth-child(5) { --j: 3; } html.clay .page > :nth-child(6) { --j: 3.5; } html.clay .page > :nth-child(n+7) { --j: 4; }
+
+/* Bosilganda: barmoq tekkan joydan yashil nur (prujinasiz) */
+html.clay .panel::after, html.clay .plan-card::after, html.clay .sig-upsell::after, html.clay .super::after {
+  background: radial-gradient(180px circle at var(--mx) var(--my), rgba(139, 212, 91, .32), transparent 70%); }
+html.clay .panel, html.clay .plan-card, html.clay .btn, html.clay .sig-upsell, html.clay .stat, html.clay .seg button, html.clay .setting { transition: box-shadow .3s ease, transform .2s ease-out; }
+html.clay .btn:active, html.clay .plan-card:active, html.clay .sig-upsell:active, html.clay .stat:active, html.clay .seg button:active, html.clay .panel.sig-card:active, html.clay .setting:active { transform: none; }
+html.clay .seg button.on { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pane-in, .pane-out, .clay-bubbles i, .arail-ind-body, .arail-tab.on .arail-ico, html.clay .pane-morph, html.clay .cv.cv-in, html.clay .sig-row { animation: none !important; }
+  .odo-col { transition: none; }
+}
+html.lite .clay-bubbles { display: none; }
+html.lite .pane-in, html.lite .pane-out { animation: none; }
+html.clay .pane-in .pane-morph { animation: none !important; }
+html.clay:not([data-theme='light']) .arail { box-shadow: 0 0 0 1px rgba(255, 255, 255, .09), 0 14px 30px rgba(0, 0, 0, .5); }
+
+/* Kirish ekrani: palitra (qora + yashil nur + feruza), binafsha/pushti yo'q */
+html.clay .authx { background: var(--clay-bg); }
+html.clay .authx-panel { background: radial-gradient(120% 90% at 100% 0%, rgba(139, 212, 91, .35), transparent 55%), radial-gradient(90% 80% at 0% 100%, rgba(46, 211, 206, .35), transparent 60%), #160A1A;
+  box-shadow: 0 18px 40px -14px rgba(22, 10, 26, .55); }
+html.clay .authx-blob.b1 { background: radial-gradient(circle, rgba(139, 212, 91, .45), transparent 65%); }
+html.clay .authx-blob.b2 { background: radial-gradient(circle, rgba(46, 211, 206, .4), transparent 65%); }
+html.clay .authx-ghost { border-color: #8BD45B; color: #8BD45B; background: rgba(139, 212, 91, .1); }
+html.clay .authx-inner h1 { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--clay-ink); font-family: var(--font-display); letter-spacing: -.03em; }
+html.clay .authx-submit { background: linear-gradient(120deg, #2ED3CE, #8BD45B); color: #0E1A10; box-shadow: 0 10px 24px -8px rgba(46, 211, 206, .55); }
+html.clay .authx-input { background: var(--clay-card); box-shadow: var(--clay-sh); }
+html.clay .authx-legal a, html.clay .authx-legal button { color: #1FA8A4; }
+html.clay .btn-social.tg { border-radius: 22px; }
+
+/* Sahifa ochilganda faqat BITTA animatsiya (pane-in). Qolgan kirish effektlari o'chiq, aks holda sahifa 2-3 marta lipillaydi. */
+html.clay .pane-morph, html.clay .cv, html.clay .cv.cv-in, html.clay .fx-in, html.clay .sig-card.fx-in .sig-row, html.clay .sig-card.cv-in .sig-row { animation: none !important; }
+html.clay .rv, html.clay .rv.rv-in { opacity: 1 !important; animation: none !important; transform: none !important; }
+html.clay .st-main { animation: none !important; }
+
+/* O'ng menyu: pastki o'ng burchakda suzuvchi liquid glass; kontent butun kenglikda, menyu ustida turadi */
+@media (max-width: 899px) {
+  html.clay .main { padding-right: 0 !important; padding-bottom: 32px; }
+  .arail {
+    top: auto !important; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); right: max(10px, env(safe-area-inset-right)) !important;
+    transform: none !important; width: 60px; overflow: hidden;
+    background: linear-gradient(160deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .18)) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, .7);
+    box-shadow: 0 10px 30px rgba(15, 25, 40, .18), inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -1px 0 rgba(255, 255, 255, .25) !important;
+  }
+  .arail::before { content: ''; position: absolute; left: 8px; right: 8px; top: 3px; height: 30%; border-radius: 26px 26px 50% 50%; background: linear-gradient(180deg, rgba(255, 255, 255, .55), transparent); pointer-events: none; z-index: -1; }
+  .arail-tab { height: 58px; color: #4A5560; }
+  .arail-tab.on { color: #1F7A3A; text-shadow: none; }
+  .arail-tab.on .arail-ico { filter: none; }
+  .arail-ind-body { background: none; }
+  .arail-ind-body::after { inset: 4px 2px; width: auto; top: 4px; bottom: 4px; right: 2px; border-radius: 22px; background: rgba(139, 212, 91, .32); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 8px rgba(62, 158, 31, .18); }
+  html.clay:not([data-theme='light']) .arail {
+    background: linear-gradient(160deg, rgba(60, 64, 72, .55), rgba(20, 22, 26, .35)) !important;
+    border-color: rgba(255, 255, 255, .16);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .22) !important;
+  }
+  html.clay:not([data-theme='light']) .arail::before { background: linear-gradient(180deg, rgba(255, 255, 255, .14), transparent); }
+  html.clay:not([data-theme='light']) .arail-tab { color: #B9C0C8; }
+  html.clay:not([data-theme='light']) .arail-tab.on { color: #9BE36A; }
+  html.clay:not([data-theme='light']) .arail-ind-body::after { background: rgba(139, 212, 91, .22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18); }
+  html.lite .arail { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 255, 255, .92) !important; }
+  html.lite:not([data-theme='light']) .arail { background: rgba(24, 26, 30, .94) !important; }
+}
+
+/* Yig'iladigan menyu: Profil bosilganda qolgan tugmalar Profil ichiga kiradi */
+@media (max-width: 899px) {
+  .arail-tab { transition: height .32s cubic-bezier(.4, 0, .2, 1), opacity .2s ease, transform .32s cubic-bezier(.4, 0, .2, 1); }
+  .arail-ind { transition: transform .45s cubic-bezier(.65, 0, .35, 1), opacity .2s ease; }
+  .arail.min .arail-tab:not(.arail-pf) { height: 0; opacity: 0; transform: scale(.5) translateY(30px); pointer-events: none; }
+  .arail.min .arail-ind { opacity: 0; }
+  .arail.min .arail-pf { color: #1F7A3A; }
+  .arail.min .arail-pf::after { content: ''; position: absolute; inset: 3px 1px; border-radius: 22px; background: rgba(139, 212, 91, .32); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7); z-index: -1; }
+  html.clay:not([data-theme='light']) .arail.min .arail-pf { color: #9BE36A; }
+  html.clay:not([data-theme='light']) .arail.min .arail-pf::after { background: rgba(139, 212, 91, .22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18); }
+}
+@media (prefers-reduced-motion: reduce) { .arail-tab { transition: none; } }
+
+/* Qotmaslik va prujinasiz (2026-12-08): fon pufakchalari harakatsiz, tortganda sahifa cho'zilmaydi */
+.clay-bubbles i { animation: none !important; }
+html, body { overscroll-behavior: none !important; }
+html.clay.sq-on .tab-pane:not([hidden]) .page > * { transform: none !important; will-change: auto !important; }
+
+/* YouTube "Home" chip rangi (egasi 2026-12-08): menyudagi faol tugma va toggle — och pushti shisha pill */
+@media (max-width: 899px) {
+  .arail-ind-body::after, .arail.min .arail-pf::after {
+    background: linear-gradient(180deg, #FDF0F3, #F9DDE4) !important;
+    box-shadow: inset 0 0 0 1px #F0C3CD, inset 0 1px 0 rgba(255, 255, 255, .9), 0 2px 8px rgba(232, 150, 170, .22) !important;
+  }
+  .arail-tab.on, .arail.min .arail-pf { color: #0F0F0F !important; }
+  html.clay:not([data-theme='light']) .arail-ind-body::after,
+  html.clay:not([data-theme='light']) .arail.min .arail-pf::after {
+    background: linear-gradient(180deg, rgba(253, 220, 228, .28), rgba(240, 170, 188, .18)) !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 200, 212, .4), inset 0 1px 0 rgba(255, 255, 255, .2) !important;
+  }
+  html.clay:not([data-theme='light']) .arail-tab.on,
+  html.clay:not([data-theme='light']) .arail.min .arail-pf { color: #fff !important; }
+}
+html body input[type='checkbox']:checked {
+  background: linear-gradient(180deg, #FDF0F3, #F6D3DC) !important;
+  box-shadow: inset 0 0 0 1.5px #EDB6C3, inset 0 1px 0 rgba(255, 255, 255, .9), 0 2px 8px rgba(232, 150, 170, .3) !important;
+}
+html body input[type='checkbox']:checked::before { background: #fff !important; box-shadow: 0 0 0 1px #EDB6C3, 0 2px 6px rgba(200, 110, 135, .35) !important; }
+html:not([data-theme='light']) body input[type='checkbox']:checked {
+  background: linear-gradient(180deg, rgba(253, 220, 228, .45), rgba(240, 170, 188, .32)) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 200, 212, .55) !important;
+}
+/* Tanlov chiplari (Kun/Tun, Kun/Hafta/Oy) ham YouTube chip kabi */
+html .sx-seg button.on, html .seg button.on {
+  background: linear-gradient(180deg, #FDF0F3, #F9DDE4) !important; color: #0F0F0F !important;
+  box-shadow: inset 0 0 0 1px #F0C3CD, inset 0 1px 0 rgba(255, 255, 255, .9) !important; border-color: transparent !important;
+}
+html:not([data-theme='light']) .sx-seg button.on, html:not([data-theme='light']) .seg button.on {
+  background: linear-gradient(180deg, rgba(253, 220, 228, .28), rgba(240, 170, 188, .18)) !important; color: #fff !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 200, 212, .4) !important;
+}
+
+/* Yarim pushti shisha boshqa joylarda ham (egasi 2026-12-08): asosiy tugmalar, chiplar, nishonlar, yuqori panel */
+:root { --pk-bg: linear-gradient(180deg, #FDF0F3, #F9DDE4); --pk-ring: inset 0 0 0 1px #F0C3CD, inset 0 1px 0 rgba(255, 255, 255, .9); --pk-ink: #0F0F0F; }
+html:not([data-theme='light']) { --pk-bg: linear-gradient(180deg, rgba(253, 220, 228, .26), rgba(240, 170, 188, .16)); --pk-ring: inset 0 0 0 1px rgba(255, 200, 212, .4), inset 0 1px 0 rgba(255, 255, 255, .16); --pk-ink: #fff; }
+html body .btn-primary, html body .btn-ghost, html body .acc-line .btn,
+html body .pf-chip, html body .sx-chip:not(.danger), html body .tab-pill-body,
+html body .super-badge, html body .wl-badge:not(.off), html body .rd-badge, html body .lock-badge, html body .gcard-chip {
+  background: var(--pk-bg) !important; color: var(--pk-ink) !important; border-color: transparent !important;
+  box-shadow: var(--pk-ring), 0 2px 10px rgba(232, 150, 170, .2) !important; text-shadow: none !important;
+  -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+}
+html body .btn-primary *, html body .acc-line .btn * { color: inherit; }
+html body .btn-primary:active, html body .btn-ghost:active { filter: brightness(.97); }
+html body .topbar {
+  background: linear-gradient(180deg, rgba(253, 240, 243, .82), rgba(249, 221, 228, .62)) !important;
+  box-shadow: inset 0 0 0 1px rgba(240, 195, 205, .8), 0 6px 18px rgba(232, 150, 170, .15) !important;
+}
+html:not([data-theme='light']) body .topbar {
+  background: linear-gradient(180deg, rgba(60, 40, 46, .72), rgba(30, 24, 28, .62)) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 200, 212, .25), 0 6px 18px rgba(0, 0, 0, .4) !important;
+}
+html[data-theme] body .seg button.on, html[data-theme] body .sx-seg button.on, html body .seg button.on,
+html body .sig-tag, html body .plan-pop {
+  background: var(--pk-bg) !important; color: var(--pk-ink) !important; border-color: transparent !important; box-shadow: var(--pk-ring) !important;
+}
+html:not([data-theme='light']) { --pk-bg: linear-gradient(180deg, rgba(253, 210, 222, .4), rgba(236, 160, 182, .26)); }
+
+/* Bosish effekti yo'q (egasi 2026-12-08) */
+html body .btn:active, html body .plan-card:active, html body .sig-upsell:active, html body .stat:active, html body .seg button:active,
+html body .panel:active, html body .setting:active, html body button:active { transform: none !important; filter: none !important; }
+html body .fx-lit::after, html body .fx-lit::before { display: none !important; }
+.fx-sparks, .rd-ripple, .pin-ripple, .bulge-ripple { display: none !important; }
+* { -webkit-tap-highlight-color: transparent; }
+
+/* Tungi rejimda yarim pushti o'rniga "+244%" yashil shisha (egasi 2026-12-08) */
+html:not([data-theme='light']) {
+  --pk-bg: linear-gradient(180deg, rgba(155, 227, 106, .30), rgba(120, 200, 80, .16)) !important;
+  --pk-ring: inset 0 0 0 1px rgba(170, 235, 125, .45), inset 0 1px 0 rgba(255, 255, 255, .14) !important;
+  --pk-ink: #DDF7C8 !important;
+}
+html:not([data-theme='light']) body .btn-primary, html:not([data-theme='light']) body .btn-ghost, html:not([data-theme='light']) body .acc-line .btn,
+html:not([data-theme='light']) body .pf-chip, html:not([data-theme='light']) body .sx-chip:not(.danger), html:not([data-theme='light']) body .tab-pill-body,
+html:not([data-theme='light']) body .super-badge, html:not([data-theme='light']) body .wl-badge:not(.off), html:not([data-theme='light']) body .rd-badge,
+html:not([data-theme='light']) body .lock-badge, html:not([data-theme='light']) body .gcard-chip { box-shadow: var(--pk-ring), 0 2px 12px rgba(139, 212, 91, .15) !important; }
+@media (max-width: 899px) {
+  html.clay:not([data-theme='light']) .arail-ind-body::after,
+  html.clay:not([data-theme='light']) .arail.min .arail-pf::after { background: var(--pk-bg) !important; box-shadow: var(--pk-ring) !important; }
+  html.clay:not([data-theme='light']) .arail-tab.on,
+  html.clay:not([data-theme='light']) .arail.min .arail-pf { color: #9BE36A !important; }
+}
+html:not([data-theme='light']) body input[type='checkbox']:checked {
+  background: linear-gradient(180deg, rgba(155, 227, 106, .55), rgba(120, 200, 80, .38)) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(170, 235, 125, .6) !important;
+}
+html:not([data-theme='light']) body input[type='checkbox']:checked::before { box-shadow: 0 0 0 1px rgba(170, 235, 125, .7), 0 2px 6px rgba(0, 0, 0, .35) !important; }
+html:not([data-theme='light']) body .seg button.on, html:not([data-theme='light']) body .sx-seg button.on,
+html[data-theme='dark'] body .seg button.on, html[data-theme='dark'] body .sx-seg button.on { background: var(--pk-bg) !important; color: var(--pk-ink) !important; box-shadow: var(--pk-ring) !important; }
+/* Yuqori panel olib tashlandi: tepadagi bo'sh joy ham */
+@media (max-width: 899px) { html body .main { padding-top: calc(14px + env(safe-area-inset-top, 0px)) !important; } }
+
+/* Och yashil shisha — ikkala rejimda (egasi 2026-12-08): pushti va to'q yashil o'rniga */
+:root, html:not([data-theme='light']), html[data-theme='light'] {
+  --pk-bg: linear-gradient(180deg, #DDF9C8, #B4EC8C) !important;
+  --pk-ring: inset 0 0 0 1px #9BDC6C, inset 0 1px 0 rgba(255, 255, 255, .85) !important;
+  --pk-ink: #173A0B !important;
+}
+html[data-theme='light'] { --success-text: #4FB526; }
+@media (max-width: 899px) {
+  html.clay .arail-ind-body::after, html.clay .arail.min .arail-pf::after,
+  html.clay:not([data-theme='light']) .arail-ind-body::after, html.clay:not([data-theme='light']) .arail.min .arail-pf::after {
+    background: var(--pk-bg) !important; box-shadow: var(--pk-ring), 0 2px 10px rgba(139, 212, 91, .3) !important;
+  }
+  html.clay .arail-tab.on, html.clay .arail.min .arail-pf,
+  html.clay:not([data-theme='light']) .arail-tab.on, html.clay:not([data-theme='light']) .arail.min .arail-pf { color: #173A0B !important; }
+}
+html body input[type='checkbox']:checked, html:not([data-theme='light']) body input[type='checkbox']:checked {
+  background: var(--pk-bg) !important; box-shadow: var(--pk-ring), 0 2px 8px rgba(139, 212, 91, .35) !important;
+}
+html body input[type='checkbox']:checked::before, html:not([data-theme='light']) body input[type='checkbox']:checked::before {
+  background: #fff !important; box-shadow: 0 0 0 1px #9BDC6C, 0 2px 6px rgba(60, 120, 30, .3) !important;
+}
+html body .btn-primary, html body .btn-ghost, html body .acc-line .btn, html body .pf-chip, html body .sx-chip:not(.danger),
+html body .super-badge, html body .wl-badge:not(.off), html body .rd-badge, html body .lock-badge, html body .gcard-chip,
+html:not([data-theme='light']) body .btn-primary, html:not([data-theme='light']) body .acc-line .btn, html:not([data-theme='light']) body .pf-chip {
+  box-shadow: var(--pk-ring), 0 2px 10px rgba(139, 212, 91, .28) !important;
+}
+html body .topbar { background: linear-gradient(180deg, rgba(232, 250, 220, .85), rgba(205, 240, 180, .6)) !important; box-shadow: inset 0 0 0 1px rgba(155, 220, 108, .7) !important; }
+/* Ikonka kvadratlari ham och yashil (egasi 2026-12-08) */
+html body .sig-upsell-ico, html body .prem-free-ico, html body .folder-icon {
+  background: var(--pk-bg) !important; color: #173A0B !important; box-shadow: var(--pk-ring), 0 3px 10px rgba(139, 212, 91, .3) !important;
+}
+html body .sig-upsell-ico *, html body .prem-free-ico *, html body .folder-icon .ic { color: #173A0B !important; stroke: currentColor; }
+
+/* ===== PIN ekrani ilova ranglarida (egasi 2026-12-08): kunduz — och fon, tun — neytral qora; urg'u — och yashil ===== */
+html body .lock-screen { background: linear-gradient(180deg, #E9F7FD, #DDF2FB) !important; }
+html:not([data-theme='light']) body .lock-screen { background: #0D0F12 !important; }
+html body .lock-screen.sheet-mode { background: rgba(233, 247, 253, .9) !important; }
+html:not([data-theme='light']) body .lock-screen.sheet-mode { background: rgba(13, 15, 18, .9) !important; }
+html body .lock-aurora.a1 { background: radial-gradient(closest-side, rgba(180, 236, 140, .55), transparent) !important; }
+html body .lock-aurora.a2 { background: radial-gradient(closest-side, rgba(139, 212, 91, .35), transparent) !important; }
+html:not([data-theme='light']) body .lock-aurora { opacity: .25; }
+html body .lock-screen .pin-card {
+  background: rgba(255, 255, 255, .86) !important; border: 1px solid rgba(155, 220, 108, .35) !important; color: #1A2410 !important;
+  box-shadow: 0 24px 50px -20px rgba(60, 110, 30, .25), inset 0 1px 0 #fff !important;
+}
+html:not([data-theme='light']) body .lock-screen .pin-card {
+  background: #181B20 !important; border-color: rgba(155, 227, 106, .18) !important; color: #F1F3F5 !important;
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .06) !important;
+}
+html body .lock-screen .pin-sub { color: #6B7568 !important; }
+html:not([data-theme='light']) body .lock-screen .pin-sub { color: #A3AAB3 !important; }
+html body .lock-screen .pin-box { background: #F3F8EF !important; border-color: rgba(120, 170, 90, .25) !important; color: #1A2410 !important; }
+html:not([data-theme='light']) body .lock-screen .pin-box { background: #0F1215 !important; border-color: rgba(255, 255, 255, .1) !important; color: #fff !important; }
+html body .lock-screen .pin-box.filled { background: var(--pk-bg) !important; border-color: #9BDC6C !important; }
+html body .lock-screen .pin-box.filled b { background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; color: #173A0B !important; }
+html body .lock-screen .pin-box.active { border-color: #8BD45B !important; box-shadow: 0 0 0 3px rgba(139, 212, 91, .25), 0 0 16px rgba(139, 212, 91, .35) !important; }
+html body .lock-screen .pin-st-grid .pin-box, html body .lock-screen .pin-st-link .pin-box { border-color: #8BD45B !important; box-shadow: 0 0 14px rgba(139, 212, 91, .4) !important; }
+html body .lock-screen .pin-links path { stroke: #8BD45B !important; }
+html body .lock-screen .pin-caret { background: #4FB526 !important; }
+html body .lock-screen .pin-key {
+  background: #fff !important; color: #1A2410 !important; border: 1px solid rgba(120, 170, 90, .22) !important;
+  box-shadow: inset 0 1px 0 #fff, 0 3px 10px -4px rgba(60, 110, 30, .2) !important;
+}
+html:not([data-theme='light']) body .lock-screen .pin-key {
+  background: rgba(255, 255, 255, .06) !important; color: #F1F3F5 !important; border-color: rgba(255, 255, 255, .08) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08) !important;
+}
+html body .lock-screen .pin-key.del { background: none !important; border-color: transparent !important; box-shadow: none !important; color: #4FB526 !important; }
+html body .lock-screen .pin-forgot, html body .lock-screen .pin-bio svg { color: #4FB526 !important; }
+html:not([data-theme='light']) body .lock-screen .pin-forgot { color: #9BE36A !important; }
+html body .lock-screen .pin-bio { background: var(--pk-bg) !important; color: var(--pk-ink) !important; border-color: transparent !important; box-shadow: var(--pk-ring) !important; }
+html body .lock-badge { background: var(--pk-bg) !important; color: #173A0B !important; box-shadow: var(--pk-ring), 0 0 0 3px #fff !important; }
+html:not([data-theme='light']) body .lock-badge { box-shadow: var(--pk-ring), 0 0 0 3px #181B20 !important; }
+html body .m-sad .lock-badge { background: linear-gradient(135deg, #FF8A7A, #FF6B5A) !important; color: #fff !important; }
+html body .lock-vivi .vivi, html body .lock-vivi svg.vivi, html body .lock-logo { filter: drop-shadow(0 10px 18px rgba(60, 110, 30, .25)) !important; }

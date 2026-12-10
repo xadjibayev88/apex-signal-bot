@@ -1,4 +1,5 @@
 // Balans (umumiy hisob): rozilik shartlari, balans (sekin "sizib chiqadigan" raqam), to'ldirish, yechib olish, tarix.
+import { TickMeter } from '../components/fx/Watch';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
@@ -94,6 +95,9 @@ export function WalletPage() {
           {w.premium ? <span className="wl-badge"><Ic name="crown" size={13} /> Premium · avto-savdo faol</span> : <span className="wl-badge off">${w.premiumMin}+ da Premium</span>}
         </div>
         <div className="wl-big"><FlowNumber value={w.balance} /></div>
+        {!w.premium && w.premiumMin > 0 && (
+          <TickMeter value={w.balance} max={w.premiumMin} label={w.balance >= w.premiumMin ? 'Premium chegarasi' : `Premium'gacha $${Math.max(0, Math.ceil(w.premiumMin - w.balance))} qoldi`} done="Tayyor ✓" />
+        )}
         {(w.pendingDeposit > 0 || w.pendingWithdraw > 0) && (
           <div className="wl-pend">
             {w.pendingDeposit > 0 && <span><Ic name="clock" size={14} /> Tekshirilmoqda: +${w.pendingDeposit}</span>}
@@ -129,7 +133,6 @@ export function WalletPage() {
           </div>
         ))}
       </div>
-      <p className="sig-fine muted">Savdo yuqori xavfli: balansning bir qismi yoki hammasi yo'qolishi mumkin. O'tgan natijalar kelajakni kafolatlamaydi.</p>
       {sheet === 'deposit' && <DepositSheet w={w} onClose={() => setSheet(null)} onDone={() => { setSheet(null); void load(); }} />}
       {sheet === 'withdraw' && <WithdrawSheet w={w} onClose={() => setSheet(null)} onDone={() => { setSheet(null); void load(); }} />}
     </div>

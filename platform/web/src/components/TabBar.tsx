@@ -121,7 +121,7 @@ function ElasticString({ count, active, change }: { count: number; active: numbe
       <defs>
         <linearGradient id="tabStringGrad" x1="0" x2="1">
           <stop offset="0" stopColor="#0D9488" stopOpacity=".35" />
-          <stop offset=".5" stopColor="#2DD4BF" />
+          <stop offset=".5" stopColor="#2ED3CE" />
           <stop offset="1" stopColor="#0D9488" stopOpacity=".35" />
         </linearGradient>
       </defs>

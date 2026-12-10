@@ -1,9 +1,9 @@
 // Profil: hisob, Binance balansi va kalitlari, Telegram xabarlari, Voila sozlamalari (mavzu, menyu, shisha, PIN).
+import { DaysRing } from '../components/fx/Watch';
 import { Ic } from '../components/Icons';
 import { liquidGlassSupported, readLiquidGlass, saveLiquidGlass } from '../components/LiquidGlass';
 import { FingerIcon, PinSetupSheet } from '../components/PinLock';
 import { bioAvailable, bioEnabled, bioLabel, disableBio, enableBio } from '../engine/biometric';
-import { ThemeToggle } from '../components/ThemeToggle';
 import { Folder } from '../components/Folder';
 import { clearPin, hasPin, setPin, verifyPin } from '../engine/applock';
 import { themePref, setThemePref, type ThemePref } from '../engine/theme';
@@ -49,6 +49,9 @@ export function Profile({ onPremium }: { onPremium: () => void }) {
             {me.telegram?.linked && <span className="pf-chip">✈️ Telegram</span>}
           </div>
         </div>
+        {premium && me.expiresAt && !me.admin && (
+          <span className="pf-ring"><DaysRing expiresAt={me.expiresAt} total={me.billing.plans.find((p) => p.id === me.plan)?.days ?? 30} size={72} /></span>
+        )}
       </div>
       {picking && <AvatarPicker value={state.avatar} googlePhoto={u?.avatar} onPick={(v) => update((s) => ({ ...s, avatar: v }))} onClose={() => setPicking(false)} />}
       <AccountCard />
@@ -77,13 +80,13 @@ export function Profile({ onPremium }: { onPremium: () => void }) {
         <ThemeSetting />
         {liquidGlassSupported() && (
           <label className="setting">
-            <span><Ic name="sparkle" size={18} /> Suyuq shisha (Liquid Glass)</span>
+            <span><Ic name="sparkle" size={18} /> Liquid Glass</span>
             <input type="checkbox" defaultChecked={readLiquidGlass()} onChange={(e) => saveLiquidGlass(e.target.checked)} />
           </label>
         )}
         <PinSetting />
         <label className="setting">
-          <span><Ic name="bolt" size={18} /> Yengil rejim (sekin telefonlar uchun)</span>
+          <span><Ic name="bolt" size={18} /> Yengil rejim</span>
           <input
             type="checkbox"
             defaultChecked={document.documentElement.classList.contains('lite')}
@@ -98,7 +101,7 @@ export function Profile({ onPremium }: { onPremium: () => void }) {
           />
         </label>
       </div>
-      <p className="legal-links muted">Futures savdosi yuqori xavfli. Signallar moliyaviy maslahat emas. Aloqa: <a href="https://t.me/ApexTrade_Uz_bot?start=aloqa" target="_blank" rel="noreferrer" onClick={openTg}>@ApexTrade_Uz_bot</a></p>
+      <p className="legal-links muted">Aloqa: <a href="https://t.me/ApexTrade_Uz_bot?start=aloqa" target="_blank" rel="noreferrer" onClick={openTg}>@ApexTrade_Uz_bot</a></p>
       {auth && <AuthScreen initial="login" onDone={() => setAuth(false)} onSkip={() => setAuth(false)} />}
     </div>
   );
@@ -169,10 +172,14 @@ function AutoTrade({ onDelete, busyDel }: { onDelete: () => void; busyDel: boole
   }, [premium]);
   const save = async (patch: Partial<Bot>) => {
     setBusy(true);
+    setBot((b) => (b ? { ...b, ...patch } : b));
     const r = await accountApi<{ bot?: Bot | null; message?: string }>('autotrade', { method: 'POST', body: JSON.stringify(patch) });
     setBusy(false);
     if (r.ok) setBot(r.body.bot ?? null);
-    else window.alert(r.body.message ?? 'Saqlab bo‘lmadi');
+    else {
+      void accountApi<{ bot?: Bot | null }>('autotrade').then((x) => setBot(x.body.bot ?? null));
+      window.alert(r.body.message ?? 'Saqlab bo‘lmadi');
+    }
   };
   if (bot === undefined) return null;
   if (!premium) {
@@ -329,9 +336,13 @@ function TelegramSetting() {
   const { me, refresh } = useAccount();
   const t = me.telegram;
   const [wait, setWait] = useState(false);
+  const [notify, setNotify] = useState<boolean | null>(null);
   const toggle = async (on: boolean) => {
-    await accountApi('me/notify', { method: 'POST', body: JSON.stringify({ on }) });
+    setNotify(on);
+    const r = await accountApi('me/notify', { method: 'POST', body: JSON.stringify({ on }) });
+    if (!r.ok) setNotify(!on);
     await refresh();
+    setNotify(null);
   };
   const link = async () => {
     const r = await accountApi<{ code?: string; bot?: string }>('auth/telegram/start', { method: 'POST', body: '{}' });
@@ -358,7 +369,7 @@ function TelegramSetting() {
       {t?.linked ? (
         <label className="setting">
           <span><Ic name="bell" size={18} /> Telegram signal xabarlari<br /><small className="muted">Yangi signal botga keladi</small></span>
-          <input type="checkbox" checked={t.notify} onChange={(e) => void toggle(e.target.checked)} />
+          <input type="checkbox" checked={notify ?? t.notify} onChange={(e) => void toggle(e.target.checked)} />
         </label>
       ) : (
         <div className="setting">
@@ -404,17 +415,12 @@ function ThemeSetting() {
     window.setTimeout(() => html.classList.remove('theme-anim'), 700);
   };
   return (
-    <div className="setting theme-setting">
-      <span>
-        <Ic name="palette" size={18} /> Ko'rinish
-        <br />
-        <small className="muted">{pref === 'auto' ? 'Avto — telefon sozlamasiga qarab' : dark ? 'Tungi rejim' : 'Kunduzgi rejim'}</small>
-      </span>
-      <div className="theme-controls">
-        <ThemeToggle dark={dark} onToggle={(next) => apply(next ? 'dark' : 'light')} />
-        <button type="button" className={`theme-auto ${pref === 'auto' ? 'on' : ''}`} aria-pressed={pref === 'auto'} onClick={() => apply(pref === 'auto' ? (dark ? 'dark' : 'light') : 'auto')}>
-          <Ic name="moon" size={14} /> Avto
-        </button>
+    <div className="setting theme-setting sx-row">
+      <span><Ic name="palette" size={18} /> Ko'rinish</span>
+      <div className="sx-seg" role="radiogroup" data-dark={dark ? '1' : '0'}>
+        {([['light', 'Kun'], ['dark', 'Tun'], ['auto', 'Avto']] as [ThemePref, string][]).map(([k, t]) => (
+          <button key={k} type="button" role="radio" aria-checked={pref === k} className={pref === k ? 'on' : ''} onClick={() => apply(k)}>{t}</button>
+        ))}
       </div>
     </div>
   );
@@ -432,19 +438,17 @@ function PinSetting() {
   };
   return (
     <>
-    <div className="setting pin-setting">
+    <div className="setting pin-setting sx-row">
       <span>
-        <Ic name="lock" size={18} /> Kirish paroli (PIN)
-        <br />
-        <small className="muted">{on ? 'Yoqilgan — ilova ochilganda PIN so‘raladi.' : 'O‘chiq. Shaxsiy 4 xonali PIN qo‘ying.'}</small>
+        <Ic name="lock" size={18} /> PIN kod
       </span>
       {on ? (
         <span className="pin-actions">
-          <button type="button" className="btn btn-ghost small" onClick={() => setSheet('change')}>O'zgartirish</button>
-          <button type="button" className="btn btn-text small" onClick={() => setSheet('off')}>O'chirish</button>
+          <button type="button" className="sx-chip" onClick={() => setSheet('change')}>O'zgartirish</button>
+          <button type="button" className="sx-chip danger" onClick={() => setSheet('off')}>O'chirish</button>
         </span>
       ) : (
-        <button type="button" className="btn btn-primary small" onClick={() => setSheet('set')}>PIN qo'yish</button>
+        <button type="button" className="sx-chip" onClick={() => setSheet('set')}>PIN qo'yish</button>
       )}
       {sheet && (
         <PinSetupSheet
@@ -489,7 +493,7 @@ function BioSetting() {
     else setMsg(r);
   };
   return (
-    <div className="setting pin-setting">
+    <div className="setting pin-setting sx-row">
       <span>
         <FingerIcon size={18} /> {label} bilan ochish
         <br />

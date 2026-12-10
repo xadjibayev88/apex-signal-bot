@@ -1,3 +1,5 @@
+import { DaysRing, useSeq } from '../components/fx/Watch';
+import { BorderBeam } from '../components/fx/Fx';
 import { Ic } from '../components/Icons';
 // ApexTrader Premium (Voila Super 1:1): obuna sahifasi — taqqoslash narxi, tariflar (chegirma bilan), to'lov usullari:
 // Payme / Click (avtomatik) va karta orqali o'tkazma (chek yuklanadi, admin tasdiqlaydi).
@@ -200,6 +202,7 @@ function SuperFlow() {
 export function SuperPage({ onClose, onStats }: { onClose?: () => void; onStats?: () => void }) {
   const { me, premium, refresh } = useAccount();
   const plans = me.billing.plans;
+  const perksRef = useSeq<HTMLUListElement>();
   const [plan, setPlan] = useState<PlanId>(() => (plans.find((p) => p.id === 'quarter') ?? plans[0])?.id ?? 'quarter');
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -276,14 +279,16 @@ export function SuperPage({ onClose, onStats }: { onClose?: () => void; onStats?
   if (premium) {
     return (
       <div className="super super-active">
+        <BorderBeam duration={6} from="#8BD45B" to="#2ED3CE" width={2} />
         <SuperFlow />
         <div className="super-badge">PREMIUM</div>
+        {me.expiresAt && !me.admin && <DaysRing expiresAt={me.expiresAt} total={plans.find((p) => p.id === me.plan)?.days ?? 30} />}
         {celebrate ? <BurstCheck label="Tabriklaymiz! Premium yoqildi" /> : <h2>Siz Premium'dasiz</h2>}
         <p className="muted">
           {me.admin ? 'Admin hisobi' : `${plans.find((p) => p.id === me.plan)?.label ?? 'Premium'} obuna`}
           {me.expiresAt && !me.admin ? ` · ${new Date(me.expiresAt).toLocaleDateString('uz-UZ')} gacha` : ''}
         </p>
-        <ul className="super-perks">
+        <ul ref={perksRef} className="super-perks wseq">
           {PERKS.map(([i, t]) => (
             <li key={t}>
               <span>{i}</span>
@@ -308,6 +313,7 @@ export function SuperPage({ onClose, onStats }: { onClose?: () => void; onStats?
 
   return (
     <div className="super">
+      <BorderBeam duration={6} from="#E2361A" to="#2ED3CE" width={2} />
       <SuperFlow />
       <div className="super-badge">PREMIUM</div>
       <KineticTitle lines={['Premium', 'signallar —', 'birinchi bo‘lib.']} />
@@ -352,7 +358,7 @@ export function SuperPage({ onClose, onStats }: { onClose?: () => void; onStats?
         </div>
       )}
 
-      <ul className="super-perks">
+      <ul ref={perksRef} className="super-perks wseq">
         {PERKS.map(([i, t, d]) => (
           <li key={t}>
             <span>{i}</span>

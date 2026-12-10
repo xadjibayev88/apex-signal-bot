@@ -250,13 +250,13 @@ export function DrawLine({ values, max }: { values: number[]; max: number }) {
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
         <defs>
           <linearGradient id="dl-stroke" x1="0" x2="1" y1="0" y2="0">
-            <stop offset="0" stopColor="#5EEAD4" />
-            <stop offset=".55" stopColor="#2DD4BF" />
-            <stop offset="1" stopColor="#E5B84B" />
+            <stop offset="0" stopColor="#7FE3E0" />
+            <stop offset=".55" stopColor="#2ED3CE" />
+            <stop offset="1" stopColor="#8BD45B" />
           </linearGradient>
           <linearGradient id="dl-area" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stopColor="#2DD4BF" stopOpacity=".34" />
-            <stop offset="1" stopColor="#2DD4BF" stopOpacity="0" />
+            <stop offset="0" stopColor="#2ED3CE" stopOpacity=".34" />
+            <stop offset="1" stopColor="#2ED3CE" stopOpacity="0" />
           </linearGradient>
         </defs>
         <path className="dl-area" d={area} fill="url(#dl-area)" />
@@ -269,7 +269,7 @@ export function DrawLine({ values, max }: { values: number[]; max: number }) {
 
 /* ---------------- Confetti → burst ---------------- */
 
-const BURST = ['#5EEAD4', '#2DD4BF', '#E5B84B', '#E5B84B', '#FFD23F', '#FF6B9A'];
+const BURST = ['#7FE3E0', '#2ED3CE', '#8BD45B', '#8BD45B', '#8BD45B', '#FF5A3D'];
 
 /** Gradient doira «pop» qiladi, ichida belgi chiziladi, atrofga ~60 bo'lak otiladi. */
 export function BurstCheck({ label }: { label: string }) {

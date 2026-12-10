@@ -2,17 +2,18 @@
 // ichi signal botga moslangan: Signallar · Natijalar · Premium · Profil.
 import { InstallPill } from './components/Install';
 import { GlassRefraction, useLiquidGlassOn } from './components/LiquidGlass';
-import { motionAllowed, startScrollReveal } from './engine/motion';
+import { motionAllowed } from './engine/motion';
 import { BoltIcon } from './components/TopBarIcons';
 import { Ic } from './components/Icons';
-import { lazy, memo, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { type CSSProperties, lazy, memo, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useAccount } from './state/account';
 import { TabIcon } from './components/TabIcons';
 import { CountUp } from './components/CountUp';
-import { TabBar, type TabItem } from './components/TabBar';
-import { PullToRefresh } from './components/PullToRefresh';
+import type { TabItem } from './components/TabBar';
 import { Signals } from './screens/Signals';
 import { useStats } from './state/data';
+import { FxLayer } from './components/fx/Fx';
+import { ClayBubbles, RailNav, useClayScroll } from './components/fx/Clay';
 import { Confetti } from './components/Confetti';
 import { BurstCheck } from './components/StripeFx';
 
@@ -75,7 +76,7 @@ const PaneBody = memo(function PaneBody({ id, go }: { id: Tab; go: (t: Tab) => v
 /** Tab almashganda ko'rinayotgan bloklar navbatma-navbat prujinadek o'z joyiga tushadi (Voila). */
 function morphPaneIn(): (() => void) | undefined {
   if (!motionAllowed() || document.documentElement.classList.contains('lite')) return;
-  const pane = document.querySelector<HTMLElement>('.content > .tab-pane:not([hidden])');
+  const pane = document.querySelector<HTMLElement>('.content > .tab-pane:not([hidden]):not(.pane-out)');
   const root = pane?.firstElementChild as HTMLElement | null;
   if (!pane || !root) return;
   const vh = window.innerHeight;
@@ -101,20 +102,34 @@ function morphPaneIn(): (() => void) | undefined {
   };
 }
 
-const Pane = memo(function Pane({ id, on, dir, go }: { id: Tab; on: boolean; dir: 'fwd' | 'back'; go: (t: Tab) => void }) {
+const Pane = memo(function Pane({ id, on, dir, go, wipe, leaveY }: { id: Tab; on: boolean; dir: 'fwd' | 'back'; go: (t: Tab) => void; wipe?: number; leaveY?: number }) {
+  const out = !on && leaveY !== undefined;
   return (
-    <div className={`tab-pane page-${dir}`} hidden={!on} aria-hidden={!on}>
+    <div
+      className={`tab-pane page-${dir}${on && wipe ? ' pane-in' : ''}${out ? ' pane-out' : ''}`}
+      hidden={!on && !out}
+      aria-hidden={!on}
+      style={out ? ({ '--oy': `${-leaveY}px` } as CSSProperties) : undefined}
+    >
       <PaneBody id={id} go={go} />
     </div>
   );
-}, (a, b) => a.on === b.on && a.id === b.id && (!b.on || a.dir === b.dir));
+}, (a, b) => a.on === b.on && a.id === b.id && (!b.on || a.dir === b.dir) && a.wipe === b.wipe && a.leaveY === b.leaveY);
 
 export function App() {
-  const { sync } = useAccount();
+  useAccount();
   const [tab, setTab] = useState<Tab>(readTab);
   const [visited, setVisited] = useState<Tab[]>(() => [readTab()]);
   const scrolls = useRef<Partial<Record<Tab, number>>>({});
+  const [leaving, setLeaving] = useState<{ id: Tab; y: number; n: number } | null>(null);
+  const leaveTimer = useRef(0);
   useEffect(() => setVisited((v) => (v.includes(tab) ? v : [...v, tab])), [tab]);
+  // Boshqa sahifalarni ham fonda (yashirin) oldindan tayyorlab qo'yamiz: birinchi o'tishda bo'sh ekran lipillamaydi.
+  useEffect(() => {
+    const all = TAB_ITEMS.map((t) => t.id);
+    const id = window.setTimeout(() => setVisited((v) => [...v, ...all.filter((t) => !v.includes(t))]), 1200);
+    return () => window.clearTimeout(id);
+  }, []);
   // Bo'sh paytda qolgan bo'limlar yashirin chizib qo'yiladi — keyin o'tish bir zumda.
   useEffect(() => {
     const order: Tab[] = ['stats', 'wallet', 'premium', 'profile', 'signals'];
@@ -148,7 +163,7 @@ export function App() {
   }, []);
   const wide = useMedia('(min-width: 1180px)');
   const [dir, setDir] = useState<'fwd' | 'back'>('fwd');
-  useEffect(() => startScrollReveal(), []);
+  useClayScroll();
   const go = useRef((t: Tab) => void t);
   go.current = (t: Tab) => {
     if (t === tab) {
@@ -156,6 +171,12 @@ export function App() {
       return;
     }
     scrolls.current[tab] = window.scrollY;
+    if (motionAllowed() && !document.documentElement.classList.contains('lite')) {
+      const n = (leaving?.n ?? 0) + 1;
+      setLeaving({ id: tab, y: window.scrollY, n });
+      window.clearTimeout(leaveTimer.current);
+      leaveTimer.current = window.setTimeout(() => setLeaving(null), 420);
+    }
     const from = TABS.findIndex((x) => x.id === tab);
     const to = TABS.findIndex((x) => x.id === t);
     setDir(to >= from ? 'fwd' : 'back');
@@ -180,10 +201,9 @@ export function App() {
       </nav>
 
       <div className="main">
-        <TopBar onGo={goStable} />
         <div className="content">
           {visited.map((id) => (
-            <Pane key={id} id={id} on={id === tab} dir={dir} go={goStable} />
+            <Pane key={id} id={id} on={id === tab} dir={dir} go={goStable} wipe={id === tab ? leaving?.n : undefined} leaveY={leaving && leaving.id === id && id !== tab ? leaving.y : undefined} />
           ))}
         </div>
       </div>
@@ -195,9 +215,10 @@ export function App() {
         </aside>
       )}
 
+      <FxLayer />
       <PremiumCelebrate />
-      <TabBar tabs={TAB_ITEMS} active={tab} onSelect={goStable} />
-      <PullToRefresh onRefresh={sync} />
+      <RailNav tabs={TAB_ITEMS} active={tab} onSelect={goStable} />
+      <ClayBubbles />
     </div>
   );
 }
@@ -269,12 +290,6 @@ function SidePanel({ onGo }: { onGo: (t: Tab) => void }) {
           <span className="link">Ko'rish</span>
         </div>
         <p className="muted">Pullik signallar, 20x, 3 ta Take Profit. Yangi signal Telegram botga darhol keladi.</p>
-      </div>
-      <div className="panel tip">
-        <img src="./apex-mark.svg?v=2" alt="" width={48} height={48} style={{ borderRadius: 14 }} />
-        <p>
-          <b>Eslatma:</b> futures savdosi yuqori xavfli. Signallar moliyaviy maslahat emas.
-        </p>
       </div>
     </>
   );

@@ -14,27 +14,13 @@ export function resist(dy: number): number {
 }
 
 function ViviFill({ progress, spinning }: { progress: number; spinning: boolean }) {
-  const h = 44 * Math.max(0, Math.min(1, progress));
+  // Ilova belgisi: kulrang nusxa ustida rangli belgi pastdan yuqoriga to'ladi.
+  const pct = Math.round(100 * (1 - Math.max(0, Math.min(1, progress))));
   return (
-    <svg className={`ptr-vivi ${spinning ? 'spinning' : ''}`} viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
-      <defs>
-        <clipPath id="ptrHead">
-          <path d="M8 22 L9.5 6 L19 13 Q24 11.5 29 13 L38.5 6 L40 22 Q42 40 24 42 Q6 40 8 22 Z" />
-        </clipPath>
-        <linearGradient id="ptrFill" x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0" stopColor="#22d3ee" />
-          <stop offset="1" stopColor="#14B8A6" />
-        </linearGradient>
-      </defs>
-      <g clipPath="url(#ptrHead)">
-        <rect x="0" y="0" width="48" height="48" fill="rgba(255,255,255,.08)" />
-        <rect className="ptr-level" x="0" y={46 - h} width="48" height={h + 2} fill="url(#ptrFill)" />
-      </g>
-      <path d="M8 22 L9.5 6 L19 13 Q24 11.5 29 13 L38.5 6 L40 22 Q42 40 24 42 Q6 40 8 22 Z" fill="none" stroke="#99F6E4" strokeWidth="2" strokeLinejoin="round" />
-      <circle cx="18" cy="25" r="2.2" fill={progress >= 1 ? '#fff' : '#CCFBF1'} />
-      <circle cx="30" cy="25" r="2.2" fill={progress >= 1 ? '#fff' : '#CCFBF1'} />
-      <path d="M22.5 30.5 h3 l-1.5 1.6z" fill="#f9a8d4" />
-    </svg>
+    <span className={`ptr-vivi ptr-mark ${spinning ? 'spinning' : ''}`} aria-hidden="true">
+      <img src="./apex-mark.svg?v=2" alt="" width={44} height={44} className="ptr-mark-base" />
+      <img src="./apex-mark.svg?v=2" alt="" width={44} height={44} className="ptr-mark-fill" style={{ clipPath: `inset(${pct}% 0 0 0)` }} />
+    </span>
   );
 }
 

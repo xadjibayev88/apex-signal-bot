@@ -39,7 +39,7 @@ export function CoinIcon() {
           <circle cx="13" cy="13" r="11" />
         </clipPath>
       </defs>
-      <circle cx="13" cy="13" r="11" fill="url(#tbi-coin-g)" stroke="#B45309" strokeWidth="1.4" />
+      <circle cx="13" cy="13" r="11" fill="url(#tbi-coin-g)" stroke="#160A1A" strokeWidth="1.4" />
       <circle cx="13" cy="13" r="7.8" fill="none" stroke="#FDE68A" strokeWidth="1.2" opacity=".9" />
       <path d="M9.4 9.2 L13 17.2 L16.6 9.2" fill="none" stroke="#92400E" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
       <g clipPath="url(#tbi-coin-clip)">
@@ -74,7 +74,7 @@ export function FishIcon({ full = true }: { full?: boolean }) {
       <defs>
         <linearGradient id="tbi-fish-g" x1="0" x2="1" y1="0" y2="1">
           <stop offset="0" stopColor="#99F6E4" />
-          <stop offset=".55" stopColor="#2DD4BF" />
+          <stop offset=".55" stopColor="#2ED3CE" />
           <stop offset="1" stopColor="#0369a1" />
         </linearGradient>
       </defs>

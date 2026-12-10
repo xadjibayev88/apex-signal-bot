@@ -1,3 +1,6 @@
+import { ResultDots } from '../components/fx/Watch';
+import { BorderBeam } from '../components/fx/Fx';
+import { Odometer } from '../components/fx/Clay';
 // Natijalar: davrlar bo'yicha PnL, win rate, egri chiziq, o'z savdolaringiz va so'nggi yopilgan signallar.
 import { useState } from 'react';
 import { CountUp } from '../components/CountUp';
@@ -13,11 +16,6 @@ export function StatsPage() {
   const d = st?.periods[p];
   return (
     <div className="page st-page">
-      <header className="sig-hero">
-        <span className="sig-live"><i /> Shaffof natijalar</span>
-        <h1 className="sig-title">Natijalar</h1>
-        <p className="muted">Har bir signal TP yoki stopda avtomatik yopiladi. PnL — yelka bilan, marjaga nisbatan.</p>
-      </header>
       <div className="seg sig-seg" role="tablist">
         {(Object.keys(LBL) as P[]).map((k) => (
           <button key={k} type="button" className={p === k ? 'on' : ''} onClick={() => setP(k)}>
@@ -27,10 +25,10 @@ export function StatsPage() {
       </div>
 
       <section className="panel st-main" key={p}>
+        <BorderBeam duration={8} />
         <small className="muted">Signallar natijasi</small>
         <div className={`st-big ${d && d.sum < 0 ? 'neg' : 'pos'}`}>
-          {d ? (d.sum > 0 ? '+' : '') : ''}
-          <CountUp value={Math.round(d?.sum ?? 0)} />%
+          <Odometer key={p} value={Math.round(d?.sum ?? 0)} suffix="%" signed />
         </div>
         {p === 'all' && st?.spark && (
           <svg className="st-spark" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true">
@@ -65,6 +63,7 @@ export function StatsPage() {
       )}
 
       {st?.months && st.months.length > 0 && <Months rows={st.months} />}
+      {st && st.recent.length > 0 && <ResultDots rows={st.recent} />}
       {st?.dist && <Dist d={st.dist} />}
 
       <h2 className="section-title">So'nggi natijalar</h2>
