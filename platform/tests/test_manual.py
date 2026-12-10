@@ -3,6 +3,12 @@ import pytest
 from app import manual as mn
 from app import engine as eng
 
+
+@pytest.fixture(autouse=True)
+def _keep_author_tp(monkeypatch):
+    # Eski testlar muallif TP larini tekshiradi; TP moslash alohida testda.
+    monkeypatch.setattr(mn, "FIT_TP", False)
+
 MSG = """🟢 $FIGHT -> LONG
 ❇️Kirish nuqtasi : 0.0215525
 ✅Take Profit:
@@ -131,3 +137,17 @@ def test_photo_template_reads_split_price_on_shared_line():
 def test_photo_template_falls_back_to_usd_and_mark_price():
     p = mn.parse_open("Открыла шорт: 20x 100$\nСтоп: 0.12720", ALGO_OCR.replace("0. 1 1941", "O.I I941"))
     assert p.entry == 0.119302
+
+
+def test_small_tps_are_fitted_to_stop_distance(monkeypatch):
+    monkeypatch.setattr(mn, "FIT_TP", True)
+    p = mn.parse("📈 FARTCOIN LONG плечо x25\nТочка входа: рынок (0.05824)\nТаргет 1: 0.05884\nТаргет 2: 0.05967\nТаргет 3: 0.06218\nСтоп: 0.05502")
+    pl = mn.plan(p, 0.05862, 0.00001, 20)
+    assert pl.targets == [0.06222, 0.06582, 0.06942]   # 1R, 2R, 3R hozirgi narxdan
+    assert any("stopga moslandi" in f for f in pl.fixes)
+
+
+def test_far_author_tp_is_kept_when_fitting(monkeypatch):
+    monkeypatch.setattr(mn, "FIT_TP", True)
+    p = mn.Parsed("BTCUSDT", "SHORT", 100.0, [99.0, 90.0, 70.0], 102.0, 10)
+    assert mn.plan(p, 100.0, None, 20).targets == [98.0, 90.0, 70.0]   # 99 yaqin -> 98 (1R); 90 va 70 uzoqroq, qoladi

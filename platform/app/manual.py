@@ -105,6 +105,7 @@ LEAD_NUM_RE = re.compile(r"^\s*\$?(\d{1,7}(?:\s?[.,]\s?\d[\d ]{0,12})?)(?!\d)") 
 USD_RE = re.compile(r"\$\s?(\d{1,7}[.,]\d{1,8})")
 MARK_RE = re.compile(r"(?:маркиров|mapkupo|mark)\w*\W{0,3}(\d{1,7}[.,]\d{1,8})", re.I)
 TP_R = tuple(float(x) for x in os.environ.get("MANUAL_TP_R", "1,2,3").split(",") if x.strip())  # TP = stop masofasining 1, 2, 3 barobari
+FIT_TP = os.environ.get("MANUAL_FIT_TP", "1") != "0"   # egasi 2026-12-10: stopga nisbatan kichik TP lar 1R/2R/3R gacha suriladi
 
 
 def looks_like_open(text: str) -> bool:
@@ -219,6 +220,16 @@ def plan(p: Parsed, price: float, tick: float | None, cap: int) -> Plan:
         raise ManualError(f"{p.side}: TP lar kirishning {'ustida' if p.side == 'LONG' else 'ostida'} bo'lishi kerak")
     if sgn * (price - stop) <= 0:
         raise ManualError(f"narx ({price:g}) allaqachon stopdan o'tgan — signal eskirgan")
+    if FIT_TP and TP_R:
+        # TP lar hozirgi narx va stop masofasiga moslanadi: k-TP kamida k·R (TP_R) uzoqlikda.
+        # Muallif TP si undan uzoqroq bo'lsa — o'zi qoladi.
+        risk = abs(price - stop)
+        fit = [rnd(price + sgn * k * risk) for k in TP_R]
+        new_tg = [max(f, tg[i], key=lambda v: sgn * v) if i < len(tg) else f for i, f in enumerate(fit)]
+        new_tg += [x for x in tg[len(fit):] if sgn * (x - new_tg[-1]) > 0]
+        if new_tg != tg:
+            fixes.append("TP lar stopga moslandi (foyda:zarar " + ", ".join(f"1:{k:g}" for k in TP_R) + ")")
+            tg = new_tg
     if sgn * (price - tg[0]) >= 0:
         raise ManualError(f"narx ({price:g}) allaqachon TP1 dan o'tgan — signal eskirgan")
     drift = sgn * (price - p.entry) / p.entry * 100
