@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="uz" data-composition-variables='[{"id":"endHold","type":"number","label":"Yakun (s)","default":1.2,"min":0.5,"max":6,"step":0.1}]'>
+<head>
+<title>ApexTrader — Stopni surmang</title>
+<script type="application/json" id="om-beats">{"version":1,"src":"assets/forward-drive.mp3","name":"forward-drive","start":30.24,"bpm":120,"confidence":0.657,"usable":true,"looped":false,"duration":38.525,"beats":[0.496,0.996,1.496,1.996,2.496,2.996,3.496,3.996,4.496,4.996,5.496,5.996,6.496,6.996,7.496,7.996,8.496,8.996,9.496,9.996,10.496,10.996,11.496,11.996,12.496,12.996,13.496,13.996,14.496,14.996,15.496,15.996,16.496,16.996,17.496,17.996,18.496,18.996,19.496,19.996,20.496,20.996,21.496,21.996,22.496,22.996,23.496,23.995,24.495,24.995,25.495,25.995,26.495,26.995,27.495,27.995,28.495,28.995,29.495,29.995,30.495,30.995,31.495,31.995,32.495,32.995,33.495,33.995,34.495,34.995,35.495,35.995,36.495,36.995,37.495,37.995,38.495,38.995,39.495,39.995,40.495,40.995,41.495,41.995,42.495,42.995,43.495,43.995,44.495,44.995,45.495,45.995,46.495,46.995,47.495,47.995,48.495],"downbeats":[1.996,3.996,5.996,7.996,9.996,11.996,13.996,15.996,17.996,19.996,21.996,23.995,25.995,27.995,29.995,31.995,33.995,35.995,37.995,39.995,41.995,43.995,45.995,47.995],"sections":[{"start":0,"end":25.995,"energy":0.961},{"start":25.995,"end":31.995,"energy":0.748},{"start":31.995,"end":41.995,"energy":1},{"start":41.995,"end":45.995,"energy":0.457},{"start":45.995,"end":73.995,"energy":0.94}],"drops":[{"t":47.995,"score":0.405}]}</script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/om.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/bg.js"></script>
+<script src="assets/textpath.js"></script>
+<style>
+@font-face { font-family:"Unbounded"; src:url("assets/fonts/Unbounded-900-latin.woff2") format("woff2"); font-weight:900; unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212; }
+@font-face { font-family:"Unbounded"; src:url("assets/fonts/Unbounded-900-latin-ext.woff2") format("woff2"); font-weight:900; unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF; }
+@font-face { font-family:"Onest"; src:url("assets/fonts/Onest-800-latin.woff2") format("woff2"); font-weight:800; unicode-range:U+0000-00FF,U+0131,U+02BB-02BC,U+2000-206F,U+2212; }
+@font-face { font-family:"Onest"; src:url("assets/fonts/Onest-800-latin-ext.woff2") format("woff2"); font-weight:800; unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF; }
+@font-face { font-family:"Onest"; src:url("assets/fonts/Onest-600-latin.woff2") format("woff2"); font-weight:600; unicode-range:U+0000-00FF,U+0131,U+02BB-02BC,U+2000-206F,U+2212; }
+@font-face { font-family:"Onest"; src:url("assets/fonts/Onest-600-latin-ext.woff2") format("woff2"); font-weight:600; unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF; }
+  :root { --bg:#0B0E11; --card:#181C22; --text:#F5F6F8; --muted:#8B94A3; --line:rgba(255,255,255,.1); --y:#FCD535; --g:#0ECB81; --r:#F6465D;
+          --ygrad:linear-gradient(110deg,#FFF3B0 0%,#FCD535 35%,#F0B90B 65%,#FFF3B0 100%); }
+  *, *::before, *::after { box-sizing:border-box; }
+  html, body { margin:0; width:100%; height:100%; overflow:hidden; background:var(--bg); }
+  #film { position:relative; width:1080px; height:1920px; overflow:hidden; background:var(--bg); color:var(--text); font-family:"Onest",sans-serif; font-weight:800; }
+  .disp { font-family:"Unbounded",sans-serif; font-weight:900; letter-spacing:-.02em; line-height:1.02; }
+  .yg { background:var(--ygrad); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .scene { position:absolute; inset:0; opacity:0; } .scene.first { opacity:1; }
+  .card { position:absolute; background:rgba(24,28,34,.92); border:2px solid var(--line); border-radius:44px; box-shadow:0 40px 100px rgba(0,0,0,.55); }
+  #risk { position:absolute; left:0; right:0; bottom:46px; text-align:center; font-size:28px; font-weight:600; color:#C9CFDA; z-index:50; text-shadow:0 2px 10px rgba(0,0,0,.8); }
+  #cut { position:absolute; inset:0; background:var(--y); opacity:0; z-index:40; pointer-events:none; }
+  /* ref-23 tez kesmalar + TextOnPath */
+  #s1 .q { position:absolute; left:50px; right:50px; top:330px; text-align:center; font-size:88px; }
+  #ch { position:absolute; left:60px; top:620px; width:960px; height:820px; }
+  #tap { position:absolute; left:820px; top:1080px; font-size:120px; z-index:5; }
+  #s2 .t { position:absolute; left:0; right:0; top:330px; text-align:center; font-size:60px; color:var(--muted); }
+  #no1 { position:absolute; left:0; right:0; top:470px; text-align:center; font-size:300px; color:var(--r); }
+  #s2 .sub { position:absolute; left:80px; right:80px; top:900px; text-align:center; font-size:76px; }
+  #s2 .x { position:absolute; left:0; right:0; top:1200px; text-align:center; font-size:180px; }
+  #s3 .t { position:absolute; left:0; right:0; top:250px; text-align:center; font-size:84px; }
+  #s3 .cold { position:absolute; left:0; right:0; top:370px; text-align:center; font-size:46px; color:var(--muted); }
+  .row { position:absolute; left:110px; right:110px; height:170px; border-radius:44px; display:flex; align-items:center; justify-content:space-between; padding:0 50px; font-size:46px; }
+  .row b { font-family:"Unbounded"; font-weight:900; font-size:64px; }
+  .row.r1 { top:520px; } .row.r2 { top:730px; } .row.r3 { top:940px; }
+  .row.r2 b { color:var(--y); } .row.r3 { border-color:var(--r); } .row.r3 b { color:var(--r); }
+  #grow { position:absolute; left:0; right:0; top:1200px; text-align:center; font-size:58px; }
+  #grow span { font-family:"Unbounded"; font-weight:900; }
+  #s4 .t { position:absolute; left:0; right:0; top:240px; text-align:center; font-size:80px; }
+  .dir { position:absolute; left:110px; right:110px; height:250px; border-radius:50px; display:flex; align-items:center; gap:40px; padding:0 50px; font-size:50px; }
+  .dir .ar { width:150px; height:150px; border-radius:50%; display:grid; place-items:center; font-size:90px; flex:none; }
+  .dir small { display:block; font-size:36px; color:var(--muted); margin-top:6px; }
+  .dir.d1 { top:1000px; border-color:var(--r); } .dir.d1 .ar { background:rgba(246,70,93,.18); color:var(--r); }
+  .dir.d2 { top:1290px; border-color:var(--g); } .dir.d2 .ar { background:rgba(14,203,129,.18); color:var(--g); }
+  .dir .st { margin-left:auto; font-size:84px; }
+  #sub { position:absolute; left:150px; right:150px; top:560px; height:180px; border-radius:90px; background:var(--y); color:#0B0E11; display:flex; align-items:center; justify-content:center; font-size:56px; }
+  #heart { position:absolute; left:440px; top:840px; width:200px; height:200px; }
+  #lk { position:absolute; left:0; right:0; top:1070px; text-align:center; font-size:50px; color:var(--muted); }
+  #hand { position:absolute; left:620px; top:700px; font-size:120px; z-index:9; }
+  #s6 .icon { position:absolute; left:360px; top:400px; width:360px; height:360px; border-radius:84px; overflow:hidden; box-shadow:0 0 0 3px rgba(252,213,53,.4), 0 40px 140px rgba(252,213,53,.3); }
+  #s6 .icon img { width:100%; height:100%; display:block; }
+  #s6 .name { position:absolute; left:0; right:0; top:830px; text-align:center; font-size:120px; }
+  #s6 .tg { position:absolute; left:90px; right:90px; top:980px; text-align:center; font-size:44px; line-height:1.3; color:var(--y); }
+  #s6 .save { position:absolute; left:50%; top:1140px; transform:translateX(-50%); white-space:nowrap; font-size:46px; padding:24px 50px; border-radius:999px; background:var(--y); color:#0B0E11; }
+  #s6 .warn { position:absolute; left:110px; right:110px; top:1300px; padding:30px 40px; border-radius:36px; border:3px solid var(--r); background:rgba(246,70,93,.12); text-align:center; font-size:42px; line-height:1.3; }
+</style>
+<script type="application/json" id="om-cues">{"source": "recording:voice.mp3", "precision": "edge-tts", "offset": 0, "duration": 34.46, "words": [{"word": "Narx", "start": 0.133, "end": 0.364}, {"word": "stop-lossga", "start": 0.399, "end": 0.955}, {"word": "yaqinlashdi", "start": 0.955, "end": 1.522}, {"word": "Stopni", "start": 2.375, "end": 2.71}, {"word": "uzoqroqqa", "start": 2.756, "end": 3.3}, {"word": "surasizmi", "start": 3.3, "end": 3.868}, {"word": "Bu", "start": 4.77, "end": 4.875}, {"word": "treyderlarning", "start": 4.956, "end": 5.696}, {"word": "eng", "start": 5.708, "end": 5.905}, {"word": "ko'p", "start": 5.905, "end": 6.125}, {"word": "uchraydigan", "start": 6.136, "end": 6.668}, {"word": "xatosi", "start": 6.668, "end": 7.143}, {"word": "Stop-loss", "start": 8.0, "end": 8.462}, {"word": "savdodan", "start": 8.486, "end": 8.983}, {"word": "oldin", "start": 9.007, "end": 9.365}, {"word": "sovuq", "start": 9.423, "end": 9.747}, {"word": "boshda", "start": 9.747, "end": 10.048}, {"word": "qo'yiladi", "start": 10.048, "end": 10.465}, {"word": "Uni", "start": 11.298, "end": 11.437}, {"word": "zarar", "start": 11.483, "end": 11.796}, {"word": "tomonga", "start": 11.796, "end": 12.178}, {"word": "surish", "start": 12.178, "end": 12.479}, {"word": "rejani", "start": 12.479, "end": 12.849}, {"word": "buzadi", "start": 12.849, "end": 13.208}, {"word": "kichik", "start": 13.324, "end": 13.659}, {"word": "zarar", "start": 13.671, "end": 13.96}, {"word": "katta", "start": 13.96, "end": 14.284}, {"word": "zararga", "start": 14.284, "end": 14.666}, {"word": "aylanadi", "start": 14.666, "end": 15.094}, {"word": "Qoida", "start": 15.95, "end": 16.239}, {"word": "oddiy", "start": 16.274, "end": 16.644}, {"word": "stopni", "start": 16.749, "end": 17.165}, {"word": "zarar", "start": 17.165, "end": 17.455}, {"word": "tomonga", "start": 17.455, "end": 17.848}, {"word": "hech", "start": 17.848, "end": 18.091}, {"word": "qachon", "start": 18.091, "end": 18.404}, {"word": "surmang", "start": 18.404, "end": 18.832}, {"word": "Faqat", "start": 19.655, "end": 19.921}, {"word": "foyda", "start": 19.956, "end": 20.233}, {"word": "tomonga", "start": 20.233, "end": 20.673}, {"word": "himoya", "start": 20.743, "end": 21.113}, {"word": "uchun", "start": 21.125, "end": 21.379}, {"word": "Kanalga", "start": 22.247, "end": 22.594}, {"word": "obuna", "start": 22.641, "end": 22.953}, {"word": "bo'ling", "start": 22.953, "end": 23.254}, {"word": "videoga", "start": 23.289, "end": 23.787}, {"word": "layk", "start": 23.798, "end": 24.018}, {"word": "bosing", "start": 24.018, "end": 24.4}, {"word": "ApexTrader", "start": 25.256, "end": 25.87}, {"word": "Telegramda", "start": 25.928, "end": 26.506}, {"word": "ham", "start": 26.506, "end": 26.703}, {"word": "bor", "start": 26.715, "end": 26.958}, {"word": "Apex", "start": 27.027, "end": 27.444}, {"word": "Trade", "start": 27.456, "end": 27.78}, {"word": "Uz", "start": 27.826, "end": 27.976}, {"word": "bot", "start": 28.0, "end": 28.208}, {"word": "Foydali", "start": 28.219, "end": 28.613}, {"word": "bo'lsa", "start": 28.625, "end": 28.949}, {"word": "saqlab", "start": 29.041, "end": 29.469}, {"word": "qo'ying", "start": 29.481, "end": 29.782}, {"word": "Savdo", "start": 30.627, "end": 30.939}, {"word": "xavfli", "start": 30.986, "end": 31.356}, {"word": "faqat", "start": 31.472, "end": 31.854}, {"word": "yo'qotishga", "start": 31.865, "end": 32.328}, {"word": "tayyor", "start": 32.34, "end": 32.687}, {"word": "mablag'", "start": 32.687, "end": 33.046}, {"word": "bilan", "start": 33.046, "end": 33.289}, {"word": "ishlang", "start": 33.3, "end": 33.659}]}</script>
+</head>
+<body>
+<div id="film" data-om-signature="off" data-composition-id="film" data-width="1080" data-height="1920">
+  <audio id="om-sound" src="assets/sound.wav" data-start="0" data-duration="38.525" data-track-index="8" data-volume="1"></audio>
+  <audio id="om-voice" src="assets/voice.wav" data-start="0.3" data-duration="34.46" data-track-index="9" data-volume="1"></audio>
+  <section class="scene first" id="s1" data-om-id="hook">
+    <div class="q disp">Stopni <span class="yg">surasizmi?</span></div>
+    <svg id="ch" viewBox="0 0 960 820">
+      <line x1="0" y1="180" x2="960" y2="180" stroke="#fff" stroke-width="3" stroke-dasharray="10 10" opacity=".5"/><text x="8" y="166" fill="#C9CFDA" font-size="30" font-family="Onest" font-weight="800">kirish</text>
+      <polyline id="pl" fill="none" stroke="#FCD535" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" points="0,180 90,150 170,220 250,200 330,280 410,250 490,350 570,330 650,430 730,410 800,500"/>
+      <circle id="dot" cx="800" cy="500" r="18" fill="#FCD535"/>
+      <g id="stp"><line x1="0" y1="560" x2="960" y2="560" stroke="#F6465D" stroke-width="7"/><rect x="700" y="528" width="250" height="64" rx="32" fill="#F6465D"/><text x="825" y="571" fill="#fff" font-size="32" font-family="Onest" font-weight="800" text-anchor="middle">STOP</text></g>
+    </svg>
+    <div id="tap">✋</div>
+  </section>
+
+  <section class="scene" id="s2" data-om-id="mistake">
+    <div class="t">Treyderlarning eng ko'p xatosi</div>
+    <div id="no1" class="disp">#1</div>
+    <div class="sub disp">stopni <span class="yg">uzoqlashtirish</span></div>
+    <div class="x">🙅</div>
+  </section>
+
+  <section class="scene" id="s3" data-om-id="plan">
+    <div class="t disp">Reja <span class="yg">oldindan</span></div>
+    <div class="cold">savdodan oldin, sovuq boshda 🧊</div>
+    <div class="row card r1"><span>Kirish narxi</span><b>$100</b></div>
+    <div class="row card r2"><span>Stop · rejada</span><b>−$10</b></div>
+    <div class="row card r3"><span>Stop surildi</span><b id="lv">−$10</b></div>
+    <div id="grow">kichik zarar → <span style="color:var(--r)">katta zarar</span></div>
+  </section>
+
+  <section class="scene" id="s4" data-om-id="rule">
+    <div class="t disp">Qoida <span class="yg">oddiy</span></div>
+    <div id="tp4"></div>
+    <div class="dir card d1"><div class="ar">↓</div><div>Zarar tomonga<small>hech qachon</small></div><div class="st">✕</div></div>
+    <div class="dir card d2"><div class="ar">↑</div><div>Foyda tomonga<small>faqat himoya uchun</small></div><div class="st">✓</div></div>
+  </section>
+
+  <section class="scene" id="s5" data-om-id="cta">
+    <div id="tp5"></div>
+    <div id="sub">🔔 Obuna bo'lish</div>
+    <svg id="heart" viewBox="0 0 200 200"><path id="hp" d="M100 175 C40 130 15 100 15 65 C15 35 40 15 65 15 C82 15 94 25 100 38 C106 25 118 15 135 15 C160 15 185 35 185 65 C185 100 160 130 100 175 Z" fill="none" stroke="#FCD535" stroke-width="12"/></svg>
+    <div id="lk">videoga layk bosing</div>
+    <div id="hand">👆</div>
+  </section>
+
+  <section class="scene" id="s6" data-om-id="end">
+    <div class="icon"><img src="assets/app-icon-1024.png" alt=""></div>
+    <div class="name disp">ApexTrader</div>
+    <div class="tg">Telegramda ham bor<br>@ApexTrade_Uz_bot</div>
+    <div class="save">🔖 Foydali bo'lsa, saqlab qo'ying</div>
+    <div class="warn">⚠️ Savdo xavfli. Faqat yo'qotishga tayyor mablag' bilan ishlang.</div>
+  </section>
+
+  <div id="cut"></div>
+  <div id="risk">⚠️ Futures savdosi yuqori xavfli · moliyaviy maslahat emas</div>
+</div>
+<script>
+  const V = OM.vars();
+  const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
+  const K = KIT(tl, 0.3), w = K.w, fx = K.fx;
+  const CW = JSON.parse(document.getElementById('om-cues').textContent).words;
+  const nrm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const A = (word, n = 1) => { let c = 0; for (const x of CW) if (nrm(x.word) === nrm(word) && ++c === n) return w(x.start); throw new Error('cue ' + word + n); };
+  OM.music({ src: 'assets/forward-drive.mp3', start: 30.24 });
+  const END = w(CW[CW.length - 1].end) + V.endHold;
+  APEXBG(tl, END, { seed: 11 });
+
+  const SC = [['#s1', 0, A('Bu')], ['#s2', A('Bu'), A('Stop-loss')], ['#s3', A('Stop-loss'), A('Qoida')], ['#s4', A('Qoida'), A('Kanalga')],
+              ['#s5', A('Kanalga'), A('ApexTrader')], ['#s6', A('ApexTrader'), END]];
+  SC.forEach(([s, a, b], i) => {
+    if (i) {
+      tl.set(s, { opacity: 1 }, a);
+      tl.fromTo(s, { scale: 1.14, filter: 'blur(14px)' }, { scale: 1, filter: 'blur(0px)', duration: .45 }, a);
+      tl.fromTo('#cut', { opacity: .55 }, { opacity: 0, duration: .25, ease: 'power2.out', immediateRender: false }, a);
+      fx('swish', a, .45);
+    }
+    if (i < SC.length - 1) { tl.to(s, { scale: .92, filter: 'blur(14px)', duration: .28, ease: 'power3.in' }, b - .28); tl.set(s, { opacity: 0 }, b); }
+    tl.fromTo(s, { scale: 1, y: 0, rotation: 0 }, { scale: 1.14, y: -100, rotation: i % 2 ? 1.5 : -1.5, duration: Math.max(.3, b - a - .75), ease: 'sine.inOut', immediateRender: false }, a + .45);
+    const n = Math.max(0, Math.floor((b - a) / 2.2) - 1);
+    tl.fromTo(s + ' .yg', { backgroundPosition: '0% 0' }, { backgroundPosition: '200% 0', duration: 2.2, ease: 'none', repeat: n }, a);
+  });
+
+  // 1 — hook: narx stopga yaqinlashadi, qo'l stopni pastga suradi
+  const pl = document.getElementById('pl'), PL = pl.getTotalLength(); pl.style.strokeDasharray = PL;
+  tl.fromTo('#s1', { scale: 1.3, rotation: -3 }, { scale: 1, rotation: 0, duration: .7 }, 0)
+    .fromTo('#s1 .q', { y: -160, filter: 'blur(6px)' }, { y: 0, filter: 'blur(0px)', duration: .6 }, 0)
+    .fromTo(pl, { strokeDashoffset: PL }, { strokeDashoffset: 0, duration: 1.3, ease: 'power1.in' }, .05)
+    .fromTo('#dot', { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: .3 }, 1.3)
+    .fromTo('#dot', { scale: 1 }, { scale: 1.6, duration: .3, yoyo: true, repeat: 5, ease: 'sine.inOut', immediateRender: false }, 1.6)
+    .fromTo('#tap', { x: 200, y: 200, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: .4 }, A('Stopni') - .4)
+    .to('#tap', { y: 200, duration: .7, ease: 'power2.inOut' }, A('Stopni') + .1)
+    .to('#stp', { y: 200, duration: .7, ease: 'power2.inOut' }, A('Stopni') + .1)
+    .fromTo('#ch', { x: 0 }, { x: 10, duration: .05, yoyo: true, repeat: 5, ease: 'none', immediateRender: false }, A('surasizmi') + .3);
+  fx('whoosh', .02, .6); fx('ping', 1.3, .5); fx('swish', A('Stopni') + .1, .5); fx('pop', A('surasizmi') + .3, .6);
+
+  // 2 — #1 xato (ref-23 tez kesma)
+  const s2 = A('Bu');
+  tl.fromTo('#no1', { scale: 2.2, opacity: 0, rotation: -10 }, { scale: 1, opacity: 1, rotation: 0, duration: .45 }, s2 + .05)
+    .fromTo('#s2 .sub', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .4 }, A('xatosi') - .2)
+    .fromTo('#s2 .x', { scale: .3, opacity: 0 }, { scale: 1, opacity: 1, duration: .4 }, A('xatosi'))
+    .fromTo('#no1', { x: 0 }, { x: 14, duration: .06, yoyo: true, repeat: 7, ease: 'none', immediateRender: false }, s2 + .6);
+  fx('pop', s2 + .05, .8); fx('click', A('xatosi'), .5);
+
+  // 3 — reja: stop surilsa zarar o'sadi
+  const s3 = A('Stop-loss'), lv = document.getElementById('lv'), L = { v: 10 };
+  tl.fromTo('#s3 .cold', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .4 }, A('sovuq') - .1)
+    .fromTo('#s3 .r1', { x: -500, opacity: 0 }, { x: 0, opacity: 1, duration: .45 }, s3 + .2)
+    .fromTo('#s3 .r2', { x: 500, opacity: 0 }, { x: 0, opacity: 1, duration: .45 }, A('oldin'))
+    .fromTo('#s3 .r3', { x: -500, opacity: 0 }, { x: 0, opacity: 1, duration: .45 }, A('Uni'))
+    .fromTo(L, { v: 10 }, { v: 30, duration: A('katta') - A('surish'), ease: 'power1.in', onUpdate: () => { lv.textContent = '−$' + Math.round(L.v); } }, A('surish'))
+    .fromTo('#s3 .r3', { x: 0 }, { x: 14, duration: .06, yoyo: true, repeat: 7, ease: 'none', immediateRender: false }, A('katta'))
+    .fromTo('#grow', { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .45 }, A('kichik'))
+    .fromTo('#s3 .row', { y: 0 }, { y: -12, duration: .5, yoyo: true, repeat: 3, ease: 'sine.inOut', stagger: .15, immediateRender: false }, A('kichik') + .4);
+  fx('click', s3 + .2, .5); fx('click', A('oldin'), .5); fx('click', A('Uni'), .5); fx('ping', A('katta'), .7);
+
+  // 4 — qoida: TextOnPath + ikki yo'nalish
+  const s4 = A('Qoida');
+  TOP(tl, document.getElementById('tp4'), { d: 'M60 760 C 300 860, 540 560, 780 640 S 1000 600, 1030 560', text: "stopni *hech qachon* surmang", at: A('stopni', 2) - .2, travel: 320, settle: .7, stagger: .12, size: 58, font: 'Unbounded', hl: '#F6465D', line: true, lineColor: 'rgba(252,213,53,.4)' });
+  tl.fromTo('#s4 .d1', { x: -500, opacity: 0 }, { x: 0, opacity: 1, duration: .45 }, A('zarar', 3) - .1)
+    .fromTo('#s4 .d1 .ar', { y: -20 }, { y: 20, duration: .4, yoyo: true, repeat: 5, ease: 'sine.inOut', immediateRender: false }, A('zarar', 3) + .4)
+    .fromTo('#s4 .d2', { x: 500, opacity: 0 }, { x: 0, opacity: 1, duration: .45 }, A('Faqat'))
+    .fromTo('#s4 .d2 .ar', { y: 20 }, { y: -20, duration: .4, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, A('Faqat') + .4)
+    .fromTo('#s4 .d2 .st', { scale: 0 }, { scale: 1, duration: .35 }, A('himoya'));
+  fx('draw', A('stopni', 2) - .2, .5); fx('click', A('zarar', 3) - .1, .5); fx('success', A('himoya'), .6);
+
+  // 5 — obuna + layk, sarlavha TextOnPath
+  const s5 = A('Kanalga');
+  TOP(tl, document.getElementById('tp5'), { d: 'M110 420 Q 540 200 970 420', text: "Bizga *qo'shiling*", at: s5 + .05, travel: 260, settle: .6, stagger: .15, size: 86, font: 'Unbounded', hl: '#FCD535' });
+  const hp = document.getElementById('hp'); const HL = hp.getTotalLength(); hp.style.strokeDasharray = HL;
+  tl.fromTo('#sub', { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .45 }, s5 + .1)
+    .fromTo('#hand', { x: 200, y: 200, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: .4 }, s5 + .3)
+    .fromTo('#sub', { scale: 1 }, { scale: .94, duration: .1, yoyo: true, repeat: 1, ease: 'power1.inOut', immediateRender: false }, A("bo'ling"))
+    .set('#sub', { textContent: '✓ Obuna bo\'ldingiz', background: '#2A2F38', color: '#F5F6F8' }, A("bo'ling") + .1)
+    .to('#hand', { x: -120, y: 260, duration: .45, ease: 'power3.inOut' }, A('videoga'))
+    .fromTo(hp, { strokeDashoffset: HL }, { strokeDashoffset: 0, duration: .45, ease: 'power2.out' }, A('videoga') + .2)
+    .to(hp, { fill: '#FCD535', duration: .2, ease: 'none' }, A('layk'))
+    .fromTo('#heart', { scale: 1 }, { scale: 1.3, duration: .18, yoyo: true, repeat: 1, ease: 'power2.out', immediateRender: false }, A('layk'))
+    .fromTo('#lk', { opacity: 0 }, { opacity: 1, duration: .3, ease: 'none' }, A('videoga'));
+  fx('click', A("bo'ling"), .8); fx('pop', A('layk'), .8);
+
+  // 6 — yakun: bot, saqlash, xavf ogohlantirishi
+  const s6 = A('ApexTrader');
+  tl.fromTo('#s6 .icon', { scale: .3, rotation: -15 }, { scale: 1, rotation: 0, duration: .55 }, s6)
+    .fromTo('#s6 .name', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .45 }, s6 + .1)
+    .fromTo('#s6 .tg', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .4 }, A('Telegramda'))
+    .fromTo('#s6 .save', { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .45 }, A('Foydali'))
+    .fromTo('#s6 .warn', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .45 }, A('Savdo'))
+    .fromTo('#s6 .icon', { y: 0, rotation: -4 }, { y: -30, rotation: 4, duration: .8, yoyo: true, repeat: Math.ceil((END - s6) / .8), ease: 'sine.inOut', immediateRender: false }, s6 + .6)
+    .fromTo('#s6 .save', { scale: 1 }, { scale: 1.06, duration: .5, yoyo: true, repeat: 7, ease: 'sine.inOut', immediateRender: false }, A('Foydali') + .5)
+    .fromTo('#s6 .warn', { x: 0 }, { x: 10, duration: .4, yoyo: true, repeat: 5, ease: 'sine.inOut', immediateRender: false }, A('Savdo') + .5)
+    .to({}, { duration: .01 }, END);
+  fx('shine', s6, .8); fx('ping', A('Savdo'), .5);
+
+  window.__timelines['film'] = tl;
+</script>
+</body>
+</html>
