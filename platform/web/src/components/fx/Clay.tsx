@@ -2,6 +2,7 @@
 // G'oyalar: React Bits Elastic Slider (rezina indikator), claymorphism; Magic UI Number Ticker (hisoblagich).
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { uiMotionAllowed } from '../../engine/motion';
+import { GlassRefraction, useLiquidGlassOn } from '../LiquidGlass';
 import './clay.css';
 import './bottom-nav.css';
 
@@ -15,6 +16,7 @@ export function RailNav<T extends string>({ tabs, active, onSelect }: { tabs: re
   const prev = useRef(idx);
   const [stretch, setStretch] = useState<{ n: number; dir: number }>({ n: 0, dir: 1 });
   const [hop, setHop] = useState(0);
+  const glass = useLiquidGlassOn();
   // Faol tugma ikkinchi marta bosilganda menyu shu tugma ichiga yig'iladi; yig'ilgan tugma bosilsa qayta ochiladi
   const [min, setMin] = useState(() => {
     try { return localStorage.getItem('apex.railMin') === '1'; } catch { return false; }
@@ -29,7 +31,8 @@ export function RailNav<T extends string>({ tabs, active, onSelect }: { tabs: re
     }
   }, [idx]);
   return (
-    <nav className={`arail${min ? ' min' : ''}`} style={{ '--tabs': tabs.length, '--i': idx } as CSSProperties} aria-label="Bo'limlar">
+    <nav className={`arail${min ? ' min' : ''}${glass ? ' lg-on' : ''}`} style={{ '--tabs': tabs.length, '--i': idx } as CSSProperties} aria-label="Bo'limlar">
+      {glass && <GlassRefraction radius={36} bezel={22} />}
       <span className="arail-ind" aria-hidden="true">
         <span key={stretch.n} className="arail-ind-body" style={{ '--dir': stretch.dir } as CSSProperties} />
       </span>
