@@ -50,3 +50,24 @@
 .cs-detect { display: block; margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--muted, #6A5470); animation: csDet .3s ease-out both; }
 .cs-detect.ok { color: #1F8A4C; }
 @keyframes csDet { from { opacity: 0; transform: translateY(-3px); } }
+
+/* Bank kartasi dizayni: naqsh, logotip belgisi, chip va kontaktsiz belgisi */
+.uc-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.uc-art path, .uc-art circle, .uc-art ellipse { fill: none; stroke: rgba(255, 255, 255, .13); stroke-width: 1.4; }
+.uc-art .dot { fill: rgba(255, 255, 255, .16); stroke: none; }
+.uc-art .uc-gloss { fill: rgba(255, 255, 255, .07); stroke: none; }
+.uc.uc-bank > *:not(.uc-art):not(.uc-del) { position: relative; z-index: 1; }
+.uc.uc-bank > .uc-del { z-index: 2; }
+.uc.uc-bank { justify-content: flex-start; gap: 0; }
+.uc.uc-bank .uc-mid { display: flex; align-items: center; gap: 10px; margin: 14px 0 auto; }
+.uc.uc-bank .uc-num { margin-top: auto; }
+.uc.uc-bank .uc-bot { margin-top: 8px; }
+.uc-nfc { color: rgba(255, 255, 255, .85); transform: rotate(0deg); }
+.uc-emb { width: 34px; height: 34px; border-radius: 10px; background: #fff; display: grid; place-items: center; overflow: hidden; flex: none; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); }
+.uc-emb img { width: 100%; height: 100%; object-fit: contain; }
+.uc-emb b { font-size: 14px; font-weight: 900; letter-spacing: -.02em; background: linear-gradient(135deg, var(--b1), var(--b2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.uc-emb.wide { width: auto; height: 32px; padding: 4px 10px; border-radius: 9px; }
+.uc-emb.wide img { height: 22px; width: 132px; object-fit: contain; }
+.uc-chip { background: linear-gradient(135deg, #F7E6A0 0%, #D7B456 45%, #F2DB8A 60%, #B8933A 100%); position: relative; }
+.uc-chip::before { content: ''; position: absolute; inset: 6px 9px; border: 1px solid rgba(90, 70, 20, .35); border-radius: 3px; }
+.uc-chip::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(90, 70, 20, .35); }

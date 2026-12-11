@@ -4,7 +4,7 @@ import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
 import { addCard, BRANDS, cardProblem, detectBrand, formatNumber, maskNumber, removeCard, useCards, type Brand, type UserCard } from '../state/cards';
-import { detectBank } from '../state/banks';
+import { bankInitials, bankPattern, detectBank, type Bank } from '../state/banks';
 import './cards-sheet.css';
 
 export function BrandMark({ brand }: { brand: Brand }) {
@@ -28,17 +28,50 @@ export function MiniCard({ c, onRemove }: { c: UserCard; onRemove?: () => void }
   );
 }
 
-/** Karta foni: bank BIN bo'yicha topilsa — bank ranglari va nomi, aks holda to'lov tizimi rangi. */
+/** Karta foni: bank BIN bo'yicha topilsa — bank rangi, naqshi, logotipi va nomi; aks holda to'lov tizimi rangi. */
 function UcFrame({ c, children }: { c: UserCard; children: ReactNode }) {
   const bank = detectBank(c.number.replace(/\D/g, ''));
   return (
     <div className={`uc uc-${c.brand}${bank ? ' uc-bank' : ''}`} key={bank?.id ?? c.brand} style={bank ? ({ '--b1': bank.c1, '--b2': bank.c2 } as CSSProperties) : undefined}>
+      {bank && <CardArt pat={bankPattern(bank.id)} />}
       <div className="uc-top">
-        <span className="uc-left"><span className="uc-chip" />{bank && <span className="uc-bname">{bank.name}</span>}</span>
+        {bank ? <BankBadge bank={bank} /> : <span className="uc-chip" />}
         <BrandMark brand={c.brand} />
       </div>
+      {bank && (
+        <div className="uc-mid">
+          <span className="uc-chip" />
+          <svg className="uc-nfc" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <path d="M8.5 8.5a5 5 0 0 1 0 7" /><path d="M12 6a8.5 8.5 0 0 1 0 12" /><path d="M15.5 3.5a12 12 0 0 1 0 17" />
+          </svg>
+        </div>
+      )}
       {children}
     </div>
+  );
+}
+
+function BankBadge({ bank }: { bank: Bank }) {
+  if (bank.logo && bank.wide) return <span className="uc-emb wide"><img src={`./bank-${bank.logo}`} alt={bank.name} /></span>;
+  return (
+    <span className="uc-left">
+      <span className="uc-emb">{bank.logo ? <img src={`./bank-${bank.logo}`} alt="" /> : <b>{bankInitials(bank.name)}</b>}</span>
+      <span className="uc-bname">{bank.name}</span>
+    </span>
+  );
+}
+
+/** Kartadagi naqsh (har bankda o'zi): to'lqinlar, doiralar, chiziqlar, relyef yoki nuqtalar. */
+function CardArt({ pat }: { pat: number }) {
+  return (
+    <svg className="uc-art" viewBox="0 0 340 214" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      {pat === 0 && [0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M-20 ${150 + i * 14} C 80 ${90 + i * 14}, 200 ${210 + i * 10}, 360 ${110 + i * 14}`} />)}
+      {pat === 1 && [0, 1, 2, 3, 4].map((i) => <circle key={i} cx="300" cy="20" r={40 + i * 34} />)}
+      {pat === 2 && Array.from({ length: 14 }, (_, i) => <path key={i} d={`M${120 + i * 22} 214 L${220 + i * 22} 0`} />)}
+      {pat === 3 && [0, 1, 2, 3, 4, 5, 6].map((i) => <ellipse key={i} cx="260" cy="190" rx={50 + i * 26} ry={30 + i * 18} transform="rotate(-18 260 190)" />)}
+      {pat === 4 && Array.from({ length: 60 }, (_, i) => <circle key={i} className="dot" cx={170 + (i % 10) * 18} cy={20 + Math.floor(i / 10) * 18} r={1.6 + ((i * 7) % 5) * 0.25} />)}
+      <rect className="uc-gloss" x="-120" y="-40" width="140" height="300" transform="rotate(24)" />
+    </svg>
   );
 }
 

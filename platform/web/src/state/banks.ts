@@ -1,7 +1,7 @@
 // O'zbekiston banklari BIN (karta boshi) jadvali — egasi bergan ro'yxat (2026-12-11).
 // Uzcard 8600 XX, Uzcard DUO 5614 68XX, Humo 9860 XX, Visa/Mastercard 6 xonali BIN.
 // Eng uzun mos keladigan prefiks g'olib. Ranglar karta rasmini chizish uchun (bank uslubiga yaqin).
-export interface Bank { id: string; name: string; c1: string; c2: string }
+export interface Bank { id: string; name: string; c1: string; c2: string; logo?: string; wide?: boolean }
 
 export const BANKS: Record<string, Bank> = {
   ipoteka: { id: 'ipoteka', name: 'Ipoteka-bank', c1: '#1F8A4C', c2: '#0B5130' },
@@ -11,22 +11,22 @@ export const BANKS: Record<string, Bank> = {
   brb: { id: 'brb', name: 'BRB', c1: '#2B4EA8', c2: '#13265E' },
   xalq: { id: 'xalq', name: 'Xalq banki', c1: '#0F8B4E', c2: '#06502B' },
   nbu: { id: 'nbu', name: 'Milliy bank', c1: '#1556B8', c2: '#0A2D6B' },
-  hamkor: { id: 'hamkor', name: 'Hamkorbank', c1: '#F26A2E', c2: '#B23A0E' },
+  hamkor: { id: 'hamkor', name: 'Hamkorbank', c1: '#3DAE3A', c2: '#136B1E', logo: 'hamkor.svg', wide: true },
   ipak: { id: 'ipak', name: "Ipak Yo'li", c1: '#A3214A', c2: '#5E0E28' },
-  kapital: { id: 'kapital', name: 'Kapitalbank', c1: '#D6243A', c2: '#7A0F1E' },
+  kapital: { id: 'kapital', name: 'Kapitalbank', c1: '#2A2C33', c2: '#0B0C0F', logo: 'kapital.svg' },
   aloqa: { id: 'aloqa', name: 'Aloqabank', c1: '#1584D1', c2: '#0A4A80' },
   turon: { id: 'turon', name: 'Turonbank', c1: '#1E5E96', c2: '#0C3155' },
   infin: { id: 'infin', name: 'InfinBank', c1: '#7B3AA8', c2: '#3F1660' },
   mkbank: { id: 'mkbank', name: 'Mikrokreditbank', c1: '#1A8457', c2: '#0B4A30' },
   trast: { id: 'trast', name: 'Trastbank', c1: '#1D4486', c2: '#0A1F45' },
-  ofb: { id: 'ofb', name: 'Orient Finans', c1: '#F39A2B', c2: '#0E4F8A' },
-  aab: { id: 'aab', name: 'Asia Alliance', c1: '#1D5C9E', c2: '#0B2D54' },
-  davr: { id: 'davr', name: 'Davr Bank', c1: '#E2283A', c2: '#7D0D1A' },
+  ofb: { id: 'ofb', name: 'Orient Finans', c1: '#4DA8E0', c2: '#145A92', logo: 'ofb.svg' },
+  aab: { id: 'aab', name: 'Asia Alliance', c1: '#3557B5', c2: '#14245E', logo: 'aab.svg' },
+  davr: { id: 'davr', name: 'Davr Bank', c1: '#13923F', c2: '#06401C', logo: 'davr.svg' },
   universal: { id: 'universal', name: 'Universal bank', c1: '#2468C0', c2: '#0F356E' },
   tenge: { id: 'tenge', name: 'Tenge Bank', c1: '#15B0A6', c2: '#0A6660' },
-  anor: { id: 'anor', name: 'Anorbank', c1: '#C2185B', c2: '#5E0B33' },
+  anor: { id: 'anor', name: 'Anorbank', c1: '#9A2148', c2: '#4A0B22', logo: 'anor.svg' },
   tbc: { id: 'tbc', name: 'TBC Bank', c1: '#20B5EA', c2: '#0B5E8C' },
-  uzum: { id: 'uzum', name: 'Uzum Bank', c1: '#8A2BFF', c2: '#3F0B9E' },
+  uzum: { id: 'uzum', name: 'Uzum Bank', c1: '#7A1FFF', c2: '#3A0A9A', logo: 'uzum.svg' },
   avo: { id: 'avo', name: 'AVO bank', c1: '#5B3BF6', c2: '#26158A' },
   octo: { id: 'octo', name: 'Octobank', c1: '#F37A2A', c2: '#A1400B' },
 };
@@ -97,4 +97,16 @@ PREFIX.sort((x, y) => y[0].length - x[0].length);
 export function detectBank(digits: string): Bank | null {
   for (const [p, b] of PREFIX) if (digits.startsWith(p)) return BANKS[b];
   return null;
+}
+
+/** Bank uchun naqsh turi (0–4): har bankda o'z naqshi, bir xil bankda doim bir xil. */
+export function bankPattern(id: string): number {
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h % 5;
+}
+
+/** Logotipi yo'q bank uchun bosh harflar (Ipak Yo'li → IY). */
+export function bankInitials(name: string): string {
+  return name.replace(/[-']/g, ' ').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
 }
