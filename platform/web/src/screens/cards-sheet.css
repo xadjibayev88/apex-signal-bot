@@ -41,3 +41,12 @@
 .bm-humo, .bm-uz { font-size: 14px; letter-spacing: .12em; }
 .bm-up { font-size: 14px; font-style: italic; }
 .bm-amex { font-size: 14px; letter-spacing: .1em; }
+
+/* Bank BIN bo'yicha aniqlangan karta: bank ranglari va nomi (egasi 2026-12-11) */
+.uc.uc-bank { background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, .22), transparent 55%), linear-gradient(135deg, var(--b1), var(--b2)) !important; animation: ucBank .45s cubic-bezier(.2, .9, .25, 1); }
+@keyframes ucBank { from { filter: saturate(.3) brightness(1.15); transform: scale(.98); } }
+.uc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.uc-bname { font-weight: 800; font-size: 15px; letter-spacing: .01em; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .25); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-detect { display: block; margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--muted, #6A5470); animation: csDet .3s ease-out both; }
+.cs-detect.ok { color: #1F8A4C; }
+@keyframes csDet { from { opacity: 0; transform: translateY(-3px); } }

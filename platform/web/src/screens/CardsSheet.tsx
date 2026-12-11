@@ -1,9 +1,10 @@
 // «Kartalarim»: foydalanuvchi o'z kartalarini qo'shadi (Visa, Mastercard, Humo, Uzcard, UnionPay, Mir, Amex, boshqa).
 // Kartalar faqat shu qurilmada saqlanadi va yechib olishda bir bosishda tanlanadi.
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
 import { addCard, BRANDS, cardProblem, detectBrand, formatNumber, maskNumber, removeCard, useCards, type Brand, type UserCard } from '../state/cards';
+import { detectBank } from '../state/banks';
 import './cards-sheet.css';
 
 export function BrandMark({ brand }: { brand: Brand }) {
@@ -19,11 +20,24 @@ export function BrandMark({ brand }: { brand: Brand }) {
 
 export function MiniCard({ c, onRemove }: { c: UserCard; onRemove?: () => void }) {
   return (
-    <div className={`uc uc-${c.brand}`}>
-      <div className="uc-top"><span className="uc-chip" /><BrandMark brand={c.brand} /></div>
+    <UcFrame c={c}>
       <div className="uc-num">{formatNumber(c.number).replace(/^(\d{4} )(\d{4} )(\d{4} )/, '•••• •••• •••• ')}</div>
       <div className="uc-bot"><span>{c.holder || 'KARTA EGASI'}</span><span>{c.exp}</span></div>
       {onRemove && <button type="button" className="uc-del" onClick={onRemove} aria-label="Kartani o'chirish"><Ic name="trash" size={15} /></button>}
+    </UcFrame>
+  );
+}
+
+/** Karta foni: bank BIN bo'yicha topilsa — bank ranglari va nomi, aks holda to'lov tizimi rangi. */
+function UcFrame({ c, children }: { c: UserCard; children: ReactNode }) {
+  const bank = detectBank(c.number.replace(/\D/g, ''));
+  return (
+    <div className={`uc uc-${c.brand}${bank ? ' uc-bank' : ''}`} key={bank?.id ?? c.brand} style={bank ? ({ '--b1': bank.c1, '--b2': bank.c2 } as CSSProperties) : undefined}>
+      <div className="uc-top">
+        <span className="uc-left"><span className="uc-chip" />{bank && <span className="uc-bname">{bank.name}</span>}</span>
+        <BrandMark brand={c.brand} />
+      </div>
+      {children}
     </div>
   );
 }
@@ -35,6 +49,7 @@ function AddForm({ onDone }: { onDone: () => void }) {
   const [exp, setExp] = useState('');
   const [err, setErr] = useState<string | null>(null);
   const auto = useMemo(() => detectBrand(digits), [digits]);
+  const bank = useMemo(() => detectBank(digits), [digits]);
   const b = brand ?? auto ?? 'other';
   const save = () => {
     const p = cardProblem(b, digits, exp);
@@ -53,6 +68,11 @@ function AddForm({ onDone }: { onDone: () => void }) {
       <label className="bn-field"><span>Karta raqami</span>
         <span className="bn-row"><input inputMode="numeric" autoComplete="cc-number" placeholder="0000 0000 0000 0000" value={formatNumber(digits)}
           onChange={(e) => { setErr(null); setBrand(null); setDigits(e.target.value.replace(/\D/g, '').slice(0, 19)); }} /></span>
+        {digits.length >= 6 && (
+          <small className={`cs-detect ${bank ? 'ok' : ''}`} key={bank?.id ?? auto ?? 'x'}>
+            {bank ? `✓ ${bank.name} · ${BRANDS.find((x) => x.id === b)?.label ?? ''}` : auto ? `${BRANDS.find((x) => x.id === auto)?.label} · bank aniqlanmadi` : "To'lov tizimi aniqlanmadi — pastdan tanlang"}
+          </small>
+        )}
       </label>
       <div className="cs-two">
         <label className="bn-field"><span>Egasining ismi</span>

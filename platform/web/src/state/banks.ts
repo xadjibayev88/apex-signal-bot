@@ -1,0 +1,100 @@
+// O'zbekiston banklari BIN (karta boshi) jadvali — egasi bergan ro'yxat (2026-12-11).
+// Uzcard 8600 XX, Uzcard DUO 5614 68XX, Humo 9860 XX, Visa/Mastercard 6 xonali BIN.
+// Eng uzun mos keladigan prefiks g'olib. Ranglar karta rasmini chizish uchun (bank uslubiga yaqin).
+export interface Bank { id: string; name: string; c1: string; c2: string }
+
+export const BANKS: Record<string, Bank> = {
+  ipoteka: { id: 'ipoteka', name: 'Ipoteka-bank', c1: '#1F8A4C', c2: '#0B5130' },
+  sqb: { id: 'sqb', name: 'SQB', c1: '#2459B5', c2: '#0F2F6E' },
+  agro: { id: 'agro', name: 'Agrobank', c1: '#13A04A', c2: '#0A5E2B' },
+  asaka: { id: 'asaka', name: 'Asakabank', c1: '#1B4C9C', c2: '#0A2452' },
+  brb: { id: 'brb', name: 'BRB', c1: '#2B4EA8', c2: '#13265E' },
+  xalq: { id: 'xalq', name: 'Xalq banki', c1: '#0F8B4E', c2: '#06502B' },
+  nbu: { id: 'nbu', name: 'Milliy bank', c1: '#1556B8', c2: '#0A2D6B' },
+  hamkor: { id: 'hamkor', name: 'Hamkorbank', c1: '#F26A2E', c2: '#B23A0E' },
+  ipak: { id: 'ipak', name: "Ipak Yo'li", c1: '#A3214A', c2: '#5E0E28' },
+  kapital: { id: 'kapital', name: 'Kapitalbank', c1: '#D6243A', c2: '#7A0F1E' },
+  aloqa: { id: 'aloqa', name: 'Aloqabank', c1: '#1584D1', c2: '#0A4A80' },
+  turon: { id: 'turon', name: 'Turonbank', c1: '#1E5E96', c2: '#0C3155' },
+  infin: { id: 'infin', name: 'InfinBank', c1: '#7B3AA8', c2: '#3F1660' },
+  mkbank: { id: 'mkbank', name: 'Mikrokreditbank', c1: '#1A8457', c2: '#0B4A30' },
+  trast: { id: 'trast', name: 'Trastbank', c1: '#1D4486', c2: '#0A1F45' },
+  ofb: { id: 'ofb', name: 'Orient Finans', c1: '#F39A2B', c2: '#0E4F8A' },
+  aab: { id: 'aab', name: 'Asia Alliance', c1: '#1D5C9E', c2: '#0B2D54' },
+  davr: { id: 'davr', name: 'Davr Bank', c1: '#E2283A', c2: '#7D0D1A' },
+  universal: { id: 'universal', name: 'Universal bank', c1: '#2468C0', c2: '#0F356E' },
+  tenge: { id: 'tenge', name: 'Tenge Bank', c1: '#15B0A6', c2: '#0A6660' },
+  anor: { id: 'anor', name: 'Anorbank', c1: '#C2185B', c2: '#5E0B33' },
+  tbc: { id: 'tbc', name: 'TBC Bank', c1: '#20B5EA', c2: '#0B5E8C' },
+  uzum: { id: 'uzum', name: 'Uzum Bank', c1: '#8A2BFF', c2: '#3F0B9E' },
+  avo: { id: 'avo', name: 'AVO bank', c1: '#5B3BF6', c2: '#26158A' },
+  octo: { id: 'octo', name: 'Octobank', c1: '#F37A2A', c2: '#A1400B' },
+};
+
+// [bank, Uzcard 8600XX, Uzcard DUO 561468XX (bir nechta), Humo 9860XX]
+const LOCAL: [string, string | null, string[], string | null][] = [
+  ['ipoteka', '33', ['12', '58'], '01'],
+  ['sqb', '03', ['16'], '02'],
+  ['agro', '04', ['01', '38'], '03'],
+  ['asaka', '13', ['30', '54'], '04'],
+  ['brb', '09', ['04', '28'], '06'],
+  ['xalq', '06', ['02'], '08'],
+  ['nbu', '02', ['14'], '12'],
+  ['hamkor', '12', ['03'], '16'],
+  ['ipak', '14', ['07'], '17'],
+  ['kapital', '49', ['11'], '19'],
+  ['aloqa', '31', ['08'], '20'],
+  ['turon', '11', ['05'], '21'],
+  ['infin', '57', ['15'], '23'],
+  ['mkbank', '05', ['06'], '24'],
+  ['trast', '30', ['09'], '26'],
+  ['ofb', '55', ['19'], '27'],
+  ['aab', '53', ['17'], '28'],
+  ['davr', '51', ['13'], '29'],
+  ['universal', '48', ['10'], '30'],
+  ['tenge', '60', ['27'], '31'],
+  ['anor', '61', ['31'], '32'],
+  ['tbc', null, [], '35'],
+  ['uzum', null, [], '60'],
+];
+
+// Visa / Mastercard 6 xonali BIN'lar («a-b» — oraliq).
+const INTL: [string, string[]][] = [
+  ['kapital', ['414084', '427831-427834', '460472', '499893', '526098', '539717']],
+  ['nbu', ['414381', '414382', '479091', '479092', '491664', '532154']],
+  ['sqb', ['409662', '409782', '417440', '424233', '531158', '540687']],
+  ['agro', ['418780-418782', '424232', '531160']],
+  ['ipak', ['410312', '427830', '528959', '530120']],
+  ['ipoteka', ['424215', '530570']],
+  ['hamkor', ['423120', '533974']],
+  ['asaka', ['427835', '531155', '548136']],
+  ['ofb', ['410859', '410860', '528960']],
+  ['xalq', ['409783', '419813']],
+  ['trast', ['409784', '416675']],
+  ['infin', ['419311']],
+  ['aloqa', ['419525']],
+  ['tbc', ['417655']],
+  ['avo', ['410418', '535582']],
+  ['octo', ['410439', '531163']],
+];
+
+const PREFIX: [string, string][] = [];
+for (const [b, uz, duo, humo] of LOCAL) {
+  if (uz) PREFIX.push([`8600${uz}`, b]);
+  for (const d of duo) PREFIX.push([`561468${d}`, b]);
+  if (humo) PREFIX.push([`9860${humo}`, b]);
+}
+for (const [b, list] of INTL) {
+  for (const item of list) {
+    const [a, z] = item.split('-');
+    if (!z) PREFIX.push([a, b]);
+    else for (let n = Number(a); n <= Number(z); n++) PREFIX.push([String(n), b]);
+  }
+}
+PREFIX.sort((x, y) => y[0].length - x[0].length);
+
+/** Karta raqami boshidan bankni topadi (6–8 raqam kiritilgach). Topilmasa — null. */
+export function detectBank(digits: string): Bank | null {
+  for (const [p, b] of PREFIX) if (digits.startsWith(p)) return BANKS[b];
+  return null;
+}
