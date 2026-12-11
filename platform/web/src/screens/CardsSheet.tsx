@@ -94,7 +94,7 @@ function AddForm({ onDone }: { onDone: () => void }) {
   const auto = useMemo(() => detectBrand(digits), [digits]);
   const bank = useMemo(() => detectBank(digits), [digits]);
   const b = brand ?? auto ?? 'other';
-  const arts = artOptions(bank?.id, b);
+  const arts = artOptions(bank?.id, b, digits);
   const pick = art && arts.includes(art) ? art : arts[0];
   const save = () => {
     const p = cardProblem(b, digits, exp);

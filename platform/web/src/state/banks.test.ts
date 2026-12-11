@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detectBank } from './banks';
+import { cardArt, detectBank } from './banks';
 
 describe('detectBank', () => {
   it('Humo, Uzcard va DUO kartalarini bank bo\'yicha topadi', () => {
@@ -17,4 +17,10 @@ describe('detectBank', () => {
     expect(detectBank('8600991234')).toBeNull();
     expect(detectBank('9860')).toBeNull();
   });
+});
+
+
+it('Ipak Visa Platinum BIN 485470 shows the platinum card', () => {
+  expect(detectBank('4854700248595138')?.id).toBe('ipak');
+  expect(cardArt('4854700248595138', 'visa')).toBe('card-ipak-visa-platinum.webp');
 });

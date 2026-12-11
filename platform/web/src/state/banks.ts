@@ -65,7 +65,7 @@ const INTL: [string, string[]][] = [
   ['nbu', ['414381', '414382', '479091', '479092', '491664', '532154']],
   ['sqb', ['409662', '409782', '417440', '424233', '531158', '540687']],
   ['agro', ['418780-418782', '424232', '531160']],
-  ['ipak', ['410312', '427830', '528959', '530120']],
+  ['ipak', ['410312', '427830', '485470', '528959', '530120']],
   ['ipoteka', ['424215', '530570']],
   ['hamkor', ['423120', '533974']],
   ['asaka', ['427835', '531155', '548136']],
@@ -139,13 +139,20 @@ export const CARD_ART: Record<string, Partial<Record<string, string[]>>> = {
 };
 
 /** Bank va to'lov tizimi uchun karta rasmlari (bo'lmasa — bo'sh). */
-export function artOptions(bankId: string | undefined, brand: string): string[] {
-  return (bankId && CARD_ART[bankId]?.[brand]) || [];
+// Aniq karta turi ma'lum BIN'lar: shu rasm birinchi (standart) bo'ladi.
+const BIN_ART: Record<string, string> = {
+  '485470': W('ipak', 'visa-platinum'), // Ipak Yo'li Visa Platinum (egasi kartasi, 2026-12-11)
+};
+
+export function artOptions(bankId: string | undefined, brand: string, digits = ''): string[] {
+  const opts = (bankId && CARD_ART[bankId]?.[brand]) || [];
+  const hit = BIN_ART[digits.slice(0, 6)];
+  return hit && opts.includes(hit) ? [hit, ...opts.filter((o) => o !== hit)] : opts;
 }
 
 /** Karta uchun tanlangan (yoki standart) rasm. */
 export function cardArt(digits: string, brand: string, chosen?: string): string | null {
-  const opts = artOptions(detectBank(digits)?.id, brand);
+  const opts = artOptions(detectBank(digits)?.id, brand, digits);
   if (!opts.length) return null;
   return chosen && opts.includes(chosen) ? chosen : opts[0];
 }
