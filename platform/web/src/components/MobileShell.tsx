@@ -4,6 +4,7 @@ import { useEffect, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Avatar } from './Avatar';
 import { Ic } from './Icons';
+import { GlassThemeToggle } from './GlassThemeToggle';
 import { useAccount } from '../state/account';
 import './mobile-shell.css';
 
@@ -65,6 +66,7 @@ export function SideDrawer<T extends string>({ open, items, active, onSelect, on
             </button>
           ))}
         </nav>
+        <div className="sd-theme"><span>Ko'rinish</span><GlassThemeToggle /></div>
         <p className="sd-foot">ApexTrader</p>
       </aside>
     </div>,

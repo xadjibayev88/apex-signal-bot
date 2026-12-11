@@ -11,10 +11,11 @@ import { TabIcon } from './components/TabIcons';
 import { CountUp } from './components/CountUp';
 import type { TabItem } from './components/TabBar';
 import { Signals } from './screens/Signals';
-import { useStats } from './state/data';
+import { reloadAll, useStats } from './state/data';
 import { FxLayer } from './components/fx/Fx';
 import { ClayBubbles, RailNav, useClayScroll } from './components/fx/Clay';
 import { MobileHead, SideDrawer, type DrawerItem } from './components/MobileShell';
+import { PawPull } from './components/PawPull';
 import { Confetti } from './components/Confetti';
 import { BurstCheck } from './components/StripeFx';
 
@@ -84,6 +85,8 @@ const PaneBody = memo(function PaneBody({ id, go }: { id: Tab; go: (t: Tab) => v
 /** Tab almashganda ko'rinayotgan bloklar navbatma-navbat prujinadek o'z joyiga tushadi (Voila). */
 function morphPaneIn(): (() => void) | undefined {
   if (!motionAllowed() || document.documentElement.classList.contains('lite')) return;
+  // Telefonda sahifa butunicha yon tomondan sirpanadi; bloklarning alohida «tushishi» bilan birga qaltirardi.
+  if (window.matchMedia('(max-width: 899px)').matches) return;
   const pane = document.querySelector<HTMLElement>('.content > .tab-pane:not([hidden]):not(.pane-out)');
   const root = pane?.firstElementChild as HTMLElement | null;
   if (!pane || !root) return;
@@ -125,7 +128,10 @@ const Pane = memo(function Pane({ id, on, dir, go, wipe, leaveY }: { id: Tab; on
 }, (a, b) => a.on === b.on && a.id === b.id && (!b.on || a.dir === b.dir) && a.wipe === b.wipe && a.leaveY === b.leaveY);
 
 export function App() {
-  useAccount();
+  const { sync } = useAccount();
+  const syncRef = useRef(sync);
+  syncRef.current = sync;
+  const [refreshAll] = useState(() => () => { reloadAll(); return syncRef.current(); });
   const [tab, setTab] = useState<Tab>(readTab);
   const [visited, setVisited] = useState<Tab[]>(() => [readTab()]);
   const scrolls = useRef<Partial<Record<Tab, number>>>({});
@@ -229,6 +235,7 @@ export function App() {
       <FxLayer />
       <PremiumCelebrate />
       <RailNav tabs={NAV_TABS} active={tab} onSelect={goStable} />
+      <PawPull onRefresh={refreshAll} />
       <SideDrawer open={drawer} items={DRAWER_ITEMS} active={tab} onSelect={goStable} onClose={closeDrawer} />
       <ClayBubbles />
     </div>

@@ -50,9 +50,11 @@
   /* Sahifalar orasida gorizontal sirpanish: yangi sahifa yo'nalish bo'yicha yon tomondan kiradi */
   html.clay .tab-pane.page-fwd { --dx: 34vw; }
   html.clay .tab-pane.page-back { --dx: -34vw; }
-  html.clay .tab-pane.pane-in { animation: pane-slide .46s cubic-bezier(.2, .9, .25, 1) both !important; }
+  html.clay .tab-pane.pane-in { animation: pane-slide .42s cubic-bezier(.2, .9, .25, 1) both !important; will-change: transform; }
+  /* Sirpanish paytida gorizontal scroll paydo bo'lib sahifa qaltiramasin */
+  html.clay body, html.clay body .main, html.clay body .content { overflow-x: clip !important; }
 }
-@keyframes pane-slide { from { opacity: 0; transform: translateX(var(--dx, 34vw)); } to { opacity: 1; transform: none; } }
+@keyframes pane-slide { from { opacity: 0; transform: translate3d(var(--dx, 34vw), 0, 0); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .sd-panel, .sd-item, .main, .sd-back { transition: none !important; }
   html.clay .tab-pane.pane-in { animation: none !important; }
@@ -60,3 +62,8 @@
 html.lite .tab-pane.pane-in { animation: none !important; }
 .mh-bell svg, .wl2-sheet-head svg { filter: grayscale(1); }
 html:not([data-theme='light']) .mh-bell svg { filter: grayscale(1) brightness(2.4); }
+@media (max-width: 899px) {
+  .sd-theme { margin-top: auto; display: flex; align-items: center; justify-content: space-between; padding: 14px 6px 16px; border-top: 1px solid rgba(255, 255, 255, .08); }
+  .sd-theme span { color: #8E9199; font-size: 14px; font-weight: 600; }
+  .sd-theme + .sd-foot { margin-top: 0; }
+}

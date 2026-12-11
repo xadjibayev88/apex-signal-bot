@@ -1,0 +1,25 @@
+/* Mushuk panjasi bilan tortib yangilash */
+.paw { position: fixed; left: 0; right: 0; top: 0; height: 320px; z-index: 60; pointer-events: none; overflow: hidden; }
+.paw-arm {
+  position: absolute; left: 50%; top: 0; width: 118px; margin-left: -59px;
+  transform: translateY(calc(-100% + var(--p) * 1.15 + 20px)) rotate(calc(var(--k) * -4deg));
+  filter: drop-shadow(0 14px 18px rgba(120, 40, 60, .25));
+}
+.paw-svg { display: block; width: 118px; height: auto; }
+.paw-pull .paw-arm { transition: none; }
+.paw-press .paw-arm { transform: translateY(calc(-100% + var(--p) * 1.15 + 34px)) scaleX(1.06) scaleY(.94); transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+.paw-up .paw-arm { transform: translateY(-110%); transition: transform .5s cubic-bezier(.6, 0, .4, 1); }
+.paw-folds {
+  position: absolute; left: 0; right: 0; top: calc(var(--p) * 1.15 - 20px); width: 100%; height: 260px;
+  opacity: calc((var(--k) - .45) * 1.2); transform-origin: 50% 0; transform: scaleY(calc(.6 + var(--k) * .4));
+  filter: blur(1.4px);
+}
+.paw-press .paw-folds { opacity: .85; transform: scaleY(1.12); transition: transform .3s cubic-bezier(.3, 1.6, .5, 1), opacity .2s; }
+.paw-up .paw-folds { opacity: 0; transition: opacity .35s ease; }
+html:not([data-theme='light']) .paw-folds path:nth-child(2) { stroke: rgba(255, 255, 255, .22); }
+/* Sahifa panja ostida pastga cho'ziladi va qo'yib yuborilganda prujinadek qaytadi */
+html.paw-on .main .content { transform: translateY(calc(var(--paw, 0px) * .55)); transition: none; }
+html.paw-on body .mh { transform: translateY(calc(var(--paw, 0px) * .7)); }
+html.paw-back .main .content, html.paw-back body .mh { animation: paw-spring .65s cubic-bezier(.2, .9, .25, 1); }
+@keyframes paw-spring { 0% { transform: translateY(calc(var(--paw-from, 40px))); } 45% { transform: translateY(-10px); } 75% { transform: translateY(3px); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .paw { display: none; } }

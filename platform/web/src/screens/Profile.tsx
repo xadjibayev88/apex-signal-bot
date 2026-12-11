@@ -6,7 +6,7 @@ import { FingerIcon, PinSetupSheet } from '../components/PinLock';
 import { bioAvailable, bioEnabled, bioLabel, disableBio, enableBio } from '../engine/biometric';
 import { Folder } from '../components/Folder';
 import { clearPin, hasPin, setPin, verifyPin } from '../engine/applock';
-import { themePref, setThemePref, type ThemePref } from '../engine/theme';
+import { GlassThemeToggle } from '../components/GlassThemeToggle';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useStore } from '../state/store';
@@ -403,25 +403,10 @@ function LanguageSetting() {
 }
 
 function ThemeSetting() {
-  const [pref, setPref] = useState<ThemePref>(themePref());
-  const [dark, setDark] = useState(() => document.documentElement.dataset.theme !== 'light');
-  const apply = (p: ThemePref) => {
-    // Mavzu almashganda ranglar keskin emas, yumshoq o'tadi.
-    const html = document.documentElement;
-    html.classList.add('theme-anim');
-    setPref(p);
-    setThemePref(p);
-    setDark(html.dataset.theme !== 'light');
-    window.setTimeout(() => html.classList.remove('theme-anim'), 700);
-  };
   return (
     <div className="setting theme-setting sx-row">
       <span><Ic name="palette" size={18} /> Ko'rinish</span>
-      <div className="sx-seg" role="radiogroup" data-dark={dark ? '1' : '0'}>
-        {([['light', 'Kun'], ['dark', 'Tun'], ['auto', 'Avto']] as [ThemePref, string][]).map(([k, t]) => (
-          <button key={k} type="button" role="radio" aria-checked={pref === k} className={pref === k ? 'on' : ''} onClick={() => apply(k)}>{t}</button>
-        ))}
-      </div>
+      <GlassThemeToggle />
     </div>
   );
 }
