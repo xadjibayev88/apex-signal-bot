@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="uz" data-composition-variables='[{"id":"endHold","type":"number","label":"Yakun (s)","default":1.2,"min":0.5,"max":6,"step":0.1}]'>
+<head>
+<title>ApexTrader — Savdo jurnali</title>
+<script type="application/json" id="om-beats">{"version":1,"src":"assets/forward-drive.mp3","name":"forward-drive","start":30.24,"bpm":120,"confidence":0.657,"usable":true,"looped":false,"duration":37.9,"beats":[0.496,0.996,1.496,1.996,2.496,2.996,3.496,3.996,4.496,4.996,5.496,5.996,6.496,6.996,7.496,7.996,8.496,8.996,9.496,9.996,10.496,10.996,11.496,11.996,12.496,12.996,13.496,13.996,14.496,14.996,15.496,15.996,16.496,16.996,17.496,17.996,18.496,18.996,19.496,19.996,20.496,20.996,21.496,21.996,22.496,22.996,23.496,23.995,24.495,24.995,25.495,25.995,26.495,26.995,27.495,27.995,28.495,28.995,29.495,29.995,30.495,30.995,31.495,31.995,32.495,32.995,33.495,33.995,34.495,34.995,35.495,35.995,36.495,36.995,37.495,37.995,38.495,38.995,39.495,39.995,40.495,40.995,41.495,41.995,42.495,42.995,43.495,43.995,44.495,44.995,45.495,45.995,46.495,46.995,47.495],"downbeats":[1.996,3.996,5.996,7.996,9.996,11.996,13.996,15.996,17.996,19.996,21.996,23.995,25.995,27.995,29.995,31.995,33.995,35.995,37.995,39.995,41.995,43.995,45.995],"sections":[{"start":0,"end":25.995,"energy":0.961},{"start":25.995,"end":31.995,"energy":0.748},{"start":31.995,"end":41.995,"energy":1},{"start":41.995,"end":45.995,"energy":0.457},{"start":45.995,"end":73.995,"energy":0.94}],"drops":[]}</script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/om.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/bg.js"></script>
+<script src="assets/textpath.js"></script>
+<style>
+@font-face { font-family:"Unbounded"; src:url("assets/fonts/Unbounded-900-latin.woff2") format("woff2"); font-weight:900; unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212; }
+@font-face { font-family:"Unbounded"; src:url("assets/fonts/Unbounded-900-latin-ext.woff2") format("woff2"); font-weight:900; unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF; }
+@font-face { font-family:"Onest"; src:url("assets/fonts/Onest-800-latin.woff2") format("woff2"); font-weight:800; unicode-range:U+0000-00FF,U+0131,U+02BB-02BC,U+2000-206F,U+2212; }
+@font-face { font-family:"Onest"; src:url("assets/fonts/Onest-800-latin-ext.woff2") format("woff2"); font-weight:800; unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF; }
+@font-face { font-family:"Onest"; src:url("assets/fonts/Onest-600-latin.woff2") format("woff2"); font-weight:600; unicode-range:U+0000-00FF,U+0131,U+02BB-02BC,U+2000-206F,U+2212; }
+@font-face { font-family:"Onest"; src:url("assets/fonts/Onest-600-latin-ext.woff2") format("woff2"); font-weight:600; unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF; }
+  :root { --bg:#0B0E11; --card:#181C22; --text:#F5F6F8; --muted:#8B94A3; --line:rgba(255,255,255,.1); --y:#FCD535; --g:#0ECB81; --r:#F6465D;
+          --ygrad:linear-gradient(110deg,#FFF3B0 0%,#FCD535 35%,#F0B90B 65%,#FFF3B0 100%); }
+  *, *::before, *::after { box-sizing:border-box; }
+  html, body { margin:0; width:100%; height:100%; overflow:hidden; background:var(--bg); }
+  #film { position:relative; width:1080px; height:1920px; overflow:hidden; background:var(--bg); color:var(--text); font-family:"Onest",sans-serif; font-weight:800; }
+  .disp { font-family:"Unbounded",sans-serif; font-weight:900; letter-spacing:-.02em; line-height:1.02; }
+  .yg { background:var(--ygrad); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .scene { position:absolute; inset:0; opacity:0; } .scene.first { opacity:1; }
+  .card { position:absolute; background:rgba(24,28,34,.92); border:2px solid var(--line); border-radius:44px; box-shadow:0 40px 100px rgba(0,0,0,.55); }
+  #risk { position:absolute; left:0; right:0; bottom:46px; text-align:center; font-size:28px; font-weight:600; color:#C9CFDA; z-index:50; text-shadow:0 2px 10px rgba(0,0,0,.8); }
+  #cut { position:absolute; inset:0; background:var(--y); opacity:0; z-index:40; pointer-events:none; }
+  /* ref-23 tez kesmalar + TextOnPath */
+  #s1 .q { position:absolute; left:50px; right:50px; top:400px; text-align:center; font-size:80px; }
+  .tc { position:absolute; left:150px; right:150px; height:150px; border-radius:40px; display:flex; align-items:center; justify-content:space-between; padding:0 46px; font-size:44px; }
+  .tc b { font-family:"Unbounded"; font-weight:900; font-size:56px; color:var(--r); }
+  .tc.t1 { top:760px; } .tc.t2 { top:940px; } .tc.t3 { top:1120px; }
+  #loop { position:absolute; left:0; right:0; top:1300px; text-align:center; font-size:150px; color:var(--y); }
+  #nowr { position:absolute; left:50%; top:1520px; transform:translateX(-50%); white-space:nowrap; font-size:48px; padding:22px 46px; border-radius:999px; background:var(--r); color:#fff; }
+  #s2 .t { position:absolute; left:0; right:0; top:300px; text-align:center; font-size:60px; color:var(--muted); }
+  #book { position:absolute; left:0; right:0; top:420px; text-align:center; font-size:260px; }
+  #s2 .nm { position:absolute; left:0; right:0; top:760px; text-align:center; font-size:110px; }
+  .jr { position:absolute; left:90px; right:90px; height:200px; border-radius:44px; display:flex; align-items:center; gap:34px; padding:0 44px; }
+  .jr .n { width:110px; height:110px; border-radius:50%; background:var(--y); color:#0B0E11; display:grid; place-items:center; font-family:"Unbounded"; font-weight:900; font-size:54px; flex:none; }
+  .jr b { font-family:"Unbounded"; font-weight:900; font-size:52px; } .jr span { display:block; font-size:38px; color:var(--muted); margin-top:6px; }
+  .jr .ok { margin-left:auto; font-size:64px; color:var(--g); }
+  #s3 .t { position:absolute; left:0; right:0; top:250px; text-align:center; font-size:80px; }
+  .jr.j1 { top:440px; } .jr.j2 { top:670px; } .jr.j3 { top:900px; } .jr.j4 { top:1130px; }
+  #s4 .t { position:absolute; left:50px; right:50px; top:250px; text-align:center; font-size:76px; }
+  #wk { position:absolute; left:90px; right:90px; top:480px; display:grid; grid-template-columns:repeat(7,1fr); gap:14px; }
+  #wk i { height:150px; border-radius:28px; background:#181C22; border:2px solid var(--line); display:grid; place-items:center; font-style:normal; font-size:36px; color:var(--muted); }
+  #wk i.on { background:var(--y); color:#0B0E11; border-color:var(--y); }
+  .pg { position:absolute; left:130px; right:130px; height:140px; border-radius:36px; display:flex; align-items:center; justify-content:space-between; padding:0 40px; font-size:40px; }
+  .pg em { font-style:normal; font-size:36px; padding:10px 24px; border-radius:999px; background:rgba(246,70,93,.18); color:var(--r); border:2px solid var(--r); }
+  .pg.p1 { top:760px; } .pg.p2 { top:930px; } .pg.p3 { top:1100px; }
+  #seen { position:absolute; left:50%; top:1300px; transform:translateX(-50%); white-space:nowrap; font-size:50px; padding:24px 50px; border-radius:999px; background:var(--g); color:#0B0E11; }
+  #sub { position:absolute; left:150px; right:150px; top:560px; height:180px; border-radius:90px; background:var(--y); color:#0B0E11; display:flex; align-items:center; justify-content:center; font-size:56px; }
+  #heart { position:absolute; left:440px; top:840px; width:200px; height:200px; }
+  #lk { position:absolute; left:0; right:0; top:1070px; text-align:center; font-size:50px; color:var(--muted); }
+  #hand { position:absolute; left:620px; top:700px; font-size:120px; z-index:9; }
+  #s6 .icon { position:absolute; left:360px; top:400px; width:360px; height:360px; border-radius:84px; overflow:hidden; box-shadow:0 0 0 3px rgba(252,213,53,.4), 0 40px 140px rgba(252,213,53,.3); }
+  #s6 .icon img { width:100%; height:100%; display:block; }
+  #s6 .name { position:absolute; left:0; right:0; top:830px; text-align:center; font-size:120px; }
+  #s6 .tg { position:absolute; left:90px; right:90px; top:980px; text-align:center; font-size:44px; line-height:1.3; color:var(--y); }
+  #s6 .save { position:absolute; left:50%; top:1140px; transform:translateX(-50%); white-space:nowrap; font-size:46px; padding:24px 50px; border-radius:999px; background:var(--y); color:#0B0E11; }
+  #s6 .warn { position:absolute; left:110px; right:110px; top:1300px; padding:30px 40px; border-radius:36px; border:3px solid var(--r); background:rgba(246,70,93,.12); text-align:center; font-size:42px; line-height:1.3; }
+</style>
+<script type="application/json" id="om-cues">{"source": "recording:voice.mp3", "precision": "edge-tts", "offset": 0, "duration": 35.02, "words": [{"word": "Nega", "start": 0.144, "end": 0.376}, {"word": "treyderlar", "start": 0.434, "end": 1.036}, {"word": "bir", "start": 1.047, "end": 1.209}, {"word": "xil", "start": 1.209, "end": 1.371}, {"word": "xatoni", "start": 1.383, "end": 1.765}, {"word": "qayta-qayta", "start": 1.765, "end": 2.286}, {"word": "qiladi", "start": 2.286, "end": 2.575}, {"word": "Chunki", "start": 3.415, "end": 3.681}, {"word": "hech", "start": 3.716, "end": 3.948}, {"word": "narsani", "start": 3.948, "end": 4.341}, {"word": "yozmaydi", "start": 4.341, "end": 4.839}, {"word": "Yechim", "start": 5.662, "end": 5.962}, {"word": "savdo", "start": 6.078, "end": 6.483}, {"word": "jurnali", "start": 6.506, "end": 6.912}, {"word": "Har", "start": 7.815, "end": 7.977}, {"word": "savdodan", "start": 8.012, "end": 8.498}, {"word": "keyin", "start": 8.51, "end": 8.787}, {"word": "to'rtta", "start": 8.787, "end": 9.112}, {"word": "narsani", "start": 9.112, "end": 9.517}, {"word": "yozing", "start": 9.517, "end": 9.91}, {"word": "Kirish", "start": 10.743, "end": 10.962}, {"word": "sababi", "start": 11.009, "end": 11.414}, {"word": "Stop-loss", "start": 12.305, "end": 12.745}, {"word": "qayerda", "start": 12.78, "end": 13.185}, {"word": "edi", "start": 13.196, "end": 13.393}, {"word": "Natija", "start": 14.261, "end": 14.666}, {"word": "Va", "start": 15.638, "end": 15.719}, {"word": "o'sha", "start": 15.777, "end": 16.032}, {"word": "paytdagi", "start": 16.032, "end": 16.483}, {"word": "his-tuyg'u", "start": 16.483, "end": 16.946}, {"word": "Haftada", "start": 17.826, "end": 18.231}, {"word": "bir", "start": 18.266, "end": 18.439}, {"word": "marta", "start": 18.451, "end": 18.729}, {"word": "jurnalni", "start": 18.729, "end": 19.157}, {"word": "o'qing", "start": 19.157, "end": 19.493}, {"word": "takrorlanayotgan", "start": 19.55, "end": 20.488}, {"word": "xatolar", "start": 20.488, "end": 20.974}, {"word": "o'zi", "start": 20.986, "end": 21.217}, {"word": "ko'rinib", "start": 21.217, "end": 21.553}, {"word": "qoladi", "start": 21.564, "end": 21.923}, {"word": "Kanalga", "start": 22.791, "end": 23.138}, {"word": "obuna", "start": 23.185, "end": 23.497}, {"word": "bo'ling", "start": 23.497, "end": 23.798}, {"word": "videoga", "start": 23.833, "end": 24.331}, {"word": "layk", "start": 24.342, "end": 24.562}, {"word": "bosing", "start": 24.562, "end": 24.944}, {"word": "ApexTrader", "start": 25.8, "end": 26.414}, {"word": "Telegramda", "start": 26.472, "end": 27.05}, {"word": "ham", "start": 27.05, "end": 27.247}, {"word": "bor", "start": 27.259, "end": 27.502}, {"word": "Apex", "start": 27.571, "end": 27.988}, {"word": "Trade", "start": 28.0, "end": 28.324}, {"word": "Uz", "start": 28.37, "end": 28.52}, {"word": "bot", "start": 28.544, "end": 28.752}, {"word": "Foydali", "start": 28.763, "end": 29.157}, {"word": "bo'lsa", "start": 29.169, "end": 29.493}, {"word": "saqlab", "start": 29.585, "end": 30.013}, {"word": "qo'ying", "start": 30.025, "end": 30.326}, {"word": "Savdo", "start": 31.171, "end": 31.483}, {"word": "xavfli", "start": 31.53, "end": 31.9}, {"word": "faqat", "start": 32.016, "end": 32.398}, {"word": "yo'qotishga", "start": 32.409, "end": 32.872}, {"word": "tayyor", "start": 32.884, "end": 33.231}, {"word": "mablag'", "start": 33.231, "end": 33.59}, {"word": "bilan", "start": 33.59, "end": 33.833}, {"word": "ishlang", "start": 33.844, "end": 34.203}]}</script>
+</head>
+<body>
+<div id="film" data-om-signature="off" data-composition-id="film" data-width="1080" data-height="1920">
+  <audio id="om-sound" src="assets/sound.wav" data-start="0" data-duration="37.9" data-track-index="8" data-volume="1"></audio>
+  <audio id="om-voice" src="assets/voice.wav" data-start="0.3" data-duration="35.02" data-track-index="9" data-volume="1"></audio>
+    <section class="scene first" id="s1" data-om-id="hook">
+    <div class="q disp">Bir xil xato<br><span class="yg">qayta-qayta?</span></div>
+    <div class="tc card t1"><span>Savdo #1 · FOMO</span><b>−$20</b></div>
+    <div class="tc card t2"><span>Savdo #2 · FOMO</span><b>−$20</b></div>
+    <div class="tc card t3"><span>Savdo #3 · FOMO</span><b>−$20</b></div>
+    <div id="loop">↻</div>
+    <div id="nowr" class="disp">📝 hech narsa yozilmagan</div>
+  </section>
+
+  <section class="scene" id="s2" data-om-id="solution">
+    <div class="t">Yechim</div>
+    <div id="book">📓</div>
+    <div class="nm disp yg">Savdo jurnali</div>
+    <div id="tp2"></div>
+  </section>
+
+  <section class="scene" id="s3" data-om-id="four">
+    <div class="t disp">Har savdodan <span class="yg">keyin</span></div>
+    <div class="jr card j1"><div class="n">1</div><div><b>Kirish sababi</b><span>nega kirdim?</span></div><div class="ok">✓</div></div>
+    <div class="jr card j2"><div class="n">2</div><div><b>Stop-loss</b><span>qayerda edi?</span></div><div class="ok">✓</div></div>
+    <div class="jr card j3"><div class="n">3</div><div><b>Natija</b><span>foyda yoki zarar</span></div><div class="ok">✓</div></div>
+    <div class="jr card j4"><div class="n">4</div><div><b>His-tuyg'u</b><span>😨 qo'rquv · 😤 shoshilish</span></div><div class="ok">✓</div></div>
+  </section>
+
+  <section class="scene" id="s4" data-om-id="review">
+    <div class="t disp">Haftada <span class="yg">bir marta</span> o'qing</div>
+    <div id="wk"><i>Du</i><i>Se</i><i>Ch</i><i>Pa</i><i>Ju</i><i>Sh</i><i>Ya</i></div>
+    <div class="pg card p1"><span>Savdo #1</span><em>FOMO</em></div>
+    <div class="pg card p2"><span>Savdo #2</span><em>FOMO</em></div>
+    <div class="pg card p3"><span>Savdo #3</span><em>FOMO</em></div>
+    <div id="seen" class="disp">👀 xato ko'rinib qoldi</div>
+  </section>
+
+  <section class="scene" id="s5" data-om-id="cta">
+    <div id="tp5"></div>
+    <div id="sub">🔔 Obuna bo'lish</div>
+    <svg id="heart" viewBox="0 0 200 200"><path id="hp" d="M100 175 C40 130 15 100 15 65 C15 35 40 15 65 15 C82 15 94 25 100 38 C106 25 118 15 135 15 C160 15 185 35 185 65 C185 100 160 130 100 175 Z" fill="none" stroke="#FCD535" stroke-width="12"/></svg>
+    <div id="lk">videoga layk bosing</div>
+    <div id="hand">👆</div>
+  </section>
+
+  <section class="scene" id="s6" data-om-id="end">
+    <div class="icon"><img src="assets/app-icon-1024.png" alt=""></div>
+    <div class="name disp">ApexTrader</div>
+    <div class="tg">Telegramda ham bor<br>@ApexTrade_Uz_bot</div>
+    <div class="save">🔖 Foydali bo'lsa, saqlab qo'ying</div>
+    <div class="warn">⚠️ Savdo xavfli. Faqat yo'qotishga tayyor mablag' bilan ishlang.</div>
+  </section>
+
+  <div id="cut"></div>
+  <div id="risk">⚠️ Futures savdosi yuqori xavfli · moliyaviy maslahat emas</div>
+</div>
+<script>
+  const V = OM.vars();
+  const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
+  const K = KIT(tl, 0.3), w = K.w, fx = K.fx;
+  const CW = JSON.parse(document.getElementById('om-cues').textContent).words;
+  const nrm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const A = (word, n = 1) => { let c = 0; for (const x of CW) if (nrm(x.word) === nrm(word) && ++c === n) return w(x.start); throw new Error('cue ' + word + n); };
+  OM.music({ src: 'assets/forward-drive.mp3', start: 30.24 });
+  const END = w(CW[CW.length - 1].end) + V.endHold;
+  APEXBG(tl, END, { seed: 12 });
+
+  const SC = [['#s1', 0, A('Yechim')], ['#s2', A('Yechim'), A('Kirish')], ['#s3', A('Kirish'), A('Haftada')], ['#s4', A('Haftada'), A('Kanalga')],
+              ['#s5', A('Kanalga'), A('ApexTrader')], ['#s6', A('ApexTrader'), END]];
+  SC.forEach(([s, a, b], i) => {
+    if (i) {
+      tl.set(s, { opacity: 1 }, a);
+      tl.fromTo(s, { scale: 1.14, filter: 'blur(14px)' }, { scale: 1, filter: 'blur(0px)', duration: .45 }, a);
+      tl.fromTo('#cut', { opacity: .55 }, { opacity: 0, duration: .25, ease: 'power2.out', immediateRender: false }, a);
+      fx('swish', a, .45);
+    }
+    if (i < SC.length - 1) { tl.to(s, { scale: .92, filter: 'blur(14px)', duration: .28, ease: 'power3.in' }, b - .28); tl.set(s, { opacity: 0 }, b); }
+    tl.fromTo(s, { scale: 1, y: 0, rotation: 0 }, { scale: 1.14, y: -100, rotation: i % 2 ? 1.5 : -1.5, duration: Math.max(.3, b - a - .75), ease: 'sine.inOut', immediateRender: false }, a + .45);
+    const n = Math.max(0, Math.floor((b - a) / 2.2) - 1);
+    tl.fromTo(s + ' .yg', { backgroundPosition: '0% 0' }, { backgroundPosition: '200% 0', duration: 2.2, ease: 'none', repeat: n }, a);
+  });
+
+  // 1 — hook: bir xil zararli savdolar takrorlanadi
+  tl.fromTo('#s1', { scale: 1.3, rotation: -3 }, { scale: 1, rotation: 0, duration: .7 }, 0)
+    .fromTo('#s1 .q', { y: -160, filter: 'blur(6px)' }, { y: 0, filter: 'blur(0px)', duration: .6 }, 0)
+    .fromTo('#s1 .t1', { x: -700, opacity: 0 }, { x: 0, opacity: 1, duration: .4 }, .3)
+    .fromTo('#s1 .t2', { x: 700, opacity: 0 }, { x: 0, opacity: 1, duration: .4 }, .8)
+    .fromTo('#s1 .t3', { x: -700, opacity: 0 }, { x: 0, opacity: 1, duration: .4 }, 1.3)
+    .fromTo('#loop', { scale: 0, rotation: 0 }, { scale: 1, rotation: 360, duration: .8 }, 1.6)
+    .fromTo('#loop', { rotation: 0 }, { rotation: 360, duration: 1.6, ease: 'none', repeat: 2, immediateRender: false }, 2.4)
+    .fromTo('#s1 .tc', { rotation: -1.5 }, { rotation: 1.5, duration: .4, yoyo: true, repeat: 5, ease: 'sine.inOut', stagger: .2, immediateRender: false }, 1.8)
+    .fromTo('#nowr', { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: .45 }, A('Chunki'))
+    .fromTo('#nowr', { scale: 1 }, { scale: 1.06, duration: .4, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, A('Chunki') + .5);
+  fx('whoosh', .02, .6); [.3, .8, 1.3].forEach((t) => fx('click', t, .45)); fx('ping', A('Chunki'), .6);
+
+  // 2 — yechim: jurnal + TextOnPath
+  const s2 = A('Yechim');
+  tl.fromTo('#book', { scale: .3, rotation: -20, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: .55 }, s2 + .05)
+    .fromTo('#book', { rotation: -4, y: 0 }, { rotation: 4, y: -20, duration: .6, yoyo: true, repeat: 5, ease: 'sine.inOut', immediateRender: false }, s2 + .6)
+    .fromTo('#s2 .nm', { opacity: 0, rotationX: 70 }, { opacity: 1, rotationX: 0, duration: .5 }, A('savdo') - .1);
+  TOP(tl, document.getElementById('tp2'), { d: 'M60 1250 C 300 1300, 520 1060, 760 1120 S 980 980, 1030 940', text: "*4 ta* narsani yozing", at: A("to'rtta") - .2, travel: 320, settle: .7, stagger: .13, size: 66, font: 'Unbounded', hl: '#FCD535', line: true, lineColor: 'rgba(252,213,53,.4)' });
+  fx('pop', s2 + .05, .8); fx('draw', A("to'rtta") - .2, .5);
+
+  // 3 — to'rt qator, har biri belgilanadi
+  const s3 = A('Kirish');
+  [['.j1', s3], ['.j2', A('Stop-loss')], ['.j3', A('Natija')], ['.j4', A("his-tuyg'u") - .3]].forEach(([c, t], k) => {
+    tl.fromTo('#s3 ' + c, { x: k % 2 ? 600 : -600, opacity: 0 }, { x: 0, opacity: 1, duration: .45 }, t)
+      .fromTo('#s3 ' + c + ' .ok', { scale: 0 }, { scale: 1, duration: .3 }, t + .45);
+    fx('click', t, .5);
+  });
+  tl.fromTo('#s3 .jr', { y: 0 }, { y: -10, duration: .5, yoyo: true, repeat: 3, ease: 'sine.inOut', stagger: .12, immediateRender: false }, A("his-tuyg'u") + .3);
+
+  // 4 — haftalik ko'rib chiqish: bir xil xato yorishadi
+  const s4 = A('Haftada');
+  tl.fromTo('#wk i', { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: .35, stagger: .06 }, s4 + .1)
+    .set('#wk i:last-child', { className: 'on' }, A('marta'))
+    .fromTo('#wk i:last-child', { scale: 1 }, { scale: 1.15, duration: .2, yoyo: true, repeat: 1, ease: 'power2.out', immediateRender: false }, A('marta'))
+    .fromTo('#s4 .pg', { x: 500, opacity: 0, rotationY: -40 }, { x: 0, opacity: 1, rotationY: 0, duration: .4, stagger: .2 }, A('jurnalni'))
+    .fromTo('#s4 .pg em', { scale: 1, boxShadow: '0 0 0 rgba(246,70,93,0)' }, { scale: 1.15, boxShadow: '0 0 40px rgba(246,70,93,.8)', duration: .3, stagger: .15, yoyo: true, repeat: 3, ease: 'sine.inOut' }, A('takrorlanayotgan'))
+    .fromTo('#seen', { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .45 }, A("ko'rinib"));
+  fx('click', A('marta'), .5); fx('swish', A('jurnalni'), .4); fx('ping', A('takrorlanayotgan'), .6); fx('success', A("ko'rinib"), .7);
+
+  // 5 — obuna + layk, sarlavha TextOnPath
+  const s5 = A('Kanalga');
+  TOP(tl, document.getElementById('tp5'), { d: 'M110 420 Q 540 200 970 420', text: "Bizga *qo'shiling*", at: s5 + .05, travel: 260, settle: .6, stagger: .15, size: 86, font: 'Unbounded', hl: '#FCD535' });
+  const hp = document.getElementById('hp'); const HL = hp.getTotalLength(); hp.style.strokeDasharray = HL;
+  tl.fromTo('#sub', { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .45 }, s5 + .1)
+    .fromTo('#hand', { x: 200, y: 200, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: .4 }, s5 + .3)
+    .fromTo('#sub', { scale: 1 }, { scale: .94, duration: .1, yoyo: true, repeat: 1, ease: 'power1.inOut', immediateRender: false }, A("bo'ling"))
+    .set('#sub', { textContent: '✓ Obuna bo\'ldingiz', background: '#2A2F38', color: '#F5F6F8' }, A("bo'ling") + .1)
+    .to('#hand', { x: -120, y: 260, duration: .45, ease: 'power3.inOut' }, A('videoga'))
+    .fromTo(hp, { strokeDashoffset: HL }, { strokeDashoffset: 0, duration: .45, ease: 'power2.out' }, A('videoga') + .2)
+    .to(hp, { fill: '#FCD535', duration: .2, ease: 'none' }, A('layk'))
+    .fromTo('#heart', { scale: 1 }, { scale: 1.3, duration: .18, yoyo: true, repeat: 1, ease: 'power2.out', immediateRender: false }, A('layk'))
+    .fromTo('#lk', { opacity: 0 }, { opacity: 1, duration: .3, ease: 'none' }, A('videoga'));
+  fx('click', A("bo'ling"), .8); fx('pop', A('layk'), .8);
+
+  // 6 — yakun: bot, saqlash, xavf ogohlantirishi
+  const s6 = A('ApexTrader');
+  tl.fromTo('#s6 .icon', { scale: .3, rotation: -15 }, { scale: 1, rotation: 0, duration: .55 }, s6)
+    .fromTo('#s6 .name', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .45 }, s6 + .1)
+    .fromTo('#s6 .tg', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .4 }, A('Telegramda'))
+    .fromTo('#s6 .save', { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .45 }, A('Foydali'))
+    .fromTo('#s6 .warn', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .45 }, A('Savdo'))
+    .fromTo('#s6 .icon', { y: 0, rotation: -4 }, { y: -30, rotation: 4, duration: .8, yoyo: true, repeat: Math.ceil((END - s6) / .8), ease: 'sine.inOut', immediateRender: false }, s6 + .6)
+    .fromTo('#s6 .save', { scale: 1 }, { scale: 1.06, duration: .5, yoyo: true, repeat: 7, ease: 'sine.inOut', immediateRender: false }, A('Foydali') + .5)
+    .fromTo('#s6 .warn', { x: 0 }, { x: 10, duration: .4, yoyo: true, repeat: 5, ease: 'sine.inOut', immediateRender: false }, A('Savdo') + .5)
+    .to({}, { duration: .01 }, END);
+  fx('shine', s6, .8); fx('ping', A('Savdo'), .5);
+
+  window.__timelines['film'] = tl;
+</script>
+</body>
+</html>
