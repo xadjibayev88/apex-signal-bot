@@ -9,7 +9,9 @@ type Tg = { initData?: string; openLink?: (u: string) => void };
 export function openBinance() {
   const tg = (window as unknown as { Telegram?: { WebApp?: Tg } }).Telegram?.WebApp;
   const web = () => (tg?.initData && tg.openLink ? tg.openLink(BINANCE_WEB_WITHDRAW) : window.open(BINANCE_WEB_WITHDRAW, '_blank', 'noopener'));
-  if (!/Android/i.test(navigator.userAgent)) return web();
+  // Telegram ichida sahifani hech qachon intent:// ga yo'naltirmaymiz: Telegram WebView uni tanimaydi va ilova
+  // «ERR_UNKNOWN_URL_SCHEME» bilan buziladi. U yerda faqat https havola tashqarida ochiladi.
+  if (tg?.initData || /; wv\)/.test(navigator.userAgent) || !/Android/i.test(navigator.userAgent)) return web();
   const launch = `intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${PKG};S.browser_fallback_url=${encodeURIComponent(BINANCE_WEB_WITHDRAW)};end`;
   let left = false;
   const onHide = () => {
