@@ -1,14 +1,14 @@
-// Binance ilovasini ochish: Telegram ichida tashqi havola (Android App Links Binance ilovasini ochadi),
-// oddiy Android brauzerda intent:// orqali, boshqa joyda sayt.
-export const BINANCE_USDT_WITHDRAW = 'https://app.binance.com/en/my/wallet/account/main/withdrawal/crypto/USDT';
+// Binance ilovasini ochish. Ilova ichki sahifalarga (masalan, «Chiqarish») tashqi havolani qabul qilmaydi —
+// «Bu havola ishlamaydi» xatosi chiqadi. Shuning uchun ilovaning bosh sahifasi ochiladi, manzil oldindan
+// nusxalanadi va foydalanuvchi qadamlarni ekranda ko'radi.
+export const BINANCE_APP = 'https://app.binance.com/';
 
-export function openBinance(url = BINANCE_USDT_WITHDRAW) {
+export function openBinance() {
   const tg = (window as unknown as { Telegram?: { WebApp?: { initData?: string; openLink?: (u: string) => void } } }).Telegram?.WebApp;
-  if (tg?.initData && tg.openLink) return tg.openLink(url);
+  if (tg?.initData && tg.openLink) return tg.openLink(BINANCE_APP);
   if (/Android/i.test(navigator.userAgent)) {
-    const path = url.replace(/^https:\/\//, '');
-    location.href = `intent://${path}#Intent;scheme=https;package=com.binance.dev;S.browser_fallback_url=${encodeURIComponent(url)};end`;
+    location.href = `intent://app.binance.com/#Intent;scheme=https;package=com.binance.dev;S.browser_fallback_url=${encodeURIComponent(BINANCE_APP)};end`;
     return;
   }
-  window.open(url, '_blank', 'noopener');
+  window.open(BINANCE_APP, '_blank', 'noopener');
 }

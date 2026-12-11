@@ -71,8 +71,6 @@
   html:not([data-theme='light']) .sd-item.on { background: #8BD45B; color: #10230A; }
   html:not([data-theme='light']) .sd-ic { background: rgba(139, 212, 91, .14); }
   /* Menyu ochilganda ilova orqaga ozgina suriladi */
-  html.sd-open .main { transform: translateX(28px); }
-  html.clay body .main { transition: transform .5s cubic-bezier(.2, .9, .25, 1); }
 
   /* Sahifalar orasida gorizontal sirpanish: yangi sahifa yo'nalish bo'yicha yon tomondan kiradi */
   html.clay .tab-pane.page-fwd { --dx: 16px; }
