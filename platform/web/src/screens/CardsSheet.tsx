@@ -3,7 +3,7 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
-import { addCard, BRANDS, cardProblem, detectBrand, formatNumber, maskNumber, removeCard, useCards, type Brand, type UserCard } from '../state/cards';
+import { addCard, BRANDS, cardProblem, detectBrand, formatNumber, maskNumber, removeCard, setMainCard, useCards, type Brand, type UserCard } from '../state/cards';
 import { LIGHT_ART, artOptions, bankInitials, bankPattern, cardArt, detectBank, type Bank } from '../state/banks';
 import './cards-sheet.css';
 
@@ -142,27 +142,91 @@ function AddForm({ onDone }: { onDone: () => void }) {
   );
 }
 
+const NEON = ['#F4E425', '#38F0C2', '#2EA6F4', '#B48BFF', '#FF8C5A'];
+
+const SvgIc = ({ d }: { d: ReactNode }) => (
+  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
+);
+const IC_COPY = <><rect x="9" y="9" width="11" height="11" rx="2.5" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></>;
+const IC_EYE = <><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></>;
+const IC_EYE_OFF = <><path d="M3 3l18 18" /><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1" /></>;
+const IC_TRASH = <><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></>;
+
+/** Videodagidek karta: to'liq rang (yoki bank rasmi), ostida o'z rangidagi nur, pastda dumaloq tugmalar va kalit. */
+function CardTile({ c, i, main }: { c: UserCard; i: number; main: boolean }) {
+  const [show, setShow] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const digits = c.number.replace(/\D/g, '');
+  const bank = detectBank(digits);
+  const art = cardArt(digits, c.brand, c.art);
+  const bg: CSSProperties = art ? { backgroundImage: `url(./${art})` } : { backgroundColor: NEON[i % NEON.length] };
+  const copy = () => { void navigator.clipboard?.writeText(digits).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1400); }).catch(() => undefined); };
+  const controls = (
+    <>
+      <button type="button" className="kc-btn" onClick={copy} aria-label="Raqamni nusxalash"><SvgIc d={copied ? <path d="M5 12.5l4.5 4.5L19 7" /> : IC_COPY} /></button>
+      <button type="button" className="kc-btn" onClick={() => setShow((v) => !v)} aria-label={show ? 'Yashirish' : "To'liq ko'rsatish"}><SvgIc d={show ? IC_EYE_OFF : IC_EYE} /></button>
+      <button type="button" className="kc-btn" onClick={() => removeCard(c.id)} aria-label="Kartani o'chirish"><SvgIc d={IC_TRASH} /></button>
+      <button type="button" role="switch" aria-checked={main} className={`kc-sw${main ? ' on' : ''}`} onClick={() => setMainCard(c.id)} aria-label="Asosiy karta"><i /></button>
+    </>
+  );
+  return (
+    <div className={`kc${art ? ' kc-photo' : ' kc-neon'}${art && LIGHT_ART.has(art) ? ' kc-light' : ''}`} style={{ ['--k' as string]: i }}>
+      <span className="kc-glow" style={bg} aria-hidden="true" />
+      {art ? (
+        <>
+          <div className="kc-face" style={bg} />
+          <div className="kc-under">
+            <div className="kc-info">
+              <span className="kc-label">{bank?.name ?? 'Karta'}</span>
+              <span className="kc-num">{show ? formatNumber(digits) : `•••• ${digits.slice(-4)}`}</span>
+              {show && <small>{c.holder || 'KARTA EGASI'} · {c.exp}</small>}
+            </div>
+            {controls}
+          </div>
+        </>
+      ) : (
+        <div className="kc-face" style={bg}>
+          <div className="kc-top">
+            <span className="kc-label">{bank?.name ?? BRANDS.find((x) => x.id === c.brand)?.label ?? 'Karta'}</span>
+            <span className="kc-num">{show ? formatNumber(digits) : `•••• ${digits.slice(-4)}`}</span>
+          </div>
+          {show && <div className="kc-meta"><span>{c.holder || 'KARTA EGASI'}</span><span>{c.exp}</span></div>}
+          <div className="kc-bot">{controls}</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function CardsSheet({ onClose }: { onClose: () => void }) {
   const cards = useCards();
   const [adding, setAdding] = useState(cards.length === 0);
-  return createPortal(
-    <div className="modal-back" onClick={onClose}>
-      <div className="sheet wl-sheet cs-sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="cs-head">
-          <h3>{adding ? "Karta qo'shish" : 'Kartalarim'}</h3>
-          {!adding && <button type="button" className="cs-add" onClick={() => setAdding(true)}><Ic name="plus" size={16} /> Qo'shish</button>}
-          {adding && cards.length > 0 && <button type="button" className="cs-add ghost" onClick={() => setAdding(false)}>Orqaga</button>}
-        </div>
-        {adding ? (
-          <AddForm onDone={() => setAdding(false)} />
-        ) : (
-          <div className="cs-list">
-            {cards.map((c, i) => <div key={c.id} className="cs-item" style={{ ['--k' as string]: i }}><MiniCard c={c} onRemove={() => removeCard(c.id)} /></div>)}
-            <p className="cs-note">Yechib olishda shu kartalardan birini bir bosishda tanlaysiz ({cards.map((c) => maskNumber(c.number)).join(', ')}).</p>
+  if (adding) {
+    return createPortal(
+      <div className="modal-back" onClick={onClose}>
+        <div className="sheet wl-sheet cs-sheet" onClick={(e) => e.stopPropagation()}>
+          <div className="cs-head">
+            <h3>Karta qo'shish</h3>
+            {cards.length > 0 && <button type="button" className="cs-add ghost" onClick={() => setAdding(false)}>Orqaga</button>}
           </div>
-        )}
-        <button type="button" className="btn btn-text" onClick={onClose}>Yopish</button>
+          <AddForm onDone={() => setAdding(false)} />
+          <button type="button" className="btn btn-text" onClick={onClose}>Yopish</button>
+        </div>
+      </div>,
+      document.body,
+    );
+  }
+  return createPortal(
+    <div className="cs-screen" role="dialog" aria-label="Kartalarim">
+      <div className="cs-bar">
+        <button type="button" className="cs-back" onClick={onClose} aria-label="Orqaga"><SvgIc d={<path d="M15 5l-7 7 7 7" />} /></button>
+        <h2>Kartalar</h2>
+        <button type="button" className="cs-order" onClick={() => setAdding(true)}>Karta qo'shish</button>
       </div>
+      <div className="cs-cards">
+        {cards.map((c, i) => <CardTile key={c.id} c={c} i={i} main={i === 0} />)}
+      </div>
+      <p className="cs-foot">Kalit yoqilgan karta — asosiy: yechib olishda oldindan tanlanadi. Kartalar faqat shu telefonda saqlanadi ({cards.map((c) => maskNumber(c.number)).join(', ')}).</p>
     </div>,
     document.body,
   );

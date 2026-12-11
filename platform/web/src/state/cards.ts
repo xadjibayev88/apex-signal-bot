@@ -74,6 +74,8 @@ function write(cards: UserCard[]) {
 export const addCard = (c: Omit<UserCard, 'id' | 'added'>) =>
   write([{ ...c, id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, added: Date.now() }, ...readCards().filter((x) => x.number !== c.number)]);
 export const removeCard = (id: string) => write(readCards().filter((c) => c.id !== id));
+/** Asosiy karta — ro'yxatda birinchi turadi va yechib olishda oldindan tanlanadi. */
+export const setMainCard = (id: string) => { const all = readCards(); const c = all.find((x) => x.id === id); if (c) write([c, ...all.filter((x) => x.id !== id)]); };
 
 export function useCards(): UserCard[] {
   const [cards, setCards] = useState(readCards);

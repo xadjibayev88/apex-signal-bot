@@ -280,7 +280,7 @@ function DepositSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDon
           </button>
         ) : null}
         {usdt ? (
-          <button type="button" className="bnc-btn" onClick={() => { void navigator.clipboard?.writeText(addr).then(() => setCopied(true)).catch(() => undefined); openBinance(); }}>
+          <button type="button" className="bnc-btn" onClick={() => { void navigator.clipboard?.writeText(addr).then(() => setCopied(true)).catch(() => undefined); openBinance(addr); }}>
             <span className="bnc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2.5l2.9 2.9-5.4 5.4-2.9-2.9zM16.6 7.1l2.9 2.9-7.5 7.5-2.9-2.9zM7.4 7.1l2.9 2.9-2.9 2.9L4.5 10zM12 11.7l2.9 2.9-2.9 2.9-2.9-2.9zM19.5 12l-2.9 2.9-2.9-2.9 2.9-2.9zM12 16.5l2.9 2.9L12 22.3l-2.9-2.9z" /></svg></span>
             <span className="bnc-txt"><b>Binance orqali to'lash</b><small>Manzil nusxalanadi va Binance ilovasi ochiladi</small></span>
             <Ic name="arrow" size={18} />

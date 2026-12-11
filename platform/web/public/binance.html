@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Binance'ni ochish</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0B0E11;color:#EAECEF;font:16px/1.45 -apple-system,Segoe UI,Roboto,sans-serif;padding:24px}
+.b{width:100%;max-width:380px;text-align:center}.lg{width:64px;height:64px;margin:0 auto 18px;border-radius:18px;background:#F0B90B;display:grid;place-items:center}
+h1{font-size:21px;margin:0 0 8px}p{margin:0 0 18px;color:#B7BDC6;font-size:14.5px}
+.btn{display:block;width:100%;padding:15px;border:0;border-radius:14px;background:#F0B90B;color:#181A20;font:inherit;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer}
+.sec{margin-top:10px;background:#2B3139;color:#EAECEF}.addr{margin:0 0 14px;padding:12px;border-radius:12px;background:#1E2329;font:13px ui-monospace,monospace;word-break:break-all}
+ol{text-align:left;padding-left:20px;color:#B7BDC6;font-size:14px;margin:18px 0 0}li{margin:4px 0}.ok{color:#2EBD85;font-size:13px;min-height:18px;margin-top:8px}
+</style></head><body><div class="b">
+<div class="lg"><svg width="38" height="38" viewBox="0 0 126 126" fill="#181A20"><path d="M38.2 53 63 28.2 87.8 53l14.4-14.4L63 0 23.8 38.6zM0 63l14.4-14.4L28.8 63 14.4 77.4zM38.2 73 63 97.8 87.8 73l14.4 14.4L63 126l-39.2-38.6zM97.2 63l14.4-14.4L126 63l-14.4 14.4zM77.6 63 63 48.4 52.2 59.2 51 60.4 48.4 63 63 77.6z"/></svg></div>
+<h1>Binance ilovasini oching</h1><p>Tugmani bosing: Binance ilovasi ochiladi. U yerda USDT'ni quyidagi manzilga yuborasiz.</p>
+<div class="addr" id="a" hidden></div>
+<a class="btn" id="open" href="#">Binance ilovasini ochish</a>
+<button class="btn sec" id="copy" hidden>Manzilni nusxalash</button>
+<div class="ok" id="ok"></div>
+<ol><li><b>Hamyon → Chiqarish</b> (Withdraw) → <b>USDT</b></li><li>Manzilni qo'ying, tarmoq: <b>TRC20</b></li><li>Summani kiriting va yuboring</li><li>ApexTrader'ga qaytib, chekni yuklang</li></ol>
+</div><script>
+var q=new URLSearchParams(location.search),a=q.get('a')||'',an=/Android/i.test(navigator.userAgent);
+var PKG='com.binance.dev',store='https://play.google.com/store/apps/details?id='+PKG;
+var intent='intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+PKG+';S.browser_fallback_url='+encodeURIComponent(store)+';end';
+var o=document.getElementById('open');
+if(an){o.href=intent}else{o.href='https://apps.apple.com/app/binance-buy-bitcoin-crypto/id1436799971';o.textContent='Binance ilovasini ochish (App Store)'}
+if(/^[A-Za-z0-9]{20,80}$/.test(a)){var e=document.getElementById('a');e.textContent=a;e.hidden=false;var c=document.getElementById('copy');c.hidden=false;
+c.onclick=function(){(navigator.clipboard?navigator.clipboard.writeText(a):Promise.reject()).then(function(){document.getElementById('ok').textContent='✓ Manzil nusxalandi'}).catch(function(){var r=document.createRange();r.selectNode(e);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy');document.getElementById('ok').textContent='✓ Manzil nusxalandi'})}}
+if(an){setTimeout(function(){location.href=intent},300)}
+</script></body></html>
