@@ -1,7 +1,6 @@
 // Profil: hisob, Binance balansi va kalitlari, Telegram xabarlari, Voila sozlamalari (mavzu, menyu, shisha, PIN).
 import { DaysRing } from '../components/fx/Watch';
 import { Ic } from '../components/Icons';
-import { liquidGlassSupported, readLiquidGlass, saveLiquidGlass } from '../components/LiquidGlass';
 import { FingerIcon, PinSetupSheet } from '../components/PinLock';
 import { bioAvailable, bioEnabled, bioLabel, disableBio, enableBio } from '../engine/biometric';
 import { Folder } from '../components/Folder';
@@ -78,28 +77,7 @@ export function Profile({ onPremium }: { onPremium: () => void }) {
       <div className="settings">
         <LanguageSetting />
         <ThemeSetting />
-        {liquidGlassSupported() && (
-          <label className="setting">
-            <span><Ic name="sparkle" size={18} /> Liquid Glass</span>
-            <input type="checkbox" defaultChecked={readLiquidGlass()} onChange={(e) => saveLiquidGlass(e.target.checked)} />
-          </label>
-        )}
         <PinSetting />
-        <label className="setting">
-          <span><Ic name="bolt" size={18} /> Yengil rejim</span>
-          <input
-            type="checkbox"
-            defaultChecked={document.documentElement.classList.contains('lite')}
-            onChange={(e) => {
-              document.documentElement.classList.toggle('lite', e.target.checked);
-              try {
-                localStorage.setItem('salut.lite', e.target.checked ? '1' : '0');
-              } catch {
-                /* e'tiborsiz */
-              }
-            }}
-          />
-        </label>
       </div>
       <p className="legal-links muted">Aloqa: <a href="https://t.me/ApexTrade_Uz_bot?start=aloqa" target="_blank" rel="noreferrer" onClick={openTg}>@ApexTrade_Uz_bot</a></p>
       {auth && <AuthScreen initial="login" onDone={() => setAuth(false)} onSkip={() => setAuth(false)} />}

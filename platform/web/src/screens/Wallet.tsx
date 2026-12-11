@@ -1,6 +1,9 @@
 // Balans (umumiy hisob): rozilik shartlari, balans (sekin "sizib chiqadigan" raqam), to'ldirish, yechib olish, tarix.
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import './wallet-home.css';
+import { CardsSheet } from './CardsSheet';
+import { useCards, maskNumber, formatNumber } from '../state/cards';
+import { openBinance } from '../engine/binance';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
 import { postWithProgress, ReceiptDrop, receiptProblem, type ReceiptStage } from '../components/ReceiptDrop';
@@ -44,10 +47,21 @@ function FlowNumber({ value }: { value: number }) {
   );
 }
 
+// Kirish animatsiyasi faqat birinchi ochilishda — bo'lim qayta ochilganda takrorlanmaydi (qaltirash shundan edi).
+let introDone = false;
+
 export function WalletPage() {
   const { me, refresh } = useAccount();
+  const cards = useCards();
+  const [intro, setIntro] = useState(() => !introDone);
+  useEffect(() => {
+    if (!intro) return;
+    introDone = true;
+    const t = window.setTimeout(() => setIntro(false), 1600);
+    return () => clearTimeout(t);
+  }, [intro]);
   const [w, setW] = useState<W | null>(null);
-  const [sheet, setSheet] = useState<null | 'deposit' | 'withdraw'>(null);
+  const [sheet, setSheet] = useState<null | 'deposit' | 'withdraw' | 'cards'>(null);
   const [auth, setAuth] = useState(false);
   const [rise, setRise] = useState(false);
   const prev = useRef<number | null>(null);
@@ -88,9 +102,13 @@ export function WalletPage() {
   const txName = (x: Tx) => (x.kind === 'deposit' ? "To'ldirish" : x.kind === 'withdraw' ? 'Yechib olish' : x.note || 'Savdo natijasi');
   const txSub = (x: Tx) => `${x.kind === 'deposit' ? LABEL[x.method as Method] ?? x.method : x.kind === 'withdraw' ? 'Hisobdan' : 'Avto-savdo'} · ${ago(x.created)}${x.status === 'review' ? ' · tekshirilmoqda' : x.status === 'rejected' ? ' · rad etildi' : ''}`;
   return (
-    <div className="page wl-page wl2">
+    <div className={`page wl-page wl2${intro ? ' wl2-intro' : ''}`}>
       <section className={`wl2-hero ${rise ? 'rise' : ''}`}>
-        <button type="button" className="wl2-stack" onClick={() => setSheet('deposit')} aria-label="To'ldirish"><i /><i /><i /></button>
+        <span className="wl2-fx" aria-hidden="true"><i /><i /><i /><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 92 L30 84 L55 88 L80 70 L110 76 L140 58 L165 64 L195 44 L225 52 L250 36 L280 42 L310 26 L340 32 L370 16 L400 20" /><path className="fill" d="M0 92 L30 84 L55 88 L80 70 L110 76 L140 58 L165 64 L195 44 L225 52 L250 36 L280 42 L310 26 L340 32 L370 16 L400 20 V120 H0Z" /></svg></span>
+        <button type="button" className={`wl2-stack${cards.length ? ' mine' : ''}`} onClick={() => setSheet('cards')} aria-label="Kartalarim">
+          {[0, 1, 2].map((i) => <i key={i} className={cards[i] ? `uc-${cards[i].brand}` : 'empty'} />)}
+          <b className="wl2-stack-plus">{cards.length ? cards.length : <Ic name="plus" size={14} />}</b>
+        </button>
         <small className="wl2-label">Umumiy balans</small>
         <div className="wl2-big"><FlowNumber value={w.balance} /></div>
         <div className="wl2-acts">
@@ -140,6 +158,7 @@ export function WalletPage() {
         </div>
       </section>
       {sheet === 'deposit' && <DepositSheet w={w} onClose={() => setSheet(null)} onDone={() => { setSheet(null); void load(); }} />}
+      {sheet === 'cards' && <CardsSheet onClose={() => setSheet(null)} />}
       {sheet === 'withdraw' && <WithdrawSheet w={w} onClose={() => setSheet(null)} onDone={() => { setSheet(null); void load(); }} />}
     </div>
   );
@@ -258,6 +277,13 @@ function DepositSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDon
             <code>{addr}</code>
             <small>{copied ? '✓ Nusxalandi' : 'Bosing — manzil nusxalanadi. Faqat shu tarmoq!'}</small>
           </button>
+        ) : null}
+        {usdt ? (
+          <button type="button" className="bnc-btn" onClick={() => { void navigator.clipboard?.writeText(addr).then(() => setCopied(true)).catch(() => undefined); openBinance(); }}>
+            <span className="bnc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2.5l2.9 2.9-5.4 5.4-2.9-2.9zM16.6 7.1l2.9 2.9-7.5 7.5-2.9-2.9zM7.4 7.1l2.9 2.9-2.9 2.9L4.5 10zM12 11.7l2.9 2.9-2.9 2.9-2.9-2.9zM19.5 12l-2.9 2.9-2.9-2.9 2.9-2.9zM12 16.5l2.9 2.9L12 22.3l-2.9-2.9z" /></svg></span>
+            <span className="bnc-txt"><b>Binance orqali to'lash</b><small>Manzil nusxalanadi va Binance ilovasi ochiladi — {m === 'usdt_trc20' ? 'TRC20' : 'BEP20'} tarmog'ini tanlang</small></span>
+            <Ic name="arrow" size={18} />
+          </button>
         ) : card ? (
           <GlassPayCard number={card.number} owner={card.owner} bank={card.bank} kind={m === 'card' ? 'card' : 'visa'} amount={m === 'visa' ? `$${usd}` : `${uzs.toLocaleString('ru-RU')} so'm`} />
         ) : null}
@@ -273,6 +299,7 @@ function DepositSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDon
 }
 
 function WithdrawSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDone: () => void }) {
+  const cards = useCards();
   const free = Math.max(0, w.balance - w.pendingWithdraw);
   const [amount, setAmount] = useState(free.toFixed(2));
   const [dest, setDest] = useState('');
@@ -291,6 +318,15 @@ function WithdrawSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDo
         <h3>Yechib olish</h3>
         <p className="muted">Mavjud: <b>${free.toFixed(2)}</b>. Admin pulni o'tkazgach tasdiqlaydi.</p>
         <label className="bn-field"><span>Summa (USD)</span><span className="bn-row"><span className="wl-dollar">$</span><input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} /></span></label>
+        {cards.length > 0 && (
+          <div className="wd-cards">
+            {cards.map((c) => (
+              <button key={c.id} type="button" className={dest === formatNumber(c.number) ? 'on' : ''} onClick={() => setDest(formatNumber(c.number))}>
+                <span className={`wd-dot uc-${c.brand}`} />{maskNumber(c.number)}
+              </button>
+            ))}
+          </div>
+        )}
         <label className="bn-field"><span>Qayerga: karta raqami yoki USDT manzili (tarmog'i bilan)</span><span className="bn-row"><input value={dest} onChange={(e) => setDest(e.target.value)} placeholder="8600 ... yoki T... (TRC20)" /></span></label>
         {err && <p className="auth-error">{err}</p>}
         <button type="button" className="btn btn-primary btn-lg" disabled={busy} onClick={() => void send()}>{busy ? 'Yuborilmoqda…' : "So'rov yuborish"}</button>

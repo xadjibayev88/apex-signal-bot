@@ -5,7 +5,7 @@
 // Displacement map elementning aniq o'lchamida canvas'da quriladi (SDF, «spine» bo'ylab ichkariga yo'nalish),
 // faqat o'lcham o'zgarganda qayta hisoblanadi. Hech narsa animatsiya qilinmaydi — filtr qiymatlari o'zgarmaydi.
 // To'liq effekt faqat Chromium'da (Android Chrome, Edge, desktop Chrome); boshqa joyda oddiy blur qoladi.
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 
 const KEY = 'voila.liquidGlass';
 const EVENT = 'voila:liquid-glass';
@@ -38,21 +38,10 @@ export function saveLiquidGlass(on: boolean) {
   window.dispatchEvent(new CustomEvent(EVENT, { detail: on }));
 }
 
-/** Yoqilgan + brauzer qo'llaydi + yengil rejim emas. */
+/** Egasi 2026-12-11: Liquid Glass doim yoqiq (sozlamadagi tugma olib tashlandi) — faqat brauzer qo'llashi kerak. */
 export function useLiquidGlassOn(): boolean {
-  const [on, setOn] = useState(() => readLiquidGlass());
-  const [lite, setLite] = useState(() => typeof document !== 'undefined' && document.documentElement.classList.contains('lite'));
-  useEffect(() => {
-    const onPref = (e: Event) => setOn((e as CustomEvent<boolean>).detail);
-    window.addEventListener(EVENT, onPref);
-    const mo = new MutationObserver(() => setLite(document.documentElement.classList.contains('lite')));
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => {
-      window.removeEventListener(EVENT, onPref);
-      mo.disconnect();
-    };
-  }, []);
-  return on && !lite && liquidGlassSupported();
+  const [on] = useState(liquidGlassSupported);
+  return on;
 }
 
 const smoothstep = (a: number, b: number, x: number) => {

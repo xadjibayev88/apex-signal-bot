@@ -1,0 +1,43 @@
+/* Kartalarim oynasi */
+.cs-sheet { gap: 12px; }
+.cs-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cs-head h3 { margin: 0; }
+.cs-add { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 0; border-radius: 17px; background: #8BD45B; color: #10230A; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.cs-add.ghost { background: rgba(127, 127, 127, .14); color: inherit; }
+.cs-list { display: flex; flex-direction: column; gap: 10px; }
+.cs-item { animation: cs-in .45s cubic-bezier(.2, .9, .25, 1) both; animation-delay: calc(var(--k) * .06s); }
+@keyframes cs-in { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+.cs-form { display: flex; flex-direction: column; gap: 10px; }
+.cs-brands { display: flex; flex-wrap: wrap; gap: 6px; }
+.cs-brands button { height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid rgba(127, 127, 127, .25); background: transparent; color: inherit; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.cs-brands button.on { background: #8BD45B; border-color: #8BD45B; color: #10230A; }
+.cs-two { display: grid; grid-template-columns: 1fr 104px; gap: 8px; }
+.cs-note { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12.5px; color: var(--muted, #8E9199); }
+
+/* Karta ko'rinishi */
+.uc {
+  position: relative; aspect-ratio: 1.586; width: 100%; max-width: 360px; margin: 0 auto; padding: 18px 20px; border-radius: 20px; color: #fff; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .45);
+  background: linear-gradient(135deg, #3A3D45, #17181C);
+}
+.uc::after { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 80% at 100% 0%, rgba(255, 255, 255, .22), transparent 55%); pointer-events: none; }
+.uc-visa { background: linear-gradient(135deg, #2F6BFF, #0E2A8C); }
+.uc-mastercard { background: linear-gradient(135deg, #2B2B33, #0B0B0E); }
+.uc-humo { background: linear-gradient(135deg, #12B8A6, #0B5D7A); }
+.uc-uzcard { background: linear-gradient(135deg, #1E5BD8, #0A2E6E); }
+.uc-unionpay { background: linear-gradient(135deg, #E23B3B, #1C4C9C 60%, #0E8A6D); }
+.uc-mir { background: linear-gradient(135deg, #18A66B, #0D5C8C); }
+.uc-amex { background: linear-gradient(135deg, #3FA9F5, #1660A8); }
+.uc-top { display: flex; align-items: center; justify-content: space-between; }
+.uc-chip { width: 38px; height: 28px; border-radius: 6px; background: linear-gradient(135deg, #F6E08A, #C9A646); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15); }
+.uc-num { font-size: clamp(17px, 5.4vw, 22px); font-weight: 600; letter-spacing: .08em; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
+.uc-bot { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; letter-spacing: .06em; opacity: .9; text-transform: uppercase; }
+.uc-del { position: absolute; z-index: 2; right: 12px; bottom: 44px; width: 32px; height: 32px; border-radius: 50%; border: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .3); color: #fff; cursor: pointer; }
+.bm { position: relative; z-index: 1; font-weight: 800; font-size: 16px; letter-spacing: .04em; }
+.bm-visa { font-style: italic; font-size: 20px; }
+.bm-mc { display: inline-flex; }
+.bm-mc i { width: 26px; height: 26px; border-radius: 50%; background: #EB001B; }
+.bm-mc i + i { background: #F79E1B; margin-left: -10px; mix-blend-mode: screen; }
+.bm-humo, .bm-uz { font-size: 14px; letter-spacing: .12em; }
+.bm-up { font-size: 14px; font-style: italic; }
+.bm-amex { font-size: 14px; letter-spacing: .1em; }

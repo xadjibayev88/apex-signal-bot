@@ -29,7 +29,9 @@ try {
   const w = window as Window & { AndroidAuth?: unknown; AndroidAdMob?: unknown };
   const inApp = !!w.AndroidAuth || !!w.AndroidAdMob || /; wv\)/.test(navigator.userAgent);
   if (inApp) document.documentElement.classList.add('app');
-  if (inApp || saved === '1' || (saved !== '0' && weak)) document.documentElement.classList.add('lite');
+  // «Yengil rejim» tugmasi olib tashlandi (2026-12-11): faqat ilova ichida yoki juda zaif qurilmada avtomatik.
+  void saved;
+  if (inApp || weak) document.documentElement.classList.add('lite');
 } catch {
   /* e'tiborsiz */
 }
