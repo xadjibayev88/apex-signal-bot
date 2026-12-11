@@ -1,14 +1,29 @@
-// Binance ilovasini ochish. Ilova ichki sahifalarga (masalan, «Chiqarish») tashqi havolani qabul qilmaydi —
-// «Bu havola ishlamaydi» xatosi chiqadi. Shuning uchun ilovaning bosh sahifasi ochiladi, manzil oldindan
-// nusxalanadi va foydalanuvchi qadamlarni ekranda ko'radi.
-export const BINANCE_APP = 'https://app.binance.com/';
+// Binance ilovasini ochish. Ilova ichki sahifalarga tashqi havolani qabul qilmaydi («Bu havola ishlamaydi»),
+// shuning uchun Android'da ilovaning o'zi (asosiy ekrani) ishga tushiriladi — havolasiz, faqat paket nomi bilan.
+// Ilova ochilmasa (o'rnatilmagan yoki iPhone) — Binance saytidagi USDT chiqarish sahifasi ochiladi.
+const PKG = 'com.binance.dev';
+export const BINANCE_WEB_WITHDRAW = 'https://www.binance.com/en/my/wallet/account/main/withdrawal/crypto/USDT';
+
+type Tg = { initData?: string; openLink?: (u: string) => void };
 
 export function openBinance() {
-  const tg = (window as unknown as { Telegram?: { WebApp?: { initData?: string; openLink?: (u: string) => void } } }).Telegram?.WebApp;
-  if (tg?.initData && tg.openLink) return tg.openLink(BINANCE_APP);
-  if (/Android/i.test(navigator.userAgent)) {
-    location.href = `intent://app.binance.com/#Intent;scheme=https;package=com.binance.dev;S.browser_fallback_url=${encodeURIComponent(BINANCE_APP)};end`;
-    return;
+  const tg = (window as unknown as { Telegram?: { WebApp?: Tg } }).Telegram?.WebApp;
+  const web = () => (tg?.initData && tg.openLink ? tg.openLink(BINANCE_WEB_WITHDRAW) : window.open(BINANCE_WEB_WITHDRAW, '_blank', 'noopener'));
+  if (!/Android/i.test(navigator.userAgent)) return web();
+  const launch = `intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${PKG};S.browser_fallback_url=${encodeURIComponent(BINANCE_WEB_WITHDRAW)};end`;
+  let left = false;
+  const onHide = () => {
+    if (document.visibilityState === 'hidden') left = true;
+  };
+  document.addEventListener('visibilitychange', onHide);
+  try {
+    location.href = launch;
+  } catch {
+    /* WebView intent'ni qabul qilmadi */
   }
-  window.open(BINANCE_APP, '_blank', 'noopener');
+  // 1.5 soniyada ilova ochilmagan bo'lsa (sahifa hamon ko'rinib tursa) — sayt.
+  window.setTimeout(() => {
+    document.removeEventListener('visibilitychange', onHide);
+    if (!left) web();
+  }, 1500);
 }

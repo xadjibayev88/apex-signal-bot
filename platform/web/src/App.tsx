@@ -16,8 +16,6 @@ import { FxLayer } from './components/fx/Fx';
 import { ClayBubbles, RailNav, useClayScroll } from './components/fx/Clay';
 import { MobileHead, SideDrawer, type DrawerItem } from './components/MobileShell';
 import { PawPull } from './components/PawPull';
-import { AuthScreen } from './screens/Auth';
-import { tgWebApp } from './engine/telegram';
 import './components/page-fx.css';
 import { Confetti } from './components/Confetti';
 import { BurstCheck } from './components/StripeFx';
@@ -188,7 +186,7 @@ export function App() {
       return;
     }
     scrolls.current[tab] = window.scrollY;
-    if (motionAllowed() && !document.documentElement.classList.contains('lite')) {
+    if (motionAllowed() && !document.documentElement.classList.contains('lite') && !window.matchMedia('(max-width: 899px)').matches) {
       const n = (leaving?.n ?? 0) + 1;
       setLeaving({ id: tab, y: window.scrollY, n });
       window.clearTimeout(leaveTimer.current);
@@ -237,7 +235,6 @@ export function App() {
 
       <FxLayer />
       <PageFx />
-      <EntryGate />
       <PremiumCelebrate />
       <RailNav tabs={NAV_TABS} active={tab} onSelect={goStable} />
       <PawPull onRefresh={refreshAll} />
@@ -256,35 +253,6 @@ function PageFx() {
       <i />
     </div>
   );
-}
-
-/** Ilovaga kirish: hisobga kirilmagan bo'lsa ochilishda kirish ekrani (Telegram ichida hisob o'zi ulanadi). */
-function EntryGate() {
-  const { me, loaded } = useAccount();
-  const [skipped, setSkipped] = useState(() => {
-    try {
-      return sessionStorage.getItem('apex.entrySkip') === '1';
-    } catch {
-      return false;
-    }
-  });
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    if (!loaded || me.user || skipped || tgWebApp()) return;
-    const t = window.setTimeout(() => setShow(true), 250);
-    return () => clearTimeout(t);
-  }, [loaded, me.user, skipped]);
-  if (!show) return null;
-  const close = () => {
-    setShow(false);
-    setSkipped(true);
-    try {
-      sessionStorage.setItem('apex.entrySkip', '1');
-    } catch {
-      /* e'tiborsiz */
-    }
-  };
-  return <AuthScreen initial="login" onDone={() => setShow(false)} onSkip={close} />;
 }
 
 function useScrolledPast(px: number): boolean {

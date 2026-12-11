@@ -75,7 +75,8 @@
   /* Sahifalar orasida gorizontal sirpanish: yangi sahifa yo'nalish bo'yicha yon tomondan kiradi */
   html.clay .tab-pane.page-fwd { --dx: 16px; }
   html.clay .tab-pane.page-back { --dx: -16px; }
-  html.clay .tab-pane.pane-in { animation: pane-slide .28s cubic-bezier(.25, .8, .3, 1) both !important; will-change: transform; }
+  /* Telefonda sahifa almashishi darhol, animatsiyasiz: sirpanish paytida boshqa sahifa foni bir lahza ko'rinib, ekran qaltirardi */
+  html.clay .tab-pane.pane-in { animation: none !important; }
   /* Sirpanish paytida gorizontal scroll paydo bo'lib sahifa qaltiramasin */
   html.clay body, html.clay body .main, html.clay body .content { overflow-x: clip !important; }
 }

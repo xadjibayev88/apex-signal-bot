@@ -6,8 +6,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom';
 import { uiMotionAllowed as motionAllowed } from '../engine/motion';
 import { PIN_LENGTH } from '../engine/applock';
-import { VelaPin } from './VelaPin';
-import { sfx } from '../engine/sfx';
+import { AuroraSky, type SkyPhase } from './AuroraSky';
 import '../screens/aurora-login.css';
 
 type Stage = 'input' | 'checking' | 'grid' | 'link' | 'collapse' | 'burst' | 'error';
@@ -231,24 +230,25 @@ function Keypad({ onPress, disabled, canDelete }: { onPress: (k: string) => void
   );
 }
 
-/** Ilova ochilganda PIN so'raydigan to'liq ekran (videodagi uslub: xira ilova ustida shisha karta). */
+/** Ilova ochilganda PIN so'raydigan to'liq ekran. */
 export function LockScreen({
   onUnlock,
   verify,
   onForgot,
   bio,
-  leaving = false,
 }: {
   onUnlock: () => void;
   verify: (pin: string) => Promise<true | string>;
   onForgot: () => void;
   /** Barmoq izi / Face ID yoqilgan bo'lsa: ochilishi bilan avtomatik so'raladi, tugma bilan qayta. */
   bio?: { label: string; run: () => Promise<true | string> };
-  leaving?: boolean;
 }) {
+  const [phase, setPhase] = useState<SkyPhase>('idle');
   const [bioMsg, setBioMsg] = useState('');
   const [bioBusy, setBioBusy] = useState(false);
+  const moodTimer = useRef(0);
   const asked = useRef(false);
+  useEffect(() => () => clearTimeout(moodTimer.current), []);
   const runBio = async () => {
     if (!bio || bioBusy) return;
     setBioBusy(true);
@@ -256,7 +256,7 @@ export function LockScreen({
     const r = await bio.run();
     setBioBusy(false);
     if (r === true) {
-      sfx.success();
+      setPhase('flood');
       if (navigator.vibrate) navigator.vibrate(12);
       onUnlock();
     } else setBioMsg(r);
@@ -268,27 +268,41 @@ export function LockScreen({
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  return createPortal(
-    <div className={`vl-screen ${leaving ? 'is-leaving' : ''}`} role="dialog" aria-modal="true" aria-label="Ilova qulfi">
-      <VelaPin
+  return (
+    <div className={`lock-screen lock-aur is-${phase}`} role="dialog" aria-modal="true" aria-label="Ilova qulfi">
+      <AuroraSky phase={phase} />
+      <header className="aur-top">
+        <span className="aur-brand">APEXTRADER</span>
+      </header>
+      <PinPad
+        badge={<img className="aur-logo" src="./apex-badge.svg" alt="" width={36} height={36} />}
+        title="Xush kelibsiz"
+        subtitle="Signallar osmonini ochish uchun PIN kodingizni kiriting."
+        successTitle="Osmonga xush kelibsiz"
+        successNote="Himoyalangan"
         onSubmit={verify}
         onSuccess={onUnlock}
-        topRight={<button type="button" onClick={onForgot}>Unutdingizmi?</button>}
+        onResult={(ok) => {
+          clearTimeout(moodTimer.current);
+          setPhase(ok ? 'flood' : 'error');
+          if (!ok) moodTimer.current = window.setTimeout(() => setPhase('idle'), 1500);
+        }}
         footer={
-          bio ? (
-            <>
-              <button type="button" className="strong" onClick={() => void runBio()} disabled={bioBusy}>
-                <FingerIcon size={16} /> {bio.label} bilan ochish
+          <>
+            {bio && (
+              <button type="button" className="pin-bio" onClick={() => void runBio()} disabled={bioBusy}>
+                <FingerIcon />
+                {bio.label} bilan ochish
               </button>
-              {bioMsg && <small>{bioMsg}</small>}
-            </>
-          ) : (
-            <span>Himoyalangan · ApexTrader</span>
-          )
+            )}
+            {bioMsg && <small className="pin-bio-msg">{bioMsg}</small>}
+            <button type="button" className="pin-forgot" onClick={onForgot}>
+              PINni unutdingizmi?
+            </button>
+          </>
         }
       />
-    </div>,
-    document.body,
+    </div>
   );
 }
 

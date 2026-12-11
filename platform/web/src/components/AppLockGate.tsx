@@ -1,5 +1,5 @@
 // Ilova qulfi darvozasi: PIN qo'yilgan bo'lsa, ilova ochilganda va 5 daqiqadan ko'p yashirin turgandan keyin
-// LockScreen ko'rsatiladi; qulf ochilmaguncha ilova orqada kuchli xiralashgan va bosib bo'lmaydi.
+// LockScreen ko'rsatiladi; qulf ochilmaguncha ilova tarkibi umuman chizilmaydi.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { clearPin, hasPin, lockedForMs, RELOCK_AFTER_MS, verifyPin } from '../engine/applock';
 import { LockScreen } from './PinLock';
@@ -14,21 +14,6 @@ function waitText(ms: number): string {
 
 export function AppLockGate({ children }: { children: ReactNode }) {
   const [locked, setLocked] = useState(hasPin);
-  const [opening, setOpening] = useState(false);
-  const appRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = appRef.current;
-    if (!el) return;
-    if (locked && !opening) el.setAttribute('inert', '');
-    else el.removeAttribute('inert');
-  }, [locked, opening]);
-  const unlock = useCallback(() => {
-    setOpening(true);
-    window.setTimeout(() => {
-      setLocked(false);
-      setOpening(false);
-    }, 720);
-  }, []);
   const hiddenAt = useRef<number | null>(null);
   const { me, signOut } = useAccount();
   const { reset } = useStore();
@@ -65,13 +50,6 @@ export function AppLockGate({ children }: { children: ReactNode }) {
     setLocked(false);
   }, [me.user, signOut, reset]);
 
-  // Qulf paytida ilova orqada xiralashib turadi (videodagidek); ochilganda xiralik yo'qoladi.
-  return (
-    <>
-      <div ref={appRef} className={`lock-app ${locked && !opening ? 'is-locked' : ''} ${opening ? 'is-opening' : ''}`} aria-hidden={locked && !opening ? true : undefined}>
-        {children}
-      </div>
-      {locked && <LockScreen leaving={opening} verify={verify} onUnlock={unlock} onForgot={() => void forgot()} bio={bioEnabled() ? { label: bioLabel(), run: verifyBio } : undefined} />}
-    </>
-  );
+  if (locked) return <LockScreen verify={verify} onUnlock={() => setLocked(false)} onForgot={() => void forgot()} bio={bioEnabled() ? { label: bioLabel(), run: verifyBio } : undefined} />;
+  return <>{children}</>;
 }
