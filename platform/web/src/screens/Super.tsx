@@ -428,6 +428,10 @@ export function SuperPage({ onClose, onStats }: { onClose?: () => void; onStats?
       ) : (
         <p className="vh-note">To'lov tizimi tez orada ulanadi.</p>
       )}
+      <p className="super-fine pay-terms" role="note">
+        <b>Bir martalik to'lov.</b> Premium avtomatik uzaytirilmaydi va kartangizdan qayta pul yechilmaydi.
+        Bekor qilish shart emas: tanlangan muddat tugagach Premium o'zi to'xtaydi. Davom ettirish uchun qayta to'laysiz.
+      </p>
       {error && <p className="auth-error">{error}</p>}
       <p className="super-fine muted">Obuna avtomatik yangilanmaydi — muddati tugagach qayta to'laysiz. Payme, Click va Paynet'da to'lov so'mda.</p>
       {cardOpen && sel && (
