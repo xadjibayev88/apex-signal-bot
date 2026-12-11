@@ -1,6 +1,6 @@
 // Balans (umumiy hisob): rozilik shartlari, balans (sekin "sizib chiqadigan" raqam), to'ldirish, yechib olish, tarix.
-import { TickMeter } from '../components/fx/Watch';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import './wallet-home.css';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
 import { postWithProgress, ReceiptDrop, receiptProblem, type ReceiptStage } from '../components/ReceiptDrop';
@@ -85,54 +85,60 @@ export function WalletPage() {
   if (!w) return <div className="page wl-page"><Hero /><div className="panel sig-card sig-skel" /></div>;
   if (!w.terms) return <Terms onOk={load} />;
 
+  const txName = (x: Tx) => (x.kind === 'deposit' ? "To'ldirish" : x.kind === 'withdraw' ? 'Yechib olish' : x.note || 'Savdo natijasi');
+  const txSub = (x: Tx) => `${x.kind === 'deposit' ? LABEL[x.method as Method] ?? x.method : x.kind === 'withdraw' ? 'Hisobdan' : 'Avto-savdo'} · ${ago(x.created)}${x.status === 'review' ? ' · tekshirilmoqda' : x.status === 'rejected' ? ' · rad etildi' : ''}`;
   return (
-    <div className="page wl-page">
-      <Hero />
-      <section className={`panel wl-card ${rise ? 'rise' : ''}`}>
-        <span className="wl-liquid" aria-hidden="true"><i /><i /></span>
-        <div className="wl-top">
-          <small>Balans</small>
-          {w.premium ? <span className="wl-badge"><Ic name="crown" size={13} /> Premium · avto-savdo faol</span> : <span className="wl-badge off">${w.premiumMin}+ da Premium</span>}
+    <div className="page wl-page wl2">
+      <section className={`wl2-hero ${rise ? 'rise' : ''}`}>
+        <button type="button" className="wl2-stack" onClick={() => setSheet('deposit')} aria-label="To'ldirish"><i /><i /><i /></button>
+        <small className="wl2-label">Umumiy balans</small>
+        <div className="wl2-big"><FlowNumber value={w.balance} /></div>
+        <div className="wl2-acts">
+          <button type="button" className="wl2-pill on" onClick={() => setSheet('deposit')}><span className="wl2-pill-ic"><Ic name="arrow" size={14} /></span>To'ldirish</button>
+          <button type="button" className="wl2-pill" onClick={() => setSheet('withdraw')} disabled={w.balance <= 0}>Yechish</button>
         </div>
-        <div className="wl-big"><FlowNumber value={w.balance} /></div>
-        {!w.premium && w.premiumMin > 0 && (
-          <TickMeter value={w.balance} max={w.premiumMin} label={w.balance >= w.premiumMin ? 'Premium chegarasi' : `Premium'gacha $${Math.max(0, Math.ceil(w.premiumMin - w.balance))} qoldi`} done="Tayyor ✓" />
-        )}
-        {(w.pendingDeposit > 0 || w.pendingWithdraw > 0) && (
-          <div className="wl-pend">
-            {w.pendingDeposit > 0 && <span><Ic name="clock" size={14} /> Tekshirilmoqda: +${w.pendingDeposit}</span>}
-            {w.pendingWithdraw > 0 && <span><Ic name="clock" size={14} /> Yechish so'rovi: −${w.pendingWithdraw}</span>}
+        <div className="wl2-row">
+          <div className="wl2-row-l">
+            <small>{w.premium ? 'Premium' : 'Premiumgacha'}</small>
+            <b>{w.premium ? 'Avto-savdo faol' : `$${Math.max(0, Math.ceil(w.premiumMin - w.balance)).toLocaleString('en-US')}`}</b>
           </div>
-        )}
-        <div className="wl-actions">
-          <button type="button" className="btn btn-primary btn-lg" onClick={() => setSheet('deposit')}><Ic name="card" size={18} /> To'ldirish</button>
-          <button type="button" className="btn btn-ghost btn-lg" onClick={() => setSheet('withdraw')} disabled={w.balance <= 0}>Yechib olish</button>
+          <div className="wl2-row-r">
+            {(w.pendingDeposit > 0 || w.pendingWithdraw > 0) ? (
+              <span className="wl2-chip"><Ic name="clock" size={14} /> {w.pendingDeposit > 0 ? `+$${w.pendingDeposit}` : `−$${w.pendingWithdraw}`}</span>
+            ) : (
+              <span className={`wl2-badge ${w.premium ? 'on' : ''}`}><Ic name="crown" size={18} /></span>
+            )}
+          </div>
+          {!w.premium && w.premiumMin > 0 && (
+            <span className="wl2-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, (w.balance / w.premiumMin) * 100)}%` }} /></span>
+          )}
         </div>
       </section>
 
-      <div className="panel wl-how">
-        <b>Qanday ishlaydi</b>
-        <ol>
-          <li>Balansni to'ldirasiz — admin to'lovni tasdiqlaydi (Telegram orqali).</li>
-          <li>${w.premiumMin} va undan ko'p balansda Premium signallar avtomatik ochiladi.</li>
-          <li>Balans umumiy hisobga qo'shiladi; avto-bot signallar bo'yicha savdo qiladi. Har bir yopilgan savdoning haqiqiy foydasi yoki zarari balansingizga ulushingizga qarab yoziladi.</li>
-        </ol>
-      </div>
-
-      <h2 className="section-title">Tarix</h2>
-      <div className="panel st-list">
-        {w.history.length === 0 && <p className="muted" style={{ padding: '12px 0' }}>Hali harakat yo'q.</p>}
-        {w.history.map((x) => (
-          <div key={x.id} className="st-row">
-            <span className={`st-dot ${x.status === 'rejected' ? 'neg' : x.amount >= 0 ? 'pos' : 'neg'}`} />
-            <span className="st-name">
-              <b>{x.kind === 'deposit' ? `To'ldirish · ${LABEL[x.method as Method] ?? x.method}` : x.kind === 'withdraw' ? 'Yechib olish' : `Savdo natijasi · ${x.note}`}</b>
-              <small className="muted">{ago(x.created)} · {x.status === 'review' ? 'tekshirilmoqda' : x.status === 'rejected' ? 'rad etildi' : 'bajarildi'}</small>
-            </span>
-            <b className={x.status === 'rejected' ? 'muted' : x.amount >= 0 ? 'pos' : 'neg'}>{x.amount >= 0 ? '+' : '−'}${Math.abs(x.amount).toFixed(2)}</b>
+      <section className="wl2-sheet">
+        <span className="wl2-grab" aria-hidden="true" />
+        <div className="wl2-sheet-head">
+          <Ic name="receipt" size={18} />
+          <b>Tarix</b>
+          <Ic name="clock" size={18} />
+        </div>
+        {w.history.length === 0 && <p className="wl2-empty">Hali harakat yo'q.</p>}
+        {w.history.map((x, i) => (
+          <div key={x.id} className="wl2-tx" style={{ '--k': Math.min(i, 8) } as CSSProperties}>
+            <span className={`wl2-tx-ic k-${x.kind}`}><Ic name={x.kind === 'deposit' ? 'card' : x.kind === 'withdraw' ? 'arrow' : 'target'} size={18} /></span>
+            <span className="wl2-tx-n"><b>{txName(x)}</b><small>{txSub(x)}</small></span>
+            <b className={`wl2-tx-a ${x.status === 'rejected' ? 'off' : x.amount >= 0 ? 'pos' : ''}`}>{x.amount >= 0 ? '' : '−'}{Math.abs(x.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $</b>
           </div>
         ))}
-      </div>
+        <div className="wl2-how">
+          <b>Qanday ishlaydi</b>
+          <ol>
+            <li>Balansni to'ldirasiz — admin to'lovni tasdiqlaydi (Telegram orqali).</li>
+            <li>${w.premiumMin} va undan ko'p balansda Premium signallar avtomatik ochiladi.</li>
+            <li>Balans umumiy hisobga qo'shiladi; avto-bot signallar bo'yicha savdo qiladi. Har bir yopilgan savdoning haqiqiy foydasi yoki zarari balansingizga ulushingizga qarab yoziladi.</li>
+          </ol>
+        </div>
+      </section>
       {sheet === 'deposit' && <DepositSheet w={w} onClose={() => setSheet(null)} onDone={() => { setSheet(null); void load(); }} />}
       {sheet === 'withdraw' && <WithdrawSheet w={w} onClose={() => setSheet(null)} onDone={() => { setSheet(null); void load(); }} />}
     </div>

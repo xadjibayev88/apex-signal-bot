@@ -1,0 +1,62 @@
+/* Telefon qobig'i: tepadagi avatar/qo'ng'iroqcha, chapdan chiqadigan yon menyu, gorizontal sahifa o'tishi. */
+.mh { display: none; }
+.sd { display: none; }
+@media (max-width: 899px) {
+  .mh { display: flex; align-items: center; justify-content: space-between; padding: calc(10px + env(safe-area-inset-top)) 20px 4px; }
+  .mh button { display: grid; place-items: center; border: 0; background: none; padding: 0; cursor: pointer; color: var(--text, #111); }
+  .mh-ava { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; background: rgba(127, 127, 127, .14) !important; }
+  .mh-ava .avatar-img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .mh-bell { width: 44px; height: 44px; border-radius: 50%; }
+  html:not([data-theme='light']) .mh button { color: #fff; }
+
+  .sd { display: block; position: fixed; inset: 0; z-index: 900; pointer-events: none; }
+  .sd.on { pointer-events: auto; }
+  .sd-back { position: absolute; inset: 0; background: rgba(5, 6, 8, .55); opacity: 0; transition: opacity .4s ease; }
+  .sd.on .sd-back { opacity: 1; }
+  .sd-panel {
+    position: absolute; top: 0; bottom: 0; left: 0; width: min(84vw, 340px); display: flex; flex-direction: column;
+    padding: calc(22px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));
+    background: #141518; color: #fff; border-radius: 0 28px 28px 0;
+    box-shadow: 24px 0 60px rgba(0, 0, 0, .45);
+    transform: translateX(-104%); transition: transform .5s cubic-bezier(.2, .9, .25, 1);
+  }
+  .sd.on .sd-panel { transform: none; }
+  .sd-me { display: flex; align-items: center; gap: 12px; padding: 4px 4px 22px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+  .sd-me .avatar-img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
+  .sd-me div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .sd-me b { font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sd-me small { color: #8E9199; font-size: 13px; }
+  .sd-x { width: 36px; height: 36px; border-radius: 50%; border: 0; display: grid; place-items: center; color: #fff; background: rgba(255, 255, 255, .08); cursor: pointer; }
+  .sd-list { display: flex; flex-direction: column; gap: 8px; padding-top: 18px; }
+  .sd-item {
+    display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 14px; border: 0; border-radius: 20px; text-align: left;
+    background: #1E2024; color: #fff; cursor: pointer;
+    opacity: 0; transform: translateX(-24px); transition: opacity .3s ease, transform .5s cubic-bezier(.2, .9, .25, 1), background .2s ease;
+  }
+  .sd.on .sd-item { opacity: 1; transform: none; transition-delay: calc(.08s + var(--k) * .06s), calc(.08s + var(--k) * .06s), 0s; }
+  .sd-item.on { background: #fff; color: #111114; }
+  .sd-item.on small { color: #5E616B; }
+  .sd-ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .08); }
+  .sd-item.on .sd-ic { background: #F0F0F2; }
+  .sd-ic svg { width: 22px; height: 22px; }
+  .sd-txt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .sd-txt b { font-size: 16px; }
+  .sd-txt small { font-size: 12.5px; color: #8E9199; }
+  .sd-foot { margin-top: auto; color: #5E616B; font-size: 12px; text-align: center; letter-spacing: .12em; text-transform: uppercase; }
+  /* Menyu ochilganda ilova orqaga ozgina suriladi */
+  html.sd-open .main { transform: translateX(28px); }
+  html.clay body .main { transition: transform .5s cubic-bezier(.2, .9, .25, 1); }
+
+  /* Sahifalar orasida gorizontal sirpanish: yangi sahifa yo'nalish bo'yicha yon tomondan kiradi */
+  html.clay .tab-pane.page-fwd { --dx: 34vw; }
+  html.clay .tab-pane.page-back { --dx: -34vw; }
+  html.clay .tab-pane.pane-in { animation: pane-slide .46s cubic-bezier(.2, .9, .25, 1) both !important; }
+}
+@keyframes pane-slide { from { opacity: 0; transform: translateX(var(--dx, 34vw)); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .sd-panel, .sd-item, .main, .sd-back { transition: none !important; }
+  html.clay .tab-pane.pane-in { animation: none !important; }
+}
+html.lite .tab-pane.pane-in { animation: none !important; }
+.mh-bell svg, .wl2-sheet-head svg { filter: grayscale(1); }
+html:not([data-theme='light']) .mh-bell svg { filter: grayscale(1) brightness(2.4); }

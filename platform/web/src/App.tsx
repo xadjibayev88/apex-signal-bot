@@ -14,6 +14,7 @@ import { Signals } from './screens/Signals';
 import { useStats } from './state/data';
 import { FxLayer } from './components/fx/Fx';
 import { ClayBubbles, RailNav, useClayScroll } from './components/fx/Clay';
+import { MobileHead, SideDrawer, type DrawerItem } from './components/MobileShell';
 import { Confetti } from './components/Confetti';
 import { BurstCheck } from './components/StripeFx';
 
@@ -49,12 +50,19 @@ const Loading = () => <div className="page-loading" aria-busy="true" />;
 type Tab = 'signals' | 'stats' | 'wallet' | 'premium' | 'profile';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'signals', label: 'Signallar' },
-  { id: 'stats', label: 'Natijalar' },
   { id: 'wallet', label: 'Balans' },
+  { id: 'stats', label: 'Natijalar' },
   { id: 'premium', label: 'Premium' },
   { id: 'profile', label: 'Profil' },
 ];
 const TAB_ITEMS: readonly TabItem<Tab>[] = TABS.map((t) => ({ id: t.id, label: t.label, icon: (on: boolean) => <TabIcon id={t.id} on={on} /> }));
+
+// Telefonda pastki menyuda faqat 3 bo'lim; qolganlari yon menyuda (egasi 2026-12-11).
+const NAV_TABS = TAB_ITEMS.filter((t) => t.id === 'signals' || t.id === 'wallet' || t.id === 'stats');
+const DRAWER_ITEMS: readonly DrawerItem<Tab>[] = [
+  { id: 'premium', label: 'Premium', hint: "Barcha signallar va avto-savdo", icon: <TabIcon id="premium" on={false} /> },
+  { id: 'profile', label: 'Profil', hint: 'Hisob, xavfsizlik, sozlamalar', icon: <TabIcon id="profile" on={false} /> },
+];
 
 function readTab(): Tab {
   const h = location.hash.replace('#/', '').split('?')[0] as Tab;
@@ -185,6 +193,8 @@ export function App() {
     setTab(t);
   };
   const [goStable] = useState(() => (t: Tab) => go.current(t));
+  const [drawer, setDrawer] = useState(false);
+  const [closeDrawer] = useState(() => () => setDrawer(false));
 
   return (
     <div className="shell">
@@ -201,6 +211,7 @@ export function App() {
       </nav>
 
       <div className="main">
+        <MobileHead onMenu={() => setDrawer(true)} onBell={() => goStable('signals')} />
         <div className="content">
           {visited.map((id) => (
             <Pane key={id} id={id} on={id === tab} dir={dir} go={goStable} wipe={id === tab ? leaving?.n : undefined} leaveY={leaving && leaving.id === id && id !== tab ? leaving.y : undefined} />
@@ -217,7 +228,8 @@ export function App() {
 
       <FxLayer />
       <PremiumCelebrate />
-      <RailNav tabs={TAB_ITEMS} active={tab} onSelect={goStable} />
+      <RailNav tabs={NAV_TABS} active={tab} onSelect={goStable} />
+      <SideDrawer open={drawer} items={DRAWER_ITEMS} active={tab} onSelect={goStable} onClose={closeDrawer} />
       <ClayBubbles />
     </div>
   );
