@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { uiMotionAllowed } from '../../engine/motion';
 import './clay.css';
+import './bottom-nav.css';
 
 const fxOn = () => uiMotionAllowed() && !document.documentElement.classList.contains('lite');
 
@@ -41,15 +42,9 @@ export function RailNav<T extends string>({ tabs, active, onSelect }: { tabs: re
           aria-expanded={i === idx ? !min : undefined}
           tabIndex={min && i !== idx ? -1 : undefined}
           onClick={() => {
-            if (min) {
-              setMin(false);
-              return;
-            }
-            // Faol tugma yana bosilsa menyu shu tugma ichiga yig'iladi
-            if (i === idx) {
-              setMin(true);
-              return;
-            }
+            // Pastki gorizontal menyu (2026-12-11): yig'ilish yo'q — faol tugma qayta bosilsa hech narsa bo'lmaydi.
+            if (min) setMin(false);
+            if (i === idx) return;
             setHop((h) => h + 1);
             onSelect(t.id);
           }}

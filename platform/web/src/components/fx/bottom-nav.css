@@ -1,0 +1,34 @@
+/* Pastki menyu — Iconly «Crypto App» uslubi (egasi 2026-12-11): oq tabletka, kulrang chiziqli ikonkalar,
+   faol bo'lim — qora ikonka va qalin yozuv. O'ng tomondagi vertikal menyu o'rniga, faqat telefonda. */
+@media (max-width: 899px) {
+  html.clay body nav.arail, html.clay:not([data-theme='light']) body nav.arail {
+    display: flex !important; flex-direction: row !important; align-items: center !important;
+    top: auto !important; right: 16px !important; left: 16px !important; bottom: calc(14px + env(safe-area-inset-bottom)) !important;
+    width: auto !important; height: 72px !important; padding: 6px 10px !important; border-radius: 36px !important; transform: none !important;
+    background: #F5F5F6 !important; border: 1px solid rgba(0, 0, 0, .04) !important;
+    box-shadow: 0 18px 40px rgba(20, 20, 30, .14), 0 2px 6px rgba(20, 20, 30, .06), inset 0 1px 0 #fff !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  html.clay body nav.arail::before, html.clay body nav.arail .arail-ind { display: none !important; }
+  html.clay body .main { padding-right: 0 !important; padding-bottom: calc(104px + env(safe-area-inset-bottom)) !important; }
+  html.clay body nav.arail .arail-tab, html.clay body nav.arail.min .arail-tab:not(.arail-pf) {
+    flex: 1 1 0 !important; height: 60px !important; opacity: 1 !important; transform: none !important; pointer-events: auto !important;
+    gap: 6px !important; color: #9A9BA3 !important; text-shadow: none !important; background: none !important;
+  }
+  html.clay body nav.arail .arail-tab::after { display: none !important; }
+  html.clay body nav.arail .arail-tab small { font-size: 11px !important; font-weight: 500 !important; letter-spacing: 0 !important; }
+  html.clay body nav.arail .arail-ico { filter: none !important; }
+  html.clay body nav.arail .arail-ico svg { width: 24px !important; height: 24px !important; }
+  html.clay body nav.arail .arail-ico svg [fill^='url'] { fill: none !important; }
+  html.clay body nav.arail .arail-tab.on { color: #111114 !important; }
+  html.clay body nav.arail .arail-tab.on small { font-weight: 700 !important; }
+  html.clay body nav.arail .arail-tab.on .arail-ico svg * { stroke-width: 2.2; }
+
+  /* Tungi rejim: o'sha shakl, to'q tabletka */
+  html.clay:not([data-theme='light']) body nav.arail {
+    background: #17191D !important; border-color: rgba(255, 255, 255, .07) !important;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .05) !important;
+  }
+  html.clay:not([data-theme='light']) body nav.arail .arail-tab { color: #7D828B !important; }
+  html.clay:not([data-theme='light']) body nav.arail .arail-tab.on { color: #fff !important; }
+}
