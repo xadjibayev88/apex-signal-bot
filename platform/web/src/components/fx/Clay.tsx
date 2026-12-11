@@ -12,7 +12,8 @@ export interface RailItem<T extends string> { id: T; label: string; icon: (on: b
 
 /** O'ng tomondagi vertikal menyu: indikator rezinadek cho'zilib sirpanadi, belgi sakraydi. */
 export function RailNav<T extends string>({ tabs, active, onSelect }: { tabs: readonly RailItem<T>[]; active: T; onSelect: (id: T) => void }) {
-  const idx = Math.max(0, tabs.findIndex((t) => t.id === active));
+  const found = tabs.findIndex((t) => t.id === active);
+  const idx = Math.max(0, found);
   const prev = useRef(idx);
   const [stretch, setStretch] = useState<{ n: number; dir: number }>({ n: 0, dir: 1 });
   const [hop, setHop] = useState(0);
@@ -31,8 +32,8 @@ export function RailNav<T extends string>({ tabs, active, onSelect }: { tabs: re
     }
   }, [idx]);
   return (
-    <nav className={`arail${min ? ' min' : ''}${glass ? ' lg-on' : ''}`} style={{ '--tabs': tabs.length, '--i': idx } as CSSProperties} aria-label="Bo'limlar">
-      {glass && <GlassRefraction radius={36} bezel={22} />}
+    <nav className={`arail${min ? ' min' : ''}${glass ? ' lg-on' : ''}${found < 0 ? ' none' : ''}`} style={{ '--tabs': tabs.length, '--i': idx } as CSSProperties} aria-label="Bo'limlar">
+      {glass && <GlassRefraction radius={28} bezel={18} />}
       <span className="arail-ind" aria-hidden="true">
         <span key={stretch.n} className="arail-ind-body" style={{ '--dir': stretch.dir } as CSSProperties} />
       </span>
@@ -40,19 +41,20 @@ export function RailNav<T extends string>({ tabs, active, onSelect }: { tabs: re
         <button
           key={t.id}
           type="button"
-          className={`arail-tab ${i === idx ? 'on arail-pf' : ''}`}
-          aria-current={i === idx ? 'page' : undefined}
+          className={`arail-tab ${i === found ? 'on arail-pf' : ''}`}
+          aria-current={i === found ? 'page' : undefined}
+          aria-label={t.label}
           aria-expanded={i === idx ? !min : undefined}
           tabIndex={min && i !== idx ? -1 : undefined}
           onClick={() => {
             // Pastki gorizontal menyu (2026-12-11): yig'ilish yo'q — faol tugma qayta bosilsa hech narsa bo'lmaydi.
             if (min) setMin(false);
-            if (i === idx) return;
+            if (i === found) return;
             setHop((h) => h + 1);
             onSelect(t.id);
           }}
         >
-          <span key={i === idx ? hop : 0} className="arail-ico">{t.icon(i === idx)}</span>
+          <span key={i === found ? hop : 0} className="arail-ico">{t.icon(i === found)}</span>
           <small>{t.label}</small>
         </button>
       ))}
