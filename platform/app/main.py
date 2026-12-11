@@ -74,8 +74,10 @@ async def lifespan(app: FastAPI):
     auto_stop = autosig.start() if os.environ.get("ENGINE_DISABLED") != "1" else None
     from . import alerts as _alerts
     alert_stop = _alerts.start() if os.environ.get("ENGINE_DISABLED") != "1" else None
+    from . import hike as _hike
+    hike_stop = _hike.start() if os.environ.get("ENGINE_DISABLED") != "1" else None
     yield
-    for ev in (stop, tg, auto_stop, alert_stop):
+    for ev in (stop, tg, auto_stop, alert_stop, hike_stop):
         if ev:
             ev.set()
 
