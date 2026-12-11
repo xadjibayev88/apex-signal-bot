@@ -12,16 +12,21 @@ ol{text-align:left;padding-left:20px;color:#B7BDC6;font-size:14px;margin:18px 0 
 <h1>Binance ilovasini oching</h1><p>Tugmani bosing: Binance ilovasi ochiladi. U yerda USDT'ni quyidagi manzilga yuborasiz.</p>
 <div class="addr" id="a" hidden></div>
 <a class="btn" id="open" href="#">Binance ilovasini ochish</a>
+<a class="btn sec" id="open2" href="#" hidden>Ochilmadimi? Boshqa usul bilan ochish</a>
 <button class="btn sec" id="copy" hidden>Manzilni nusxalash</button>
 <div class="ok" id="ok"></div>
 <ol><li><b>Hamyon → Chiqarish</b> (Withdraw) → <b>USDT</b></li><li>Manzilni qo'ying, tarmoq: <b>TRC20</b></li><li>Summani kiriting va yuboring</li><li>ApexTrader'ga qaytib, chekni yuklang</li></ol>
 </div><script>
 var q=new URLSearchParams(location.search),a=q.get('a')||'',an=/Android/i.test(navigator.userAgent);
-var PKG='com.binance.dev',store='https://play.google.com/store/apps/details?id='+PKG;
-var intent='intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+PKG+';S.browser_fallback_url='+encodeURIComponent(store)+';end';
-var o=document.getElementById('open');
-if(an){o.href=intent}else{o.href='https://apps.apple.com/app/binance-buy-bitcoin-crypto/id1436799971';o.textContent='Binance ilovasini ochish (App Store)'}
+var PKG='com.binance.dev';
+// Chrome intent:// havolaga BROWSABLE belgisini qo'shadi, ilovaning oddiy ishga tushirish oynasi esa uni qabul qilmaydi
+// (shu sabab Play Market ochilardi). Shuning uchun Binance ilovasining o'z sxemasi (bnc://) bilan ochamiz;
+// bo'lmasa — app.binance.com havolasi (ilova o'rnatilgan bo'lsa Android uni ilovaga beradi).
+var appLink='https://app.binance.com/en';
+var intent='intent://app.binance.com/#Intent;scheme=bnc;package='+PKG+';S.browser_fallback_url='+encodeURIComponent(appLink)+';end';
+var o=document.getElementById('open'),o2=document.getElementById('open2');
+if(an){o.href=intent;o2.href='intent://app.binance.com/en#Intent;scheme=https;package='+PKG+';S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store/apps/details?id='+PKG)+';end';o2.hidden=false}
+else{o.href=appLink}
 if(/^[A-Za-z0-9]{20,80}$/.test(a)){var e=document.getElementById('a');e.textContent=a;e.hidden=false;var c=document.getElementById('copy');c.hidden=false;
 c.onclick=function(){(navigator.clipboard?navigator.clipboard.writeText(a):Promise.reject()).then(function(){document.getElementById('ok').textContent='✓ Manzil nusxalandi'}).catch(function(){var r=document.createRange();r.selectNode(e);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy');document.getElementById('ok').textContent='✓ Manzil nusxalandi'})}}
-if(an){setTimeout(function(){location.href=intent},300)}
 </script></body></html>
