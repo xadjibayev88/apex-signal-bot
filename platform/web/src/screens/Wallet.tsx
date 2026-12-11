@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import './wallet-home.css';
 import { CardsSheet } from './CardsSheet';
 import { useCards, maskNumber, formatNumber } from '../state/cards';
+import { cardArt } from '../state/banks';
 import { openBinance } from '../engine/binance';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
@@ -106,7 +107,7 @@ export function WalletPage() {
       <section className={`wl2-hero ${rise ? 'rise' : ''}`}>
         <span className="wl2-fx" aria-hidden="true"><i /><i /><i /><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 92 L30 84 L55 88 L80 70 L110 76 L140 58 L165 64 L195 44 L225 52 L250 36 L280 42 L310 26 L340 32 L370 16 L400 20" /><path className="fill" d="M0 92 L30 84 L55 88 L80 70 L110 76 L140 58 L165 64 L195 44 L225 52 L250 36 L280 42 L310 26 L340 32 L370 16 L400 20 V120 H0Z" /></svg></span>
         <button type="button" className={`wl2-stack${cards.length ? ' mine' : ''}`} onClick={() => setSheet('cards')} aria-label="Kartalarim">
-          {[0, 1, 2].map((i) => <i key={i} className={cards[i] ? `uc-${cards[i].brand}` : 'empty'} />)}
+          {[0, 1, 2].map((i) => { const c = cards[i]; const a = c ? cardArt(c.number, c.brand, c.art) : null; return <i key={i} className={c ? `uc-${c.brand}` : 'empty'} style={a ? { backgroundImage: `url(./${a})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined} />; })}
           <b className="wl2-stack-plus">{cards.length ? cards.length : <Ic name="plus" size={14} />}</b>
         </button>
         <small className="wl2-label">Umumiy balans</small>

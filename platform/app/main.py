@@ -1279,7 +1279,7 @@ def spa_file(name: str, ext: str):
     """SPA ildizidagi fayllar: sw.js, manifest, version.json, ikonkalar."""
     from fastapi.responses import FileResponse
     p = (SPA_DIR / f"{name}.{ext}").resolve()
-    if p.parent != SPA_DIR.resolve() or not p.is_file() or ext not in ("js", "json", "webmanifest", "svg", "png", "txt", "html"):
+    if p.parent != SPA_DIR.resolve() or not p.is_file() or ext not in ("js", "json", "webmanifest", "svg", "png", "webp", "txt", "html"):
         raise HTTPException(404)
     return FileResponse(p, headers={"Cache-Control": "no-cache" if ext in ("js", "json", "html") else "public, max-age=86400"})
 

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 export type Brand = 'visa' | 'mastercard' | 'humo' | 'uzcard' | 'unionpay' | 'mir' | 'amex' | 'other';
-export interface UserCard { id: string; brand: Brand; number: string; holder: string; exp: string; added: number }
+export interface UserCard { id: string; brand: Brand; number: string; holder: string; exp: string; added: number; art?: string }
 
 export const BRANDS: { id: Brand; label: string }[] = [
   { id: 'visa', label: 'Visa' },

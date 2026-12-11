@@ -29,6 +29,7 @@ export const BANKS: Record<string, Bank> = {
   uzum: { id: 'uzum', name: 'Uzum Bank', c1: '#7A1FFF', c2: '#3A0A9A', logo: 'uzum.svg' },
   avo: { id: 'avo', name: 'AVO bank', c1: '#5B3BF6', c2: '#26158A' },
   octo: { id: 'octo', name: 'Octobank', c1: '#F37A2A', c2: '#A1400B' },
+  monix: { id: 'monix', name: 'Monix', c1: '#86C9B5', c2: '#4F9C86' },
 };
 
 // [bank, Uzcard 8600XX, Uzcard DUO 561468XX (bir nechta), Humo 9860XX]
@@ -110,3 +111,44 @@ export function bankPattern(id: string): number {
 export function bankInitials(name: string): string {
   return name.replace(/[-']/g, ' ').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
 }
+
+// Haqiqiy karta rasmlari (egasi yuborgan bank sayti skrinshotlaridan qirqilgan, 2026-12-11).
+// Bank + to'lov tizimi bo'yicha variantlar; birinchisi — standart. Fayllar public/ ildizida.
+const W = (b: string, n: string) => `card-${b}-${n}.webp`;
+export const CARD_ART: Record<string, Partial<Record<string, string[]>>> = {
+  ipak: {
+    visa: ['visa-start', 'visa-platinum', 'visa-infinite', 'visa-infinite-sum', 'visa-pubg', 'woman-card', 'imkoniyatlar-visa-credit'].map((n) => W('ipak', n)),
+    mastercard: ['mastercard-platinum', 'mastercard-virtual', 'mastercard-world-elite'].map((n) => W('ipak', n)),
+    uzcard: [W('ipak', 'uzcard-duo')],
+    humo: [W('ipak', 'humo')],
+    unionpay: [W('ipak', 'unionpay-start'), W('ipak', 'unionpay-platinum')],
+  },
+  ipoteka: {
+    humo: ['humo', 'student-humo', 'humo-visa', 'humo-mastercard'].map((n) => W('ipoteka', n)),
+    uzcard: [W('ipoteka', 'uzcard')],
+    visa: ['visa-classic', 'visa-gold', 'visa-platinum', 'humo-visa'].map((n) => W('ipoteka', n)),
+    mastercard: ['mastercard-standard', 'mastercard-gold', 'humo-mastercard'].map((n) => W('ipoteka', n)),
+  },
+  infin: {
+    visa: ['card-infin-visa-zero.svg', 'card-infin-visa-platinum-zero.svg', 'card-infin-black.svg'],
+    uzcard: [W('infin', 'uzcard')],
+    humo: [W('infin', 'humo')],
+  },
+  tbc: { visa: [W('tbc', 'salom-visa-platinum')] },
+  monix: { visa: [W('monix', 'visa')] },
+};
+
+/** Bank va to'lov tizimi uchun karta rasmlari (bo'lmasa — bo'sh). */
+export function artOptions(bankId: string | undefined, brand: string): string[] {
+  return (bankId && CARD_ART[bankId]?.[brand]) || [];
+}
+
+/** Karta uchun tanlangan (yoki standart) rasm. */
+export function cardArt(digits: string, brand: string, chosen?: string): string | null {
+  const opts = artOptions(detectBank(digits)?.id, brand);
+  if (!opts.length) return null;
+  return chosen && opts.includes(chosen) ? chosen : opts[0];
+}
+
+/** Och rangli rasmlar — ustidagi yozuv to'q rangda bo'ladi. */
+export const LIGHT_ART = new Set([W('tbc', 'salom-visa-platinum'), W('monix', 'visa')]);

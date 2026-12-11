@@ -4,7 +4,7 @@ import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
 import { addCard, BRANDS, cardProblem, detectBrand, formatNumber, maskNumber, removeCard, useCards, type Brand, type UserCard } from '../state/cards';
-import { bankInitials, bankPattern, detectBank, type Bank } from '../state/banks';
+import { LIGHT_ART, artOptions, bankInitials, bankPattern, cardArt, detectBank, type Bank } from '../state/banks';
 import './cards-sheet.css';
 
 export function BrandMark({ brand }: { brand: Brand }) {
@@ -30,7 +30,16 @@ export function MiniCard({ c, onRemove }: { c: UserCard; onRemove?: () => void }
 
 /** Karta foni: bank BIN bo'yicha topilsa — bank rangi, naqshi, logotipi va nomi; aks holda to'lov tizimi rangi. */
 function UcFrame({ c, children }: { c: UserCard; children: ReactNode }) {
-  const bank = detectBank(c.number.replace(/\D/g, ''));
+  const digits = c.number.replace(/\D/g, '');
+  const bank = detectBank(digits);
+  const art = cardArt(digits, c.brand, c.art);
+  if (art) {
+    return (
+      <div className={`uc uc-photo${LIGHT_ART.has(art) ? ' uc-light' : ''}`} key={art} style={{ backgroundImage: `url(./${art})` }} aria-label={`${bank?.name ?? ''} ${c.brand}`}>
+        {children}
+      </div>
+    );
+  }
   return (
     <div className={`uc uc-${c.brand}${bank ? ' uc-bank' : ''}`} key={bank?.id ?? c.brand} style={bank ? ({ '--b1': bank.c1, '--b2': bank.c2 } as CSSProperties) : undefined}>
       {bank && <CardArt pat={bankPattern(bank.id)} />}
@@ -81,18 +90,28 @@ function AddForm({ onDone }: { onDone: () => void }) {
   const [holder, setHolder] = useState('');
   const [exp, setExp] = useState('');
   const [err, setErr] = useState<string | null>(null);
+  const [art, setArt] = useState<string | undefined>();
   const auto = useMemo(() => detectBrand(digits), [digits]);
   const bank = useMemo(() => detectBank(digits), [digits]);
   const b = brand ?? auto ?? 'other';
+  const arts = artOptions(bank?.id, b);
+  const pick = art && arts.includes(art) ? art : arts[0];
   const save = () => {
     const p = cardProblem(b, digits, exp);
     if (p) return setErr(p);
-    addCard({ brand: b, number: digits, holder: holder.trim().toUpperCase(), exp });
+    addCard({ brand: b, number: digits, holder: holder.trim().toUpperCase(), exp, art: pick });
     onDone();
   };
   return (
     <div className="cs-form">
-      <MiniCard c={{ id: 'p', brand: b, number: digits.padEnd(16, '•').slice(0, 16), holder: holder.toUpperCase(), exp: exp || 'OO/YY', added: 0 }} />
+      <MiniCard c={{ id: 'p', brand: b, number: digits.padEnd(16, '•').slice(0, 16), holder: holder.toUpperCase(), exp: exp || 'OO/YY', added: 0, art: pick }} />
+      {arts.length > 1 && (
+        <div className="cs-arts" role="radiogroup" aria-label="Karta dizayni">
+          {arts.map((a) => (
+            <button key={a} type="button" role="radio" aria-checked={a === pick} className={a === pick ? 'on' : ''} style={{ backgroundImage: `url(./${a})` }} onClick={() => setArt(a)} aria-label="Dizayn" />
+          ))}
+        </div>
+      )}
       <div className="cs-brands" role="radiogroup" aria-label="To'lov tizimi">
         {BRANDS.map((x) => (
           <button key={x.id} type="button" role="radio" aria-checked={b === x.id} className={b === x.id ? 'on' : ''} onClick={() => setBrand(x.id)}>{x.label}</button>

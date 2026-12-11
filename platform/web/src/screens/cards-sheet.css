@@ -71,3 +71,17 @@
 .uc-chip { background: linear-gradient(135deg, #F7E6A0 0%, #D7B456 45%, #F2DB8A 60%, #B8933A 100%); position: relative; }
 .uc-chip::before { content: ''; position: absolute; inset: 6px 9px; border: 1px solid rgba(90, 70, 20, .35); border-radius: 3px; }
 .uc-chip::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(90, 70, 20, .35); }
+
+/* Haqiqiy bank karta rasmi: faqat raqam, ism va muddat ustiga yoziladi. */
+.uc.uc-photo { background-color: #222; background-size: cover; background-position: center; justify-content: flex-end; gap: 6px; animation: ucBank .45s cubic-bezier(.2, .9, .25, 1); }
+.uc.uc-photo::after { background: linear-gradient(180deg, transparent 45%, rgba(0, 0, 0, .28)); }
+.uc.uc-photo > * { position: relative; z-index: 1; }
+.uc.uc-photo > .uc-del { position: absolute; z-index: 2; top: 12px; bottom: auto; right: 12px; }
+.uc.uc-photo .uc-num, .uc.uc-photo .uc-bot { text-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
+.uc.uc-photo .uc-bot { padding-right: 34%; }
+.cs-arts { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 6px; margin: -2px 0 4px; scrollbar-width: none; }
+.cs-arts button { flex: none; width: 64px; aspect-ratio: 1.586; border-radius: 8px; border: 2px solid transparent; background-size: cover; background-position: center; cursor: pointer; padding: 0; opacity: .75; transition: opacity .15s, border-color .15s, transform .15s; }
+.cs-arts button.on { border-color: #3DBE6E; opacity: 1; transform: translateY(-2px); }
+.uc.uc-photo.uc-light { color: #13202B; }
+.uc.uc-photo.uc-light::after { background: none; }
+.uc.uc-photo.uc-light .uc-num, .uc.uc-photo.uc-light .uc-bot { text-shadow: 0 0 3px #fff, 0 0 6px #fff, 0 0 10px rgba(255, 255, 255, .9); opacity: 1; }
