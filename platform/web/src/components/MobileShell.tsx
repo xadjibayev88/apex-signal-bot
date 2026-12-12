@@ -4,6 +4,7 @@ import { useEffect, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Avatar } from './Avatar';
 import { Ic } from './Icons';
+import { GlassThemeToggle } from './GlassThemeToggle';
 import { useAccount } from '../state/account';
 import './mobile-shell.css';
 
@@ -41,6 +42,13 @@ export function SideDrawer<T extends string>({ open, items, active, onSelect, on
     <div className={`sd${open ? ' on' : ''}`} aria-hidden={!open}>
       <div className="sd-back" onClick={onClose} />
       <aside className="sd-panel" role="dialog" aria-label="Menyu">
+        <span className="sd-bg" aria-hidden="true">
+          <i /><i /><i /><b />
+          <svg viewBox="0 0 680 160" preserveAspectRatio="none"><g>
+            <path d="M0 110 C 60 80 110 140 170 110 S 280 80 340 110 S 450 140 510 110 S 620 80 680 110" />
+            <path d="M0 130 C 60 100 110 155 170 130 S 280 100 340 130 S 450 155 510 130 S 620 100 680 130" />
+          </g></svg>
+        </span>
         <div className="sd-me">
           <Avatar value={me.user?.avatar} size={56} />
           <div>
@@ -65,6 +73,7 @@ export function SideDrawer<T extends string>({ open, items, active, onSelect, on
             </button>
           ))}
         </nav>
+        <div className="sd-theme"><span>Ko'rinish</span><GlassThemeToggle /></div>
         <p className="sd-foot">ApexTrader</p>
       </aside>
     </div>,

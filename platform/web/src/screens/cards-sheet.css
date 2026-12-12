@@ -1,0 +1,137 @@
+/* Kartalarim oynasi */
+.cs-sheet { gap: 12px; }
+.cs-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cs-head h3 { margin: 0; }
+.cs-add { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 0; border-radius: 17px; background: #8BD45B; color: #10230A; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.cs-add.ghost { background: rgba(127, 127, 127, .14); color: inherit; }
+.cs-list { display: flex; flex-direction: column; gap: 10px; }
+.cs-item { animation: cs-in .45s cubic-bezier(.2, .9, .25, 1) both; animation-delay: calc(var(--k) * .06s); }
+@keyframes cs-in { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+.cs-form { display: flex; flex-direction: column; gap: 10px; }
+.cs-brands { display: flex; flex-wrap: wrap; gap: 6px; }
+.cs-brands button { height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid rgba(127, 127, 127, .25); background: transparent; color: inherit; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.cs-brands button.on { background: #8BD45B; border-color: #8BD45B; color: #10230A; }
+.cs-two { display: grid; grid-template-columns: 1fr 104px; gap: 8px; }
+.cs-note { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12.5px; color: var(--muted, #8E9199); }
+
+/* Karta ko'rinishi */
+.uc {
+  position: relative; aspect-ratio: 1.586; width: 100%; max-width: 360px; margin: 0 auto; padding: 18px 20px; border-radius: 20px; color: #fff; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .45);
+  background: linear-gradient(135deg, #3A3D45, #17181C);
+}
+.uc::after { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 80% at 100% 0%, rgba(255, 255, 255, .22), transparent 55%); pointer-events: none; }
+.uc-visa { background: linear-gradient(135deg, #2F6BFF, #0E2A8C); }
+.uc-mastercard { background: linear-gradient(135deg, #2B2B33, #0B0B0E); }
+.uc-humo { background: linear-gradient(135deg, #12B8A6, #0B5D7A); }
+.uc-uzcard { background: linear-gradient(135deg, #1E5BD8, #0A2E6E); }
+.uc-unionpay { background: linear-gradient(135deg, #E23B3B, #1C4C9C 60%, #0E8A6D); }
+.uc-mir { background: linear-gradient(135deg, #18A66B, #0D5C8C); }
+.uc-amex { background: linear-gradient(135deg, #3FA9F5, #1660A8); }
+.uc-top { display: flex; align-items: center; justify-content: space-between; }
+.uc-chip { width: 38px; height: 28px; border-radius: 6px; background: linear-gradient(135deg, #F6E08A, #C9A646); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15); }
+.uc-num { font-size: clamp(17px, 5.4vw, 22px); font-weight: 600; letter-spacing: .08em; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
+.uc-bot { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; letter-spacing: .06em; opacity: .9; text-transform: uppercase; }
+.uc-del { position: absolute; z-index: 2; right: 12px; bottom: 44px; width: 32px; height: 32px; border-radius: 50%; border: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .3); color: #fff; cursor: pointer; }
+.bm { position: relative; z-index: 1; font-weight: 800; font-size: 16px; letter-spacing: .04em; }
+.bm-visa { font-style: italic; font-size: 20px; }
+.bm-mc { display: inline-flex; }
+.bm-mc i { width: 26px; height: 26px; border-radius: 50%; background: #EB001B; }
+.bm-mc i + i { background: #F79E1B; margin-left: -10px; mix-blend-mode: screen; }
+.bm-humo, .bm-uz { font-size: 14px; letter-spacing: .12em; }
+.bm-up { font-size: 14px; font-style: italic; }
+.bm-amex { font-size: 14px; letter-spacing: .1em; }
+
+/* Bank BIN bo'yicha aniqlangan karta: bank ranglari va nomi (egasi 2026-12-11) */
+.uc.uc-bank { background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, .22), transparent 55%), linear-gradient(135deg, var(--b1), var(--b2)) !important; animation: ucBank .45s cubic-bezier(.2, .9, .25, 1); }
+@keyframes ucBank { from { filter: saturate(.3) brightness(1.15); transform: scale(.98); } }
+.uc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.uc-bname { font-weight: 800; font-size: 15px; letter-spacing: .01em; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .25); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-detect { display: block; margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--muted, #6A5470); animation: csDet .3s ease-out both; }
+.cs-detect.ok { color: #1F8A4C; }
+@keyframes csDet { from { opacity: 0; transform: translateY(-3px); } }
+
+/* Bank kartasi dizayni: naqsh, logotip belgisi, chip va kontaktsiz belgisi */
+.uc-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.uc-art path, .uc-art circle, .uc-art ellipse { fill: none; stroke: rgba(255, 255, 255, .13); stroke-width: 1.4; }
+.uc-art .dot { fill: rgba(255, 255, 255, .16); stroke: none; }
+.uc-art .uc-gloss { fill: rgba(255, 255, 255, .07); stroke: none; }
+.uc.uc-bank > *:not(.uc-art):not(.uc-del) { position: relative; z-index: 1; }
+.uc.uc-bank > .uc-del { z-index: 2; }
+.uc.uc-bank { justify-content: flex-start; gap: 0; }
+.uc.uc-bank .uc-mid { display: flex; align-items: center; gap: 10px; margin: 14px 0 auto; }
+.uc.uc-bank .uc-num { margin-top: auto; }
+.uc.uc-bank .uc-bot { margin-top: 8px; }
+.uc-nfc { color: rgba(255, 255, 255, .85); transform: rotate(0deg); }
+.uc-emb { width: 34px; height: 34px; border-radius: 10px; background: #fff; display: grid; place-items: center; overflow: hidden; flex: none; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); }
+.uc-emb img { width: 100%; height: 100%; object-fit: contain; }
+.uc-emb b { font-size: 14px; font-weight: 900; letter-spacing: -.02em; background: linear-gradient(135deg, var(--b1), var(--b2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.uc-emb.wide { width: auto; height: 32px; padding: 4px 10px; border-radius: 9px; }
+.uc-emb.wide img { height: 22px; width: 132px; object-fit: contain; }
+.uc-chip { background: linear-gradient(135deg, #F7E6A0 0%, #D7B456 45%, #F2DB8A 60%, #B8933A 100%); position: relative; }
+.uc-chip::before { content: ''; position: absolute; inset: 6px 9px; border: 1px solid rgba(90, 70, 20, .35); border-radius: 3px; }
+.uc-chip::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(90, 70, 20, .35); }
+
+/* Haqiqiy bank karta rasmi: faqat raqam, ism va muddat ustiga yoziladi. */
+.uc.uc-photo { background-color: #222; background-size: cover; background-position: center; justify-content: flex-end; gap: 6px; animation: ucBank .45s cubic-bezier(.2, .9, .25, 1); }
+.uc.uc-photo::after { background: linear-gradient(180deg, transparent 45%, rgba(0, 0, 0, .28)); }
+.uc.uc-photo > * { position: relative; z-index: 1; }
+.uc.uc-photo > .uc-del { position: absolute; z-index: 2; top: 12px; bottom: auto; right: 12px; }
+.uc.uc-photo .uc-num, .uc.uc-photo .uc-bot { text-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
+.uc.uc-photo .uc-bot { padding-right: 34%; }
+.cs-arts { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 6px; margin: -2px 0 4px; scrollbar-width: none; }
+.cs-arts button { flex: none; width: 64px; aspect-ratio: 1.586; border-radius: 8px; border: 2px solid transparent; background-size: cover; background-position: center; cursor: pointer; padding: 0; opacity: .75; transition: opacity .15s, border-color .15s, transform .15s; }
+.cs-arts button.on { border-color: #3DBE6E; opacity: 1; transform: translateY(-2px); }
+.uc.uc-photo.uc-light { color: #13202B; }
+.uc.uc-photo.uc-light::after { background: none; }
+.uc.uc-photo.uc-light .uc-num, .uc.uc-photo.uc-light .uc-bot { text-shadow: 0 0 3px #fff, 0 0 6px #fff, 0 0 10px rgba(255, 255, 255, .9); opacity: 1; }
+
+/* «Kartalar» ekrani — videodagidek: qorong'i fon, to'liq rangli kartalar, ostida nur, dastadan yoyilib chiqadi. */
+.cs-screen { position: fixed; inset: 0; z-index: 1200; background: #141518; color: #fff; overflow-y: auto; padding: calc(env(safe-area-inset-top, 0px) + 14px) 18px calc(env(safe-area-inset-bottom, 0px) + 28px); animation: cs-fade .25s ease both; }
+@keyframes cs-fade { from { opacity: 0; } }
+.cs-bar { display: flex; align-items: center; gap: 10px; margin: 4px 0 22px; }
+.cs-bar h2 { margin: 0; flex: 1; font-size: 30px; font-weight: 600; letter-spacing: -.01em; }
+.cs-back { width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .08); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.cs-order { height: 36px; padding: 0 16px; border: 0; border-radius: 18px; background: #fff; color: #111; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.cs-cards { display: flex; flex-direction: column; gap: 26px; max-width: 420px; margin: 0 auto; }
+.kc { position: relative; animation: kc-in .7s cubic-bezier(.2, .9, .2, 1) both; animation-delay: calc(var(--k) * .07s + .05s); }
+@keyframes kc-in { 0% { opacity: 0; transform: translate(34%, calc(var(--k) * -118% - 4%)) scale(.5); } 45% { opacity: 1; transform: translate(calc(var(--k) * 8%), calc(var(--k) * -100% + var(--k) * 16%)) scale(.82); } 100% { transform: none; } }
+.kc-glow { position: absolute; left: 8%; right: 8%; bottom: -14px; height: 60%; border-radius: 30px; background-size: cover; background-position: center; filter: blur(22px) saturate(1.4); opacity: .55; pointer-events: none; }
+.kc-face { position: relative; aspect-ratio: 1.75; border-radius: 22px; overflow: hidden; background-size: cover; background-position: center; padding: 16px 18px 14px; display: flex; flex-direction: column; color: #fff; }
+.kc-neon .kc-face { color: rgba(20, 22, 26, .78); background-image: radial-gradient(90% 120% at 85% 110%, rgba(255, 255, 255, .28), transparent 60%), radial-gradient(70% 90% at 0% 0%, rgba(255, 255, 255, .18), transparent 55%); }
+.kc-face > * { position: relative; }
+.kc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 15px; font-weight: 500; }
+.kc-photo .kc-top { text-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
+.kc-light .kc-top { text-shadow: 0 0 4px #fff, 0 0 8px #fff; }
+.kc-num { font-variant-numeric: tabular-nums; letter-spacing: .04em; white-space: nowrap; }
+.kc-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kc-meta { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; opacity: .9; animation: cs-fade .2s ease both; }
+.kc-photo .kc-meta { text-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
+.kc-bot { margin-top: auto; display: flex; align-items: center; gap: 10px; }
+.kc-btn { width: 38px; height: 38px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; color: #fff; background: rgba(255, 255, 255, .22); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28), 0 4px 10px -4px rgba(0, 0, 0, .35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: transform .15s; }
+.kc-neon .kc-btn { background: rgba(255, 255, 255, .34); color: rgba(20, 22, 26, .75); }
+.kc-photo .kc-face { aspect-ratio: 1.586; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); }
+.kc-photo .kc-glow { bottom: 40px; }
+.kc-under { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.kc-info { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.kc-info .kc-label { font-size: 12.5px; color: rgba(255, 255, 255, .55); }
+.kc-info .kc-num { font-size: 15px; font-weight: 600; }
+.kc-info small { font-size: 11px; letter-spacing: .05em; color: rgba(255, 255, 255, .55); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kc-photo .kc-btn { width: 34px; height: 34px; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.kc-photo .kc-sw { margin-left: 4px; background: rgba(255, 255, 255, .12); }
+.kc-photo .kc-sw i { background: rgba(255, 255, 255, .55); }
+.kc-photo .kc-sw.on { background: #8BD45B; }
+.kc-photo .kc-sw.on i { background: #fff; }
+.kc-btn:active { transform: scale(.9); }
+.kc-sw { margin-left: auto; width: 44px; height: 26px; border-radius: 13px; border: 0; padding: 3px; cursor: pointer; background: rgba(0, 0, 0, .22); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); transition: background .2s; display: flex; }
+.kc-sw i { width: 20px; height: 20px; border-radius: 50%; background: rgba(40, 42, 46, .85); transition: transform .25s cubic-bezier(.3, 1.4, .5, 1); }
+.kc-sw.on { background: rgba(255, 255, 255, .55); }
+.kc-sw.on i { transform: translateX(18px); background: #1C1E22; }
+.cs-foot { max-width: 420px; margin: 26px auto 0; font-size: 12.5px; color: rgba(255, 255, 255, .5); text-align: center; }
+html.lite .kc-glow { filter: blur(14px); }
+@media (prefers-reduced-motion: reduce) { .kc { animation: cs-fade .2s ease both; } }
+/* Dizayn tanlovi qatori sheet'ni kengaytirib, ekrandan chiqarib yubormasin. */
+.cs-sheet { overflow-x: hidden; align-items: stretch; }
+.cs-sheet > *, .cs-form, .cs-form > * { min-width: 0; max-width: 100%; }
+.cs-form { width: 100%; }
+.cs-arts { width: 100%; }

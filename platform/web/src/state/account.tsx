@@ -17,6 +17,8 @@ export interface BillingInfo {
   providers: ('payme' | 'click' | 'paynet' | 'card' | 'visa' | 'visauzs' | 'usdt_trc20' | 'usdt_bep20')[];
   usdt?: { trc20?: string; bep20?: string };
   anchor?: { label: string; uzs: number };
+  /** Narx oshishigacha (ms, epoch) — taymer uchun; oshgandan keyin null. */
+  hike?: { at: number; factor: number } | null;
   usdRate?: number;
   card?: PayCard | null;
   visa?: PayCard | null;

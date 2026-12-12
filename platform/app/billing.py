@@ -41,12 +41,41 @@ def now_ms() -> int:
     return int(time.time() * 1000)
 
 
-def price_usd(plan: str) -> float:
+# Narx oshishi (egasi buyrug'i, 2026-12-11): 25-dekabr 00:00 (Toshkent) dan barcha tariflar 2 barobar.
+# PRICE_HIKE_AT (ISO vaqt) va PRICE_HIKE_FACTOR bilan o'zgartiriladi; PRICE_HIKE_FACTOR=1 — o'chiradi.
+def hike_at() -> int:
+    try:
+        return int(datetime.fromisoformat(env("PRICE_HIKE_AT") or "2026-12-25T00:00:00+05:00").timestamp() * 1000)
+    except ValueError:
+        return int(datetime.fromisoformat("2026-12-25T00:00:00+05:00").timestamp() * 1000)
+
+
+def hike_factor() -> float:
+    try:
+        return float(env("PRICE_HIKE_FACTOR")) or 2.0
+    except ValueError:
+        return 2.0
+
+
+def hike_active(at_ms: int | None = None) -> bool:
+    return hike_factor() != 1 and (now_ms() if at_ms is None else at_ms) >= hike_at()
+
+
+def _mult(at_ms: int | None = None) -> float:
+    return hike_factor() if hike_active(at_ms) else 1.0
+
+
+def price_usd(plan: str, at_ms: int | None = None) -> float:
     try:
         v = float(env(f"PRICE_USD_{plan.upper()}"))
-        return v if v > 0 else PLANS[plan]["usd"]
+        base = v if v > 0 else PLANS[plan]["usd"]
     except ValueError:
-        return PLANS[plan]["usd"]
+        base = PLANS[plan]["usd"]
+    return round(base * _mult(at_ms), 2)
+
+
+def old_usd(plan: str, at_ms: int | None = None) -> float:
+    return round(PLANS[plan]["old_usd"] * _mult(at_ms), 2)
 
 
 def usd_rate() -> float:
@@ -95,8 +124,9 @@ def plans_payload() -> dict:
     for pid, p in PLANS.items():
         full = round(base * p["days"] / 30, 2)
         save = round((1 - price_usd(pid) / full) * 100) if full else 0
-        plans.append({**p, "usd": price_usd(pid), "uzs": price_uzs(pid), "per_month": per_month(pid), "save": max(0, save)})
+        plans.append({**p, "usd": price_usd(pid), "old_usd": old_usd(pid), "uzs": price_uzs(pid), "per_month": per_month(pid), "save": max(0, save)})
     return {
+        "hike": {"at": hike_at(), "factor": hike_factor()} if hike_factor() != 1 and now_ms() < hike_at() else None,
         "plans": plans, "providers": providers(), "usd_rate": usd_rate(),
         "card": {"number": env("PAY_CARD_NUMBER"), "owner": env("PAY_CARD_OWNER"), "bank": env("PAY_CARD_BANK")} if env("PAY_CARD_NUMBER") else None,
         "visauzs": {"number": env("PAY_VISAUZS_NUMBER"), "owner": env("PAY_VISAUZS_OWNER") or env("PAY_CARD_OWNER"),

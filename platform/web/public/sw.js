@@ -16,7 +16,7 @@ self.addEventListener('fetch', (e) => {
   // API so'rovlari hech qachon keshlanmaydi (hisob, obuna, progress doim yangi bo'lishi shart).
   if (url.origin === location.origin && (url.pathname.includes('/api/') || url.pathname.endsWith('/version.json'))) return;
   // Uchinchi tomon (Google kirish, reklama, to'lov) — brauzerning o'ziga qoldiramiz.
-  if (url.origin !== location.origin && !url.hostname.endsWith('fonts.googleapis.com') && !url.hostname.endsWith('fonts.gstatic.com')) return;
+  if (url.origin !== location.origin) return;
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).catch(() => caches.match('./index.html')));
     return;

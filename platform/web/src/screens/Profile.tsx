@@ -1,12 +1,11 @@
 // Profil: hisob, Binance balansi va kalitlari, Telegram xabarlari, Voila sozlamalari (mavzu, menyu, shisha, PIN).
 import { DaysRing } from '../components/fx/Watch';
 import { Ic } from '../components/Icons';
-import { liquidGlassSupported, readLiquidGlass, saveLiquidGlass } from '../components/LiquidGlass';
 import { FingerIcon, PinSetupSheet } from '../components/PinLock';
 import { bioAvailable, bioEnabled, bioLabel, disableBio, enableBio } from '../engine/biometric';
 import { Folder } from '../components/Folder';
 import { clearPin, hasPin, setPin, verifyPin } from '../engine/applock';
-import { themePref, setThemePref, type ThemePref } from '../engine/theme';
+import { GlassThemeToggle } from '../components/GlassThemeToggle';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useStore } from '../state/store';
@@ -78,28 +77,7 @@ export function Profile({ onPremium }: { onPremium: () => void }) {
       <div className="settings">
         <LanguageSetting />
         <ThemeSetting />
-        {liquidGlassSupported() && (
-          <label className="setting">
-            <span><Ic name="sparkle" size={18} /> Liquid Glass</span>
-            <input type="checkbox" defaultChecked={readLiquidGlass()} onChange={(e) => saveLiquidGlass(e.target.checked)} />
-          </label>
-        )}
         <PinSetting />
-        <label className="setting">
-          <span><Ic name="bolt" size={18} /> Yengil rejim</span>
-          <input
-            type="checkbox"
-            defaultChecked={document.documentElement.classList.contains('lite')}
-            onChange={(e) => {
-              document.documentElement.classList.toggle('lite', e.target.checked);
-              try {
-                localStorage.setItem('salut.lite', e.target.checked ? '1' : '0');
-              } catch {
-                /* e'tiborsiz */
-              }
-            }}
-          />
-        </label>
       </div>
       <p className="legal-links muted">Aloqa: <a href="https://t.me/ApexTrade_Uz_bot?start=aloqa" target="_blank" rel="noreferrer" onClick={openTg}>@ApexTrade_Uz_bot</a></p>
       {auth && <AuthScreen initial="login" onDone={() => setAuth(false)} onSkip={() => setAuth(false)} />}
@@ -403,25 +381,10 @@ function LanguageSetting() {
 }
 
 function ThemeSetting() {
-  const [pref, setPref] = useState<ThemePref>(themePref());
-  const [dark, setDark] = useState(() => document.documentElement.dataset.theme !== 'light');
-  const apply = (p: ThemePref) => {
-    // Mavzu almashganda ranglar keskin emas, yumshoq o'tadi.
-    const html = document.documentElement;
-    html.classList.add('theme-anim');
-    setPref(p);
-    setThemePref(p);
-    setDark(html.dataset.theme !== 'light');
-    window.setTimeout(() => html.classList.remove('theme-anim'), 700);
-  };
   return (
     <div className="setting theme-setting sx-row">
       <span><Ic name="palette" size={18} /> Ko'rinish</span>
-      <div className="sx-seg" role="radiogroup" data-dark={dark ? '1' : '0'}>
-        {([['light', 'Kun'], ['dark', 'Tun'], ['auto', 'Avto']] as [ThemePref, string][]).map(([k, t]) => (
-          <button key={k} type="button" role="radio" aria-checked={pref === k} className={pref === k ? 'on' : ''} onClick={() => apply(k)}>{t}</button>
-        ))}
-      </div>
+      <GlassThemeToggle />
     </div>
   );
 }

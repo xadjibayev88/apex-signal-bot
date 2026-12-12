@@ -1,0 +1,65 @@
+.gtt {
+  --w: 132px; --h: 46px; --core: 38px; --lens: 60px;
+  position: relative; flex: none; width: var(--w); height: var(--h); padding: 0; border: 0; border-radius: calc(var(--h) / 2);
+  cursor: pointer; isolation: isolate; -webkit-tap-highlight-color: transparent;
+  transition: background .6s ease, box-shadow .6s ease;
+}
+.gtt.is-light {
+  background: linear-gradient(180deg, #E1E2E6, #BDBFC6);
+  box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, .95), inset 0 -3px 6px rgba(0, 0, 0, .07), 0 14px 26px -8px rgba(88, 76, 140, .38), 0 3px 6px rgba(0, 0, 0, .08);
+}
+.gtt.is-dark {
+  background: linear-gradient(180deg, #2E2F33, #1E1F22);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .08), inset 0 -3px 6px rgba(0, 0, 0, .35), 0 14px 26px -8px rgba(0, 0, 0, .6);
+}
+.gtt-txt {
+  position: absolute; top: 0; bottom: 0; display: flex; align-items: center; font-size: 15px; font-weight: 600; letter-spacing: .01em;
+  transition: opacity .35s ease, filter .35s ease, transform .5s cubic-bezier(.2, .9, .25, 1);
+}
+.gtt-light { right: 20px; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .18); }
+.gtt-dark { left: 20px; color: #8B8D93; }
+.gtt.is-light .gtt-dark, .gtt.is-dark .gtt-light { opacity: 0; filter: blur(4px); }
+.gtt.is-light .gtt-dark { transform: translateX(10px); }
+.gtt.is-dark .gtt-light { transform: translateX(-10px); }
+
+.gtt-knob {
+  position: absolute; top: calc((var(--h) - var(--core)) / 2); left: calc((var(--h) - var(--core)) / 2);
+  width: var(--core); height: var(--core);
+  transition: transform .62s cubic-bezier(.45, 1.35, .45, 1);
+}
+.gtt.is-dark .gtt-knob { transform: translateX(calc(var(--w) - var(--h))); }
+.gtt-core {
+  position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; color: #fff;
+  transition: background .6s ease, box-shadow .6s ease;
+}
+.gtt.is-light .gtt-core { background: linear-gradient(180deg, #A3A5AD, #7D7F87); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .45), 0 2px 5px rgba(0, 0, 0, .18); }
+.gtt.is-dark .gtt-core { background: linear-gradient(180deg, #1A1B1E, #0E0F11); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .06), 0 2px 6px rgba(0, 0, 0, .5); }
+.gtt-core svg { position: absolute; transition: opacity .35s ease, transform .6s cubic-bezier(.3, 1.4, .5, 1); }
+.gtt-sun { filter: drop-shadow(0 0 3px rgba(255, 255, 255, .6)); }
+.gtt-moon { filter: drop-shadow(0 0 5px rgba(255, 255, 255, .85)); }
+.gtt.is-light .gtt-moon { opacity: 0; transform: rotate(-90deg) scale(.4); }
+.gtt.is-dark .gtt-sun { opacity: 0; transform: rotate(90deg) scale(.4); }
+
+/* Tiniq shisha linza — tugmadan kattaroq, tabletka chetidan chiqib turadi */
+.gtt-lens {
+  position: absolute; left: 50%; top: 50%; width: var(--lens); height: var(--lens); margin: calc(var(--lens) / -2) 0 0 calc(var(--lens) / -2);
+  border-radius: 50%; pointer-events: none;
+  background:
+    radial-gradient(60% 45% at 32% 22%, rgba(255, 255, 255, .45), transparent 70%),
+    radial-gradient(70% 70% at 50% 50%, transparent 62%, rgba(255, 255, 255, .14) 80%, rgba(255, 255, 255, .32) 100%);
+  border: 1px solid rgba(255, 255, 255, .55);
+  box-shadow: inset 0 -6px 10px rgba(255, 255, 255, .12), inset 0 2px 3px rgba(255, 255, 255, .5), 0 6px 14px rgba(0, 0, 0, .12);
+  -webkit-backdrop-filter: blur(.6px) brightness(1.06); backdrop-filter: blur(.6px) brightness(1.06);
+}
+.gtt.is-dark .gtt-lens { border-color: rgba(255, 255, 255, .22); box-shadow: inset 0 2px 3px rgba(255, 255, 255, .18), 0 6px 14px rgba(0, 0, 0, .3); }
+.gtt-lens.go { animation: gtt-stretch .62s cubic-bezier(.45, 1.1, .45, 1); }
+@keyframes gtt-stretch {
+  0% { transform: none; }
+  35% { transform: scaleX(1.32) scaleY(.86); }
+  70% { transform: scaleX(.94) scaleY(1.05); }
+  100% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gtt-knob, .gtt-txt, .gtt-core svg { transition: none; }
+  .gtt-lens.go { animation: none; }
+}

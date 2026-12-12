@@ -9,6 +9,7 @@ import { useMemo, useState } from 'react';
 import { Ic } from '../components/Icons';
 import { ago, fmtPx, reloadAll, sign, useSignals, useStats, type Sig } from '../state/data';
 import { accountApi, useAccount } from '../state/account';
+import './signal-compact.css';
 
 type Filter = 'open' | 'closed';
 export function Signals({ onPremium }: { onPremium: () => void }) {
