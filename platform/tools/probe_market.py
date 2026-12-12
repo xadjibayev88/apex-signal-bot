@@ -24,6 +24,11 @@ try:
 except (ExchangeError, KeyError, TypeError) as e:
     print("caps FAIL", e)
     caps = []
+try:
+    fb = mk.binance_futures_bases()
+    print("binance futures tangalari", len(fb), sorted(fb)[:10])
+except (ExchangeError, KeyError, TypeError) as e:
+    print("binance futures ro'yxati FAIL", e)
 m = mk.PublicMarket()
 u = mk.Universe(m)
 syms = u.get()
@@ -41,9 +46,9 @@ for sym in syms:
         done += 1
     except ExchangeError:
         continue
-    for back in range(0, 96):   # oxirgi 24 soatdagi har bir sham uchun: signal chiqarmidi?
+    for back in range(0, 24):   # oxirgi 24 soatdagi (1h) har bir sham uchun: signal chiqarmidi?
         cs = [Candle(int(r[0]), float(r[1]), float(r[2]), float(r[3]), float(r[4]), int(r[6])) for r in rows[:len(rows) - back]]
         idea = find_signal(sym, cs, cfg)
         if idea:
             ideas.append((sym, idea.side, back))
-print(f"skaner: {done}/{len(syms)} juftlik o'qildi, oxirgi 24 soatda {len(ideas)} ta signal bo'lardi: {ideas[:15]}")
+print(f"skaner ({cfg['timeframe']}): {done}/{len(syms)} juftlik o'qildi, oxirgi 24 soatda {len(ideas)} ta signal bo'lardi: {ideas[:15]}")
