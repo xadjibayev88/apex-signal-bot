@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="uz" data-composition-variables='[{"id":"endHold","type":"number","label":"Yakun (s)","default":1.2,"min":0.5,"max":6,"step":0.1}]'>
+<head>
+<title>ApexTrader — Risk va foyda nisbati</title>
+<script type="application/json" id="om-beats">{"version":1,"src":"assets/forward-drive.mp3","name":"forward-drive","start":30.24,"bpm":120,"confidence":0.657,"usable":true,"looped":false,"duration":37.391,"beats":[0.496,0.996,1.496,1.996,2.496,2.996,3.496,3.996,4.496,4.996,5.496,5.996,6.496,6.996,7.496,7.996,8.496,8.996,9.496,9.996,10.496,10.996,11.496,11.996,12.496,12.996,13.496,13.996,14.496,14.996,15.496,15.996,16.496,16.996,17.496,17.996,18.496,18.996,19.496,19.996,20.496,20.996,21.496,21.996,22.496,22.996,23.496,23.995,24.495,24.995,25.495,25.995,26.495,26.995,27.495,27.995,28.495,28.995,29.495,29.995,30.495,30.995,31.495,31.995,32.495,32.995,33.495,33.995,34.495,34.995,35.495,35.995,36.495,36.995,37.495,37.995,38.495,38.995,39.495,39.995,40.495,40.995,41.495,41.995,42.495,42.995,43.495,43.995,44.495,44.995,45.495,45.995,46.495,46.995],"downbeats":[1.996,3.996,5.996,7.996,9.996,11.996,13.996,15.996,17.996,19.996,21.996,23.995,25.995,27.995,29.995,31.995,33.995,35.995,37.995,39.995,41.995,43.995,45.995],"sections":[{"start":0,"end":25.995,"energy":0.961},{"start":25.995,"end":31.995,"energy":0.748},{"start":31.995,"end":41.995,"energy":1},{"start":41.995,"end":45.995,"energy":0.457},{"start":45.995,"end":73.995,"energy":0.94}],"drops":[]}</script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/om.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/bg.js"></script>
+<script src="assets/textpath.js"></script>
+<style>
+@font-face { font-family:"Unbounded"; src:url("assets/fonts/Unbounded-900-latin.woff2") format("woff2"); font-weight:900; unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212; }
+@font-face { font-family:"Unbounded"; src:url("assets/fonts/Unbounded-900-latin-ext.woff2") format("woff2"); font-weight:900; unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF; }
+@font-face { font-family:"Onest"; src:url("assets/fonts/Onest-800-latin.woff2") format("woff2"); font-weight:800; unicode-range:U+0000-00FF,U+0131,U+02BB-02BC,U+2000-206F,U+2212; }
+@font-face { font-family:"Onest"; src:url("assets/fonts/Onest-800-latin-ext.woff2") format("woff2"); font-weight:800; unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF; }
+@font-face { font-family:"Onest"; src:url("assets/fonts/Onest-600-latin.woff2") format("woff2"); font-weight:600; unicode-range:U+0000-00FF,U+0131,U+02BB-02BC,U+2000-206F,U+2212; }
+@font-face { font-family:"Onest"; src:url("assets/fonts/Onest-600-latin-ext.woff2") format("woff2"); font-weight:600; unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF; }
+  :root { --bg:#0B0E11; --card:#181C22; --text:#F5F6F8; --muted:#8B94A3; --line:rgba(255,255,255,.1); --y:#FCD535; --g:#0ECB81; --r:#F6465D;
+          --ygrad:linear-gradient(110deg,#FFF3B0 0%,#FCD535 35%,#F0B90B 65%,#FFF3B0 100%); }
+  *, *::before, *::after { box-sizing:border-box; }
+  html, body { margin:0; width:100%; height:100%; overflow:hidden; background:var(--bg); }
+  #film { position:relative; width:1080px; height:1920px; overflow:hidden; background:var(--bg); color:var(--text); font-family:"Onest",sans-serif; font-weight:800; }
+  .disp { font-family:"Unbounded",sans-serif; font-weight:900; letter-spacing:-.02em; line-height:1.02; }
+  .yg { background:var(--ygrad); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .scene { position:absolute; inset:0; opacity:0; } .scene.first { opacity:1; }
+  .card { position:absolute; background:rgba(24,28,34,.92); border:2px solid var(--line); border-radius:44px; box-shadow:0 40px 100px rgba(0,0,0,.55); }
+  #risk { position:absolute; left:0; right:0; bottom:46px; text-align:center; font-size:28px; font-weight:600; color:#C9CFDA; z-index:50; text-shadow:0 2px 10px rgba(0,0,0,.8); }
+  #cut { position:absolute; inset:0; background:var(--y); opacity:0; z-index:40; pointer-events:none; }
+  /* ref-23 tez kesmalar + TextOnPath */
+  #s1 .q { position:absolute; left:50px; right:50px; top:380px; text-align:center; font-size:84px; }
+  .qq { position:absolute; left:90px; right:90px; height:170px; border-radius:85px; display:flex; align-items:center; justify-content:center; gap:24px; font-size:46px; white-space:nowrap; }
+  .qq.a { top:820px; border-color:var(--r); } .qq.b { top:1050px; border-color:var(--g); }
+  #s2 .t { position:absolute; left:0; right:0; top:330px; text-align:center; font-size:60px; color:var(--muted); }
+  #ratio { position:absolute; left:0; right:0; top:470px; text-align:center; font-size:250px; white-space:nowrap; }
+  #ratio span { color:var(--r); } #ratio i { font-style:normal; color:var(--g); }
+  #s3 .t { position:absolute; left:0; right:0; top:250px; text-align:center; font-size:80px; }
+  #pos, #pos2 { position:absolute; left:90px; top:420px; width:900px; height:900px; }
+  #big { position:absolute; left:0; right:0; top:1340px; text-align:center; font-size:150px; }
+  #s4 .t { position:absolute; left:60px; right:60px; top:250px; text-align:center; font-size:72px; }
+  #skip { position:absolute; left:50%; top:1260px; transform:translateX(-50%); white-space:nowrap; font-size:50px; padding:24px 50px; border-radius:999px; background:var(--r); color:#fff; }
+  #calc { position:absolute; left:50%; top:1420px; transform:translateX(-50%); white-space:nowrap; font-size:40px; padding:24px 50px; border-radius:999px; background:var(--y); color:#0B0E11; }
+  #sub { position:absolute; left:150px; right:150px; top:560px; height:180px; border-radius:90px; background:var(--y); color:#0B0E11; display:flex; align-items:center; justify-content:center; font-size:56px; }
+  #heart { position:absolute; left:440px; top:840px; width:200px; height:200px; }
+  #lk { position:absolute; left:0; right:0; top:1070px; text-align:center; font-size:50px; color:var(--muted); }
+  #hand { position:absolute; left:620px; top:700px; font-size:120px; z-index:9; }
+  #s6 .icon { position:absolute; left:360px; top:400px; width:360px; height:360px; border-radius:84px; overflow:hidden; box-shadow:0 0 0 3px rgba(252,213,53,.4), 0 40px 140px rgba(252,213,53,.3); }
+  #s6 .icon img { width:100%; height:100%; display:block; }
+  #s6 .name { position:absolute; left:0; right:0; top:830px; text-align:center; font-size:120px; }
+  #s6 .tg { position:absolute; left:90px; right:90px; top:980px; text-align:center; font-size:44px; line-height:1.3; color:var(--y); }
+  #s6 .save { position:absolute; left:50%; top:1140px; transform:translateX(-50%); white-space:nowrap; font-size:46px; padding:24px 50px; border-radius:999px; background:var(--y); color:#0B0E11; }
+  #s6 .warn { position:absolute; left:110px; right:110px; top:1300px; padding:30px 40px; border-radius:36px; border:3px solid var(--r); background:rgba(246,70,93,.12); text-align:center; font-size:42px; line-height:1.3; }
+</style>
+<script type="application/json" id="om-cues">{"source": "recording:voice.mp3", "precision": "edge-tts", "offset": 0, "duration": 34.51, "words": [{"word": "Savdoga", "start": 0.121, "end": 0.538}, {"word": "kirishdan", "start": 0.561, "end": 1.036}, {"word": "oldin", "start": 1.059, "end": 1.394}, {"word": "o'zingizga", "start": 1.418, "end": 1.938}, {"word": "bitta", "start": 1.95, "end": 2.239}, {"word": "savol", "start": 2.239, "end": 2.552}, {"word": "bering", "start": 2.563, "end": 2.876}, {"word": "Qancha", "start": 3.706, "end": 3.96}, {"word": "tavakkal", "start": 3.995, "end": 4.481}, {"word": "qilyapman", "start": 4.481, "end": 4.979}, {"word": "va", "start": 4.99, "end": 5.083}, {"word": "qancha", "start": 5.083, "end": 5.418}, {"word": "kutyapman", "start": 5.418, "end": 5.951}, {"word": "Bu", "start": 6.807, "end": 6.912}, {"word": "risk", "start": 6.981, "end": 7.224}, {"word": "va", "start": 7.236, "end": 7.328}, {"word": "foyda", "start": 7.328, "end": 7.641}, {"word": "nisbati", "start": 7.641, "end": 8.081}, {"word": "Masalan", "start": 8.972, "end": 9.354}, {"word": "stop-loss", "start": 9.423, "end": 9.932}, {"word": "o'n", "start": 9.956, "end": 10.141}, {"word": "dollar", "start": 10.152, "end": 10.546}, {"word": "maqsad", "start": 10.604, "end": 11.02}, {"word": "yigirma", "start": 11.032, "end": 11.379}, {"word": "dollar", "start": 11.391, "end": 11.784}, {"word": "Nisbat", "start": 12.641, "end": 13.023}, {"word": "bir", "start": 13.127, "end": 13.358}, {"word": "ga", "start": 13.37, "end": 13.486}, {"word": "ikki", "start": 13.497, "end": 13.787}, {"word": "Agar", "start": 14.713, "end": 14.932}, {"word": "maqsad", "start": 14.99, "end": 15.349}, {"word": "stopdan", "start": 15.349, "end": 15.766}, {"word": "ham", "start": 15.766, "end": 15.974}, {"word": "yaqin", "start": 15.986, "end": 16.287}, {"word": "bo'lsa", "start": 16.298, "end": 16.599}, {"word": "bunday", "start": 16.68, "end": 17.004}, {"word": "savdoni", "start": 17.004, "end": 17.444}, {"word": "o'tkazib", "start": 17.444, "end": 17.861}, {"word": "yuborgan", "start": 17.872, "end": 18.289}, {"word": "ma'qul", "start": 18.289, "end": 18.613}, {"word": "Nisbatni", "start": 19.458, "end": 19.863}, {"word": "har", "start": 19.909, "end": 20.129}, {"word": "savdodan", "start": 20.129, "end": 20.638}, {"word": "oldin", "start": 20.662, "end": 20.974}, {"word": "hisoblang", "start": 20.974, "end": 21.449}, {"word": "Kanalga", "start": 22.282, "end": 22.629}, {"word": "obuna", "start": 22.675, "end": 22.988}, {"word": "bo'ling", "start": 22.988, "end": 23.289}, {"word": "videoga", "start": 23.324, "end": 23.821}, {"word": "layk", "start": 23.833, "end": 24.053}, {"word": "bosing", "start": 24.053, "end": 24.435}, {"word": "ApexTrader", "start": 25.291, "end": 25.905}, {"word": "Telegramda", "start": 25.962, "end": 26.541}, {"word": "ham", "start": 26.541, "end": 26.738}, {"word": "bor", "start": 26.75, "end": 26.993}, {"word": "Apex", "start": 27.062, "end": 27.479}, {"word": "Trade", "start": 27.49, "end": 27.814}, {"word": "Uz", "start": 27.861, "end": 28.011}, {"word": "bot", "start": 28.034, "end": 28.243}, {"word": "Foydali", "start": 28.254, "end": 28.648}, {"word": "bo'lsa", "start": 28.659, "end": 28.983}, {"word": "saqlab", "start": 29.076, "end": 29.504}, {"word": "qo'ying", "start": 29.516, "end": 29.817}, {"word": "Savdo", "start": 30.662, "end": 30.974}, {"word": "xavfli", "start": 31.02, "end": 31.391}, {"word": "faqat", "start": 31.506, "end": 31.888}, {"word": "yo'qotishga", "start": 31.9, "end": 32.363}, {"word": "tayyor", "start": 32.375, "end": 32.722}, {"word": "mablag'", "start": 32.722, "end": 33.081}, {"word": "bilan", "start": 33.081, "end": 33.324}, {"word": "ishlang", "start": 33.335, "end": 33.694}]}</script>
+</head>
+<body>
+<div id="film" data-om-signature="off" data-composition-id="film" data-width="1080" data-height="1920">
+  <audio id="om-sound" src="assets/sound.wav" data-start="0" data-duration="37.391" data-track-index="8" data-volume="1"></audio>
+  <audio id="om-voice" src="assets/voice.wav" data-start="0.3" data-duration="34.51" data-track-index="9" data-volume="1"></audio>
+      <section class="scene first" id="s1" data-om-id="hook">
+    <div class="q disp">Kirishdan oldin <span class="yg">1 ta savol</span></div>
+    <div class="qq card a">⚠️ Qancha tavakkal qilyapman?</div>
+    <div class="qq card b">🎯 Qancha kutyapman?</div>
+  </section>
+
+  <section class="scene" id="s2" data-om-id="ratio">
+    <div class="t">Risk va foyda nisbati</div>
+    <div id="ratio" class="disp"><span>1</span> : <i>?</i></div>
+    <div id="tp2"></div>
+  </section>
+
+  <section class="scene" id="s3" data-om-id="example">
+    <div class="t disp">Masalan</div>
+    <svg id="pos" viewBox="0 0 900 900">
+      <rect class="gz" x="120" y="160" width="660" height="320" fill="rgba(14,203,129,.22)" stroke="#0ECB81" stroke-width="4"/>
+      <rect class="rz" x="120" y="480" width="660" height="160" fill="rgba(246,70,93,.22)" stroke="#F6465D" stroke-width="4"/>
+      <line x1="60" y1="480" x2="840" y2="480" stroke="#fff" stroke-width="4" stroke-dasharray="12 10"/>
+      <text x="140" y="222" fill="#0ECB81" font-size="52" font-family="Unbounded" font-weight="900">MAQSAD +$20</text>
+      <text x="140" y="580" fill="#F6465D" font-size="52" font-family="Unbounded" font-weight="900">STOP −$10</text>
+      <text x="840" y="466" fill="#C9CFDA" font-size="30" font-family="Onest" font-weight="800" text-anchor="end">kirish</text>
+    </svg>
+    <div id="big" class="disp yg">1 : 2</div>
+  </section>
+
+  <section class="scene" id="s4" data-om-id="skip">
+    <div class="t disp">Maqsad stopdan <span class="yg">yaqin</span> bo'lsa?</div>
+    <svg id="pos2" viewBox="0 0 900 900">
+      <rect class="gz" x="120" y="400" width="660" height="80" fill="rgba(14,203,129,.22)" stroke="#0ECB81" stroke-width="4"/>
+      <rect class="rz" x="120" y="480" width="660" height="160" fill="rgba(246,70,93,.22)" stroke="#F6465D" stroke-width="4"/>
+      <line x1="60" y1="480" x2="840" y2="480" stroke="#fff" stroke-width="4" stroke-dasharray="12 10"/>
+      <text x="140" y="462" fill="#0ECB81" font-size="52" font-family="Unbounded" font-weight="900">+$5</text>
+      <text x="140" y="580" fill="#F6465D" font-size="52" font-family="Unbounded" font-weight="900">STOP −$10</text>
+      <text x="840" y="466" fill="#C9CFDA" font-size="30" font-family="Onest" font-weight="800" text-anchor="end">kirish</text>
+    </svg>
+    <div id="skip" class="disp">✕ o'tkazib yuboring</div>
+    <div id="calc" class="disp">🧮 har savdodan oldin hisoblang</div>
+  </section>
+
+  <section class="scene" id="s5" data-om-id="cta">
+    <div id="tp5"></div>
+    <div id="sub">🔔 Obuna bo'lish</div>
+    <svg id="heart" viewBox="0 0 200 200"><path id="hp" d="M100 175 C40 130 15 100 15 65 C15 35 40 15 65 15 C82 15 94 25 100 38 C106 25 118 15 135 15 C160 15 185 35 185 65 C185 100 160 130 100 175 Z" fill="none" stroke="#FCD535" stroke-width="12"/></svg>
+    <div id="lk">videoga layk bosing</div>
+    <div id="hand">👆</div>
+  </section>
+
+  <section class="scene" id="s6" data-om-id="end">
+    <div class="icon"><img src="assets/app-icon-1024.png" alt=""></div>
+    <div class="name disp">ApexTrader</div>
+    <div class="tg">Telegramda ham bor<br>@ApexTrade_Uz_bot</div>
+    <div class="save">🔖 Foydali bo'lsa, saqlab qo'ying</div>
+    <div class="warn">⚠️ Savdo xavfli. Faqat yo'qotishga tayyor mablag' bilan ishlang.</div>
+  </section>
+
+  <div id="cut"></div>
+  <div id="risk">⚠️ Futures savdosi yuqori xavfli · moliyaviy maslahat emas</div>
+</div>
+<script>
+  const V = OM.vars();
+  const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
+  const K = KIT(tl, 0.3), w = K.w, fx = K.fx;
+  const CW = JSON.parse(document.getElementById('om-cues').textContent).words;
+  const nrm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const A = (word, n = 1) => { let c = 0; for (const x of CW) if (nrm(x.word) === nrm(word) && ++c === n) return w(x.start); throw new Error('cue ' + word + n); };
+  OM.music({ src: 'assets/forward-drive.mp3', start: 30.24 });
+  const END = w(CW[CW.length - 1].end) + V.endHold;
+  APEXBG(tl, END, { seed: 13 });
+
+  const SC = [['#s1', 0, A('Bu')], ['#s2', A('Bu'), A('Masalan')], ['#s3', A('Masalan'), A('Agar')], ['#s4', A('Agar'), A('Kanalga')],
+              ['#s5', A('Kanalga'), A('ApexTrader')], ['#s6', A('ApexTrader'), END]];
+  SC.forEach(([s, a, b], i) => {
+    if (i) {
+      tl.set(s, { opacity: 1 }, a);
+      tl.fromTo(s, { scale: 1.14, filter: 'blur(14px)' }, { scale: 1, filter: 'blur(0px)', duration: .45 }, a);
+      tl.fromTo('#cut', { opacity: .55 }, { opacity: 0, duration: .25, ease: 'power2.out', immediateRender: false }, a);
+      fx('swish', a, .45);
+    }
+    if (i < SC.length - 1) { tl.to(s, { scale: .92, filter: 'blur(14px)', duration: .28, ease: 'power3.in' }, b - .28); tl.set(s, { opacity: 0 }, b); }
+    tl.fromTo(s, { scale: 1, y: 0, rotation: 0 }, { scale: 1.14, y: -100, rotation: i % 2 ? 1.5 : -1.5, duration: Math.max(.3, b - a - .75), ease: 'sine.inOut', immediateRender: false }, a + .45);
+    const n = Math.max(0, Math.floor((b - a) / 2.2) - 1);
+    tl.fromTo(s + ' .yg', { backgroundPosition: '0% 0' }, { backgroundPosition: '200% 0', duration: 2.2, ease: 'none', repeat: n }, a);
+  });
+
+  // 1 — hook: ikki savol
+  tl.fromTo('#s1', { scale: 1.3, rotation: -3 }, { scale: 1, rotation: 0, duration: .7 }, 0)
+    .fromTo('#s1 .q', { y: -160, filter: 'blur(6px)' }, { y: 0, filter: 'blur(0px)', duration: .6 }, 0)
+    .fromTo('#s1 .a', { x: -800, opacity: 0 }, { x: 0, opacity: 1, duration: .45 }, Math.min(A('Qancha'), 1.2))
+    .fromTo('#s1 .b', { x: 800, opacity: 0 }, { x: 0, opacity: 1, duration: .45 }, A('kutyapman') - .4)
+    .fromTo('#s1 .qq', { y: 0 }, { y: -14, duration: .5, yoyo: true, repeat: 5, ease: 'sine.inOut', stagger: .2, immediateRender: false }, Math.min(A('Qancha'), 1.2) + .5);
+  fx('whoosh', .02, .6); fx('click', Math.min(A('Qancha'), 1.2), .5); fx('click', A('kutyapman') - .4, .5);
+
+  // 2 — nisbat + TextOnPath
+  const s2 = A('Bu');
+  tl.fromTo('#ratio', { scale: .4, rotationX: 70, opacity: 0 }, { scale: 1, rotationX: 0, opacity: 1, duration: .55 }, s2 + .1)
+    .fromTo('#ratio i', { rotation: -12 }, { rotation: 12, duration: .4, yoyo: true, repeat: 5, ease: 'sine.inOut' }, s2 + .6);
+  TOP(tl, document.getElementById('tp2'), { d: 'M60 1250 C 300 1300, 520 1060, 760 1120 S 980 980, 1030 940', text: "risk va *foyda nisbati*", at: A('risk') - .2, travel: 320, settle: .7, stagger: .13, size: 62, font: 'Unbounded', hl: '#FCD535', line: true, lineColor: 'rgba(252,213,53,.4)' });
+  fx('pop', s2 + .1, .8); fx('draw', A('risk') - .2, .5);
+
+  // 3 — misol: stop $10, maqsad $20
+  const s3 = A('Masalan');
+  tl.fromTo('#pos .rz', { scaleY: 0, transformOrigin: '50% 0%' }, { scaleY: 1, duration: .45 }, A('stop-loss'))
+    .fromTo('#pos .gz', { scaleY: 0, transformOrigin: '50% 100%' }, { scaleY: 1, duration: .6 }, A('maqsad'))
+    .fromTo('#pos text', { opacity: 0 }, { opacity: 1, duration: .3, stagger: .1, ease: 'none' }, s3 + .2)
+    .fromTo('#big', { scale: .4, opacity: 0 }, { scale: 1, opacity: 1, duration: .5 }, A('Nisbat'))
+    .fromTo('#big', { y: 0 }, { y: -16, duration: .5, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, A('Nisbat') + .5);
+  fx('click', A('stop-loss'), .5); fx('swish', A('maqsad'), .5); fx('success', A('Nisbat'), .7);
+
+  // 4 — yomon holat: maqsad stopdan yaqin
+  const s4 = A('Agar');
+  tl.fromTo('#pos2 .rz', { scaleY: 0, transformOrigin: '50% 0%' }, { scaleY: 1, duration: .45 }, s4 + .2)
+    .fromTo('#pos2 .gz', { scaleY: 0, transformOrigin: '50% 100%' }, { scaleY: 1, duration: .45 }, A('maqsad', 2))
+    .fromTo('#pos2 text', { opacity: 0 }, { opacity: 1, duration: .3, stagger: .1, ease: 'none' }, s4 + .3)
+    .fromTo('#skip', { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .45 }, A('savdoni') - .1)
+    .fromTo('#pos2', { x: 0 }, { x: 12, duration: .06, yoyo: true, repeat: 7, ease: 'none', immediateRender: false }, A('savdoni'))
+    .fromTo('#calc', { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: .45 }, A('Nisbatni'))
+    .fromTo('#calc', { scale: 1 }, { scale: 1.05, duration: .45, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, A('Nisbatni') + .5);
+  fx('click', s4 + .2, .5); fx('ping', A('savdoni') - .1, .7); fx('success', A('Nisbatni'), .6);
+
+  // 5 — obuna + layk, sarlavha TextOnPath
+  const s5 = A('Kanalga');
+  TOP(tl, document.getElementById('tp5'), { d: 'M110 420 Q 540 200 970 420', text: "Bizga *qo'shiling*", at: s5 + .05, travel: 260, settle: .6, stagger: .15, size: 86, font: 'Unbounded', hl: '#FCD535' });
+  const hp = document.getElementById('hp'); const HL = hp.getTotalLength(); hp.style.strokeDasharray = HL;
+  tl.fromTo('#sub', { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .45 }, s5 + .1)
+    .fromTo('#hand', { x: 200, y: 200, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: .4 }, s5 + .3)
+    .fromTo('#sub', { scale: 1 }, { scale: .94, duration: .1, yoyo: true, repeat: 1, ease: 'power1.inOut', immediateRender: false }, A("bo'ling"))
+    .set('#sub', { textContent: '✓ Obuna bo\'ldingiz', background: '#2A2F38', color: '#F5F6F8' }, A("bo'ling") + .1)
+    .to('#hand', { x: -120, y: 260, duration: .45, ease: 'power3.inOut' }, A('videoga'))
+    .fromTo(hp, { strokeDashoffset: HL }, { strokeDashoffset: 0, duration: .45, ease: 'power2.out' }, A('videoga') + .2)
+    .to(hp, { fill: '#FCD535', duration: .2, ease: 'none' }, A('layk'))
+    .fromTo('#heart', { scale: 1 }, { scale: 1.3, duration: .18, yoyo: true, repeat: 1, ease: 'power2.out', immediateRender: false }, A('layk'))
+    .fromTo('#lk', { opacity: 0 }, { opacity: 1, duration: .3, ease: 'none' }, A('videoga'));
+  fx('click', A("bo'ling"), .8); fx('pop', A('layk'), .8);
+
+  // 6 — yakun: bot, saqlash, xavf ogohlantirishi
+  const s6 = A('ApexTrader');
+  tl.fromTo('#s6 .icon', { scale: .3, rotation: -15 }, { scale: 1, rotation: 0, duration: .55 }, s6)
+    .fromTo('#s6 .name', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .45 }, s6 + .1)
+    .fromTo('#s6 .tg', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .4 }, A('Telegramda'))
+    .fromTo('#s6 .save', { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .45 }, A('Foydali'))
+    .fromTo('#s6 .warn', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .45 }, A('Savdo'))
+    .fromTo('#s6 .icon', { y: 0, rotation: -4 }, { y: -30, rotation: 4, duration: .8, yoyo: true, repeat: Math.ceil((END - s6) / .8), ease: 'sine.inOut', immediateRender: false }, s6 + .6)
+    .fromTo('#s6 .save', { scale: 1 }, { scale: 1.06, duration: .5, yoyo: true, repeat: 7, ease: 'sine.inOut', immediateRender: false }, A('Foydali') + .5)
+    .fromTo('#s6 .warn', { x: 0 }, { x: 10, duration: .4, yoyo: true, repeat: 5, ease: 'sine.inOut', immediateRender: false }, A('Savdo') + .5)
+    .to({}, { duration: .01 }, END);
+  fx('shine', s6, .8); fx('ping', A('Savdo'), .5);
+
+  window.__timelines['film'] = tl;
+</script>
+</body>
+</html>
