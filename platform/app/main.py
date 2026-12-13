@@ -792,7 +792,10 @@ def _tg_signal(s, sig: Signal) -> None:
     """Telegram bilan bog'langan foydalanuvchilarga signal (Premium signal faqat obunachilarga)."""
     users = list(s.scalars(select(User).where(User.telegram_id.is_not(None), User.tg_notify.is_(True))))
     ids = [u.telegram_id for u in users if not sig.premium or bl.is_premium(s, u)]
-    au.send_many(ids, autosig.signal_text(sig, autosig.config()) + "\n\n🔕 O'chirish: /stop")
+    text = autosig.signal_text(sig, autosig.config())
+    # Botda havola o'rniga Mini App tugmasi chiqadi (send_many qo'shadi).
+    text = "\n".join(ln for ln in text.split("\n") if not ln.startswith("📲 http")).rstrip()
+    au.send_many(ids, text + "\n\n🔕 O'chirish: /stop")
 
 
 def _tg_notify(tg_id: int, on: bool) -> None:

@@ -291,8 +291,18 @@ def handle_update(upd: dict, send=None) -> None:
             send("sendMessage", chat_id=chat, reply_markup=kb, text=(
                 f"👋 Salom, {name}!\n\n"
                 "⛰ ApexTrader — kripto futures signallari.\n"
-                "📲 Ilovani ochish uchun pastdagi tugmani bosing.\n\n"
+                "📲 Ilova Telegram ichida ochiladi — kerakli bo'limni tanlang:\n"
+                "📡 Signallar · 💰 Balans · 📊 Natijalar · 👑 Premium · 👤 Profil\n\n"
                 "⚠️ Moliyaviy maslahat emas."))
+        return
+    cmd = str((msg or {}).get("text", "")).strip().split("@")[0].lower()
+    if msg and cmd in PAGE_CMDS and PUBLIC_URL:
+        page = PAGE_CMDS[cmd]
+        hint = {"signals": "Faol va yopilgan signallar, grafik va TP/SL.", "wallet": "Balans, to'ldirish va yechib olish.",
+                "stats": "Signallar natijalari va foyda statistikasi.", "premium": "Barcha signallar va avto-savdo.",
+                "profile": "Hisob, xavfsizlik va sozlamalar."}[page]
+        send("sendMessage", chat_id=msg["chat"]["id"], text=f"{dict(APP_PAGES)[page]} — {hint}",
+             reply_markup={"inline_keyboard": [[page_button(page, "📲 Ochish")]]})
         return
     if msg and str(msg.get("text", "")).strip() == "/id":
         send("sendMessage", chat_id=msg["chat"]["id"], text=f"🆔 Telegram ID: {msg['from']['id']}")
@@ -402,13 +412,28 @@ def handle_update(upd: dict, send=None) -> None:
                  text="✅ Tasdiqlandi. Saytga qayting, kirish avtomatik bo'ladi.")
 
 
+# Mini App sahifalari: bot tugmalari va buyruqlari shu sahifalarni Telegram ichida ochadi.
+APP_PAGES = [("signals", "📡 Signallar"), ("wallet", "💰 Balans"), ("stats", "📊 Natijalar"),
+             ("premium", "👑 Premium"), ("profile", "👤 Profil")]
+PAGE_CMDS = {"/signallar": "signals", "/signals": "signals", "/balans": "wallet", "/wallet": "wallet",
+             "/natijalar": "stats", "/stats": "stats", "/premium": "premium", "/profil": "profile", "/profile": "profile"}
+
+
+def page_button(page: str, text: str | None = None) -> dict:
+    label = text or dict(APP_PAGES).get(page, "📲 Ilova")
+    return {"text": label, "web_app": {"url": f"{PUBLIC_URL}/#/{page}"}}
+
+
 def app_keyboard() -> dict | None:
     """Barcha tugmalar Mini App (web_app): ilova brauzerda emas, Telegram ichida ochiladi va initData bilan kiradi."""
     if not PUBLIC_URL:
         return None
-    app = lambda path: {"url": PUBLIC_URL + path}  # noqa: E731
+    b = {k: page_button(k) for k, _ in APP_PAGES}
     return {"inline_keyboard": [
-        [{"text": "📲 Ilovani ochish", "web_app": app("/#/signals")}],
+        [page_button("signals", "📲 Ilovani ochish")],
+        [b["signals"], b["wallet"]],
+        [b["stats"], b["premium"]],
+        [b["profile"]],
     ]}
 
 
@@ -472,7 +497,7 @@ def send_many(chat_ids: list[int], text: str) -> None:
             try:
                 kb = app_keyboard()
                 _tg("sendMessage", chat_id=cid, text=text, disable_web_page_preview="true",
-                    reply_markup={"inline_keyboard": kb["inline_keyboard"][:1]} if kb else None)
+                    reply_markup={"inline_keyboard": [[page_button("signals", "📡 Signalni ilovada ko'rish")]]} if kb else None)
             except Exception as e:
                 log.info("tg send %s: %s", cid, e)
             time.sleep(0.05)
@@ -502,15 +527,24 @@ def setup_bot() -> None:
         me = _tg("getMe").get("result", {})
         BOT_USERNAME = BOT_USERNAME or me.get("username", "")
         _tg("setMyCommands", commands=[{"command": "start", "description": "Ilovani ochish"},
+                                       {"command": "signallar", "description": "📡 Signallar"},
+                                       {"command": "balans", "description": "💰 Balans"},
+                                       {"command": "natijalar", "description": "📊 Natijalar"},
+                                       {"command": "premium", "description": "👑 Premium"},
+                                       {"command": "profil", "description": "👤 Profil"},
                                        {"command": "start_signals", "description": "Signal xabarlarini yoqish"},
-                                       {"command": "stop", "description": "Signal xabarlarini o'chirish"}])
+                                       {"command": "stop", "description": "Signal xabarlarini o'chirish"},
+                                       {"command": "aloqa", "description": "Yordam va aloqa"}])
         if PUBLIC_URL:
             _tg("setChatMenuButton", menu_button={"type": "web_app", "text": "📲 Ilova",
                                                   "web_app": {"url": PUBLIC_URL + "/#/signals"}})
         _tg("setMyShortDescription", short_description="ApexTrader — kripto futures signallari.")
         _tg("setMyDescription", description=(
-            "⛰ ApexTrader — kripto futures signallari.\n\n"
-            "Boshlash uchun «Start» ni bosing 👇"))
+            "⛰ ApexTrader — kripto futures signallari Telegram ichida.\n\n"
+            "📡 Jonli signallar: kirish, TP va SL\n"
+            "📊 Ochiq natijalar va statistika\n"
+            "💰 Balans va avto-savdo\n\n"
+            "⚠️ Moliyaviy maslahat emas. Boshlash uchun «Start» ni bosing 👇"))
         log.info("login bot: @%s", BOT_USERNAME)
     except Exception as e:
         log.warning("bot setup: %s", e)
