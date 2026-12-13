@@ -59,8 +59,8 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 const TAB_ITEMS: readonly TabItem<Tab>[] = TABS.map((t) => ({ id: t.id, label: t.label, icon: (on: boolean) => <TabIcon id={t.id} on={on} /> }));
 
-// Telefonda pastki menyuda faqat 3 bo'lim; qolganlari yon menyuda (egasi 2026-12-11).
-const NAV_TABS = TAB_ITEMS.filter((t) => t.id === 'signals' || t.id === 'wallet' || t.id === 'stats');
+// Pastki menyu: 5 bo'lim — Signallar, Balans, Natijalar, o'ng tomonda Premium va Profil (egasi 2026-12-13).
+const NAV_TABS = TAB_ITEMS;
 const DRAWER_ITEMS: readonly DrawerItem<Tab>[] = [
   { id: 'premium', label: 'Premium', hint: "Barcha signallar va avto-savdo", icon: <TabIcon id="premium" on={false} /> },
   { id: 'profile', label: 'Profil', hint: 'Hisob, xavfsizlik, sozlamalar', icon: <TabIcon id="profile" on={false} /> },

@@ -190,3 +190,11 @@ input, textarea, select, button, a, [role="button"], [tabindex] { outline: none 
   :where(button, a, [role="button"], select):focus-visible { outline: 2.5px solid #5A63F0 !important; outline-offset: 2px; }
 }
 html body *:not(#_z), html body *:not(#_z)::before, html body *:not(#_z)::after { background-origin: border-box !important; } /* shorthand «background:» buni qaytarib qo'ymasin */
+
+/* Pastki menyu 5 bo'lim (egasi 2026-12-13): tugmalar biroz torroq, kichik ekranga sig'adi */
+@media (max-width: 899px) {
+  html.clay body nav.arail, html.clay:not([data-theme='light']) body nav.arail { --w: 58px !important; --gap: 3px !important; }
+}
+@media (max-width: 359px) {
+  html.clay body nav.arail, html.clay:not([data-theme='light']) body nav.arail { --w: 52px !important; }
+}
