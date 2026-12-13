@@ -180,3 +180,13 @@ html[data-theme='light'] body .lock-aur .pin-key.del { background: none !importa
 html[data-theme='light'] body .lock-aur .pin-forgot { color: #5A63F0 !important; }
 html[data-theme='light'] body .lock-aur :is(.pin-secure, .pin-bio-msg) { color: #5B6080 !important; }
 html[data-theme='light'] body .lock-aur .aur-top, html[data-theme='light'] body .lock-aur .aur-brand { color: #5A63F0 !important; }
+
+/* ===================== Bosganda to'rtburchak chiqmasin (egasi 2026-12-13) =====================
+   Telefonda tugma/PIN bosilganda brauzer fokus halqasi va bosish soyasi to'rtburchak bo'lib qolardi. */
+*, *::before, *::after { -webkit-tap-highlight-color: transparent !important; }
+input, textarea, select, button, a, [role="button"], [tabindex] { outline: none !important; }
+.pin-input, .pin-input:focus, .pin-input:focus-visible { outline: none !important; box-shadow: none !important; border: 0 !important; background: transparent !important; color: transparent !important; }
+@media (hover: hover) and (pointer: fine) {
+  :where(button, a, [role="button"], select):focus-visible { outline: 2.5px solid #5A63F0 !important; outline-offset: 2px; }
+}
+html body *:not(#_z), html body *:not(#_z)::before, html body *:not(#_z)::after { background-origin: border-box !important; } /* shorthand «background:» buni qaytarib qo'ymasin */
