@@ -226,3 +226,9 @@ html body *:not(#_z), html body *:not(#_z)::before, html body *:not(#_z)::after 
 html[data-theme='dark'] .lgt.is-light .lgt-track { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.16); }
 .lgt:focus-visible .lgt-track { outline: 2.5px solid #5A63F0; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .lgt-knob, .lgt-track { transition: none; } }
+
+/* Signal kartasi: foyda — och yashil, zarar — qizil (egasi 2026-12-13), tungi va kunduzgi rejimda */
+html body .sig-row.live em.pos, html body .sig-row.live em.pos * { color: #4ADE80 !important; -webkit-text-fill-color: #4ADE80 !important; font-style: normal; font-weight: 800; }
+html[data-theme='light'] body .sig-row.live em.pos, html[data-theme='light'] body .sig-row.live em.pos * { color: #16B364 !important; -webkit-text-fill-color: #16B364 !important; }
+html body .sig-row.live em.neg, html body .sig-row.live em.neg * { color: #F87171 !important; -webkit-text-fill-color: #F87171 !important; font-style: normal; font-weight: 800; }
+html[data-theme='light'] body .sig-row.live em.neg, html[data-theme='light'] body .sig-row.live em.neg * { color: #E5484D !important; -webkit-text-fill-color: #E5484D !important; }
