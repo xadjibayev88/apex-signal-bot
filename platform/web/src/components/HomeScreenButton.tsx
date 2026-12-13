@@ -3,7 +3,12 @@
 import { useEffect, useState } from 'react';
 import { Ic } from './Icons';
 
-type TgApp = { initData?: string; addToHomeScreen?: () => void; isVersionAtLeast?: (v: string) => boolean };
+type TgApp = {
+  initData?: string; version?: string; platform?: string;
+  addToHomeScreen?: () => void; isVersionAtLeast?: (v: string) => boolean;
+  checkHomeScreenStatus?: (cb: (status: string) => void) => void;
+  showAlert?: (msg: string) => void; onEvent?: (e: string, cb: () => void) => void;
+};
 type InstallEvent = Event & { prompt: () => Promise<void> };
 
 let deferred: InstallEvent | null = null;
@@ -16,7 +21,21 @@ if (typeof window !== 'undefined') {
 }
 
 const tg = (): TgApp | undefined => (window as unknown as { Telegram?: { WebApp?: TgApp } }).Telegram?.WebApp;
-const inTelegram = () => !!tg()?.initData;
+const inTelegram = () => {
+  const w = window as unknown as { __tgInitData?: string; TelegramWebviewProxy?: unknown };
+  return !!tg() && (!!tg()?.initData || !!w.__tgInitData || !!w.TelegramWebviewProxy);
+};
+
+/** Telegram ilovasiga to'g'ridan-to'g'ri buyruq (Android/iOS — TelegramWebviewProxy, Telegram Web — iframe). */
+function postToTelegram(type: string, data = ''): boolean {
+  const w = window as unknown as { TelegramWebviewProxy?: { postEvent: (t: string, d: string) => void }; external?: { notify?: (s: string) => void } };
+  try {
+    if (w.TelegramWebviewProxy?.postEvent) { w.TelegramWebviewProxy.postEvent(type, data); return true; }
+    if (w.external && 'notify' in w.external && typeof w.external.notify === 'function') { w.external.notify(JSON.stringify({ eventType: type, eventData: data })); return true; }
+    if (window.parent !== window) { window.parent.postMessage(JSON.stringify({ eventType: type, eventData: data }), '*'); return true; }
+  } catch { /* yo'q */ }
+  return false;
+}
 
 export function HomeScreenButton({ className = 'btn btn-ghost btn-lg' }: { className?: string }) {
   const [, setPwa] = useState(!!deferred);
@@ -32,11 +51,37 @@ export function HomeScreenButton({ className = 'btn btn-ghost btn-lg' }: { class
     }, 250);
     return () => { window.removeEventListener('app:installable', on); clearInterval(t); };
   }, []);
+  useEffect(() => {
+    if (!tgApp) return;
+    const t = tg();
+    t?.onEvent?.('homeScreenAdded', () => t.showAlert?.("Ilova bosh ekranga qo'shildi ✅"));
+  }, [tgApp]);
   const add = () => {
     const t = tg();
-    if (tgApp) {
-      if (t?.addToHomeScreen && (t.isVersionAtLeast?.('8.0') ?? false)) t.addToHomeScreen();
-      else window.alert("Bosh ekranga qo'shish Telegram'ning yangi versiyasida ishlaydi. Telegram'ni yangilab, qayta urinib ko'ring.");
+    if (tgApp && t) {
+      const say = (m: string) => (t.showAlert ? t.showAlert(m) : window.alert(m));
+      const sdkOk = !!t.addToHomeScreen && (t.isVersionAtLeast?.('8.0') ?? false);
+      const run = () => {
+        if (sdkOk) {
+          try { t.addToHomeScreen!(); return; } catch { /* pastdagi to'g'ridan-to'g'ri yo'l */ }
+        }
+        // Telegram skripti versiyani aniqlay olmagan bo'lsa ham — buyruq Telegram'ga to'g'ridan-to'g'ri yuboriladi.
+        if (!postToTelegram('web_app_add_to_home_screen')) {
+          say(`Bosh ekranga qo'shish Telegram 8.0 va undan yangi versiyada ishlaydi (sizda: ${t.version ?? "noma'lum"}). Telegram'ni yangilab, qayta urinib ko'ring.`);
+        }
+      };
+      if (t.checkHomeScreenStatus) {
+        // Ba'zi Telegram ilovalari holatni qaytarmaydi — 800 ms ichida javob bo'lmasa, baribir qo'shamiz.
+        let done = false;
+        const fallback = window.setTimeout(() => { if (!done) { done = true; run(); } }, 800);
+        t.checkHomeScreenStatus((st) => {
+          if (done) return;
+          done = true;
+          clearTimeout(fallback);
+          if (st === 'added') say("Ilova allaqachon bosh ekranda ✅");
+          else run();
+        });
+      } else run();
       return;
     }
     const e = deferred;
