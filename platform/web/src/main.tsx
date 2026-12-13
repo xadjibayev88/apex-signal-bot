@@ -1,4 +1,9 @@
 // Shriftlar ilovaning o'zidan beriladi (GDPR: foydalanuvchi IP'si Google'ga ketmaydi).
+import '@fontsource/plus-jakarta-sans/400.css';
+import '@fontsource/plus-jakarta-sans/500.css';
+import '@fontsource/plus-jakarta-sans/600.css';
+import '@fontsource/plus-jakarta-sans/700.css';
+import '@fontsource/plus-jakarta-sans/800.css';
 import '@fontsource/onest/400.css';
 import '@fontsource/onest/500.css';
 import '@fontsource/onest/600.css';
@@ -25,6 +30,8 @@ import { installSheetDrag } from './engine/sheetDrag';
 import { installLiveTick } from './engine/liveTick';
 import './styles.css';
 import './apex.css';
+// Safar AI «Aurora» dizayni — oxirida yuklanadi (egasi 2026-12-13).
+import './theme-aurora.css';
 import { initTheme } from './engine/theme';
 import { initI18n } from './i18n';
 import { installPromptCapture } from './components/Install';
