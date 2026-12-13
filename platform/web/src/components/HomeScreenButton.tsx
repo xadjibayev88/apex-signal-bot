@@ -19,14 +19,19 @@ const tg = (): TgApp | undefined => (window as unknown as { Telegram?: { WebApp?
 const inTelegram = () => !!tg()?.initData;
 
 export function HomeScreenButton({ className = 'btn btn-ghost btn-lg' }: { className?: string }) {
-  const [pwa, setPwa] = useState(!!deferred);
+  const [, setPwa] = useState(!!deferred);
+  // Telegram SDK sahifa ochilgandan keyin yuklanadi — shuning uchun bir necha soniya kuzatib turamiz.
+  const [tgApp, setTgApp] = useState(inTelegram);
   useEffect(() => {
     const on = () => setPwa(!!deferred);
     window.addEventListener('app:installable', on);
-    return () => window.removeEventListener('app:installable', on);
+    let n = 0;
+    const t = window.setInterval(() => {
+      if (inTelegram()) { setTgApp(true); clearInterval(t); }
+      else if (++n > 40) clearInterval(t);
+    }, 250);
+    return () => { window.removeEventListener('app:installable', on); clearInterval(t); };
   }, []);
-  const tgApp = inTelegram();
-  if (!tgApp && !pwa) return null;
   const add = () => {
     const t = tg();
     if (tgApp) {
@@ -35,9 +40,16 @@ export function HomeScreenButton({ className = 'btn btn-ghost btn-lg' }: { class
       return;
     }
     const e = deferred;
+    if (!e) {
+      // iPhone Safari va boshqa brauzerlarda o'rnatish oynasi yo'q — qo'lda qo'shish yo'li.
+      window.alert(/iphone|ipad|ipod/i.test(navigator.userAgent)
+        ? "Safari'da pastdagi «Ulashish» tugmasini bosing va «Bosh ekranga qo'shish» ni tanlang."
+        : "Brauzer menyusini (⋮) oching va «Bosh ekranga qo'shish» yoki «Ilovani o'rnatish» ni tanlang.");
+      return;
+    }
     deferred = null;
     setPwa(false);
-    void e?.prompt();
+    void e.prompt();
   };
   return (
     <button type="button" className={className} onClick={add}>
