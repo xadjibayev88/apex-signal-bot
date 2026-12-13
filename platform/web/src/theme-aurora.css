@@ -153,3 +153,30 @@ html body .arail-ind { background: transparent !important; }
 /* Gradient tugmalar chetida to'rtburchak chiziq qolmasin: gradient chegara ostini ham qoplaydi (egasi 2026-12-13) */
 *, *::before, *::after { background-origin: border-box; }
 button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
+
+/* ===================== Qora o'rniga Safar aurora (egasi 2026-12-13: «PIN va dashboard qora turibdi») =====================
+   Tungi rejim: kartalar ko'mir-qora (#181B20) emas, to'q tungi ko'k-binafsha. Kunduzgi rejimda PIN oynasi ham yorug'. */
+html.clay:not([data-theme='light']) { --clay-bg: #070A1E; --clay-card: #12173A; --clay-sh: 0 14px 30px rgba(3, 5, 20, .5); }
+html:not([data-theme='light']) body .panel, html:not([data-theme='light']) body .lock-screen .pin-card {
+  background: linear-gradient(180deg, #151B44, #10153A) !important; border-color: rgba(139, 92, 246, .2) !important;
+}
+html:not([data-theme='light']) body :is(.kpi, .stat-card, .sig-card, .seg, .sx-seg) { background-color: #12173A !important; }
+
+/* Kunduzgi rejim — PIN oynasi yorug' aurora osmoni */
+html[data-theme='light'] body .lock-screen.lock-aur { background: #F4F2FF !important; color: #1B1F3B; }
+html[data-theme='light'] body .lock-aur .aur-sky { background: linear-gradient(180deg, #EDE7FF 0%, #E3ECFF 45%, #DDF7F1 100%) !important; }
+html[data-theme='light'] body .lock-aur .aur-stars { opacity: .25; }
+html[data-theme='light'] body .lock-aur .pin-card {
+  color: #1B1F3B !important; background: rgba(255, 255, 255, .82) !important; border: 1px solid rgba(139, 92, 246, .18) !important;
+  box-shadow: 0 30px 70px -24px rgba(79, 70, 180, .35) !important;
+}
+html[data-theme='light'] body .lock-aur :is(.pin-title, .pin-card.pin-st-burst .pin-title) { color: #1B1F3B !important; text-shadow: none !important; }
+html[data-theme='light'] body .lock-aur .pin-sub { color: #5B6080 !important; text-shadow: none !important; }
+html[data-theme='light'] body .lock-aur .pin-box { background: #F3F1FF !important; border-color: rgba(90, 99, 240, .22) !important; color: #1B1F3B !important; }
+html[data-theme='light'] body .lock-aur .pin-box.filled { background: rgba(139, 92, 246, .12) !important; border-color: #8B5CF6 !important; }
+html[data-theme='light'] body .lock-aur .pin-box.filled b { color: #5A63F0 !important; }
+html[data-theme='light'] body .lock-aur .pin-key { background: #F3F1FF !important; border-color: rgba(90, 99, 240, .14) !important; color: #1B1F3B !important; }
+html[data-theme='light'] body .lock-aur .pin-key.del { background: none !important; color: #5A63F0 !important; }
+html[data-theme='light'] body .lock-aur .pin-forgot { color: #5A63F0 !important; }
+html[data-theme='light'] body .lock-aur :is(.pin-secure, .pin-bio-msg) { color: #5B6080 !important; }
+html[data-theme='light'] body .lock-aur .aur-top, html[data-theme='light'] body .lock-aur .aur-brand { color: #5A63F0 !important; }
