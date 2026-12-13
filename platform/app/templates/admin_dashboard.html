@@ -9,7 +9,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Unbounded:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Onest:wght@400;500;600;700;800&family=Unbounded:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg:#080915; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.07); --line:rgba(255,255,255,.09);
@@ -111,6 +111,25 @@
   @media (max-width:1100px) { .kpis { grid-template-columns:repeat(3, 1fr); } .row { grid-template-columns:1fr 1fr; } .row .card.wide { grid-column:1 / -1; order:-1; } .totals { grid-template-columns:repeat(3, 1fr); } }
   @media (max-width:640px) { main { padding:18px 14px 40px; } .kpis { grid-template-columns:repeat(2, 1fr); } .row { grid-template-columns:1fr; } .totals { grid-template-columns:repeat(2, 1fr); } .tot:first-child { grid-column:1 / -1; } .app-in { padding:16px; } .donut { width:120px; height:120px; } .app-head .on-now { margin-left:0; } }
   @media (prefers-reduced-motion: reduce) { .mesh i, .dot { animation:none; } }
+  /* ===== Safar «Aurora» (egasi 2026-12-13): panel ham ilova bilan bir xil ranglarda ===== */
+  :root { --bg:#070A1E; --panel:rgba(139,92,246,.07); --panel2:rgba(139,92,246,.12); --line:rgba(185,194,255,.14); --text:#F2F3FF; --muted:#A3A9D6;
+          --green:#2BD9A0; --apex1:#8B5CF6; --apex2:#4F7CF7; --voila1:#4F7CF7; --voila2:#14B8C6; --go1:#14B8C6; --go2:#2BD9A0; }
+  html, body { font-family:'Plus Jakarta Sans', Onest, system-ui, sans-serif !important; }
+  h1, .tot .v, .kpi .v, .app-head h2, .logo, .donut text, .srcl strong, .rec.top .rk { font-family:'Plus Jakarta Sans', system-ui, sans-serif !important; letter-spacing:-.02em; }
+  .mesh i:nth-child(1) { background:#8B5CF6 !important; }
+  .mesh i:nth-child(2) { background:#4F7CF7 !important; }
+  .mesh i:nth-child(3) { background:#14B8C6 !important; }
+  .mesh i:nth-child(4) { background:#2BD9A0 !important; opacity:.22 !important; }
+  h1 { background:none !important; color:#fff !important; -webkit-text-fill-color:currentColor; }
+  .btn { color:#fff !important; background:linear-gradient(100deg,#8B5CF6,#4F7CF7 45%,#14B8C6 75%,#2BD9A0) !important; }
+  .tab.on, .seg button.on { background:linear-gradient(100deg,#8B5CF6,#4F7CF7 50%,#14B8C6) !important; color:#fff !important; }
+  .app { --a1:#8B5CF6 !important; --a2:#14B8C6 !important; background:linear-gradient(135deg,#8B5CF6,#4F7CF7 40%,#2BD9A0 70%,rgba(255,255,255,.06) 90%) !important; }
+  .app-in { background:rgba(9,12,36,.9) !important; }
+  .logo, .av { color:#fff !important; background:linear-gradient(135deg,#8B5CF6,#4F7CF7 55%,#2BD9A0) !important; box-shadow:0 14px 40px -12px rgba(79,124,247,.7) !important; }
+  .money .v { background:linear-gradient(100deg,#B9A3FF,#7FD8E8) !important; -webkit-background-clip:text !important; background-clip:text !important; }
+  .tot::before { background:radial-gradient(circle at 100% 0%, rgba(139,92,246,.4), transparent 60%) !important; }
+  .dot { background:#2BD9A0 !important; }
+  .btn, .tab, .seg button, button { font-family:'Plus Jakarta Sans', system-ui, sans-serif !important; }
 </style>
 </head>
 <body>
