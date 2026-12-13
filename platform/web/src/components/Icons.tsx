@@ -183,7 +183,7 @@ const P: Record<IconName, ReactNode> = {
   palette: (
     <>
       <path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 1.5-2.2-.6-1.4.3-2.6 1.8-2.6H18a3 3 0 0 0 3-3C21 7 17 3 12 3z" fill={C} stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round" />
-      <circle cx="7.5" cy="11" r="1.4" fill="#8BD45B" /><circle cx="10" cy="7" r="1.4" fill="#FF5A3D" /><circle cx="15" cy="7.2" r="1.4" fill="#7FE3E0" />
+      <circle cx="7.5" cy="11" r="1.4" fill="#7B83FF" /><circle cx="10" cy="7" r="1.4" fill="#FF5A3D" /><circle cx="15" cy="7.2" r="1.4" fill="#7FE3E0" />
     </>
   ),
   sun: (
@@ -224,7 +224,7 @@ const P: Record<IconName, ReactNode> = {
   flame: (
     <>
       <path d="M12 21c-4 0-6.5-2.7-6.5-6.2 0-3.3 2.4-5.3 3.6-8.3.6 1.6 1.6 2.6 2.7 3.2.2-2.6 1.4-5 3.5-6.7-.1 3.5 3.2 5.6 3.2 10 0 4.6-2.6 8-6.5 8z" fill={W} stroke="currentColor" strokeWidth={1.7} strokeLinejoin="round" />
-      <path d="M12 18.5c-1.6 0-2.6-1-2.6-2.4 0-1.6 1.6-2.4 2.3-3.9.9 1.2 2.9 2 2.9 4 0 1.3-1 2.3-2.6 2.3z" fill="#8BD45B" />
+      <path d="M12 18.5c-1.6 0-2.6-1-2.6-2.4 0-1.6 1.6-2.4 2.3-3.9.9 1.2 2.9 2 2.9 4 0 1.3-1 2.3-2.6 2.3z" fill="#7B83FF" />
     </>
   ),
   puzzle: <path d="M9 4h4v2a1.8 1.8 0 1 0 3.6 0V4H20v4h-2a1.8 1.8 0 1 0 0 3.6h2V20h-4v-2a1.8 1.8 0 1 0-3.6 0v2H4v-8h2a1.8 1.8 0 1 0 0-3.6H4V4z" fill={C} stroke="currentColor" strokeWidth={1.7} strokeLinejoin="round" />,
@@ -277,10 +277,10 @@ export function IconDefs() {
         <linearGradient id="ic-candy" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#7FE3E0" />
           <stop offset=".5" stopColor="#2ED3CE" />
-          <stop offset="1" stopColor="#8BD45B" />
+          <stop offset="1" stopColor="#7B83FF" />
         </linearGradient>
         <linearGradient id="ic-sunset" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#8BD45B" />
+          <stop offset="0" stopColor="#7B83FF" />
           <stop offset=".5" stopColor="#FF5A3D" />
           <stop offset="1" stopColor="#1FB5B1" />
         </linearGradient>

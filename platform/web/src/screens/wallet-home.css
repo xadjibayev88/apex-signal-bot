@@ -3,7 +3,7 @@
 .wl2 { --wl2-bg: #0E0F12; display: flex; flex-direction: column; gap: 0; }
 .wl2-hero {
   position: relative; overflow: hidden; padding: 26px 22px 22px; border-radius: 30px 30px 0 0; color: #fff;
-  background: radial-gradient(120% 80% at 90% 0%, #1B2A1C 0%, transparent 60%), linear-gradient(180deg, #151A16, var(--wl2-bg));
+  background: radial-gradient(120% 80% at 90% 0%, #1E1B42 0%, transparent 60%), linear-gradient(180deg, #121430, var(--wl2-bg));
   isolation: isolate;
 }
 .wl2-intro .wl2-hero { animation: wl2-in .6s cubic-bezier(.2, .9, .25, 1) both; }
@@ -46,7 +46,7 @@
 .wl2-stack i.uc-mir { background: linear-gradient(135deg, #18A66B, #0D5C8C); }
 .wl2-stack i.uc-amex { background: linear-gradient(135deg, #3FA9F5, #1660A8); }
 .wl2-stack i.uc-other { background: linear-gradient(135deg, #3A3D45, #17181C); }
-.wl2-stack-plus { position: absolute; z-index: 2; left: -10px; bottom: 8px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; display: grid; place-items: center; background: #8BD45B; color: #10230A; font-size: 12px; font-weight: 800; box-shadow: 0 4px 10px rgba(0, 0, 0, .3); }
+.wl2-stack-plus { position: absolute; z-index: 2; left: -10px; bottom: 8px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; display: grid; place-items: center; background: #7B83FF; color: #0B0E2A; font-size: 12px; font-weight: 800; box-shadow: 0 4px 10px rgba(0, 0, 0, .3); }
 @keyframes wl2-card { from { transform: translateX(80px) rotate(8deg); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* «Spending» qatori o'rnida — Premium holati */
@@ -60,10 +60,10 @@
 .wl2-row-l small { color: #9A9DA6; font-size: 13px; }
 .wl2-row-l b { font-size: 18px; }
 .wl2-badge { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #26282D; color: #9A9DA6; }
-.wl2-badge.on { background: #8BD45B; color: #10230A; }
+.wl2-badge.on { background: #7B83FF; color: #0B0E2A; }
 .wl2-chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; background: #26282D; font-size: 13px; font-weight: 600; }
 .wl2-bar { position: absolute; left: 16px; right: 16px; bottom: 7px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .08); overflow: hidden; }
-.wl2-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8BD45B, #2ED3A0); transform-origin: 0 50%; }
+.wl2-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7B83FF, #22D3BC); transform-origin: 0 50%; }
 .wl2-intro .wl2-bar i { animation: wl2-grow 1.2s cubic-bezier(.2, .9, .25, 1) .3s both; }
 @keyframes wl2-grow { from { transform: scaleX(0); } }
 
@@ -108,13 +108,13 @@ html.lite .wl2 *:not(.wl2-fx i) { animation: none !important; }
 /* Qahramon blok foni: sekin suzadigan och yashil nurlar + o'sib boruvchi grafik chizig'i (faqat transform/opacity — yengil) */
 .wl2-fx { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 .wl2-fx i { position: absolute; border-radius: 50%; will-change: transform; }
-.wl2-fx i:nth-child(1) { width: 260px; height: 260px; left: -90px; top: -110px; background: radial-gradient(closest-side, rgba(139, 212, 91, .42), transparent); animation: wl2-drift1 14s ease-in-out infinite alternate; }
+.wl2-fx i:nth-child(1) { width: 260px; height: 260px; left: -90px; top: -110px; background: radial-gradient(closest-side, rgba(123, 131, 255, .42), transparent); animation: wl2-drift1 14s ease-in-out infinite alternate; }
 .wl2-fx i:nth-child(2) { width: 220px; height: 220px; right: -60px; top: 40px; background: radial-gradient(closest-side, rgba(46, 211, 160, .30), transparent); animation: wl2-drift2 17s ease-in-out infinite alternate; }
 .wl2-fx i:nth-child(3) { width: 180px; height: 180px; left: 30%; bottom: -90px; background: radial-gradient(closest-side, rgba(190, 240, 120, .22), transparent); animation: wl2-drift3 19s ease-in-out infinite alternate; }
 .wl2-fx svg { position: absolute; left: 0; right: 0; bottom: 30px; width: 100%; height: 46%; opacity: .55; }
-.wl2-fx svg path { fill: none; stroke: #8BD45B; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.wl2-fx svg path { fill: none; stroke: #7B83FF; stroke-width: 2; vector-effect: non-scaling-stroke; }
 .wl2-intro .wl2-fx svg path:not(.fill) { stroke-dasharray: 900; stroke-dashoffset: 900; animation: wl2-line 2.4s cubic-bezier(.4, 0, .2, 1) .3s forwards; }
-.wl2-fx svg path.fill { stroke: none; fill: rgba(139, 212, 91, .08); }
+.wl2-fx svg path.fill { stroke: none; fill: rgba(123, 131, 255, .08); }
 @keyframes wl2-drift1 { to { transform: translate(70px, 40px) scale(1.15); } }
 @keyframes wl2-drift2 { to { transform: translate(-60px, -30px) scale(.9); } }
 @keyframes wl2-drift3 { to { transform: translate(40px, -30px) scale(1.2); } }
@@ -132,7 +132,7 @@ html.lite .wl2 *:not(.wl2-fx i) { animation: none !important; }
 /* Yechib olishda saqlangan kartalar */
 .wd-cards { display: flex; flex-wrap: wrap; gap: 6px; }
 .wd-cards button { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid rgba(127, 127, 127, .25); background: transparent; color: inherit; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-.wd-cards button.on { border-color: #8BD45B; background: rgba(139, 212, 91, .16); }
+.wd-cards button.on { border-color: #7B83FF; background: rgba(123, 131, 255, .16); }
 .wd-dot { width: 16px; height: 11px; border-radius: 3px; }
 @media (prefers-reduced-motion: reduce) { .wl2-fx i, .wl2-fx svg path { animation: none !important; stroke-dashoffset: 0; } }
 

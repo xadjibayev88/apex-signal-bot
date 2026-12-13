@@ -138,3 +138,14 @@ html body .arail-ind { background: transparent !important; }
   html.clay body nav.arail .arail-tab.on, html.clay body nav.arail.lg-on .arail-tab.on { color: #fff !important; }
   html.clay body nav.arail .arail-tab.on svg * { stroke: currentColor; }
 }
+
+/* Balans kartasi — aurora (egasi 2026-12-13: «hali yashil») */
+.wl2-hero {
+  background: radial-gradient(90% 70% at 100% 0%, rgba(34, 211, 188, .55), transparent 60%),
+              radial-gradient(80% 80% at 0% 100%, rgba(123, 47, 224, .55), transparent 65%),
+              linear-gradient(140deg, #2A1F6E, #2C3FA8 55%, #1A6F8F) !important;
+}
+.wl2-label, .wl2-big small { color: rgba(255, 255, 255, .72) !important; }
+.wl2 .wl2-stack i:nth-child(1) { background: linear-gradient(160deg, #A58BFF, #7B2FE0)) !important; }
+.wl2 .wl2-stack i:nth-child(2) { background: linear-gradient(160deg, #8FB0FF, #4F7CF7)) !important; }
+.wl2 .wl2-stack i:nth-child(3) { background: linear-gradient(160deg, #7FF0E0, #14C8B0)) !important; }
