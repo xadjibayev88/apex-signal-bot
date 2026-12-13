@@ -225,6 +225,16 @@ class WalletReceipt(Base):
     data: Mapped[str] = mapped_column(Text)
 
 
+class Review(Base):
+    """Foydalanuvchi fikri (ilovadagi «Fikringiz» formasi). Har foydalanuvchida bitta — yangisi eskisini almashtiradi."""
+    __tablename__ = "reviews"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    rating: Mapped[int] = mapped_column(Integer, default=5)
+    text: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(16), default="pending")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
 _NEW_COLS = {"users": {"google_sub": "VARCHAR(64)", "telegram_id": "BIGINT", "avatar": "VARCHAR(500) DEFAULT ''",
                        "tg_notify": "BOOLEAN DEFAULT TRUE", "wallet_terms_at": "TIMESTAMP"}}
 
