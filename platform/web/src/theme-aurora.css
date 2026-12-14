@@ -232,3 +232,17 @@ html body .sig-row.live em.pos, html body .sig-row.live em.pos * { color: #4ADE8
 html[data-theme='light'] body .sig-row.live em.pos, html[data-theme='light'] body .sig-row.live em.pos * { color: #16B364 !important; -webkit-text-fill-color: #16B364 !important; }
 html body .sig-row.live em.neg, html body .sig-row.live em.neg * { color: #F87171 !important; -webkit-text-fill-color: #F87171 !important; font-style: normal; font-weight: 800; }
 html[data-theme='light'] body .sig-row.live em.neg, html[data-theme='light'] body .sig-row.live em.neg * { color: #E5484D !important; -webkit-text-fill-color: #E5484D !important; }
+
+/* ===================== Tezlik (egasi 2026-12-14: «eng tez ilova») =====================
+   1) Bitta shrift: «clay» qatlami Nunito/Inter Tight'ni qaytarib qo'yardi — 4 oiladan 16 ta fayl yuklanardi.
+   2) Har kadrda qayta chiziladigan cheksiz effektlar (tugma chegarasidagi nur, yaltirash) bir necha marta o'ynab to'xtaydi. */
+html, html.clay, html.clay body {
+  --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important;
+  --font-display: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+}
+.fx-beam { animation-iteration-count: 1 !important; }
+.btn-primary::before, .super-badge, .apex-pro, .fx-shiny { animation-iteration-count: 3 !important; }
+/* «Jonli» nuqta: box-shadow (har kadr qayta chizish) o'rniga transform halqa — GPU'da arzon. */
+.sig-live i { position: relative; animation: none !important; box-shadow: none !important; }
+.sig-live i::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: st-ping 1.8s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .sig-live i::after { animation: none; } }
