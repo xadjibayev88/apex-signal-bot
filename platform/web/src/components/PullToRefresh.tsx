@@ -18,8 +18,8 @@ function ViviFill({ progress, spinning }: { progress: number; spinning: boolean 
   const pct = Math.round(100 * (1 - Math.max(0, Math.min(1, progress))));
   return (
     <span className={`ptr-vivi ptr-mark ${spinning ? 'spinning' : ''}`} aria-hidden="true">
-      <img src="./apex-mark.svg?v=3" alt="" width={44} height={44} className="ptr-mark-base" />
-      <img src="./apex-mark.svg?v=3" alt="" width={44} height={44} className="ptr-mark-fill" style={{ clipPath: `inset(${pct}% 0 0 0)` }} />
+      <img src="./apex-mark.svg?v=4" alt="" width={44} height={44} className="ptr-mark-base" />
+      <img src="./apex-mark.svg?v=4" alt="" width={44} height={44} className="ptr-mark-fill" style={{ clipPath: `inset(${pct}% 0 0 0)` }} />
     </span>
   );
 }

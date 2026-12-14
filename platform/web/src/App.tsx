@@ -201,7 +201,7 @@ export function App() {
     <div className="shell">
       <nav className="sidebar">
         <div className="logo">
-          <img src="./apex-mark.svg?v=3" alt="" width={38} height={38} className="logo-cat" style={{ borderRadius: 11 }} /> ApexTrader
+          <img src="./apex-mark.svg?v=4" alt="" width={38} height={38} className="logo-cat" style={{ borderRadius: 11 }} /> ApexTrader
         </div>
         {TABS.map((t) => (
           <button key={t.id} type="button" className={`nav-item ${tab === t.id ? 'active' : ''}`} onClick={() => goStable(t.id)}>
@@ -276,7 +276,7 @@ function TopBar({ onGo }: { onGo: (t: Tab) => void }) {
     <header className={`topbar ${compact ? 'compact' : ''} ${glass ? 'lg-on' : ''}`}>
       {glass && <GlassRefraction radius={30} />}
       <button type="button" className="stat flag apex-brand" title="ApexTrader" aria-label="Profil" onClick={() => onGo('profile')}>
-        <img src="./apex-mark.svg?v=3" alt="" width={26} height={26} />
+        <img src="./apex-mark.svg?v=4" alt="" width={26} height={26} />
         {premium && <span className="apex-pro">PRO</span>}
       </button>
       <span className="topbar-gap" />
