@@ -9,9 +9,9 @@ export type SkyPhase = 'idle' | 'error' | 'flood';
 type RGB = [number, number, number];
 const PALETTE: Record<SkyPhase, RGB[]> = {
   // ufqdan yuqoriga: pastki yorqin qism, o'rta, tepa
-  idle: [[40, 255, 190], [70, 220, 200], [160, 100, 235]],
+  idle: [[30, 210, 186], [79, 124, 247], [123, 47, 224]],
   error: [[255, 70, 90], [255, 120, 70], [255, 170, 90]],
-  flood: [[255, 255, 255], [180, 255, 230], [240, 170, 255]],
+  flood: [[255, 255, 255], [190, 200, 255], [200, 160, 255]],
 };
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 

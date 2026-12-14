@@ -252,7 +252,7 @@ export function DrawLine({ values, max }: { values: number[]; max: number }) {
           <linearGradient id="dl-stroke" x1="0" x2="1" y1="0" y2="0">
             <stop offset="0" stopColor="#7FE3E0" />
             <stop offset=".55" stopColor="#2ED3CE" />
-            <stop offset="1" stopColor="#8BD45B" />
+            <stop offset="1" stopColor="#7B83FF" />
           </linearGradient>
           <linearGradient id="dl-area" x1="0" x2="0" y1="0" y2="1">
             <stop offset="0" stopColor="#2ED3CE" stopOpacity=".34" />
@@ -269,7 +269,7 @@ export function DrawLine({ values, max }: { values: number[]; max: number }) {
 
 /* ---------------- Confetti → burst ---------------- */
 
-const BURST = ['#7FE3E0', '#2ED3CE', '#8BD45B', '#8BD45B', '#8BD45B', '#FF5A3D'];
+const BURST = ['#7FE3E0', '#2ED3CE', '#7B83FF', '#7B83FF', '#7B83FF', '#FF5A3D'];
 
 /** Gradient doira «pop» qiladi, ichida belgi chiziladi, atrofga ~60 bo'lak otiladi. */
 export function BurstCheck({ label }: { label: string }) {

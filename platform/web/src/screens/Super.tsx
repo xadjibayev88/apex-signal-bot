@@ -279,7 +279,7 @@ export function SuperPage({ onClose, onStats }: { onClose?: () => void; onStats?
   if (premium) {
     return (
       <div className="super super-active">
-        <BorderBeam duration={6} from="#8BD45B" to="#2ED3CE" width={2} />
+        <BorderBeam duration={6} from="#7B83FF" to="#2ED3CE" width={2} />
         <SuperFlow />
         <div className="super-badge">PREMIUM</div>
         {me.expiresAt && !me.admin && <DaysRing expiresAt={me.expiresAt} total={plans.find((p) => p.id === me.plan)?.days ?? 30} />}

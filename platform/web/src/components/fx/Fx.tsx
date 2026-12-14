@@ -6,7 +6,7 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { uiMotionAllowed } from '../../engine/motion';
 import './fx.css';
 
-const PALETTE = ['#2ED3CE', '#8BD45B', '#E2361A', '#160A1A', '#C0EBFB'];
+const PALETTE = ['#2ED3CE', '#7B83FF', '#E2361A', '#160A1A', '#C0EBFB'];
 
 function fxOn(): boolean {
   return uiMotionAllowed() && !document.documentElement.classList.contains('lite');
@@ -76,7 +76,7 @@ export function NumberTicker({ value, decimals = 0, prefix = '', suffix = '', si
 }
 
 /** BorderBeam (Magic UI): kartaning chegarasi bo'ylab aylanib yuradigan nur. Ota element position:relative bo'lsin. */
-export function BorderBeam({ duration = 6, from = '#2ED3CE', to = '#8BD45B', width = 2, delay = 0 }: {
+export function BorderBeam({ duration = 6, from = '#2ED3CE', to = '#7B83FF', width = 2, delay = 0 }: {
   duration?: number; from?: string; to?: string; width?: number; delay?: number;
 }) {
   return (

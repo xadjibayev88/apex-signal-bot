@@ -10,6 +10,8 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useStore } from '../state/store';
 import { AccountCard } from '../components/AccountCard';
+import { HomeScreenButton } from '../components/HomeScreenButton';
+import { ReviewForm } from '../components/ReviewForm';
 import { Avatar, AvatarPicker } from '../components/Avatar';
 import { accountApi, useAccount } from '../state/account';
 import { fmtPx, load, sign, useBalance } from '../state/data';
@@ -54,6 +56,7 @@ export function Profile({ onPremium }: { onPremium: () => void }) {
       </div>
       {picking && <AvatarPicker value={state.avatar} googlePhoto={u?.avatar} onPick={(v) => update((s) => ({ ...s, avatar: v }))} onClose={() => setPicking(false)} />}
       <AccountCard />
+      <HomeScreenButton className="btn btn-ghost btn-lg" />
 
       {u ? <BinanceCard /> : (
         <button type="button" className="panel bn-cta" onClick={() => setAuth(true)}>
@@ -78,6 +81,10 @@ export function Profile({ onPremium }: { onPremium: () => void }) {
         <LanguageSetting />
         <ThemeSetting />
         <PinSetting />
+      </div>
+      <h2 className="section-title">Fikringiz</h2>
+      <div className="panel rv-profile">
+        <ReviewForm loggedIn={!!u} placeholder="ApexTrader haqida fikringiz…" />
       </div>
       <p className="legal-links muted">Aloqa: <a href="https://t.me/ApexTrade_Uz_bot?start=aloqa" target="_blank" rel="noreferrer" onClick={openTg}>@ApexTrade_Uz_bot</a></p>
       {auth && <AuthScreen initial="login" onDone={() => setAuth(false)} onSkip={() => setAuth(false)} />}

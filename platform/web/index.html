@@ -30,6 +30,13 @@
         try {
           var m = /[#&?]tgWebAppData=([^&]*)/.exec(h);
           if (m) window.__tgInitData = decodeURIComponent(m[1]);
+          // Ilova manzilni (#/learn …) almashtirib yuboradi; Telegram skripti kechroq yuklanib, versiya va
+          // platformani topa olmasdi (bosh ekranga qo'shish, to'liq ekran kabi 8.0+ imkoniyatlar ishlamasdi).
+          // Shuning uchun parametrlar skript o'zi o'qiydigan joyga (sessionStorage) oldindan yoziladi.
+          var re = /[#&?](tgWebApp[A-Za-z]+)=([^&]*)/g, k, prm = {};
+          try { prm = JSON.parse(sessionStorage.getItem('__telegram__initParams') || '{}') || {}; } catch (e2) {}
+          while ((k = re.exec(h))) prm[k[1]] = decodeURIComponent(k[2].replace(/\+/g, '%20'));
+          sessionStorage.setItem('__telegram__initParams', JSON.stringify(prm));
         } catch (e) {}
         var s = document.createElement('script');
         s.src = 'https://telegram.org/js/telegram-web-app.js';

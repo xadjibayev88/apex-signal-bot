@@ -27,26 +27,16 @@ export function GlassThemeToggle({ onChange }: { onChange?: (dark: boolean) => v
   return (
     <button
       type="button"
-      className={`gtt ${dark ? 'is-dark' : 'is-light'}`}
+      className={`lgt ${dark ? 'is-dark' : 'is-light'}`}
       role="switch"
       aria-checked={dark}
       aria-label={dark ? 'Tungi rejim — kunduzgiga o‘tish' : 'Kunduzgi rejim — tungiga o‘tish'}
       onClick={toggle}
     >
-      <span className="gtt-txt gtt-light" aria-hidden="true">Light</span>
-      <span className="gtt-txt gtt-dark" aria-hidden="true">Dark</span>
-      <span className="gtt-knob" aria-hidden="true">
-        <span key={moved} className={`gtt-lens${moved ? ' go' : ''}`} />
-        <span className="gtt-core">
-          <svg className="gtt-sun" viewBox="0 0 24 24" width="20" height="20">
-            <circle cx="12" cy="12" r="4.2" fill="currentColor" />
-            <g stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M5.4 18.6 7 17M17 7l1.6-1.6" />
-            </g>
-          </svg>
-          <svg className="gtt-moon" viewBox="0 0 24 24" width="20" height="20">
-            <path d="M19.6 14.8A8 8 0 0 1 9.2 4.4a8 8 0 1 0 10.4 10.4z" fill="currentColor" />
-          </svg>
+      <span className="lgt-track" aria-hidden="true">
+        <span key={moved} className={`lgt-knob${moved ? ' go' : ''}`}>
+          <svg className="lgt-sun" viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="12" r="4.4" fill="currentColor" /><g stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4" /></g></svg>
+          <svg className="lgt-moon" viewBox="0 0 24 24" width="14" height="14"><path d="M19.6 14.8A8 8 0 0 1 9.2 4.4a8 8 0 1 0 10.4 10.4z" fill="currentColor" /></svg>
         </span>
       </span>
     </button>

@@ -58,16 +58,16 @@ html body .aur-field input {
   transition: border-color .2s, box-shadow .2s;
 }
 html body .aur-field input::placeholder { color: rgba(255,255,255,.35); }
-html body .aur-field input:focus { border-color: rgba(94,231,200,.75); box-shadow: 0 0 0 3px rgba(94,231,200,.18); }
+html body .aur-field input:focus { border-color: rgba(123, 131, 255,.75); box-shadow: 0 0 0 3px rgba(123, 131, 255,.18); }
 .aur-pass { position: relative; }
 html body .aur-pass input { padding-right: 42px; }
 html body .aur-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; display: grid; place-items: center; border: 0; background: none; color: rgba(255,255,255,.6); }
 
 .aur-error { margin: 0; font-size: 12px; color: #ffb4a8; }
 html body .aur-submit {
-  margin-top: 4px; height: 44px; border: 0; border-radius: 12px; font: inherit; font-size: 14.5px; font-weight: 650; color: #04221c;
-  background: linear-gradient(90deg, #5ef0c8, #3fd0e8 55%, #7aa8ff);
-  box-shadow: 0 10px 28px rgba(63,208,200,.35), inset 0 1px 0 rgba(255,255,255,.5);
+  margin-top: 4px; height: 44px; border: 0; border-radius: 12px; font: inherit; font-size: 14.5px; font-weight: 650; color: #FFFFFF;
+  background: linear-gradient(90deg, #8B83FF, #3fd0e8 55%, #7aa8ff);
+  box-shadow: 0 10px 28px rgba(79, 124, 247,.35), inset 0 1px 0 rgba(255,255,255,.5);
 }
 html body .aur-submit:disabled { opacity: .65; }
 .aur.is-error .aur-submit { background: linear-gradient(90deg, #ff8a6b, #ff5f7a); color: #2a0608; }
@@ -83,7 +83,7 @@ html body .aur-social .btn-social, html body .aur-social .ga-social-btn {
 .aur-social .tg-wait { color: rgba(255,255,255,.8); font-size: 12px; }
 
 .aur-switch { margin: 16px 0 0; text-align: center; font-size: 12px; color: rgba(255,255,255,.55); }
-html body .aur-switch button { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: #7ff0d0; }
+html body .aur-switch button { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: #A5ABFF; }
 .aur-switch i { margin: 0 8px; font-style: normal; }
 
 /* Sochilish va salomlashuv */
@@ -130,19 +130,19 @@ html body .lock-aur .pin-st-error .pin-sub { color: #ffb4a8 !important; }
 html body .lock-aur .pin-st-error { border-color: rgba(255,120,110,.55) !important; box-shadow: 0 30px 80px rgba(0,0,0,.45), 0 0 40px rgba(255,80,80,.35) !important; }
 html body .lock-aur .pin-box, html:not([data-theme='light']) body .lock-aur .pin-box {
   background: rgba(5,12,28,.55) !important; border-color: rgba(255,255,255,.16) !important; color: #fff !important; }
-html body .lock-aur .pin-box.filled { background: rgba(94,240,200,.16) !important; border-color: rgba(94,240,200,.6) !important; }
+html body .lock-aur .pin-box.filled { background: rgba(123, 131, 255,.16) !important; border-color: rgba(123, 131, 255,.6) !important; }
 html body .lock-aur .pin-box.filled b { color: #fff !important; }
-html body .lock-aur .pin-box.active { border-color: rgba(94,231,200,.85) !important; box-shadow: 0 0 0 3px rgba(94,231,200,.18), 0 0 16px rgba(94,231,200,.35) !important; }
+html body .lock-aur .pin-box.active { border-color: rgba(123, 131, 255,.85) !important; box-shadow: 0 0 0 3px rgba(123, 131, 255,.18), 0 0 16px rgba(123, 131, 255,.35) !important; }
 html body .lock-aur .pin-st-error .pin-box { border-color: #ff6b6b !important; }
-html body .lock-aur .pin-st-grid .pin-box, html body .lock-aur .pin-st-link .pin-box { border-color: #5ef0c8 !important; box-shadow: 0 0 14px rgba(94,240,200,.45) !important; }
-html body .lock-aur .pin-links path { stroke: #5ef0c8 !important; }
-html body .lock-aur .pin-caret { background: #5ef0c8 !important; }
+html body .lock-aur .pin-st-grid .pin-box, html body .lock-aur .pin-st-link .pin-box { border-color: #8B83FF !important; box-shadow: 0 0 14px rgba(123, 131, 255,.45) !important; }
+html body .lock-aur .pin-links path { stroke: #8B83FF !important; }
+html body .lock-aur .pin-caret { background: #8B83FF !important; }
 html body .lock-aur .pin-key, html:not([data-theme='light']) body .lock-aur .pin-key {
   background: rgba(255,255,255,.07) !important; border: 1px solid rgba(255,255,255,.12) !important; box-shadow: none !important; color: #fff !important; }
 html body .lock-aur .pin-key.del { background: none !important; border-color: transparent !important; color: rgba(255,255,255,.8) !important; }
-html body .lock-aur .pin-forgot, html:not([data-theme='light']) body .lock-aur .pin-forgot { color: #7ff0d0 !important; }
-html body .lock-aur .pin-bio { background: linear-gradient(90deg, #5ef0c8, #3fd0e8 55%, #7aa8ff) !important; color: #04221c !important; border-color: transparent !important; box-shadow: 0 10px 28px rgba(63,208,200,.35) !important; }
-html body .lock-aur .pin-bio svg { color: #04221c !important; }
+html body .lock-aur .pin-forgot, html:not([data-theme='light']) body .lock-aur .pin-forgot { color: #A5ABFF !important; }
+html body .lock-aur .pin-bio { background: linear-gradient(90deg, #8B83FF, #3fd0e8 55%, #7aa8ff) !important; color: #FFFFFF !important; border-color: transparent !important; box-shadow: 0 10px 28px rgba(79, 124, 247,.35) !important; }
+html body .lock-aur .pin-bio svg { color: #FFFFFF !important; }
 html body .lock-aur .pin-bio-msg { color: rgba(255,255,255,.75); }
 html body .lock-aur .pin-secure { color: rgba(255,255,255,.75) !important; }
 html body .lock-aur.is-flood .pin-card { box-shadow: 0 0 60px rgba(255,255,255,.35) !important; }

@@ -543,3 +543,51 @@ async def wallet_withdraw(request: Request, s=Depends(M.db)):
     s.commit()
     M.wallet_to_admins(tx.id)
     return {"id": tx.id}
+
+
+# ---------- Fikrlar («Fikringiz» formasi) ----------
+from .db import Review  # noqa: E402
+
+
+@router.get("/reviews/mine")
+def review_mine(request: Request, s=Depends(M.db)):
+    u = s.get(User, request.session.get("uid") or 0)
+    if not u:
+        return JSONResponse({"message": "Kirilmagan"}, status_code=401)
+    r = s.get(Review, u.id)
+    return {"review": {"rating": r.rating, "text": r.text, "status": r.status} if r else None}
+
+
+@router.post("/reviews")
+async def review_post(request: Request, s=Depends(M.db)):
+    u = s.get(User, request.session.get("uid") or 0)
+    if not u:
+        return JSONResponse({"message": "Fikr qoldirish uchun hisobga kiring"}, status_code=401)
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    rating = int(body.get("rating") or 0) if str(body.get("rating") or "").isdigit() else 0
+    text = str(body.get("text") or "").strip()[:400]
+    if not 1 <= rating <= 5:
+        return JSONResponse({"message": "Bahoni tanlang (1–5)"}, status_code=400)
+    if len(text) < 10:
+        return JSONResponse({"message": "Kamida 10 ta harf yozing"}, status_code=400)
+    r = s.get(Review, u.id) or Review(user_id=u.id)
+    r.rating, r.text, r.status = rating, text, "pending"
+    s.add(r)
+    s.commit()
+    if au.BOT_TOKEN:
+        import threading
+        who = u.name or u.email.split("@")[0]
+        msg = f"💬 Yangi fikr (ApexTrader)\n{'★' * rating}{'☆' * (5 - rating)} — {who}\n\n{text}"
+        ids = M._admin_tg_ids(s)
+
+        def run():
+            for cid in ids:
+                try:
+                    au._tg("sendMessage", chat_id=cid, text=msg)
+                except Exception:
+                    pass
+        threading.Thread(target=run, daemon=True).start()
+    return {"ok": True}
