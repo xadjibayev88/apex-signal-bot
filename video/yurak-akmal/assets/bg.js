@@ -14,13 +14,13 @@ window.APEXBG = function (tl, dur, opt = {}) {
     svg += `<line x1="${x + 13}" y1="${hi}" x2="${x + 13}" y2="${lo}" stroke="${col}" stroke-width="3"/><rect x="${x}" y="${Math.min(o, c)}" width="26" height="${Math.max(6, Math.abs(c - o))}" rx="3" fill="${col}"/>`;
     pts.push(`${x + 13},${c}`); p = Math.max(500, Math.min(1400, c));
   }
-  svg += `<polyline points="${pts.join(' ')}" fill="none" stroke="#FCD535" stroke-width="4" opacity=".5"/></svg>`;
+  svg += `<polyline points="${pts.join(' ')}" fill="none" stroke="#2DD4BF" stroke-width="4" opacity=".5"/></svg>`;
   const ch = document.createElement('div'); ch.id = 'bgchart'; ch.innerHTML = svg;
   ch.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:1920px;opacity:${opt.chartOpacity ?? .16}`;
   box.appendChild(ch);
   // vinyetka
   const vg = document.createElement('div');
-  vg.style.cssText = 'position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%, rgba(11,14,17,0) 0%, rgba(11,14,17,.55) 70%, #0B0E11 100%)';
+  vg.style.cssText = 'position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%, rgba(7,10,30,0) 0%, rgba(7,10,30,.55) 70%, #070A1E 100%)';
   box.appendChild(vg);
   // tiker lenta
   const T = ['BTC ▲', 'ETH ▼', 'SOL ▲', 'BNB ▲', 'XRP ▼', 'DOGE ▲', 'TON ▲', 'ADA ▼', 'AVAX ▲', 'LINK ▲'];
@@ -30,7 +30,7 @@ window.APEXBG = function (tl, dur, opt = {}) {
   box.appendChild(tk);
   // zarrachalar
   const pz = document.createElement('div'); pz.id = 'bgpart'; pz.style.cssText = 'position:absolute;inset:0';
-  let h = ''; for (let i = 0; i < 34; i++) { const s = 4 + rnd() * 8; h += `<i style="position:absolute;left:${rnd() * 1080}px;top:${300 + rnd() * 1800}px;width:${s}px;height:${s}px;border-radius:50%;background:#FCD535;opacity:${.15 + rnd() * .35};box-shadow:0 0 ${s * 3}px #FCD535"></i>`; }
+  let h = ''; for (let i = 0; i < 34; i++) { const s = 4 + rnd() * 8; h += `<i style="position:absolute;left:${rnd() * 1080}px;top:${300 + rnd() * 1800}px;width:${s}px;height:${s}px;border-radius:50%;background:#2DD4BF;opacity:${.15 + rnd() * .35};box-shadow:0 0 ${s * 3}px #2DD4BF"></i>`; }
   pz.innerHTML = h; box.appendChild(pz);
   tl.fromTo('#bgchart', { x: 0 }, { x: -(W - 1080), duration: dur, ease: 'none' }, 0)
     .fromTo('#bgtick', { x: 0 }, { x: -1400, duration: dur, ease: 'none' }, 0)
