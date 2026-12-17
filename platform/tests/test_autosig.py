@@ -30,7 +30,8 @@ def auto(env, monkeypatch):
     closes = uptrend_with_pullback()
     fake.prices["BTCUSDT"] = closes[-1]
     fake.rules = lambda sym: None
-    cfg = {**service.config(), "enabled": True, "symbols": ["BTCUSDT"], "app_url": "https://apex.example"}
+    cfg = {**service.config(), "enabled": True, "symbols": ["BTCUSDT"], "app_url": "https://apex.example", "telegram": "channel"}
+    monkeypatch.setattr(service.telegram, "configured", lambda: True)
     sent = []
 
     def send(text, reply_to=None):
@@ -137,3 +138,30 @@ def test_signals_page_shows_period_stats(auto):
     c = auto[0]
     signup(c)
     assert 'id="period-stats"' in c.get("/signals").text
+
+
+def test_bot_mode_sends_auto_signal_and_results_to_linked_users_only(auto, monkeypatch):
+    c, engine, main, fake, service, cfg, fetch, send, sent = auto
+    cfg = {**cfg, "telegram": "bot"}
+    monkeypatch.setattr(service.au, "BOT_TOKEN", "x")
+    dm = []
+    bot = lambda ids, text: dm.append((tuple(ids), text))  # noqa: E731
+    monkeypatch.setattr(service.au, "send_many", bot)    # yangi signal: _publish -> notify_users
+    with main.Session() as s:
+        s.add(main.User(email="a@x.uz", password_hash="x", telegram_id=111, tg_notify=True))
+        s.add(main.User(email="b@x.uz", password_hash="x", telegram_id=222, tg_notify=False))
+        s.add(main.User(email="c@x.uz", password_hash="x"))
+        sig = service.scan(s, cfg, fetch)[0]
+        manual = main.Signal(symbol="ETHUSDT", side="LONG", entry=1, targets=[2], stop=0.5)
+        s.add(manual)
+        s.flush()
+        service.sync_posts(s, cfg, send, bot)
+        s.commit()
+        stop = sig.stop
+    assert sent == []                                    # kanalga hech narsa
+    assert len(dm) == 1 and dm[0][0] == (111,) and "$BTC -> LONG" in dm[0][1]   # qo'lda signal botga qayta yuborilmaydi
+    fake.prices["BTCUSDT"] = stop * 0.999
+    engine.tick()
+    with main.Session() as s:
+        service.sync_posts(s, cfg, send, bot)
+    assert "Stop urildi" in dm[-1][1] and sent == []
