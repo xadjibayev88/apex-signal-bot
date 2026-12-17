@@ -1,0 +1,250 @@
+// Ziyo yordamchi kartasi: ekran burchagidagi maskot tugmasi → «Salom» kartasi → chips, matn va mikrofonli panel.
+// Ilovaga bog'liq emas: chips, matnlar va nima bo'lishi props orqali beriladi (Safar AI, ApexTrader va boshqalar).
+// Harakat uslubi: 3D «bosiladigan» tugmalar, prujinali paydo bo'lish, uchqunlar, xatoda qisqa chayqalish
+// (6 px, 3 marta, 0.3 s). «Kamroq harakat» yoqilgan bo'lsa — faqat yumshoq paydo bo'lish.
+import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { ZiyoMascot, type ZiyoMood } from './ZiyoMascot';
+
+export type ZiyoChip = { id: string; label: string; icon?: ReactNode };
+export type ZiyoSfx = 'open' | 'tap' | 'error' | 'close';
+export type ZiyoApi = {
+  close: () => void;
+  /** Maskot nomidan qisqa javob pufakchasi. */
+  say: (text: string) => void;
+  setText: (text: string) => void;
+  focus: () => void;
+  oops: () => void;
+};
+
+type Props = {
+  name?: string;
+  tagline: string;
+  cta: string;
+  question: string;
+  chips: ZiyoChip[];
+  placeholder: string;
+  onChip: (id: string, api: ZiyoApi) => void;
+  /** false qaytarsa — so'rov tushunilmadi: maydon chayqaladi. */
+  onSubmit: (text: string, api: ZiyoApi) => boolean | void;
+  onMic?: (api: ZiyoApi) => void;
+  listening?: boolean;
+  hidden?: boolean;
+  sfx?: (k: ZiyoSfx) => void;
+  /** Ilova uchun rang mavzusi klassi (masalan «zy-theme-safar»). */
+  theme?: string;
+  storageKey?: string;
+};
+
+const motionOk = () => typeof window !== 'undefined' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+export function ZiyoCard(p: Props) {
+  const name = p.name ?? 'Ziyo';
+  const seenKey = `${p.storageKey ?? 'ziyo'}.seen`;
+  const [open, setOpen] = useState(false);
+  const [stage, setStage] = useState<'hello' | 'chat'>('hello');
+  const [text, setTextState] = useState('');
+  const [note, setNote] = useState<string | null>(null);
+  const [hop, setHop] = useState(0);
+  const [shake, setShake] = useState(0);
+  const [mood, setMood] = useState<ZiyoMood>('idle');
+  const [peek, setPeek] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const moodTimer = useRef(0);
+
+  const flash = useCallback((m: ZiyoMood, ms = 1200) => {
+    window.clearTimeout(moodTimer.current);
+    setMood(m);
+    moodTimer.current = window.setTimeout(() => setMood('idle'), ms);
+  }, []);
+
+  // Birinchi marta: 1.6 s dan keyin maskot yonida «Salom!» pufakchasi 4 s ko'rinadi.
+  useEffect(() => {
+    let seen = false;
+    try {
+      seen = !!localStorage.getItem(seenKey);
+    } catch {
+      /* e'tiborsiz */
+    }
+    if (seen) return;
+    const a = window.setTimeout(() => setPeek(true), 1600);
+    const b = window.setTimeout(() => setPeek(false), 5600);
+    return () => (clearTimeout(a), clearTimeout(b));
+  }, [seenKey]);
+
+  const close = useCallback(() => {
+    setOpen(false);
+    setNote(null);
+    p.sfx?.('close');
+  }, [p]);
+
+  const oops = useCallback(() => {
+    setShake((n) => n + 1);
+    flash('oops', 900);
+    const f = formRef.current;
+    if (f && motionOk()) {
+      f.classList.remove('zy-shake');
+      void f.offsetWidth;
+      f.classList.add('zy-shake');
+    }
+    p.sfx?.('error');
+  }, [flash, p]);
+
+  const api: ZiyoApi = {
+    close,
+    say: (t) => {
+      setNote(t);
+      setHop((n) => n + 1);
+      flash('happy');
+    },
+    setText: (t) => setTextState(t),
+    focus: () => window.setTimeout(() => inputRef.current?.focus(), 30),
+    oops,
+  };
+
+  const doOpen = () => {
+    let seen = false;
+    try {
+      seen = !!localStorage.getItem(seenKey);
+      localStorage.setItem(seenKey, '1');
+    } catch {
+      /* e'tiborsiz */
+    }
+    setPeek(false);
+    setStage(seen ? 'chat' : 'hello');
+    setOpen(true);
+    setHop((n) => n + 1);
+    flash('happy');
+    p.sfx?.('open');
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, close]);
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const t = text.trim();
+    if (!t) return oops();
+    p.sfx?.('tap');
+    if (p.onSubmit(t, api) === false) return oops();
+    setTextState('');
+    setHop((n) => n + 1);
+  };
+
+  const liveMood: ZiyoMood = p.listening ? 'listen' : mood !== 'idle' ? mood : text ? 'think' : 'idle';
+
+  if (p.hidden && !open) return null;
+  return (
+    <div className={`zy-root ${p.theme ?? ''}`}>
+      {!open && (
+        <button type="button" className="zy-launch" onClick={doOpen} aria-label={`${name} — yordamchini ochish`}>
+          <ZiyoMascot size={44} mood="idle" hop={hop} />
+          {peek && <span className="zy-peek">Salom! Men {name}</span>}
+        </button>
+      )}
+      {open && (
+        <>
+          <div className="zy-back" onClick={close} />
+          <section className={`zy-card zy-${stage}`} role="dialog" aria-label={`${name} yordamchi`}>
+            <div className="zy-glow" aria-hidden="true" />
+            <button type="button" className="zy-x" onClick={close} aria-label="Yopish">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+            {stage === 'hello' ? (
+              <div className="zy-hello">
+                <ZiyoMascot size={96} mood={liveMood} hop={hop} shake={shake} className="zy-hero" />
+                <h2>Salom, men {name}</h2>
+                <p>{p.tagline}</p>
+                <button
+                  type="button"
+                  className="zy-cta zy-3d"
+                  onClick={() => {
+                    setStage('chat');
+                    setHop((n) => n + 1);
+                    p.sfx?.('tap');
+                    api.focus();
+                  }}
+                >
+                  {p.cta} <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            ) : (
+              <div className="zy-chat">
+                <header className="zy-head">
+                  <ZiyoMascot size={34} mood={liveMood} hop={hop} shake={shake} />
+                  <div>
+                    <b>{name}</b>
+                    <small>{p.tagline}</small>
+                  </div>
+                </header>
+                <h3>{p.question}</h3>
+                {note && (
+                  <p className="zy-note" role="status">
+                    {note}
+                  </p>
+                )}
+                <div className="zy-chips">
+                  {p.chips.map((c, i) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      className="zy-chip zy-3d"
+                      style={{ animationDelay: `${60 + i * 55}ms` }}
+                      onClick={() => {
+                        p.sfx?.('tap');
+                        setHop((n) => n + 1);
+                        flash('happy');
+                        p.onChip(c.id, api);
+                      }}
+                    >
+                      {c.icon}
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+                <form ref={formRef} className="zy-form" onSubmit={submit} onAnimationEnd={(e) => e.currentTarget.classList.remove('zy-shake')}>
+                  <input
+                    ref={inputRef}
+                    value={text}
+                    onChange={(e) => setTextState(e.target.value)}
+                    placeholder={p.placeholder}
+                    enterKeyHint="send"
+                    aria-label={p.placeholder}
+                  />
+                  {text.trim() ? (
+                    <button type="submit" className="zy-round zy-3d" aria-label="Yuborish">
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M5 12h13M13 6l6 6-6 6" />
+                      </svg>
+                    </button>
+                  ) : (
+                    p.onMic && (
+                      <button
+                        type="button"
+                        className={`zy-round zy-3d ${p.listening ? 'on' : ''}`}
+                        aria-label="Ovoz bilan aytish"
+                        aria-pressed={!!p.listening}
+                        onClick={() => p.onMic?.(api)}
+                      >
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <rect x="9" y="3" width="6" height="12" rx="3" />
+                          <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+                        </svg>
+                      </button>
+                    )
+                  )}
+                </form>
+              </div>
+            )}
+          </section>
+        </>
+      )}
+    </div>
+  );
+}

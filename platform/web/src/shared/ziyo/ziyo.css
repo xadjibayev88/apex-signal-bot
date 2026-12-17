@@ -1,0 +1,188 @@
+/* ==========================================================
+   Ziyo — yagona maskot va yordamchi kartasi (Xojibayev Islomjon ilovalari, 2026-12-17).
+   Ranglar o'zgaruvchilarda: har ilova .zy-theme-… klassi bilan o'zinikini beradi.
+   ========================================================== */
+.zy-root, .zy {
+  --zy-1: #C9B8FF; --zy-2: #6A6CF6; --zy-3: #2A2F9E; --zy-glow: #2DD4BF;
+  --zy-ink: #10132E; --zy-cheek: #FF8FB8;
+  --zy-card-a: #0B0F2A; --zy-card-b: #141A46;
+  --zy-accent: #5A63F0; --zy-accent-lip: #3B41B8; --zy-accent-2: #2DD4BF;
+  --zy-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --zy-out: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* ---------- ilovalar ranglari (maskot bir xil, faqat rang ilovaga mos) ---------- */
+.zy-theme-safar {
+  --zy-1: #DCD0FF; --zy-2: #7A6AF5; --zy-3: #3439B8; --zy-glow: #2BD9A0;
+  --zy-accent: #5A63F0; --zy-accent-lip: #3A40B0; --zy-accent-2: #2DD4BF;
+  --zy-card-a: #070A1E; --zy-card-b: #171C3A;
+}
+.zy-theme-apex {
+  --zy-1: #BFFBEF; --zy-2: #19B3C8; --zy-3: #2443B0; --zy-glow: #8B5CF6;
+  --zy-accent: #4F7CF7; --zy-accent-lip: #2E52B8; --zy-accent-2: #2BD9A0;
+  --zy-card-a: #070A1E; --zy-card-b: #10183A;
+}
+
+/* ---------- maskot ---------- */
+.zy { position: relative; display: inline-grid; place-items: center; flex: none; line-height: 0; }
+.zy svg { overflow: visible; display: block; }
+.zy-body { transform-box: fill-box; transform-origin: 50% 100%; }
+.zy-shadow { fill: #000; opacity: .18; transform-box: fill-box; transform-origin: center; }
+.zy-cheek { fill: var(--zy-cheek); opacity: .45; }
+.zy-e circle:not(.zy-shine) { fill: var(--zy-ink); }
+.zy-shine { fill: #fff; }
+.zy-e path, .zy-m:not(.zy-m-open):not(.zy-m-o) { fill: none; stroke: var(--zy-ink); stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; }
+.zy-m-open, .zy-m-o { fill: var(--zy-ink); }
+.zy-eyes { transform-box: fill-box; transform-origin: center; transition: transform .25s var(--zy-out); }
+.zy-e, .zy-m { opacity: 0; transition: opacity .12s; }
+.zy-rings path { fill: none; stroke: var(--zy-glow); stroke-width: 3.5; stroke-linecap: round; opacity: 0; }
+.zy-dots circle { fill: var(--zy-1); opacity: 0; }
+.zy-orbit { transform: translate(60px, 60px); opacity: 0; }
+.zy-tip { fill: #fff; filter: drop-shadow(0 0 3px var(--zy-glow)); transform-box: fill-box; transform-origin: center; }
+.zy-hop .zy-tip { animation: zy-twinkle .7s var(--zy-out); }
+@keyframes zy-twinkle { 40% { transform: scale(1.6) rotate(45deg); } }
+.zy-spark { fill: #fff; filter: drop-shadow(0 0 3px var(--zy-glow)); }
+
+/* kayfiyatlar */
+.zy-idle .zy-e-round, .zy-idle .zy-m-smile,
+.zy-think .zy-e-round, .zy-think .zy-m-wave,
+.zy-listen .zy-e-round, .zy-listen .zy-m-o,
+.zy-happy .zy-e-arc, .zy-happy .zy-m-open,
+.zy-oops .zy-e-x, .zy-oops .zy-m-wave { opacity: 1; }
+.zy-think .zy-eyes { transform: translate(4px, 4px); }
+.zy-listen .zy-eyes { transform: translateY(-4px); }
+.zy-listen .zy-rings path { animation: zy-ring 1.1s ease-out infinite; }
+.zy-listen .zy-rings path + path { animation-delay: .25s; }
+.zy-think .zy-dots circle { animation: zy-dot 1.2s ease-in-out infinite; }
+.zy-think .zy-dots circle:nth-child(2) { animation-delay: .15s; }
+.zy-think .zy-dots circle:nth-child(3) { animation-delay: .3s; }
+.zy-blink .zy-e-round { transform: scaleY(.08); transform-box: fill-box; transform-origin: center; }
+.zy-e-round { transition: opacity .12s, transform .07s; }
+
+/* sakrash: squash → stretch → qo'nish (prujina) */
+.zy-hop .zy-body { animation: zy-hop .62s var(--zy-out); }
+.zy-hop .zy-shadow { animation: zy-shadow .62s var(--zy-out); }
+.zy-hop .zy-orbit { animation: zy-orbit .9s var(--zy-out); }
+.zy-no .zy-body { animation: zy-no .32s ease-in-out; }
+@keyframes zy-hop {
+  0% { transform: none; }
+  18% { transform: scale(1.12, .86); }
+  42% { transform: translateY(-16%) scale(.92, 1.1); }
+  66% { transform: translateY(0) scale(1.08, .92); }
+  82% { transform: scale(.97, 1.03); }
+  100% { transform: none; }
+}
+@keyframes zy-shadow { 42% { transform: scale(.65); opacity: .08; } }
+@keyframes zy-no { 25% { transform: translateX(-6%) rotate(-5deg); } 50% { transform: translateX(6%) rotate(5deg); } 75% { transform: translateX(-4%) rotate(-3deg); } }
+@keyframes zy-orbit {
+  0% { opacity: 0; transform: translate(60px, 60px) rotate(0) translateX(40px) scale(.4); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(60px, 60px) rotate(300deg) translateX(58px) scale(1.1); }
+}
+@keyframes zy-ring { 0% { opacity: .9; transform: scale(.85); } 100% { opacity: 0; transform: scale(1.25); } }
+.zy-rings path { transform-box: fill-box; transform-origin: center; }
+@keyframes zy-dot { 0%, 100% { opacity: .2; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+
+/* uchqunlar (sakraganda) */
+.zy-burst { position: absolute; inset: 0; pointer-events: none; }
+.zy-burst i { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px; border-radius: 2px; background: var(--zy-glow); opacity: 0; transform: rotate(var(--a)) translateX(0) rotate(45deg); }
+.zy-burst i:nth-child(odd) { background: var(--zy-1); width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; }
+.zy-hop .zy-burst i { animation: zy-burst .6s var(--zy-out) .08s; }
+@keyframes zy-burst {
+  0% { opacity: 0; transform: rotate(var(--a)) translateX(20%) scale(.4) rotate(45deg); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(calc(var(--zy-s, 64px) * .78)) scale(1) rotate(45deg); }
+}
+
+/* ---------- ekran burchagidagi tugma ---------- */
+.zy-root { position: fixed; z-index: 60; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); font-family: inherit; }
+.zy-launch {
+  position: relative; width: 60px; height: 60px; border-radius: 22px; border: 0; padding: 0; cursor: pointer; display: grid; place-items: center;
+  background: radial-gradient(120% 120% at 30% 20%, var(--zy-card-b), var(--zy-card-a));
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .12) inset, 0 5px 0 #05071A, 0 14px 28px -8px color-mix(in srgb, var(--zy-glow) 55%, transparent);
+  animation: zy-in .55s var(--zy-spring) both; transition: transform .12s, box-shadow .12s; -webkit-tap-highlight-color: transparent;
+}
+.zy-launch:active { transform: translateY(5px); box-shadow: 0 0 0 1px rgba(255, 255, 255, .12) inset, 0 0 0 #05071A, 0 8px 18px -8px color-mix(in srgb, var(--zy-glow) 55%, transparent); }
+.zy-peek {
+  position: absolute; right: calc(100% + 10px); top: 50%; translate: 0 -50%; white-space: nowrap; line-height: 1.2;
+  padding: 9px 13px; border-radius: 14px 14px 4px 14px; background: #fff; color: var(--zy-ink); font-weight: 800; font-size: 13.5px;
+  box-shadow: 0 10px 24px -10px rgba(10, 14, 40, .45); animation: zy-in .45s var(--zy-spring) both;
+}
+@keyframes zy-in { from { opacity: 0; transform: scale(.4) translateY(14px); } }
+
+/* ---------- karta ---------- */
+.zy-back { position: fixed; inset: 0; background: rgba(5, 7, 26, .38); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); animation: zy-fade .2s both; }
+@keyframes zy-fade { from { opacity: 0; } }
+.zy-card {
+  position: fixed; right: 12px; bottom: calc(92px + env(safe-area-inset-bottom)); width: min(372px, calc(100vw - 24px));
+  border-radius: 30px; padding: 20px; color: #F3F5FF; overflow: hidden; isolation: isolate;
+  background: linear-gradient(170deg, var(--zy-card-b), var(--zy-card-a) 70%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .1) inset, 0 30px 60px -18px rgba(5, 7, 26, .7), 0 0 50px -10px color-mix(in srgb, var(--zy-glow) 45%, transparent);
+  transform-origin: 92% 100%; animation: zy-pop .5s var(--zy-spring) both;
+}
+@keyframes zy-pop { from { opacity: 0; transform: scale(.25); border-radius: 60px; } }
+.zy-glow { position: absolute; inset: -20%; z-index: -1; pointer-events: none;
+  background: radial-gradient(45% 40% at 20% 90%, color-mix(in srgb, var(--zy-glow) 70%, transparent), transparent 70%),
+              radial-gradient(50% 45% at 85% 70%, color-mix(in srgb, var(--zy-2) 85%, transparent), transparent 70%);
+  filter: blur(18px); opacity: .75; animation: zy-drift 9s ease-in-out infinite alternate; }
+@keyframes zy-drift { to { transform: translate(6%, -5%) scale(1.08); } }
+.zy-x { position: absolute; right: 12px; top: 12px; width: 34px; height: 34px; border-radius: 50%; border: 0; display: grid; place-items: center; color: rgba(255, 255, 255, .8); background: rgba(255, 255, 255, .1); cursor: pointer; }
+
+.zy-hello { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 14px 6px 8px; }
+.zy-hello .zy-hero { margin-bottom: 6px; filter: drop-shadow(0 10px 18px color-mix(in srgb, var(--zy-2) 60%, transparent)); }
+.zy-hello h2 { margin: 0; font-size: 25px; font-weight: 800; letter-spacing: -.02em; color: #fff; }
+.zy-hello p { margin: 0 0 12px; color: rgba(235, 238, 255, .72); font-size: 14px; }
+
+.zy-head { display: flex; align-items: center; gap: 10px; padding-right: 40px; }
+.zy-head b { display: block; font-size: 14.5px; color: #fff; }
+.zy-head small { display: block; font-size: 12px; color: rgba(235, 238, 255, .62); }
+.zy-chat h3 { margin: 22px 0 14px; font-size: 24px; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; color: #fff; animation: zy-up .4s var(--zy-out) both; }
+@keyframes zy-up { from { opacity: 0; transform: translateY(10px); } }
+.zy-note { margin: -4px 0 14px; padding: 11px 14px; border-radius: 6px 18px 18px 18px; background: rgba(255, 255, 255, .1); color: #fff; font-size: 14px; line-height: 1.4; animation: zy-in .4s var(--zy-spring) both; transform-origin: 0 0; }
+.zy-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+
+/* 3D «bosiladigan» tugmalar: ostida lab, bosilganda pastga tushadi */
+.zy-3d { --lip: 4px; position: relative; transition: transform .1s, box-shadow .1s, background .15s; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+.zy-3d:active { transform: translateY(var(--lip)); }
+.zy-chip {
+  display: inline-flex; align-items: center; gap: 7px; padding: 10px 14px; border-radius: 999px; font: inherit; font-weight: 700; font-size: 13.5px; color: #fff;
+  background: rgba(255, 255, 255, .08); border: 1.5px solid rgba(255, 255, 255, .22);
+  box-shadow: 0 var(--lip) 0 rgba(255, 255, 255, .1); animation: zy-chip .5s var(--zy-spring) both;
+}
+.zy-chip:active { box-shadow: 0 0 0 rgba(255, 255, 255, .1); background: color-mix(in srgb, var(--zy-accent-2) 22%, transparent); border-color: var(--zy-accent-2); }
+.zy-chip svg { flex: none; }
+@keyframes zy-chip { from { opacity: 0; transform: scale(.6) translateY(8px); } }
+.zy-cta {
+  display: inline-flex; align-items: center; gap: 8px; padding: 13px 24px; border-radius: 999px; border: 0; font: inherit; font-weight: 800; font-size: 15px;
+  color: var(--zy-ink); background: #fff; box-shadow: 0 var(--lip) 0 #B9C0E8;
+}
+.zy-cta:active { box-shadow: 0 0 0 #B9C0E8; }
+
+.zy-form { display: flex; align-items: center; gap: 10px; }
+.zy-form input {
+  flex: 1; min-width: 0; height: 50px; border-radius: 999px; padding: 0 18px; font: inherit; font-size: 15px; color: #fff;
+  background: rgba(255, 255, 255, .1); border: 1.5px solid rgba(255, 255, 255, .2); outline: none; transition: border-color .15s, background .15s;
+}
+.zy-form input::placeholder { color: rgba(235, 238, 255, .5); }
+.zy-form input:focus { border-color: var(--zy-accent-2); background: rgba(255, 255, 255, .14); }
+.zy-round {
+  flex: none; width: 50px; height: 50px; border-radius: 50%; border: 0; display: grid; place-items: center; color: #fff;
+  background: var(--zy-accent); box-shadow: 0 var(--lip) 0 var(--zy-accent-lip);
+}
+.zy-round:active { box-shadow: 0 0 0 var(--zy-accent-lip); }
+.zy-round.on { background: var(--zy-accent-2); box-shadow: 0 var(--lip) 0 color-mix(in srgb, var(--zy-accent-2) 60%, #000), 0 0 0 6px color-mix(in srgb, var(--zy-accent-2) 25%, transparent); animation: zy-mic 1.2s ease-in-out infinite; }
+@keyframes zy-mic { 50% { box-shadow: 0 var(--lip) 0 color-mix(in srgb, var(--zy-accent-2) 60%, #000), 0 0 0 12px color-mix(in srgb, var(--zy-accent-2) 0%, transparent); } }
+.zy-shake { animation: zy-shake .3s ease-in-out; }
+@keyframes zy-shake { 17% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 83% { transform: translateX(-4px); } }
+
+@media (min-width: 900px) {
+  .zy-root { right: 24px; bottom: 24px; }
+  .zy-card { right: 24px; bottom: 24px; }
+}
+
+/* «Kamroq harakat»: sakrash, uchqun, chayqalish va suzish yo'q — faqat yumshoq paydo bo'lish */
+@media (prefers-reduced-motion: reduce) {
+  .zy *, .zy-root * { animation: none !important; }
+  .zy-card, .zy-launch { animation: zy-fade .2s both !important; }
+  .zy-3d:active { transform: none; }
+}

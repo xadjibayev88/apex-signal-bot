@@ -19,6 +19,7 @@ import { PawPull } from './components/PawPull';
 import './components/page-fx.css';
 import { Confetti } from './components/Confetti';
 import { BurstCheck } from './components/StripeFx';
+import { ApexAssistant } from './components/ApexAssistant';
 
 const loaders = {
   Stats: () => import('./screens/Stats').then((m) => ({ default: m.StatsPage })),
@@ -231,6 +232,7 @@ export function App() {
       <PageFx />
       <PremiumCelebrate />
       <RailNav tabs={NAV_TABS} active={tab} onSelect={goStable} />
+      <ApexAssistant onGo={goStable} />
       <PawPull onRefresh={refreshAll} />
       <ClayBubbles />
     </div>
