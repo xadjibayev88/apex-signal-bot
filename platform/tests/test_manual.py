@@ -8,6 +8,7 @@ from app import engine as eng
 def _keep_author_tp(monkeypatch):
     # Eski testlar muallif TP larini tekshiradi; TP moslash alohida testda.
     monkeypatch.setattr(mn, "FIT_TP", False)
+    monkeypatch.setattr(mn, "FIXED_LEV", 0)   # qat'iy stop (20x, marjaning 50%) alohida testda
 
 MSG = """🟢 $FIGHT -> LONG
 ❇️Kirish nuqtasi : 0.0215525
@@ -156,3 +157,17 @@ def test_far_author_tp_is_shortened_to_1_to_2(monkeypatch):
 def test_three_tps_close_50_30_20():
     from app import engine
     assert engine.default_split(3) == [50, 30, 20]
+
+
+def test_fixed_stop_20x_half_margin_and_tps_to_2r(monkeypatch):
+    # egasi 2026-12-17: 20x, stop marjaning 50% i (narxdan 2.5%), TP 1R/1.5R/2R → 20$ marjada stop −10$, TP3 +20$
+    monkeypatch.setattr(mn, "FIT_TP", True)
+    monkeypatch.setattr(mn, "FIXED_LEV", 20)
+    monkeypatch.setattr(mn, "STOP_MARGIN", 0.5)
+    p = mn.Parsed("SOLUSDT", "SHORT", 100.0, [96.0, 92.0, 88.0], 105.0, 15)
+    pl = mn.plan(p, 100.0, None, 20)
+    assert (pl.leverage, pl.stop, pl.targets) == (20, 102.5, [97.5, 96.25, 95.0])
+    ex = mn.sizing_example(pl, 200.0, 0)
+    loss_on_20 = 20 * 20 * 0.025
+    gain_tp3_on_20 = 20 * 20 * 0.05
+    assert (loss_on_20, gain_tp3_on_20) == (10.0, 20.0) and ex["loss"] > 0

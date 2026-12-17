@@ -26,6 +26,10 @@ RISK_PCT = float(os.environ.get("MANUAL_RISK_PCT", "0"))           # 0 = eski us
 SIZE_PCT = float(os.environ.get("MANUAL_SIZE_PCT", "10"))          # eski usul: har savdoga balansning 10% i marja
 LIQ_LIMIT = 0.89                                                    # stopda marjaning 89% idan ko'pi yo'qolsa — likvidatsiya xavfi
 MAX_DRIFT = float(os.environ.get("MANUAL_MAX_DRIFT_PCT", "1.0"))   # kirishdan shuncha % uzoqlashsa — ogohlantirish
+# egasi 2026-12-17: qat'iy stop — har signal 20x, stop marjaning 50% i (20x da narxdan 2.5%): 20$ marja → stopda −10$,
+# TP3 (2R) da +20$. 0 = o'chiq (muallifning stopi ishlatiladi).
+FIXED_LEV = int(os.environ.get("MANUAL_FIXED_LEVERAGE", "20"))
+STOP_MARGIN = float(os.environ.get("MANUAL_STOP_MARGIN", "0.5"))
 
 
 class ManualError(ValueError):
@@ -221,6 +225,13 @@ def plan(p: Parsed, price: float, tick: float | None, cap: int) -> Plan:
         raise ManualError(f"{p.side}: TP lar kirishning {'ustida' if p.side == 'LONG' else 'ostida'} bo'lishi kerak")
     if sgn * (price - stop) <= 0:
         raise ManualError(f"narx ({price:g}) allaqachon stopdan o'tgan — signal eskirgan")
+    fixed = FIXED_LEV > 0 and STOP_MARGIN > 0
+    if fixed:
+        lev_fixed = min(FIXED_LEV, cap)
+        new_stop = rnd(price - sgn * price * STOP_MARGIN / lev_fixed)
+        if new_stop != stop:
+            fixes.append(f"stop {stop:g} → {new_stop:g} ({lev_fixed}x da marjaning {STOP_MARGIN * 100:g}% i)")
+            stop = new_stop
     if FIT_TP and TP_R:
         # TP lar hozirgi narx va stop masofasiga moslanadi: k-TP aynan k·R (TP_R) uzoqlikda (egasi 2026-12-17:
         # muallifning uzoq TP lari ham qisqartiriladi, oxirgi TP — foyda:zarar 1:2).
@@ -235,7 +246,11 @@ def plan(p: Parsed, price: float, tick: float | None, cap: int) -> Plan:
     if drift > MAX_DRIFT:
         warns.append(f"narx kirishdan {drift:.2f}% {'yuqori' if p.side == 'LONG' else 'past'} — foyda/zarar nisbati yomonlashgan")
     stop_frac = abs(price - stop) / price
-    if RISK_PCT > 0:
+    if fixed:
+        lev = lev_fixed
+        if p.leverage and p.leverage != lev:
+            fixes.append(f"yelka {p.leverage}x → {lev}x")
+    elif RISK_PCT > 0:
         lev = safe_leverage(stop_frac, cap)
         if p.leverage and p.leverage < lev:
             lev = p.leverage
