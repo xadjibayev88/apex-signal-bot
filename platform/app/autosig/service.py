@@ -40,7 +40,9 @@ def config() -> dict:
         "interval": int(_env("AUTOSIG_INTERVAL_SECONDS", "60")),
         "max_open": int(_env("AUTOSIG_MAX_OPEN", "10")),
         "cooldown_min": int(_env("AUTOSIG_COOLDOWN_MINUTES", "120")),   # bitta juftlikda signallar orasidagi minimal vaqt
-        "leverage": int(_env("AUTOSIG_LEVERAGE", "5")),
+        "leverage": int(_env("AUTOSIG_LEVERAGE", "20")),
+        # egasi 2026-12-17: qat'iy stop — marjaning shu ulushi (20x da 0.5 → narxdan 2.5%); 0 = ATR stopi
+        "stop_margin": float(_env("AUTOSIG_STOP_MARGIN", "0.5")),
         "premium": _env("AUTOSIG_PREMIUM", "0") == "1",
         "max_hours": float(_env("AUTOSIG_MAX_HOURS", "48")),          # shuncha vaqtda yopilmasa bozor narxida yopiladi
         "report_hour": int(_env("AUTOSIG_REPORT_HOUR", "21")),
@@ -51,7 +53,7 @@ def config() -> dict:
         "ema_fast": int(_env("AUTOSIG_EMA_FAST", "50")), "ema_slow": int(_env("AUTOSIG_EMA_SLOW", "200")),
         "rsi_period": 14, "rsi_level": float(_env("AUTOSIG_RSI_LEVEL", "50")), "atr_period": 14,
         "atr_mult": float(_env("AUTOSIG_ATR_MULT", "1.5")), "min_stop_pct": float(_env("AUTOSIG_MIN_STOP_PCT", "0.3")),
-        "tp_r": [float(x) for x in _env("AUTOSIG_TP_R", "1,2").split(",")],
+        "tp_r": [float(x) for x in _env("AUTOSIG_TP_R", "1,1.5,2").split(",")],   # 3 TP, oxirgisi 1:2 (50/30/20 yopiladi)
         # sifat: kuniga ko'pi bilan N ta signal, orasida kamida M daqiqa, faqat eng kuchli nomzod
         "daily_max": int(_env("AUTOSIG_DAILY_MAX", "4")),
         "min_gap_min": int(_env("AUTOSIG_MIN_GAP_MINUTES", "150")),
@@ -176,6 +178,8 @@ def _publish(s, idea, cfg) -> Signal | None:
         log.warning("%s narx olinmadi: %s", idea.symbol, e)
         return None
     risk = abs(idea.entry - idea.stop)
+    if cfg.get("stop_margin", 0) > 0:   # qat'iy stop: yelkada marjaning stop_margin ulushi (20x, 0.5 → 2.5%)
+        risk = price * cfg["stop_margin"] / cfg["leverage"]
     sgn = 1 if idea.side == "LONG" else -1
     tick = rules.tick if rules else None
     rnd = (lambda x: float(round_tick(d(x), tick))) if tick else (lambda x: float(f"{x:.6g}"))

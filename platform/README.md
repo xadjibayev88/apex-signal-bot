@@ -77,9 +77,10 @@ Ilova o'zi signal beradi, o'zi yopadi va natijani Telegram kanalga ham yozadi:
 | `AUTOSIG_SYMBOLS` | vergul bilan juftliklar | BTC, ETH, SOL, BNB, XRP, DOGE, TON, LINK, AVAX, SUI |
 | `AUTOSIG_TIMEFRAME` | `5m` `15m` `30m` `1h` `2h` `4h` | `15m` |
 | `AUTOSIG_MAX_OPEN` | bir vaqtda ochiq avto-signallar | 5 |
-| `AUTOSIG_LEVERAGE` | signal yelkasi (natija % shu bilan hisoblanadi) | 5 |
+| `AUTOSIG_LEVERAGE` | signal yelkasi (natija % shu bilan hisoblanadi) | 20 |
+| `AUTOSIG_STOP_MARGIN` | qat'iy stop: marjaning ulushi (20x da 0.5 → narxdan 2.5%); 0 = ATR stopi | 0.5 |
 | `AUTOSIG_PREMIUM` | `1` = avto-signallar Premium | `0` |
 | `AUTOSIG_COOLDOWN_MINUTES`, `AUTOSIG_MAX_HOURS`, `AUTOSIG_REPORT_HOUR` | | 120, 48, 21 |
-| `AUTOSIG_ATR_MULT`, `AUTOSIG_TP_R`, `AUTOSIG_RSI_LEVEL`, `AUTOSIG_EMA_FAST`, `AUTOSIG_EMA_SLOW` | strategiya | 1.5, `1,2,3`, 50, 50, 200 |
+| `AUTOSIG_ATR_MULT`, `AUTOSIG_TP_R`, `AUTOSIG_RSI_LEVEL`, `AUTOSIG_EMA_FAST`, `AUTOSIG_EMA_SLOW` | strategiya | 1.5, `1,1.5,2`, 50, 50, 200 |
 
 Strategiya oddiy va ochiq, foyda kafolati yo'q. Avval `AUTOSIG_PREMIUM=0` va test kanal bilan bir-ikki hafta kuzating.

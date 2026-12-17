@@ -137,3 +137,15 @@ def test_signals_page_shows_period_stats(auto):
     c = auto[0]
     signup(c)
     assert 'id="period-stats"' in c.get("/signals").text
+
+
+def test_auto_signal_fixed_stop_20x_half_margin(auto):
+    # egasi 2026-12-17: avto-signal ham 20x, stop marjaning 50% i (narxdan 2.5%), TP 1R/1.5R/2R
+    c, engine, main, fake, service, cfg, fetch, send, sent = auto
+    cfg = {**cfg, "leverage": 20, "stop_margin": 0.5, "tp_r": [1, 1.5, 2]}
+    with main.Session() as s:
+        sig = service.scan(s, cfg, fetch)[0]
+        p = sig.entry
+        assert sig.leverage == 20
+        assert abs((p - sig.stop) / p - 0.025) < 1e-4
+        assert [round((t - p) / p, 4) for t in sig.targets] == [0.025, 0.0375, 0.05]
