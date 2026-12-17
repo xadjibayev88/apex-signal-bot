@@ -132,9 +132,9 @@
     "semantic_hash": "d9c41f1a0894e254d428754738a58847"
   },
   "platform/app/autosig/service.py": {
-    "mtime": 1796621619.8399975,
-    "seen": 1797483127.839104,
-    "ast_hash": "de24e22db870a024ad55220d293da23f",
+    "mtime": 1797486029.3513532,
+    "seen": 1797486302.4331925,
+    "ast_hash": "fabf98d7beea3036658e2ae7150f8840",
     "semantic_hash": ""
   },
   "platform/app/autosig/strategy.py": {
@@ -318,10 +318,10 @@
     "semantic_hash": ""
   },
   "platform/tests/test_autosig.py": {
-    "mtime": 1796043559.376701,
-    "seen": 1796056147.857117,
-    "ast_hash": "ae7e34a1e11fd5e3eff982f8628cf980",
-    "semantic_hash": "ae7e34a1e11fd5e3eff982f8628cf980"
+    "mtime": 1797486067.538324,
+    "seen": 1797486302.4332488,
+    "ast_hash": "1cc0b0d9f5a31561fd3f5e3d1b334fd4",
+    "semantic_hash": ""
   },
   "platform/tests/test_billing.py": {
     "mtime": 1796621619.8439977,
@@ -1854,9 +1854,9 @@
     "semantic_hash": ""
   },
   "platform/README.md": {
-    "mtime": 1796029235.2823246,
-    "seen": 1797483127.8394244,
-    "ast_hash": "fdec26e3fd170cea690ea1716a439bcb",
+    "mtime": 1797486076.510836,
+    "seen": 1797486302.4336076,
+    "ast_hash": "978035d75de54ea0199a8f6d91d203f4",
     "semantic_hash": ""
   },
   "platform/app/templates/_autosig_stats.html": {
@@ -4401,6 +4401,336 @@
     "mtime": 1797329683.338165,
     "seen": 1797483127.8398147,
     "ast_hash": "9662275df4bf2ebfce88afb6a97a8544",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/.om/music/391a8f21181850b131f773fb0db0c605b0c1a52a35a2d016b986a0d82a5db783-60bb19dc09f6.json": {
+    "mtime": 1797485089.724702,
+    "seen": 1797486302.433516,
+    "ast_hash": "97b947f1a36b1767a332e3bc58fdf7fa",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/.om/sound.json": {
+    "mtime": 1797485091.596702,
+    "seen": 1797486302.433518,
+    "ast_hash": "ae1ed6a1770e94e7a880feb441bb78f1",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/assets/bg.js": {
+    "mtime": 1797429224.9435534,
+    "seen": 1797486302.4335186,
+    "ast_hash": "bc39941a1b3377c3596f5628cc8906ff",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/assets/kit.js": {
+    "mtime": 1797429130.9791632,
+    "seen": 1797486302.43352,
+    "ast_hash": "328b47975c11bc7acbade5970ede8d28",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/assets/music.beats.json": {
+    "mtime": 1797429167.9460945,
+    "seen": 1797486302.4335215,
+    "ast_hash": "26c4594ae31000890685a65de3f756d1",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/assets/textpath.js": {
+    "mtime": 1797429130.979504,
+    "seen": 1797486302.4335225,
+    "ast_hash": "44feab530fdfedeb51721888934a42c3",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/vendor/gsap.min.js": {
+    "mtime": 1797429130.5403304,
+    "seen": 1797486302.4335234,
+    "ast_hash": "b729ff7f59f3391835501f2900ecd857",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/vendor/om.js": {
+    "mtime": 1797429130.5395591,
+    "seen": 1797486302.4335244,
+    "ast_hash": "575ddfcd1f09055bcac4c933b088b56d",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/.om/music/391a8f21181850b131f773fb0db0c605b0c1a52a35a2d016b986a0d82a5db783-60bb19dc09f6.json": {
+    "mtime": 1797484928.1446924,
+    "seen": 1797486302.4335506,
+    "ast_hash": "97b947f1a36b1767a332e3bc58fdf7fa",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/.om/sound.json": {
+    "mtime": 1797484930.2726924,
+    "seen": 1797486302.4335518,
+    "ast_hash": "e79559b2f381c3240cb72f7875e65ce1",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/assets/bg.js": {
+    "mtime": 1797429224.9435534,
+    "seen": 1797486302.4335532,
+    "ast_hash": "bc39941a1b3377c3596f5628cc8906ff",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/assets/kit.js": {
+    "mtime": 1797429130.9791632,
+    "seen": 1797486302.4335542,
+    "ast_hash": "328b47975c11bc7acbade5970ede8d28",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/assets/music.beats.json": {
+    "mtime": 1797429167.9460945,
+    "seen": 1797486302.4335554,
+    "ast_hash": "26c4594ae31000890685a65de3f756d1",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/assets/textpath.js": {
+    "mtime": 1797429130.979504,
+    "seen": 1797486302.4335566,
+    "ast_hash": "44feab530fdfedeb51721888934a42c3",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/vendor/gsap.min.js": {
+    "mtime": 1797429130.5403304,
+    "seen": 1797486302.4335575,
+    "ast_hash": "b729ff7f59f3391835501f2900ecd857",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/vendor/om.js": {
+    "mtime": 1797429130.5395591,
+    "seen": 1797486302.4335585,
+    "ast_hash": "575ddfcd1f09055bcac4c933b088b56d",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/assets/fonts/LICENSES.md": {
+    "mtime": 1797429130.8232489,
+    "seen": 1797486302.4337242,
+    "ast_hash": "15345c0cf24f8a140246640f3bb738dc",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/assets/fonts/OFL.txt": {
+    "mtime": 1797429130.932163,
+    "seen": 1797486302.4337249,
+    "ast_hash": "8c128ea1cea450f1f5d1ea506ebf5e5b",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/index.html": {
+    "mtime": 1797484913.3727183,
+    "seen": 1797486302.4337256,
+    "ast_hash": "77c71c49935ab5ffab42fff217440464",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/vendor/GSAP-LICENSE.html": {
+    "mtime": 1797429130.5340922,
+    "seen": 1797486302.4337273,
+    "ast_hash": "f9ce8b61a88923d703cb3338e7c00db8",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/vendor/GSAP-LICENSE.txt": {
+    "mtime": 1797429130.5404115,
+    "seen": 1797486302.4337282,
+    "ast_hash": "51c541428c6699c6176deac054d23e04",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/assets/fonts/LICENSES.md": {
+    "mtime": 1797429130.8232489,
+    "seen": 1797486302.433757,
+    "ast_hash": "15345c0cf24f8a140246640f3bb738dc",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/assets/fonts/OFL.txt": {
+    "mtime": 1797429130.932163,
+    "seen": 1797486302.4337583,
+    "ast_hash": "8c128ea1cea450f1f5d1ea506ebf5e5b",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/index.html": {
+    "mtime": 1797485232.31703,
+    "seen": 1797486302.4337592,
+    "ast_hash": "6a692af162c4e962094425a368e38925",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/vendor/GSAP-LICENSE.html": {
+    "mtime": 1797429130.5340922,
+    "seen": 1797486302.4337602,
+    "ast_hash": "f9ce8b61a88923d703cb3338e7c00db8",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/vendor/GSAP-LICENSE.txt": {
+    "mtime": 1797429130.5404115,
+    "seen": 1797486302.4337614,
+    "ast_hash": "51c541428c6699c6176deac054d23e04",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/assets/app-icon-1024.png": {
+    "mtime": 1797429130.7220922,
+    "seen": 1797486302.4339428,
+    "ast_hash": "635ea30aeae49623dc5cf1804c670014",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/assets/app-icon-1024.png": {
+    "mtime": 1797429130.7220922,
+    "seen": 1797486302.4339488,
+    "ast_hash": "635ea30aeae49623dc5cf1804c670014",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/assets/forward-motion.mp3": {
+    "mtime": 1797429132.2740924,
+    "seen": 1797486302.4341094,
+    "ast_hash": "4fe66410fdfbb14a0a63fb4ea099b4da",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/assets/sfx/bloop.mp3": {
+    "mtime": 1797429132.285095,
+    "seen": 1797486302.4341109,
+    "ast_hash": "7f8668369498f5c64edd88fea9e05589",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/assets/sfx/click.mp3": {
+    "mtime": 1797429132.4874904,
+    "seen": 1797486302.434112,
+    "ast_hash": "75ce59fa3410545013698ef0c7c38284",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/assets/sfx/draw.mp3": {
+    "mtime": 1797429132.4780924,
+    "seen": 1797486302.434113,
+    "ast_hash": "9f005314c57a0dea064b22420a9098df",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/assets/sfx/ping.mp3": {
+    "mtime": 1797429132.48804,
+    "seen": 1797486302.434114,
+    "ast_hash": "ec862a18564160441e8bba358c996e9e",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/assets/sfx/pop.mp3": {
+    "mtime": 1797429132.487323,
+    "seen": 1797486302.4341152,
+    "ast_hash": "3281a59795ed54deded0bae9251a7a86",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/assets/sfx/shine.mp3": {
+    "mtime": 1797429132.4860282,
+    "seen": 1797486302.4341161,
+    "ast_hash": "fc1883b7b4b7f85db29606a4c4b6f2c3",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/assets/sfx/success.mp3": {
+    "mtime": 1797429132.487026,
+    "seen": 1797486302.434117,
+    "ast_hash": "7a15084c22d931c2a4696d49797d091d",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/assets/sfx/swish.mp3": {
+    "mtime": 1797429132.484956,
+    "seen": 1797486302.434118,
+    "ast_hash": "06702dddc29d68bd97d17ca55d1604f3",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/assets/sfx/typing.mp3": {
+    "mtime": 1797429132.2832992,
+    "seen": 1797486302.4341195,
+    "ast_hash": "27a6d32636c7aeab2df9295ae72f2098",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/assets/sfx/whoosh.mp3": {
+    "mtime": 1797429132.285573,
+    "seen": 1797486302.4341202,
+    "ast_hash": "e7e7597bde6612d2ac1a24d5b5590b18",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/assets/sound.wav": {
+    "mtime": 1797485091.584702,
+    "seen": 1797486302.4341214,
+    "ast_hash": "1eb4b3dd4b1edfe776548b88725734d3",
+    "semantic_hash": ""
+  },
+  "video/tp-50-30-20/out/tp-50-30-20-v1.mp4": {
+    "mtime": 1797485222.4967098,
+    "seen": 1797486302.4341226,
+    "ast_hash": "f060f0bd81e6594ebf551005ce218286",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/assets/forward-motion.mp3": {
+    "mtime": 1797429132.2740924,
+    "seen": 1797486302.434161,
+    "ast_hash": "4fe66410fdfbb14a0a63fb4ea099b4da",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/assets/sfx/bloop.mp3": {
+    "mtime": 1797429132.285095,
+    "seen": 1797486302.4341621,
+    "ast_hash": "7f8668369498f5c64edd88fea9e05589",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/assets/sfx/click.mp3": {
+    "mtime": 1797429132.4874904,
+    "seen": 1797486302.4341629,
+    "ast_hash": "75ce59fa3410545013698ef0c7c38284",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/assets/sfx/draw.mp3": {
+    "mtime": 1797429132.4780924,
+    "seen": 1797486302.434164,
+    "ast_hash": "9f005314c57a0dea064b22420a9098df",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/assets/sfx/ping.mp3": {
+    "mtime": 1797429132.48804,
+    "seen": 1797486302.4341648,
+    "ast_hash": "ec862a18564160441e8bba358c996e9e",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/assets/sfx/pop.mp3": {
+    "mtime": 1797429132.487323,
+    "seen": 1797486302.4341657,
+    "ast_hash": "3281a59795ed54deded0bae9251a7a86",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/assets/sfx/shine.mp3": {
+    "mtime": 1797429132.4860282,
+    "seen": 1797486302.4341664,
+    "ast_hash": "fc1883b7b4b7f85db29606a4c4b6f2c3",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/assets/sfx/success.mp3": {
+    "mtime": 1797429132.487026,
+    "seen": 1797486302.4341674,
+    "ast_hash": "7a15084c22d931c2a4696d49797d091d",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/assets/sfx/swish.mp3": {
+    "mtime": 1797429132.484956,
+    "seen": 1797486302.4341683,
+    "ast_hash": "06702dddc29d68bd97d17ca55d1604f3",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/assets/sfx/typing.mp3": {
+    "mtime": 1797429132.2832992,
+    "seen": 1797486302.434169,
+    "ast_hash": "27a6d32636c7aeab2df9295ae72f2098",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/assets/sfx/whoosh.mp3": {
+    "mtime": 1797429132.285573,
+    "seen": 1797486302.4341698,
+    "ast_hash": "e7e7597bde6612d2ac1a24d5b5590b18",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/assets/sound.wav": {
+    "mtime": 1797484930.2526925,
+    "seen": 1797486302.434171,
+    "ast_hash": "1eb4b3dd4b1edfe776548b88725734d3",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/out/yelka-tuzogi-v1.mp4": {
+    "mtime": 1797485079.4567013,
+    "seen": 1797486302.434172,
+    "ast_hash": "71f0d20b59a3dc8b63a23fd962fecfb8",
+    "semantic_hash": ""
+  },
+  "video/yelka-tuzogi/out/yelka-tuzogi-v2.mp4": {
+    "mtime": 1797485364.0687182,
+    "seen": 1797486302.4341729,
+    "ast_hash": "650c030e785e78e99d4e6c16b90a52d3",
     "semantic_hash": ""
   },
   "platform/web/package-lock.json": {
