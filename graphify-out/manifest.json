@@ -756,9 +756,9 @@
     "semantic_hash": ""
   },
   "platform/app/manual.py": {
-    "mtime": 1797483029.1738,
-    "seen": 1797483127.83912,
-    "ast_hash": "079c523dc829202c9cd04441f5e577e3",
+    "mtime": 1797483689.5875564,
+    "seen": 1797483756.726811,
+    "ast_hash": "1e989693826bea64d7858f5ced6d6c42",
     "semantic_hash": ""
   },
   "platform/app/ocr.py": {
@@ -786,9 +786,9 @@
     "semantic_hash": ""
   },
   "platform/tests/test_manual.py": {
-    "mtime": 1797483062.668053,
-    "seen": 1797483127.8391595,
-    "ast_hash": "8c7f160604aa5761edfda864b09fc85a",
+    "mtime": 1797483720.8799257,
+    "seen": 1797483756.7268426,
+    "ast_hash": "f730ffb6b4f17f3bc85f028476b97c99",
     "semantic_hash": ""
   },
   "platform/tests/test_wallet.py": {
