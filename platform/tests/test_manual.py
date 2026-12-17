@@ -86,11 +86,11 @@ def test_parse_russian_template_ignores_margin_and_bank():
     assert mn.plan(p, 0.2210, None, 25).targets == [0.2187, 0.2154, 0.2061]
 
 
-def test_parse_photo_template_targets_1_2_3_r():
+def test_parse_photo_template_targets_1_15_2_r():
     assert mn.looks_like_open(CAP) and not mn.looks_like_open("Всем привет")
     p = mn.parse_open(CAP, OCR)
     assert (p.symbol, p.side, p.entry, p.stop, p.leverage) == ("LTCUSDT", "SHORT", 39.27, 41.3, 20)
-    assert p.targets == [37.24, 35.21, 33.18]
+    assert p.targets == [37.24, 36.225, 35.21]   # 1R, 1.5R, 2R
 
 
 @pytest.mark.parametrize("cap,ocr", [(CAP, "xira rasm 39.27"), (CAP.replace("41.30", "38.00"), OCR), (CAP.replace("41.30", "90"), OCR)])
@@ -143,11 +143,16 @@ def test_small_tps_are_fitted_to_stop_distance(monkeypatch):
     monkeypatch.setattr(mn, "FIT_TP", True)
     p = mn.parse("📈 FARTCOIN LONG плечо x25\nТочка входа: рынок (0.05824)\nТаргет 1: 0.05884\nТаргет 2: 0.05967\nТаргет 3: 0.06218\nСтоп: 0.05502")
     pl = mn.plan(p, 0.05862, 0.00001, 20)
-    assert pl.targets == [0.06222, 0.06582, 0.06942]   # 1R, 2R, 3R hozirgi narxdan
+    assert pl.targets == [0.06222, 0.06402, 0.06582]   # 1R, 1.5R, 2R hozirgi narxdan
     assert any("stopga moslandi" in f for f in pl.fixes)
 
 
-def test_far_author_tp_is_kept_when_fitting(monkeypatch):
+def test_far_author_tp_is_shortened_to_1_to_2(monkeypatch):
     monkeypatch.setattr(mn, "FIT_TP", True)
     p = mn.Parsed("BTCUSDT", "SHORT", 100.0, [99.0, 90.0, 70.0], 102.0, 10)
-    assert mn.plan(p, 100.0, None, 20).targets == [98.0, 90.0, 70.0]   # 99 yaqin -> 98 (1R); 90 va 70 uzoqroq, qoladi
+    assert mn.plan(p, 100.0, None, 20).targets == [98.0, 97.0, 96.0]   # 1R, 1.5R, 2R: uzoq TP lar qisqartiriladi
+
+
+def test_three_tps_close_50_30_20():
+    from app import engine
+    assert engine.default_split(3) == [50, 30, 20]

@@ -104,8 +104,9 @@ TICKER_RE = re.compile(r"\b([A-Z0-9]{2,15})[-/ ]?USDT\b")
 LEAD_NUM_RE = re.compile(r"^\s*\$?(\d{1,7}(?:\s?[.,]\s?\d[\d ]{0,12})?)(?!\d)")  # «0. 1 1941 Макс…» → 0.11941
 USD_RE = re.compile(r"\$\s?(\d{1,7}[.,]\d{1,8})")
 MARK_RE = re.compile(r"(?:маркиров|mapkupo|mark)\w*\W{0,3}(\d{1,7}[.,]\d{1,8})", re.I)
-TP_R = tuple(float(x) for x in os.environ.get("MANUAL_TP_R", "1,2,3").split(",") if x.strip())  # TP = stop masofasining 1, 2, 3 barobari
-FIT_TP = os.environ.get("MANUAL_FIT_TP", "1") != "0"   # egasi 2026-12-10: stopga nisbatan kichik TP lar 1R/2R/3R gacha suriladi
+# egasi 2026-12-17: TP lar katta edi — 3 ta TP, oxirgisi foyda:zarar 1:2 (1R / 1.5R / 2R), yopish ulushi 50/30/20 (engine.default_split)
+TP_R = tuple(float(x) for x in os.environ.get("MANUAL_TP_R", "1,1.5,2").split(",") if x.strip())  # TP = stop masofasining 1, 1.5, 2 barobari
+FIT_TP = os.environ.get("MANUAL_FIT_TP", "1") != "0"   # TP lar aynan TP_R ga qo'yiladi (muallifning uzoq TP lari qisqartiriladi)
 
 
 def looks_like_open(text: str) -> bool:
@@ -221,12 +222,10 @@ def plan(p: Parsed, price: float, tick: float | None, cap: int) -> Plan:
     if sgn * (price - stop) <= 0:
         raise ManualError(f"narx ({price:g}) allaqachon stopdan o'tgan — signal eskirgan")
     if FIT_TP and TP_R:
-        # TP lar hozirgi narx va stop masofasiga moslanadi: k-TP kamida k·R (TP_R) uzoqlikda.
-        # Muallif TP si undan uzoqroq bo'lsa — o'zi qoladi.
+        # TP lar hozirgi narx va stop masofasiga moslanadi: k-TP aynan k·R (TP_R) uzoqlikda (egasi 2026-12-17:
+        # muallifning uzoq TP lari ham qisqartiriladi, oxirgi TP — foyda:zarar 1:2).
         risk = abs(price - stop)
-        fit = [rnd(price + sgn * k * risk) for k in TP_R]
-        new_tg = [max(f, tg[i], key=lambda v: sgn * v) if i < len(tg) else f for i, f in enumerate(fit)]
-        new_tg += [x for x in tg[len(fit):] if sgn * (x - new_tg[-1]) > 0]
+        new_tg = [rnd(price + sgn * k * risk) for k in TP_R]
         if new_tg != tg:
             fixes.append("TP lar stopga moslandi (foyda:zarar " + ", ".join(f"1:{k:g}" for k in TP_R) + ")")
             tg = new_tg
