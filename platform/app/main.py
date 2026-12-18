@@ -1275,6 +1275,9 @@ app.include_router(_spa_router)
 from .ludo import router as _ludo_router  # noqa: E402
 
 app.include_router(_ludo_router)
+from .assistant import router as _assistant_router  # noqa: E402  «Apex» maskotining aqli
+
+app.include_router(_assistant_router)
 if (SPA_DIR / "assets").exists():
     app.mount("/assets", StaticFiles(directory=SPA_DIR / "assets"), name="spa-assets")
 

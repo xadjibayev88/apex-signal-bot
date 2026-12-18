@@ -1,8 +1,10 @@
 // ApexTrader'dagi «Apex» yordamchi (umumiy Ziyo maskoti, ilovada nomi «Apex» — egasi 2026-12-18): ekran burchagidagi maskot → signallar, natijalar, risk kalkulyatori, balans.
 // Maskot va karta umumiy modul — src/shared/ziyo (Xojibayev Islomjon ilovalarining yagona maskoti, Safar AI bilan bir xil).
-// Bu yerda AI chat yo'q: yozilgan yoki aytilgan so'rov kalit so'zlar bo'yicha kerakli bo'limni ochadi.
+// Aql va xotira (egasi 2026-12-18): yozilgan har qanday savolga karta ichida javob beradi (server: /api/assistant/ask, Gemini).
+// Suhbat qurilmada saqlanadi va har savolda tarix bo'lib boradi. Serverda AI kaliti bo'lmasa — so'rov kalit so'zlar
+// bo'yicha kerakli bo'limga yo'naltiriladi (eski yo'l).
 import { lazy, Suspense, useRef, useState } from 'react';
-import { ZiyoCard, type ZiyoApi, type ZiyoSfx } from '../shared/ziyo/ZiyoCard';
+import { ZiyoCard, type ZiyoApi, type ZiyoAsk, type ZiyoSfx } from '../shared/ziyo/ZiyoCard';
 import { useStats } from '../state/data';
 import { sfx as play } from '../engine/sfx';
 import { Ic } from './Icons';
@@ -24,6 +26,42 @@ export function routeAsk(text: string): Go | 'calc' | null {
   if (/signal|long|short|btc|eth|usdt|сигнал/.test(t)) return 'signals';
   return null;
 }
+
+const GO_IDS = ['signals', 'stats', 'calc', 'wallet', 'premium', 'profile'] as const;
+
+/** Serverdagi aql javob bera olmasa (kalit yo'q) — kalit so'z bo'yicha bo'lim taklif qilinadi. */
+export function offlineAnswer(text: string): string {
+  const where = routeAsk(text);
+  return where
+    ? `Hozircha savollarga to‘liq javob bera olmayman, lekin kerakli bo‘limni ochib beraman. {{go:${where}}}`
+    : 'Hozircha savollarga to‘liq javob bera olmayman. Signallar, natijalar, balans yoki risk hisobini ochib bera olaman.';
+}
+
+const askApex: ZiyoAsk = async (q, history, onDelta, signal) => {
+  let res: Response;
+  try {
+    res = await fetch('./api/assistant/ask', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ message: q, history: history.map((t) => ({ role: t.role === 'user' ? 'user' : 'model', text: t.text })) }),
+      signal,
+    });
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') throw e;
+    throw new Error('Internetga ulanib bo‘lmadi. Aloqani tekshirib, qayta urinib ko‘ring.');
+  }
+  const b = (await res.json().catch(() => null)) as { text?: string; code?: string; message?: string } | null;
+  if (res.ok && b?.text) {
+    onDelta(b.text);
+    return;
+  }
+  if (b?.code === 'no_key') {
+    onDelta(offlineAnswer(q));
+    return;
+  }
+  throw new Error(b?.message || 'Apex hozir javob bera olmadi. Qayta urinib ko‘ring.');
+};
 
 export function ApexAssistant({ onGo }: { onGo: (t: Go) => void }) {
   const st = useStats();
@@ -65,10 +103,9 @@ export function ApexAssistant({ onGo }: { onGo: (t: Go) => void }) {
     r.interimResults = false;
     r.onresult = (e) => {
       const said = e.results[0]?.[0]?.transcript ?? '';
+      // Aytilgan gap maydonga yoziladi — foydalanuvchi tekshirib, yuborish tugmasini bosadi.
       api.setText(said);
-      const where = routeAsk(said);
-      if (where) act(where, api);
-      else api.say(`«${said}» — tushundim, lekin bunday bo‘lim yo‘q. Signallar, natijalar, balans yoki risk hisobini so‘rang.`);
+      api.focus();
     };
     r.onend = () => {
       recRef.current = null;
@@ -97,9 +134,24 @@ export function ApexAssistant({ onGo }: { onGo: (t: Go) => void }) {
         tagline="Savdo yordamchingiz"
         cta="Ko‘rib chiqamiz"
         question="Bugun bozorda nimani ko‘ramiz?"
-        placeholder="Masalan: BTC signal, risk hisobla…"
+        placeholder="Apex'dan istalgan narsani so‘rang…"
         sfx={sfx}
         listening={listening}
+        ask={askApex}
+        actions={Object.fromEntries(
+          GO_IDS.map((id) => [
+            id,
+            {
+              label: { signals: 'Signallarni ochish', stats: 'Natijalarni ochish', calc: 'Risk kalkulyatori', wallet: 'Balansni ochish', premium: 'Premium', profile: 'Profil' }[id],
+              run: (api: ZiyoApi) => act(id, api),
+            },
+          ]),
+        )}
+        renderText={(t) =>
+          t.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+            /^\*\*[^*]+\*\*$/.test(part) ? <b key={i}>{part.slice(2, -2)}</b> : <span key={i}>{part}</span>,
+          )
+        }
         chips={[
           { id: 'signals', label: 'Bugungi signallar', icon: <Ic name="bolt" size={16} /> },
           { id: 'stats', label: 'Natijalarim', icon: <Ic name="trophy" size={16} /> },

@@ -4,29 +4,28 @@
    ========================================================== */
 /* Standart qiymatlar :root'da — ilova mavzusi (.zy-theme-…) istalgan ota elementda ularni almashtiradi. */
 :root {
-  --zy-1: #C9B8FF; --zy-2: #6A6CF6; --zy-3: #2A2F9E; --zy-glow: #2DD4BF;
-  --zy-ink: #10132E; --zy-cheek: #FF8FB8;
-  --zy-card-a: #0B0F2A; --zy-card-b: #141A46;
-  --zy-accent: #5A63F0; --zy-accent-lip: #3B41B8; --zy-accent-2: #2DD4BF;
+  --zy-1: #EFFFFF; --zy-2: #34DDF2; --zy-3: #0A7FE0; --zy-glow: #7CF4FF;
+  --zy-ink: #072447; --zy-cheek: #FF7FB2;
+  --zy-card-a: #031B38; --zy-card-b: #0A4A86;
+  --zy-accent: #12A8F0; --zy-accent-lip: #0A6FB8; --zy-accent-2: #3FE6F5;
   --zy-spring: cubic-bezier(.34, 1.56, .64, 1);
   --zy-out: cubic-bezier(.22, 1, .36, 1);
 }
 
-/* ---------- ilovalar ranglari (maskot bir xil, faqat rang ilovaga mos) ---------- */
+/* ---------- ilovalar ranglari: ikkalasi ham yorqin «aqua splash» (egasi 2026-12-18), belgisi bilan farq qiladi ---------- */
 .zy-theme-safar {
-  --zy-1: #E6DCFF; --zy-2: #8467F5; --zy-3: #1FA6C8; --zy-glow: #2BD9A0;
-  --zy-accent: #5A63F0; --zy-accent-lip: #3A40B0; --zy-accent-2: #2DD4BF;
-  --zy-card-a: #070A1E; --zy-card-b: #171C3A;
+  --zy-1: #F2FFFF; --zy-2: #3CE3F4; --zy-3: #0C86E6; --zy-glow: #7CF4FF;
+  --zy-ink: #072447; --zy-cheek: #FF7FB2;
+  --zy-accent: #12A8F0; --zy-accent-lip: #0A6FB8; --zy-accent-2: #3FE6F5;
+  --zy-card-a: #031B38; --zy-card-b: #0A4E8C;
 }
-/* ApexTrader logosi kabi: to'q ko'k tana, yorug' yuz, sham grafigi va nur qanotlari */
+/* ApexTrader: o'sha suv rangi, biroz yashilroq (logodagi yashil sham kabi) */
 .zy-theme-apex {
-  --zy-1: #4256B0; --zy-2: #1A2354; --zy-3: #090E28; --zy-glow: #2BD9A0;
-  --zy-ink: #A6F8E6; --zy-cheek: #8B5CF6;
-  --zy-accent: #4F7CF7; --zy-accent-lip: #2E52B8; --zy-accent-2: #2BD9A0;
-  --zy-card-a: #070A1E; --zy-card-b: #10183A;
+  --zy-1: #EEFFFB; --zy-2: #27E6CF; --zy-3: #0874D8; --zy-glow: #6FFFE2;
+  --zy-ink: #06264A; --zy-cheek: #FF7FB2;
+  --zy-accent: #10B9C9; --zy-accent-lip: #0A7A92; --zy-accent-2: #2BE0B0;
+  --zy-card-a: #031A33; --zy-card-b: #08466F;
 }
-.zy-v-apex .zy-shine { fill: #090E28; }
-.zy-v-apex .zy-cheek { opacity: .6; }
 .zy-wings path { opacity: .95; }
 .zy-plane, .zy-candles rect, .zy-wings path { transform-box: fill-box; }
 .zy-plane { transform-origin: center; }
@@ -37,6 +36,24 @@
 .zy-hop .zy-candles rect:nth-of-type(2) { animation-delay: .06s; }
 .zy-hop .zy-candles rect:nth-of-type(3) { animation-delay: .12s; }
 @keyframes zy-candle { 0% { transform: scaleY(.4); } 60% { transform: scaleY(1.15); } }
+
+/* suv sachrashi va tomchilar */
+.zy-splash, .zy-crown path, .zy-drop, .zy-pool, .zy-bubbles circle { transform-box: fill-box; }
+.zy-crown path { transform-origin: 50% 100%; }
+.zy-drop { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--zy-glow) 80%, transparent)); animation: zy-drip 2.8s ease-in-out infinite; }
+.zy-d2 { animation-delay: -.7s; } .zy-d3 { animation-delay: -1.4s; } .zy-d4 { animation-delay: -2.1s; }
+@keyframes zy-drip { 0%, 100% { transform: translateY(0); opacity: .95; } 50% { transform: translateY(-4px); opacity: .7; } }
+.zy-bubbles circle { opacity: .55; animation: zy-bubble 3.4s ease-in-out infinite; }
+.zy-bubbles circle + circle { animation-delay: -1.6s; }
+@keyframes zy-bubble { 0% { transform: translateY(4px); opacity: 0; } 30% { opacity: .6; } 100% { transform: translateY(-10px); opacity: 0; } }
+.zy-hop .zy-crown path { animation: zy-crown .7s var(--zy-spring); }
+.zy-hop .zy-pool { animation: zy-pool .62s var(--zy-out); transform-origin: center; }
+.zy-hop .zy-drop { animation: zy-fling .75s var(--zy-out); }
+@keyframes zy-crown { 0% { transform: scaleY(.3); } 55% { transform: scaleY(1.35); } }
+@keyframes zy-pool { 30% { transform: scale(1.25, .8); } }
+@keyframes zy-fling { 0% { transform: translateY(6px) scale(.4); opacity: 0; } 45% { transform: translateY(-9px) scale(1.15); opacity: 1; } 100% { transform: none; } }
+.zy-wave { animation: zy-slosh 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes zy-slosh { 50% { transform: translateX(2px) skewX(-2deg); } }
 
 /* ---------- maskot ---------- */
 .zy { position: relative; display: inline-grid; place-items: center; flex: none; line-height: 0; }
@@ -114,10 +131,10 @@
 .zy-launch {
   position: relative; width: 60px; height: 60px; border-radius: 22px; border: 0; padding: 0; cursor: pointer; display: grid; place-items: center;
   background: radial-gradient(120% 120% at 30% 20%, var(--zy-card-b), var(--zy-card-a));
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, .12) inset, 0 5px 0 #05071A, 0 14px 28px -8px color-mix(in srgb, var(--zy-glow) 55%, transparent);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--zy-glow) 55%, transparent) inset, 0 5px 0 #021226, 0 14px 30px -8px color-mix(in srgb, var(--zy-glow) 75%, transparent);
   animation: zy-in .55s var(--zy-spring) both; transition: transform .12s, box-shadow .12s; -webkit-tap-highlight-color: transparent;
 }
-.zy-launch:active { transform: translateY(5px); box-shadow: 0 0 0 1px rgba(255, 255, 255, .12) inset, 0 0 0 #05071A, 0 8px 18px -8px color-mix(in srgb, var(--zy-glow) 55%, transparent); }
+.zy-launch:active { transform: translateY(5px); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--zy-glow) 55%, transparent) inset, 0 0 0 #021226, 0 8px 18px -8px color-mix(in srgb, var(--zy-glow) 55%, transparent); }
 .zy-peek {
   position: absolute; right: calc(100% + 10px); top: 50%; translate: 0 -50%; white-space: nowrap; line-height: 1.2;
   padding: 9px 13px; border-radius: 14px 14px 4px 14px; background: #fff; color: var(--zy-ink); font-weight: 800; font-size: 13.5px;
@@ -155,6 +172,28 @@
 @keyframes zy-up { from { opacity: 0; transform: translateY(10px); } }
 .zy-note { margin: -4px 0 14px; padding: 11px 14px; border-radius: 6px 18px 18px 18px; background: rgba(255, 255, 255, .1); color: #fff; font-size: 14px; line-height: 1.4; animation: zy-in .4s var(--zy-spring) both; transform-origin: 0 0; }
 .zy-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+
+/* suhbat (maskotning aqli) */
+.zy-forget { margin-left: auto; margin-right: -2px; width: 32px; height: 32px; border-radius: 50%; border: 0; display: grid; place-items: center; color: rgba(255, 255, 255, .78); background: rgba(255, 255, 255, .1); cursor: pointer; flex: none; }
+.zy-head:has(.zy-forget) { padding-right: 44px; }
+.zy-log { margin: 16px -4px 12px; padding: 0 4px; max-height: min(46vh, 380px); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; scrollbar-width: thin; }
+.zy-msg { display: flex; flex-direction: column; max-width: 88%; animation: zy-in .35s var(--zy-spring) both; }
+.zy-me { align-self: flex-end; align-items: flex-end; transform-origin: 100% 100%; }
+.zy-bot { align-self: flex-start; transform-origin: 0 100%; }
+.zy-say { padding: 10px 14px; font-size: 14.5px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+.zy-me .zy-say { border-radius: 18px 18px 6px 18px; background: var(--zy-accent); color: #fff; box-shadow: 0 3px 0 var(--zy-accent-lip); }
+.zy-bot .zy-say { border-radius: 6px 18px 18px 18px; background: rgba(255, 255, 255, .12); color: #fff; border: 1px solid rgba(255, 255, 255, .12); }
+.zy-err .zy-say { background: rgba(255, 110, 130, .16); border-color: rgba(255, 140, 155, .4); }
+.zy-say b, .zy-say strong { color: #fff; }
+.zy-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.zy-act { --lip: 3px; border: 0; border-radius: 999px; padding: 8px 13px; font: inherit; font-size: 13px; font-weight: 800; color: var(--zy-ink); background: var(--zy-1); box-shadow: 0 var(--lip) 0 color-mix(in srgb, var(--zy-2) 70%, #000); }
+.zy-act:active { box-shadow: 0 0 0 transparent; }
+.zy-typing { display: inline-flex; gap: 4px; padding: 3px 2px; }
+.zy-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--zy-glow); animation: zy-dot 1s ease-in-out infinite; }
+.zy-typing i:nth-child(2) { animation-delay: .15s; } .zy-typing i:nth-child(3) { animation-delay: .3s; }
+.zy-chips.zy-mini { flex-wrap: nowrap; overflow-x: auto; margin: 0 -20px 12px; padding: 2px 20px 6px; scrollbar-width: none; }
+.zy-chips.zy-mini::-webkit-scrollbar { display: none; }
+.zy-mini .zy-chip { flex: none; padding: 8px 12px; font-size: 12.5px; animation: none; }
 
 /* 3D «bosiladigan» tugmalar: ostida lab, bosilganda pastga tushadi */
 .zy-3d { --lip: 4px; position: relative; transition: transform .1s, box-shadow .1s, background .15s; -webkit-tap-highlight-color: transparent; cursor: pointer; }
@@ -201,3 +240,6 @@
   .zy-card, .zy-launch { animation: zy-fade .2s both !important; }
   .zy-3d:active { transform: none; }
 }
+
+/* javobdagi o'rganilayotgan til iboralari */
+.zy-fr { font-weight: 800; color: var(--zy-glow); }

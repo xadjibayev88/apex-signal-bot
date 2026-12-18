@@ -1,5 +1,8 @@
 // Ziyo yordamchi kartasi: ekran burchagidagi maskot tugmasi → «Salom» kartasi → chips, matn va mikrofonli panel.
 // Ilovaga bog'liq emas: chips, matnlar va nima bo'lishi props orqali beriladi (Safar AI, ApexTrader va boshqalar).
+// «Aql va xotira» (egasi 2026-12-18): `ask` berilsa, yozilgan har qanday savolga maskot kartaning o'zida javob beradi.
+// Suhbat qurilmada saqlanadi (oxirgi 40 xabar) va har savolda tarix sifatida yuboriladi — maskot avvalgi gaplarni eslaydi.
+// Javob oxiridagi {{go:id}} teglari kartada «bo'limni ochish» tugmasiga aylanadi (id — `actions` dagi kalit).
 // Harakat uslubi: 3D «bosiladigan» tugmalar, prujinali paydo bo'lish, uchqunlar, xatoda qisqa chayqalish
 // (6 px, 3 marta, 0.3 s). «Kamroq harakat» yoqilgan bo'lsa — faqat yumshoq paydo bo'lish.
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
@@ -7,6 +10,10 @@ import { ZiyoMascot, type ZiyoMood, type ZiyoVariant } from './ZiyoMascot';
 
 export type ZiyoChip = { id: string; label: string; icon?: ReactNode };
 export type ZiyoSfx = 'open' | 'tap' | 'error' | 'close';
+export type ZiyoTurn = { role: 'user' | 'bot'; text: string; ts: number; error?: boolean };
+/** Savolga javob: matn bo'laklarini onDelta orqali uzatadi. Xato bo'lsa — Error (message foydalanuvchiga ko'rinadi). */
+export type ZiyoAsk = (question: string, history: ZiyoTurn[], onDelta: (text: string) => void, signal: AbortSignal) => Promise<void>;
+export type ZiyoAction = { label: string; run: (api: ZiyoApi) => void };
 export type ZiyoApi = {
   close: () => void;
   /** Maskot nomidan qisqa javob pufakchasi. */
@@ -35,13 +42,54 @@ type Props = {
   /** Ilova uchun rang mavzusi klassi (masalan «zy-theme-safar»). */
   theme?: string;
   storageKey?: string;
+  /** Maskotning «aqli»: berilsa, yozilgan savollar shu funksiyaga boradi (onSubmit o'rniga). */
+  ask?: ZiyoAsk;
+  /** {{go:id}} teglari uchun tugmalar. */
+  actions?: Record<string, ZiyoAction>;
+  /** Javob matnini chizish (masalan [fr]…[/fr] ni ajratib ko'rsatish). */
+  renderText?: (text: string) => ReactNode;
 };
+
+const MEMORY_MAX = 40;
+const HISTORY_MAX = 20;
+
+/** Javobdagi {{go:id}} teglarini ajratadi; oqim davomida chala teg ko'rinmaydi. */
+export function parseAnswer(raw: string): { text: string; go: string[] } {
+  const go: string[] = [];
+  const text = raw
+    .replace(/\{\{\s*go:([a-z0-9_-]+)\s*\}\}/gi, (_, id: string) => {
+      if (!go.includes(id.toLowerCase())) go.push(id.toLowerCase());
+      return '';
+    })
+    .replace(/\{\{[^}]*$/, '')
+    .replace(/[ \t]+$/gm, '')
+    .trim();
+  return { text, go };
+}
+
+function loadTurns(key: string): ZiyoTurn[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(key) ?? '[]') as unknown;
+    if (!Array.isArray(v)) return [];
+    return v
+      .filter((t): t is ZiyoTurn => !!t && typeof t === 'object' && (t.role === 'user' || t.role === 'bot') && typeof t.text === 'string')
+      .slice(-MEMORY_MAX);
+  } catch {
+    return [];
+  }
+}
 
 const motionOk = () => typeof window !== 'undefined' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 export function ZiyoCard(p: Props) {
   const name = p.name ?? 'Ziyo';
   const seenKey = `${p.storageKey ?? 'ziyo'}.seen`;
+  const chatKey = `${p.storageKey ?? 'ziyo'}.chat`;
+  const [turns, setTurns] = useState<ZiyoTurn[]>(() => (p.ask ? loadTurns(chatKey) : []));
+  const [busy, setBusy] = useState(false);
+  const [stream, setStream] = useState<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const logRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [stage, setStage] = useState<'hello' | 'chat'>('hello');
   const [text, setTextState] = useState('');
@@ -73,6 +121,22 @@ export function ZiyoCard(p: Props) {
     const b = window.setTimeout(() => setPeek(false), 5600);
     return () => (clearTimeout(a), clearTimeout(b));
   }, [seenKey]);
+
+  useEffect(() => {
+    if (!p.ask) return;
+    try {
+      localStorage.setItem(chatKey, JSON.stringify(turns.filter((t) => !t.error).slice(-MEMORY_MAX)));
+    } catch {
+      /* e'tiborsiz */
+    }
+  }, [turns, chatKey, p.ask]);
+
+  useEffect(() => {
+    const el = logRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [turns, stream, open]);
+
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -132,12 +196,95 @@ export function ZiyoCard(p: Props) {
     const t = text.trim();
     if (!t) return oops();
     p.sfx?.('tap');
+    if (p.ask) {
+      if (busy) return;
+      setTextState('');
+      void think(t);
+      return;
+    }
     if (p.onSubmit(t, api) === false) return oops();
     setTextState('');
     setHop((n) => n + 1);
   };
 
-  const liveMood: ZiyoMood = p.listening ? 'listen' : mood !== 'idle' ? mood : text ? 'think' : 'idle';
+  async function think(q: string) {
+    const ask = p.ask;
+    if (!ask) return;
+    const history = turns.filter((x) => !x.error).slice(-HISTORY_MAX);
+    setTurns((v) => [...v, { role: 'user' as const, text: q, ts: Date.now() }].slice(-MEMORY_MAX));
+    setNote(null);
+    setBusy(true);
+    setStream('');
+    window.clearTimeout(moodTimer.current);
+    setMood('think');
+    const ac = new AbortController();
+    abortRef.current = ac;
+    let acc = '';
+    try {
+      await ask(q, history, (d) => {
+        acc += d;
+        setStream(acc);
+      }, ac.signal);
+      if (!acc.trim()) throw new Error('Javob kelmadi. Qayta urinib ko‘ring.');
+      setTurns((v) => [...v, { role: 'bot' as const, text: acc.trim(), ts: Date.now() }].slice(-MEMORY_MAX));
+      setHop((n) => n + 1);
+      flash('happy');
+    } catch (e) {
+      if ((e as Error)?.name === 'AbortError') return;
+      const msg = e instanceof Error && e.message ? e.message : 'Kutilmagan xato yuz berdi.';
+      setTurns((v) => [...v, { role: 'bot' as const, text: msg, ts: Date.now(), error: true }].slice(-MEMORY_MAX));
+      oops();
+    } finally {
+      if (abortRef.current === ac) abortRef.current = null;
+      setBusy(false);
+      setStream(null);
+    }
+  }
+
+  const forget = () => {
+    abortRef.current?.abort();
+    setTurns([]);
+    setNote(null);
+    setShake((n) => n + 1);
+    p.sfx?.('tap');
+    try {
+      localStorage.removeItem(chatKey);
+    } catch {
+      /* e'tiborsiz */
+    }
+  };
+
+  const bubble = (raw: string, key: string, err?: boolean, live?: boolean) => {
+    const a = parseAnswer(raw);
+    return (
+      <div key={key} className={`zy-msg zy-bot ${err ? 'zy-err' : ''}`}>
+        <div className="zy-say">{a.text ? (p.renderText && !err ? p.renderText(a.text) : a.text) : <span className="zy-typing"><i /><i /><i /></span>}</div>
+        {!live && !err && a.go.length > 0 && (
+          <div className="zy-acts">
+            {a.go
+              .filter((id) => p.actions?.[id])
+              .map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="zy-act zy-3d"
+                  onClick={() => {
+                    p.sfx?.('tap');
+                    p.actions?.[id].run(api);
+                  }}
+                >
+                  {p.actions?.[id].label} <span aria-hidden="true">→</span>
+                </button>
+              ))}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const talking = turns.length > 0 || busy;
+
+  const liveMood: ZiyoMood = p.listening ? 'listen' : busy ? 'think' : mood !== 'idle' ? mood : text ? 'think' : 'idle';
 
   if (p.hidden && !open) return null;
   return (
@@ -182,16 +329,38 @@ export function ZiyoCard(p: Props) {
                   <ZiyoMascot size={34} mood={liveMood} variant={p.variant} hop={hop} shake={shake} />
                   <div>
                     <b>{name}</b>
-                    <small>{p.tagline}</small>
+                    <small>{p.ask ? (talking ? 'Suhbatimizni eslab qolaman' : p.tagline) : p.tagline}</small>
                   </div>
+                  {p.ask && turns.length > 0 && (
+                    <button type="button" className="zy-forget" onClick={forget} aria-label="Suhbat xotirasini tozalash" title="Xotirani tozalash">
+                      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
+                      </svg>
+                    </button>
+                  )}
                 </header>
-                <h3>{p.question}</h3>
+                {talking ? (
+                  <div className="zy-log" ref={logRef} aria-live="polite">
+                    {turns.map((t, i) =>
+                      t.role === 'user' ? (
+                        <div key={`${t.ts}-${i}`} className="zy-msg zy-me">
+                          <div className="zy-say">{t.text}</div>
+                        </div>
+                      ) : (
+                        bubble(t.text, `${t.ts}-${i}`, t.error)
+                      ),
+                    )}
+                    {stream !== null && bubble(stream, 'live', false, true)}
+                  </div>
+                ) : (
+                  <h3>{p.question}</h3>
+                )}
                 {note && (
                   <p className="zy-note" role="status">
                     {note}
                   </p>
                 )}
-                <div className="zy-chips">
+                <div className={`zy-chips ${talking ? 'zy-mini' : ''}`}>
                   {p.chips.map((c, i) => (
                     <button
                       key={c.id}
