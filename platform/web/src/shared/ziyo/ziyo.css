@@ -13,15 +13,29 @@
 
 /* ---------- ilovalar ranglari (maskot bir xil, faqat rang ilovaga mos) ---------- */
 .zy-theme-safar {
-  --zy-1: #DCD0FF; --zy-2: #7A6AF5; --zy-3: #3439B8; --zy-glow: #2BD9A0;
+  --zy-1: #E6DCFF; --zy-2: #8467F5; --zy-3: #1FA6C8; --zy-glow: #2BD9A0;
   --zy-accent: #5A63F0; --zy-accent-lip: #3A40B0; --zy-accent-2: #2DD4BF;
   --zy-card-a: #070A1E; --zy-card-b: #171C3A;
 }
+/* ApexTrader logosi kabi: to'q ko'k tana, yorug' yuz, sham grafigi va nur qanotlari */
 .zy-theme-apex {
-  --zy-1: #BFFBEF; --zy-2: #19B3C8; --zy-3: #2443B0; --zy-glow: #8B5CF6;
+  --zy-1: #4256B0; --zy-2: #1A2354; --zy-3: #090E28; --zy-glow: #2BD9A0;
+  --zy-ink: #A6F8E6; --zy-cheek: #8B5CF6;
   --zy-accent: #4F7CF7; --zy-accent-lip: #2E52B8; --zy-accent-2: #2BD9A0;
   --zy-card-a: #070A1E; --zy-card-b: #10183A;
 }
+.zy-v-apex .zy-shine { fill: #090E28; }
+.zy-v-apex .zy-cheek { opacity: .6; }
+.zy-wings path { opacity: .95; }
+.zy-plane, .zy-candles rect, .zy-wings path { transform-box: fill-box; }
+.zy-plane { transform-origin: center; }
+.zy-hop .zy-plane { animation: zy-fly .7s var(--zy-out); }
+@keyframes zy-fly { 40% { transform: translateY(-14%) rotate(-6deg); } }
+.zy-candles rect { transform-origin: 50% 100%; }
+.zy-hop .zy-candles rect { animation: zy-candle .7s var(--zy-spring); }
+.zy-hop .zy-candles rect:nth-of-type(2) { animation-delay: .06s; }
+.zy-hop .zy-candles rect:nth-of-type(3) { animation-delay: .12s; }
+@keyframes zy-candle { 0% { transform: scaleY(.4); } 60% { transform: scaleY(1.15); } }
 
 /* ---------- maskot ---------- */
 .zy { position: relative; display: inline-grid; place-items: center; flex: none; line-height: 0; }

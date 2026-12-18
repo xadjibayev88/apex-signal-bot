@@ -90,6 +90,7 @@ export function ApexAssistant({ onGo }: { onGo: (t: Go) => void }) {
     <>
       <ZiyoCard
         name="Apex"
+        variant="apex"
         theme="zy-theme-apex"
         storageKey="apex.ziyo"
         hidden={calc}

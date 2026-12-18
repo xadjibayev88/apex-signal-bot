@@ -7,10 +7,15 @@ import { type CSSProperties, useEffect, useId, useRef } from 'react';
 import './ziyo.css';
 
 export type ZiyoMood = 'idle' | 'happy' | 'listen' | 'think' | 'oops';
+/** Maskot oilasi bitta (yuz, kayfiyat, harakat bir xil), ko'rinish ilova belgisiga moslanadi (egasi 2026-12-18):
+ *  ziyo — umumiy (jingalak nur novdasi), safar — Safar AI logosidagi samolyot va aurora halqa,
+ *  apex — ApexTrader logosidagi sham grafigi, to'q tana va pastdagi nur qanotlari. */
+export type ZiyoVariant = 'ziyo' | 'safar' | 'apex';
 
 type Props = {
   size?: number;
   mood?: ZiyoMood;
+  variant?: ZiyoVariant;
   /** Har o'zgarganda maskot bir marta sakraydi (squash & stretch) va uchqun sochadi. */
   hop?: number;
   /** Har o'zgarganda «yo'q» deb bosh chayqaydi (xato yoki bo'sh so'rov). */
@@ -22,7 +27,7 @@ type Props = {
 
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-export function ZiyoMascot({ size = 64, mood = 'idle', hop = 0, shake = 0, className = '', label, style }: Props) {
+export function ZiyoMascot({ size = 64, mood = 'idle', variant = 'ziyo', hop = 0, shake = 0, className = '', label, style }: Props) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const ref = useRef<HTMLSpanElement>(null);
 
@@ -51,7 +56,7 @@ export function ZiyoMascot({ size = 64, mood = 'idle', hop = 0, shake = 0, class
   return (
     <span
       ref={ref}
-      className={`zy zy-${mood} ${className}`}
+      className={`zy zy-${mood} zy-v-${variant} ${className}`}
       style={{ width: size, height: size, '--zy-s': `${size}px`, ...style } as CSSProperties}
       role={label ? 'img' : undefined}
       aria-label={label}
@@ -64,6 +69,12 @@ export function ZiyoMascot({ size = 64, mood = 'idle', hop = 0, shake = 0, class
             <stop offset=".55" stopColor="var(--zy-2)" />
             <stop offset="1" stopColor="var(--zy-3)" />
           </radialGradient>
+          <linearGradient id={g('a')} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#8B5CF6" />
+            <stop offset=".4" stopColor="#4F7CF7" />
+            <stop offset=".75" stopColor="#14B8C6" />
+            <stop offset="1" stopColor="#2BD9A0" />
+          </linearGradient>
           <radialGradient id={g('l')} cx="50%" cy="85%" r="55%">
             <stop offset="0" stopColor="var(--zy-glow)" stopOpacity=".9" />
             <stop offset="1" stopColor="var(--zy-glow)" stopOpacity="0" />
@@ -71,9 +82,38 @@ export function ZiyoMascot({ size = 64, mood = 'idle', hop = 0, shake = 0, class
         </defs>
         <ellipse className="zy-shadow" cx="60" cy="113" rx="26" ry="4" />
         <g className="zy-body">
-          {/* tana: yumaloq «nur toshi», tepasida jingalak nur novdasi va uning uchida uchqun */}
-          <path className="zy-curl" d="M60 33C58 22 62 13 71 11c7-1.5 11 4 8.5 9-2 4-7.5 4-8.5 0" fill="none" stroke={`url(#${g('b')})`} strokeWidth="7.5" strokeLinecap="round" />
-          <circle className="zy-tip" cx="71" cy="19.6" r="2.4" />
+          {/* ilova belgisi: tana orqasidagi qism */}
+          {variant === 'safar' && (
+            <path className="zy-ring" d="M33.6 107.7A46 46 0 1 1 86.4 107.7" fill="none" stroke={`url(#${g('a')})`} strokeWidth="4" strokeLinecap="round" />
+          )}
+          {variant !== 'ziyo' && (
+            <g className="zy-wings" fill={`url(#${g('a')})`}>
+              <path d="M31 97C15 93 7 79 11 63c3 14 12 25 25 29z" />
+              <path d="M89 97c16-4 24-18 20-34-3 14-12 25-25 29z" />
+            </g>
+          )}
+          {/* tepadagi belgi: ziyo — jingalak nur novdasi, safar — samolyot, apex — sham grafigi */}
+          {variant === 'ziyo' && (
+            <>
+              <path className="zy-curl" d="M60 33C58 22 62 13 71 11c7-1.5 11 4 8.5 9-2 4-7.5 4-8.5 0" fill="none" stroke={`url(#${g('b')})`} strokeWidth="7.5" strokeLinecap="round" />
+              <circle className="zy-tip" cx="71" cy="19.6" r="2.4" />
+            </>
+          )}
+          {variant === 'safar' && (
+            <g className="zy-plane" transform="translate(0 -3)">
+              <path d="M60 1c2 0 3 2 3 5v7l14 7v3l-14-3v7l4 3v2.5l-7-2-7 2V28l4-3v-7l-14 3v-3l14-7V6c0-3 1-5 3-5z" fill={`url(#${g('a')})`} stroke="#fff" strokeWidth="1.2" strokeLinejoin="round" />
+            </g>
+          )}
+          {variant === 'apex' && (
+            <g className="zy-candles" strokeLinecap="round">
+              <path d="M49 14v18" stroke="#2BD9A0" strokeWidth="1.8" />
+              <rect x="46" y="18" width="6" height="10" rx="1.5" fill="#2BD9A0" />
+              <path d="M60 3v29" stroke="#fff" strokeWidth="1.8" />
+              <rect x="57" y="8" width="6" height="18" rx="1.5" fill="#fff" />
+              <path d="M71 10v22" stroke="#F2C14E" strokeWidth="1.8" />
+              <rect x="68" y="14" width="6" height="12" rx="1.5" fill="#F2C14E" />
+            </g>
+          )}
           <path d="M60 31c22.5 0 38 16.5 38 39.5S81 108 60 108 22 93.5 22 70.5 37.5 31 60 31z" fill={`url(#${g('b')})`} />
           <path d="M22 70.5C22 93.5 39 108 60 108s38-14.5 38-37.5" fill={`url(#${g('l')})`} opacity=".55" />
           {/* yaltiroq joylar */}

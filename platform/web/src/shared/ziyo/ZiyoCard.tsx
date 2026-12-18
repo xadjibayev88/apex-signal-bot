@@ -3,7 +3,7 @@
 // Harakat uslubi: 3D «bosiladigan» tugmalar, prujinali paydo bo'lish, uchqunlar, xatoda qisqa chayqalish
 // (6 px, 3 marta, 0.3 s). «Kamroq harakat» yoqilgan bo'lsa — faqat yumshoq paydo bo'lish.
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { ZiyoMascot, type ZiyoMood } from './ZiyoMascot';
+import { ZiyoMascot, type ZiyoMood, type ZiyoVariant } from './ZiyoMascot';
 
 export type ZiyoChip = { id: string; label: string; icon?: ReactNode };
 export type ZiyoSfx = 'open' | 'tap' | 'error' | 'close';
@@ -18,6 +18,8 @@ export type ZiyoApi = {
 
 type Props = {
   name?: string;
+  /** Maskot ko'rinishi ilova belgisiga mos: 'safar', 'apex' yoki umumiy 'ziyo'. */
+  variant?: ZiyoVariant;
   tagline: string;
   cta: string;
   question: string;
@@ -142,7 +144,7 @@ export function ZiyoCard(p: Props) {
     <div className={`zy-root ${p.theme ?? ''}`}>
       {!open && (
         <button type="button" className="zy-launch" onClick={doOpen} aria-label={`${name} — yordamchini ochish`}>
-          <ZiyoMascot size={44} mood="idle" hop={hop} />
+          <ZiyoMascot size={44} mood="idle" variant={p.variant} hop={hop} />
           {peek && <span className="zy-peek">Salom! Men {name}</span>}
         </button>
       )}
@@ -158,7 +160,7 @@ export function ZiyoCard(p: Props) {
             </button>
             {stage === 'hello' ? (
               <div className="zy-hello">
-                <ZiyoMascot size={96} mood={liveMood} hop={hop} shake={shake} className="zy-hero" />
+                <ZiyoMascot size={96} mood={liveMood} variant={p.variant} hop={hop} shake={shake} className="zy-hero" />
                 <h2>Salom, men {name}</h2>
                 <p>{p.tagline}</p>
                 <button
@@ -177,7 +179,7 @@ export function ZiyoCard(p: Props) {
             ) : (
               <div className="zy-chat">
                 <header className="zy-head">
-                  <ZiyoMascot size={34} mood={liveMood} hop={hop} shake={shake} />
+                  <ZiyoMascot size={34} mood={liveMood} variant={p.variant} hop={hop} shake={shake} />
                   <div>
                     <b>{name}</b>
                     <small>{p.tagline}</small>
