@@ -97,8 +97,35 @@ def _contents(history: list, message: str) -> list[dict]:
     return turns
 
 
+# Safar AI'da ishlayotgan modellar; birinchisi topilmasa (404) keyingisi sinaladi.
+MODELS = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.6-flash")
+
+
+def _models() -> list[str]:
+    first = os.environ.get("APEX_AI_MODEL", "").strip()
+    return [first] + [m for m in MODELS if m != first] if first else list(MODELS)
+
+
 def _call(key: str, body: dict) -> str:
-    model = os.environ.get("APEX_AI_MODEL", "gemini-2.5-flash")
+    """Modellarni navbat bilan sinaydi: faqat «model topilmadi» (404) bo'lsa keyingisiga o'tadi."""
+    last: Exception | None = None
+    for model in _models():
+        try:
+            return _call_model(key, model, body)
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+            log.warning("gemini model %s topilmadi", model)
+            last = e
+    raise last or RuntimeError("no model")
+
+
+def _call_model(key: str, model: str, body: dict) -> str:
+    body = dict(body)
+    gen = dict(body.get("generationConfig") or {})
+    if model.startswith("gemini-3"):
+        gen["thinkingConfig"] = {"thinkingLevel": "minimal"}
+    body["generationConfig"] = gen
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                  headers={"content-type": "application/json", "x-goog-api-key": key})
@@ -142,7 +169,11 @@ async def ask(request: Request, s=Depends(M.db)):
     try:
         text = await asyncio.to_thread(_call, key, body)
     except urllib.error.HTTPError as e:
-        log.warning("gemini http %s", e.code)
+        try:
+            detail = e.read().decode(errors="replace")[:300]
+        except Exception:
+            detail = ""
+        log.warning("gemini http %s %s", e.code, detail)
         if e.code in (401, 403):
             return JSONResponse({"code": "bad_key", "message": "Apex'ning aqli ulanmadi: kalit noto'g'ri."}, status_code=503)
         return JSONResponse({"code": "upstream", "message": "Apex hozir band. Birozdan keyin qayta so'rang."}, status_code=503)
