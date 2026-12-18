@@ -40,20 +40,16 @@
 /* suv sachrashi va tomchilar */
 .zy-splash, .zy-crown path, .zy-drop, .zy-pool, .zy-bubbles circle { transform-box: fill-box; }
 .zy-crown path { transform-origin: 50% 100%; }
-.zy-drop { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--zy-glow) 80%, transparent)); animation: zy-drip 2.8s ease-in-out infinite; }
-.zy-d2 { animation-delay: -.7s; } .zy-d3 { animation-delay: -1.4s; } .zy-d4 { animation-delay: -2.1s; }
-@keyframes zy-drip { 0%, 100% { transform: translateY(0); opacity: .95; } 50% { transform: translateY(-4px); opacity: .7; } }
-.zy-bubbles circle { opacity: .55; animation: zy-bubble 3.4s ease-in-out infinite; }
-.zy-bubbles circle + circle { animation-delay: -1.6s; }
-@keyframes zy-bubble { 0% { transform: translateY(4px); opacity: 0; } 30% { opacity: .6; } 100% { transform: translateY(-10px); opacity: 0; } }
+/* Silliqlik (egasi 2026-12-18: «qotib ishlayapti»): doimiy (cheksiz) animatsiya va filtr yo'q — tomchilar faqat
+   sakrashda harakatlanadi, shuning uchun sahifa aylantirilganda maskot qayta chizilmaydi. */
+.zy-bubbles circle { opacity: .5; }
 .zy-hop .zy-crown path { animation: zy-crown .7s var(--zy-spring); }
 .zy-hop .zy-pool { animation: zy-pool .62s var(--zy-out); transform-origin: center; }
 .zy-hop .zy-drop { animation: zy-fling .75s var(--zy-out); }
 @keyframes zy-crown { 0% { transform: scaleY(.3); } 55% { transform: scaleY(1.35); } }
 @keyframes zy-pool { 30% { transform: scale(1.25, .8); } }
 @keyframes zy-fling { 0% { transform: translateY(6px) scale(.4); opacity: 0; } 45% { transform: translateY(-9px) scale(1.15); opacity: 1; } 100% { transform: none; } }
-.zy-wave { animation: zy-slosh 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes zy-slosh { 50% { transform: translateX(2px) skewX(-2deg); } }
+
 
 /* ---------- maskot ---------- */
 .zy { position: relative; display: inline-grid; place-items: center; flex: none; line-height: 0; }
@@ -143,25 +139,25 @@
 @keyframes zy-in { from { opacity: 0; transform: scale(.4) translateY(14px); } }
 
 /* ---------- karta ---------- */
-.zy-back { position: fixed; inset: 0; background: rgba(5, 7, 26, .38); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); animation: zy-fade .2s both; }
+.zy-back { position: fixed; inset: 0; background: rgba(3, 12, 30, .45); animation: zy-fade .2s both; touch-action: none; }
 @keyframes zy-fade { from { opacity: 0; } }
 .zy-card {
   position: fixed; right: 12px; bottom: calc(92px + env(safe-area-inset-bottom)); width: min(372px, calc(100vw - 24px));
   border-radius: 30px; padding: 20px; color: #F3F5FF; overflow: hidden; isolation: isolate;
-  background: linear-gradient(170deg, var(--zy-card-b), var(--zy-card-a) 70%);
+  background:
+    radial-gradient(60% 45% at 12% 100%, color-mix(in srgb, var(--zy-glow) 38%, transparent), transparent 70%),
+    radial-gradient(55% 50% at 95% 80%, color-mix(in srgb, var(--zy-2) 45%, transparent), transparent 70%),
+    linear-gradient(170deg, var(--zy-card-b), var(--zy-card-a) 70%);
+  contain: layout paint style;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, .1) inset, 0 30px 60px -18px rgba(5, 7, 26, .7), 0 0 50px -10px color-mix(in srgb, var(--zy-glow) 45%, transparent);
   transform-origin: 92% 100%; animation: zy-pop .5s var(--zy-spring) both;
 }
-@keyframes zy-pop { from { opacity: 0; transform: scale(.25); border-radius: 60px; } }
-.zy-glow { position: absolute; inset: -20%; z-index: -1; pointer-events: none;
-  background: radial-gradient(45% 40% at 20% 90%, color-mix(in srgb, var(--zy-glow) 70%, transparent), transparent 70%),
-              radial-gradient(50% 45% at 85% 70%, color-mix(in srgb, var(--zy-2) 85%, transparent), transparent 70%);
-  filter: blur(18px); opacity: .75; animation: zy-drift 9s ease-in-out infinite alternate; }
-@keyframes zy-drift { to { transform: translate(6%, -5%) scale(1.08); } }
+@keyframes zy-pop { from { opacity: 0; transform: translateY(18px) scale(.6); } }
+.zy-glow { display: none; } /* oldingi xira (blur) qatlam Android'da har kadrda qayta chizilardi — fon endi kartaning o'zida */
 .zy-x { position: absolute; right: 12px; top: 12px; width: 34px; height: 34px; border-radius: 50%; border: 0; display: grid; place-items: center; color: rgba(255, 255, 255, .8); background: rgba(255, 255, 255, .1); cursor: pointer; }
 
 .zy-hello { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 14px 6px 8px; }
-.zy-hello .zy-hero { margin-bottom: 6px; filter: drop-shadow(0 10px 18px color-mix(in srgb, var(--zy-2) 60%, transparent)); }
+.zy-hello .zy-hero { margin-bottom: 6px; }
 .zy-hello h2 { margin: 0; font-size: 25px; font-weight: 800; letter-spacing: -.02em; color: #fff; }
 .zy-hello p { margin: 0 0 12px; color: rgba(235, 238, 255, .72); font-size: 14px; }
 
@@ -176,8 +172,14 @@
 /* suhbat (maskotning aqli) */
 .zy-forget { margin-left: auto; margin-right: -2px; width: 32px; height: 32px; border-radius: 50%; border: 0; display: grid; place-items: center; color: rgba(255, 255, 255, .78); background: rgba(255, 255, 255, .1); cursor: pointer; flex: none; }
 .zy-head:has(.zy-forget) { padding-right: 44px; }
-.zy-log { margin: 16px -4px 12px; padding: 0 4px; max-height: min(46vh, 380px); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; scrollbar-width: thin; }
-.zy-msg { display: flex; flex-direction: column; max-width: 88%; animation: zy-in .35s var(--zy-spring) both; }
+.zy-log {
+  margin: 16px -4px 12px; padding: 0 4px; max-height: min(46vh, 380px); overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+  overscroll-behavior: contain; scrollbar-width: thin; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+  transform: translateZ(0); /* o'z qatlami: aylantirganda karta qayta chizilmaydi */
+}
+.zy-msg { display: flex; flex-direction: column; max-width: 88%; flex: none; }
+.zy-msg.zy-new { animation: zy-msg .32s var(--zy-out) both; }
+@keyframes zy-msg { from { opacity: 0; transform: translateY(10px); } }
 .zy-me { align-self: flex-end; align-items: flex-end; transform-origin: 100% 100%; }
 .zy-bot { align-self: flex-start; transform-origin: 0 100%; }
 .zy-say { padding: 10px 14px; font-size: 14.5px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }

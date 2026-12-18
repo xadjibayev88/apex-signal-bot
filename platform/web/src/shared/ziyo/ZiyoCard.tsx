@@ -5,7 +5,7 @@
 // Javob oxiridagi {{go:id}} teglari kartada «bo'limni ochish» tugmasiga aylanadi (id — `actions` dagi kalit).
 // Harakat uslubi: 3D «bosiladigan» tugmalar, prujinali paydo bo'lish, uchqunlar, xatoda qisqa chayqalish
 // (6 px, 3 marta, 0.3 s). «Kamroq harakat» yoqilgan bo'lsa — faqat yumshoq paydo bo'lish.
-import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { type FormEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ZiyoMascot, type ZiyoMood, type ZiyoVariant } from './ZiyoMascot';
 
 export type ZiyoChip = { id: string; label: string; icon?: ReactNode };
@@ -131,10 +131,22 @@ export function ZiyoCard(p: Props) {
     }
   }, [turns, chatKey, p.ask]);
 
-  useEffect(() => {
+  // Pastga faqat yangi xabar kelganda va foydalanuvchi pastda turgan bo'lsa suriladi —
+  // yuqoridagi xabarlarni o'qiyotganda ro'yxat «tortib» ketmaydi.
+  const pinned = useRef(true);
+  const lastCount = useRef(0);
+  useLayoutEffect(() => {
     const el = logRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    if (!el) return;
+    const count = turns.length + (stream !== null ? 1 : 0);
+    const grew = count !== lastCount.current;
+    lastCount.current = count;
+    if (grew && pinned.current) el.scrollTop = el.scrollHeight;
   }, [turns, stream, open]);
+  const onLogScroll = () => {
+    const el = logRef.current;
+    if (el) pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+  };
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -211,6 +223,7 @@ export function ZiyoCard(p: Props) {
     const ask = p.ask;
     if (!ask) return;
     const history = turns.filter((x) => !x.error).slice(-HISTORY_MAX);
+    pinned.current = true;
     setTurns((v) => [...v, { role: 'user' as const, text: q, ts: Date.now() }].slice(-MEMORY_MAX));
     setNote(null);
     setBusy(true);
@@ -254,10 +267,10 @@ export function ZiyoCard(p: Props) {
     }
   };
 
-  const bubble = (raw: string, key: string, err?: boolean, live?: boolean) => {
+  const bubble = (raw: string, key: string, err?: boolean, live?: boolean, fresh?: boolean) => {
     const a = parseAnswer(raw);
     return (
-      <div key={key} className={`zy-msg zy-bot ${err ? 'zy-err' : ''}`}>
+      <div key={key} className={`zy-msg zy-bot ${err ? 'zy-err' : ''} ${fresh ? 'zy-new' : ''}`}>
         <div className="zy-say">{a.text ? (p.renderText && !err ? p.renderText(a.text) : a.text) : <span className="zy-typing"><i /><i /><i /></span>}</div>
         {!live && !err && a.go.length > 0 && (
           <div className="zy-acts">
@@ -283,6 +296,24 @@ export function ZiyoCard(p: Props) {
   };
 
   const talking = turns.length > 0 || busy;
+  // Xabarlar ro'yxati faqat suhbat o'zgarganda qayta quriladi (har harf yozilganda emas).
+  const openedAt = useRef(0);
+  if (!open) openedAt.current = Date.now();
+  const log = useMemo(
+    () =>
+      turns.map((t, i) => {
+        const fresh = t.ts > openedAt.current;
+        return t.role === 'user' ? (
+          <div key={`${t.ts}-${i}`} className={`zy-msg zy-me ${fresh ? 'zy-new' : ''}`}>
+            <div className="zy-say">{t.text}</div>
+          </div>
+        ) : (
+          bubble(t.text, `${t.ts}-${i}`, t.error, false, fresh)
+        );
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [turns],
+  );
 
   const liveMood: ZiyoMood = p.listening ? 'listen' : busy ? 'think' : mood !== 'idle' ? mood : text ? 'think' : 'idle';
 
@@ -340,17 +371,9 @@ export function ZiyoCard(p: Props) {
                   )}
                 </header>
                 {talking ? (
-                  <div className="zy-log" ref={logRef} aria-live="polite">
-                    {turns.map((t, i) =>
-                      t.role === 'user' ? (
-                        <div key={`${t.ts}-${i}`} className="zy-msg zy-me">
-                          <div className="zy-say">{t.text}</div>
-                        </div>
-                      ) : (
-                        bubble(t.text, `${t.ts}-${i}`, t.error)
-                      ),
-                    )}
-                    {stream !== null && bubble(stream, 'live', false, true)}
+                  <div className="zy-log" ref={logRef} onScroll={onLogScroll} aria-live="polite">
+                    {log}
+                    {stream !== null && bubble(stream, 'live', false, true, true)}
                   </div>
                 ) : (
                   <h3>{p.question}</h3>
