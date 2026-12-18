@@ -1,4 +1,4 @@
-// ApexTrader'dagi Ziyo yordamchi: ekran burchagidagi maskot → signallar, natijalar, risk kalkulyatori, balans.
+// ApexTrader'dagi «Apex» yordamchi (umumiy Ziyo maskoti, ilovada nomi «Apex» — egasi 2026-12-18): ekran burchagidagi maskot → signallar, natijalar, risk kalkulyatori, balans.
 // Maskot va karta umumiy modul — src/shared/ziyo (Xojibayev Islomjon ilovalarining yagona maskoti, Safar AI bilan bir xil).
 // Bu yerda AI chat yo'q: yozilgan yoki aytilgan so'rov kalit so'zlar bo'yicha kerakli bo'limni ochadi.
 import { lazy, Suspense, useRef, useState } from 'react';
@@ -89,6 +89,7 @@ export function ApexAssistant({ onGo }: { onGo: (t: Go) => void }) {
   return (
     <>
       <ZiyoCard
+        name="Apex"
         theme="zy-theme-apex"
         storageKey="apex.ziyo"
         hidden={calc}

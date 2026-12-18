@@ -2,7 +2,8 @@
 
 Ziyo — Xojibayev Islomjon ilovalarining yagona, o'ziga tegishli maskoti (2026-12-17): yumaloq «nur toshi»,
 tepasida jingalak nur novdasi, uchida yorug' nuqta. Hech qaysi mavjud personajdan ko'chirilmagan.
-Barcha ilovalarda bir xil shakl, faqat ranglar ilovaga moslanadi.
+Barcha ilovalarda bir xil shakl, faqat ranglar ilovaga moslanadi. Ilova ichida maskot o'sha ilova nomi bilan ataladi
+(egasi 2026-12-18): ApexTrader'da «Apex», Safar AI'da «Safar» — `ZiyoCard`ning `name` propi.
 
 ## Fayllar
 - `ZiyoMascot.tsx` — maskotning o'zi (SVG). Kayfiyatlar: `idle`, `happy`, `listen`, `think`, `oops`.
