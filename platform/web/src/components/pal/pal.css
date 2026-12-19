@@ -7,7 +7,7 @@
 @keyframes pal-shadow { 50% { transform: scale(.88); opacity: .75; } }
 .pal-look { transform: translate(calc(var(--ex) * 1px), calc(var(--ey) * 1px)); transition: transform .25s cubic-bezier(.22, 1, .36, 1); }
 .pal-blink { transform-box: fill-box; transform-origin: 50% 50%; animation: pal-blink 4.8s infinite; }
-@keyframes pal-blink { 0%, 93%, 100% { scale: 1 1; } 95.5% { scale: 1 .08; } }
+@keyframes pal-blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(.08); } }
 .pal-bars rect { transform-box: fill-box; transform-origin: 50% 100%; }
 
 /* xursand: sakraydi, chiziqlar o'sadi */
@@ -64,22 +64,27 @@
   .pal *, .pal { animation: none !important; transition: none !important; }
 }
 
-/* Burchakdagi maskot yonidagi gap pufagi */
+/* Ilova bo'ylab uchuvchi maskot */
+html.pal-fly-on .zy-launch { opacity: 0 !important; pointer-events: none !important; }
+.pal-fly { position: fixed; left: 0; top: 0; z-index: 70; width: 68px; height: 68px; pointer-events: none; will-change: transform;
+  transition: transform 2.2s cubic-bezier(.45, .05, .25, 1); }
+.pal-fly-btn { pointer-events: auto; display: block; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pal-fly-btn:active { transform: scale(.92); }
+.pal-fly-tilt { display: block; position: relative; top: 0; transition: transform .5s ease; filter: drop-shadow(0 10px 14px rgba(15, 30, 70, .28)); }
+.pal-flying .pal-fly-tilt { transform: rotate(12deg) translateY(-6px); animation: pal-swoop 2.2s ease-in-out; }
+.pal-flying.pal-left .pal-fly-tilt { transform: rotate(-12deg) translateY(-6px); }
+@keyframes pal-swoop { 0% { top: 0; } 30% { top: -26px; } 70% { top: -18px; } 100% { top: 0; } }
 .pal-say {
-  position: fixed; right: 16px; bottom: calc(168px + env(safe-area-inset-bottom)); z-index: 70; max-width: min(260px, calc(100vw - 32px));
-  padding: 11px 14px; border: 0; border-radius: 18px 18px 6px 18px; font: inherit; font-size: 14px; font-weight: 600; line-height: 1.35; text-align: left;
-  color: #0B1220; background: rgba(255, 255, 255, .92); box-shadow: 0 14px 30px -12px rgba(15, 30, 70, .45), inset 0 0 0 1px rgba(255, 255, 255, .7);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); cursor: pointer;
-  transform-origin: 92% 100%; animation: pal-say .5s cubic-bezier(.34, 1.36, .64, 1) both;
+  pointer-events: auto; position: absolute; bottom: 76px; width: max-content; max-width: min(240px, calc(100vw - 32px));
+  padding: 10px 13px; border: 0; border-radius: 18px; font: inherit; font-size: 14px; font-weight: 600; line-height: 1.35; text-align: left;
+  color: #0B1220; background: #FFFFFF; background: rgba(255, 255, 255, .95); box-shadow: 0 14px 30px -12px rgba(15, 30, 70, .45), 0 0 0 1px rgba(15, 30, 70, .06);
+  cursor: pointer; animation: pal-say .5s cubic-bezier(.34, 1.36, .64, 1) both;
 }
+.pal-say-l { right: 0; border-bottom-right-radius: 6px; transform-origin: 90% 100%; }
+.pal-say-r { left: 0; border-bottom-left-radius: 6px; transform-origin: 10% 100%; }
 @keyframes pal-say { from { opacity: 0; transform: translateY(10px) scale(.6); } }
-html[data-theme='dark'] .pal-say { color: #F3F6FF; background: rgba(28, 34, 52, .9); box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .08); }
+html[data-theme='dark'] .pal-say { color: #F3F6FF; background: #1C2234; background: rgba(28, 34, 52, .95); }
 /* ZiyoMascot ichidagi yangi maskot: sakrash va «yo'q» harakatlari */
 .zy-pal.zy-hop > .pal { animation: pal-hop .7s cubic-bezier(.34, 1.4, .64, 1); }
 .zy-pal.zy-no > .pal { animation: pal-shock .5s ease; }
-
-/* Burchakdagi yordamchi: to'q katakcha o'rniga katta, erkin suzuvchi maskot */
-.zy-launch:has(.zy-pal) { width: 78px; height: 78px; border-radius: 50%; background: transparent; box-shadow: none; }
-.zy-launch:has(.zy-pal):active { transform: scale(.94); box-shadow: none; }
-.zy-launch .zy-pal, .zy-launch .zy-pal .pal, .zy-launch .zy-pal svg { width: 76px !important; height: 76px !important; }
-.zy-launch .zy-pal .pal { filter: drop-shadow(0 8px 14px rgba(15, 30, 70, .28)); }
+@media (prefers-reduced-motion: reduce) { .pal-fly { transition: none; } .pal-flying .pal-fly-tilt { animation: none; } }

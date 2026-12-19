@@ -1,5 +1,6 @@
 // ApexTrader — Voila ilovasining qobig'i (yuqori panel, sahifalar, pastki menyu, PIN, Liquid Glass) 1:1,
 // ichi signal botga moslangan: Signallar · Natijalar · Premium · Profil.
+import { SafeMount } from './components/pal/SafeMount';
 import { PalWatcher } from './components/pal/PalWatcher';
 import { Intro } from './components/Intro';
 import { WelcomeBack } from './components/WelcomeBack';
@@ -248,8 +249,9 @@ export function App() {
       <PageFx />
       <PremiumCelebrate />
       <RailNav tabs={NAV_TABS} active={tab} onSelect={goStable} />
-      {APEX_FRESH && <Intro app="apex" variant="apex" color="#10B981" name="Apex" desc="Signallar, natijalar va risk hisobini bir joyda ko‘rsatadigan savdo yordamchingiz." lines={["Salom!", "Bugungi signallar tayyor", "Risk hisobini birga qilamiz", "Har savdoda stop bilan"]} note="Futures savdosi yuqori xavfli. Bu moliyaviy maslahat emas." />}
-      <PalWatcher
+      <SafeMount>{APEX_FRESH && <Intro app="apex" variant="apex" color="#10B981" name="Apex" desc="Signallar, natijalar va risk hisobini bir joyda ko‘rsatadigan savdo yordamchingiz." lines={["Salom!", "Bugungi signallar tayyor", "Risk hisobini birga qilamiz", "Har savdoda stop bilan"]} note="Futures savdosi yuqori xavfli. Bu moliyaviy maslahat emas." />}</SafeMount>
+      <SafeMount><PalWatcher
+        kind="blob"
         app="apex"
         pages={APEX_PAL_PAGES}
         watch={() => {
@@ -257,9 +259,9 @@ export function App() {
           if (sig) return { text: `Yangi signal: ${sig.base} ${sig.side === 'LONG' ? 'LONG' : 'SHORT'}. Ko‘rib chiqamizmi?`, mood: 'shock' };
           return null;
         }}
-      />
-      <WelcomeBack app="apex" variant="apex" title="Qaytdingizmi?! Bozor sizni kutyapti" sub={(n) => (n > 1 ? `${n} kun ko‘rinmadingiz. Yangi signallar va natijalar sizni kutmoqda.` : "Kecha ko‘rinmadingiz. Bugungi signallar tayyor.")} />
-      <ApexAssistant onGo={goStable} />
+      /></SafeMount>
+      <SafeMount><WelcomeBack app="apex" variant="apex" title="Qaytdingizmi?! Bozor sizni kutyapti" sub={(n) => (n > 1 ? `${n} kun ko‘rinmadingiz. Yangi signallar va natijalar sizni kutmoqda.` : "Kecha ko‘rinmadingiz. Bugungi signallar tayyor.")} /></SafeMount>
+      <SafeMount><ApexAssistant onGo={goStable} /></SafeMount>
       <PawPull onRefresh={refreshAll} />
       <ClayBubbles />
     </div>

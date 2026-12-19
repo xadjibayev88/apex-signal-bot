@@ -1,6 +1,7 @@
 // Maskot foydalanuvchini kuzatadi (egasi 2026-12-19): har sahifada o'z kayfiyati, uzoq tinch qolsa uxlaydi,
 // qaytib tegilsa cho'chib uyg'onadi, kerak paytda burchakdagi maskot yonida gap yozadi.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Pal, type PalKind } from './Pal';
 import { createPortal } from 'react-dom';
 import { palMood, palSay, palHush, startPalEyes, usePal, type PalMood } from './pal-store';
 
@@ -12,6 +13,8 @@ type Props = {
   /** Har daqiqada tekshiriladigan vaziyatlar: gap qaytarsa — aytiladi (bir xil gap kunda bir marta). */
   watch?: () => PalLine | null;
   hidden?: boolean;
+  /** Qaysi maskot ilova bo'ylab uchib yuradi. */
+  kind: PalKind;
 };
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -24,7 +27,7 @@ function once(key: string): boolean {
   } catch { return false; }
 }
 
-export function PalWatcher({ app, pages, watch, hidden }: Props) {
+export function PalWatcher({ app, pages, watch, hidden, kind }: Props) {
   const pal = usePal();
   const asleep = useRef(false);
   const watchRef = useRef(watch);
@@ -75,16 +78,67 @@ export function PalWatcher({ app, pages, watch, hidden }: Props) {
     return () => { clearTimeout(first); clearInterval(t); };
   }, [app]);
 
-  if (hidden || !pal.say) return null;
+  return hidden ? null : <PalFlyer kind={kind} say={pal.say} sayId={pal.sayId} />;
+}
+
+const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const ARRIVE: PalMood[] = ['wink', 'love', 'curious', 'cheer', 'think', 'happy', 'listen'];
+const SIZE = 68;
+
+/** Maskot ilova bo'ylab uchib yuradi: har bir necha soniyada yangi joyga egri yo'l bilan uchadi,
+ *  yetib borgach biror hissiyot ko'rsatadi. Bosilsa — yordamchi ochiladi. Gap bo'lsa, joyida turib gapiradi. */
+function PalFlyer({ kind, say, sayId }: { kind: PalKind; say: string | null; sayId: number }) {
+  const still = reduced();
+  const spot = () => {
+    const w = window.innerWidth, h = window.innerHeight;
+    return { x: 10 + Math.random() * Math.max(40, w - SIZE - 20), y: 96 + Math.random() * Math.max(60, h - SIZE - 300) };
+  };
+  const home = () => ({ x: window.innerWidth - SIZE - 14, y: window.innerHeight - SIZE - 150 });
+  const [pos, setPos] = useState(home);
+  const [flying, setFlying] = useState(false);
+  const [left, setLeft] = useState(false);
+  const sayRef = useRef(say);
+  sayRef.current = say;
+
+  useEffect(() => {
+    document.documentElement.classList.add('pal-fly-on');
+    return () => document.documentElement.classList.remove('pal-fly-on');
+  }, []);
+
+  useEffect(() => {
+    if (still) return;
+    let t = 0;
+    const hop = () => {
+      t = window.setTimeout(() => {
+        if (!document.hidden && !sayRef.current && !document.querySelector('.zy-card, .cb, .in')) {
+          setPos((p) => {
+            const n = Math.random() < 0.3 ? home() : spot();
+            setLeft(n.x < p.x);
+            return n;
+          });
+          setFlying(true);
+          window.setTimeout(() => { setFlying(false); palMood(ARRIVE[Math.floor(Math.random() * ARRIVE.length)], 2600); }, 2300);
+        }
+        hop();
+      }, 7000 + Math.random() * 6000);
+    };
+    hop();
+    const onResize = () => setPos(home());
+    window.addEventListener('resize', onResize);
+    return () => { clearTimeout(t); window.removeEventListener('resize', onResize); };
+  }, [still]);
+
+  const open = () => { palHush(); (document.querySelector('.zy-launch') as HTMLElement | null)?.click(); };
+  const bubbleLeft = pos.x > window.innerWidth / 2;
   return createPortal(
-    <button
-      key={pal.sayId}
-      type="button"
-      className="pal-say"
-      onClick={() => { palHush(); (document.querySelector('.zy-launch') as HTMLElement | null)?.click(); }}
-    >
-      {pal.say}
-    </button>,
+    <div className={`pal-fly ${flying ? 'pal-flying' : ''} ${left ? 'pal-left' : ''}`} style={{ transform: `translate3d(${Math.round(pos.x)}px, ${Math.round(pos.y)}px, 0)` }}>
+      {say && (
+        <button key={sayId} type="button" className={`pal-say ${bubbleLeft ? 'pal-say-l' : 'pal-say-r'}`} onClick={open}>{say}</button>
+      )}
+      <button type="button" className="pal-fly-btn" onClick={open} aria-label="Yordamchini ochish">
+        <span className="pal-fly-tilt"><Pal kind={kind} size={SIZE} /></span>
+      </button>
+    </div>,
     document.body,
   );
 }

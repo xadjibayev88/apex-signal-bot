@@ -38,12 +38,12 @@ function Eyes({ kind, mood }: { kind: PalKind; mood: PalMood }) {
   const dx = mood === 'think' ? 4 : 0;
   return (
     <g className="pal-eyes">
-      <g className="pal-look pal-blink">
+      <g className="pal-look"><g className="pal-blink">
         <circle cx={l + dx} cy={y + dy} r={rr} fill="#151821" />
         <circle cx={r + dx} cy={y + dy} r={rr} fill="#151821" />
         <circle cx={l + dx - 2.4} cy={y + dy - 2.8} r={mood === 'shock' ? 3 : 2.2} fill="#fff" />
         <circle cx={r + dx - 2.4} cy={y + dy - 2.8} r={mood === 'shock' ? 3 : 2.2} fill="#fff" />
-      </g>
+      </g></g>
       {mood === 'sad' && <g fill="none" stroke="#151821" strokeWidth="3.2" strokeLinecap="round" opacity=".75"><path d={`M${l - 10} ${y - 13}l14 -4`} /><path d={`M${r + 10} ${y - 13}l-14 -4`} /></g>}
     </g>
   );
