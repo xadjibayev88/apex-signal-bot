@@ -34,7 +34,7 @@
   font: inherit; font-size: 13px; font-weight: 600; color: var(--text); background: var(--c-card, rgba(255, 255, 255, .7));
   transition: background .25s, color .25s, transform .2s cubic-bezier(.3, 1.5, .5, 1);
 }
-.mk-chips button.on, .mk-range button.on { background: #111318; color: #fff; border-color: #111318; }
+.mk-chips button.on, .mk-range button.on { background: linear-gradient(120deg, #8B5CF6, #4F7CF7 45%, #14B8C6 80%, #2BD9A0); color: #fff; border-color: transparent; box-shadow: 0 8px 18px -10px rgba(79, 124, 247, .55); }
 .mk-chips button:active, .mk-range button:active { transform: scale(.94); }
 
 .mk-list { display: grid; gap: 6px; }

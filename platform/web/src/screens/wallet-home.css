@@ -23,7 +23,7 @@
 .wl2-pill.on { background: #fff; color: #111114; padding-left: 5px; }
 .wl2-pill:disabled { opacity: .45; cursor: default; }
 .wl2-pill:not(:disabled):active { transform: scale(.94); }
-.wl2-pill-ic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #111114; color: #fff; }
+.wl2-pill-ic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(120deg, #8B5CF6, #4F7CF7 45%, #14B8C6 80%, #2BD9A0); color: #fff; }
 .wl2-pill-ic svg { transform: rotate(180deg); }
 
 /* Karta dastasi: o'ng chetdan chiqib turadi, sekin tebranadi */
@@ -82,7 +82,7 @@
 .wl2-tx { display: flex; align-items: center; gap: 12px; padding: 11px 2px; }
 .wl2-intro .wl2-tx { animation: wl2-row .5s cubic-bezier(.2, .9, .25, 1) both; animation-delay: calc(.2s + var(--k) * .05s); }
 .wl2-tx + .wl2-tx { border-top: 1px solid #F1F1F3; }
-.wl2-tx-ic { position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #111114; color: #fff; }
+.wl2-tx-ic { position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(120deg, #8B5CF6, #4F7CF7 45%, #14B8C6 80%, #2BD9A0); color: #fff; }
 .wl2-tx-ic::after { content: ''; position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; background: #22D3A6; }
 .wl2-tx-ic.k-withdraw::after { background: #FF8A3D; }
 .wl2-tx-ic.k-withdraw svg { transform: rotate(-45deg); }

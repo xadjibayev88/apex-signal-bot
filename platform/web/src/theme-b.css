@@ -47,7 +47,7 @@ html::after, body::after, #root::after { display: none !important; } /* samolyot
 
 /* Segment va chiplar: tanlangan — qora */
 .seg { background: var(--c-card) !important; border: 1px solid var(--c-line) !important; box-shadow: none !important; }
-.seg button.on, .seg .on { background: #111318 !important; color: #fff !important; box-shadow: 0 6px 14px -8px rgba(17, 19, 24, .6) !important; }
+.seg button.on, .seg .on { background: var(--pk-bg) !important; color: #fff !important; box-shadow: 0 6px 14px -8px rgba(79, 124, 247, .55) !important; }
 html:not([data-theme='light']) .seg button.on, html:not([data-theme='light']) .seg .on { background: var(--pk-bg) !important; color: #fff !important; }
 
 /* Pastki menyu: oq shisha tabletka, faol bo'lim — qora doira */
@@ -57,7 +57,7 @@ html:not([data-theme='light']) .seg button.on, html:not([data-theme='light']) .s
   box-shadow: 0 16px 36px -18px rgba(40, 48, 90, .45) !important;
 }
 html:not([data-theme='light']) .bottombar { background: rgba(28, 31, 48, .78) !important; border-color: rgba(255, 255, 255, .08) !important; }
-html body .tab-pill-body { background: #111318 !important; box-shadow: 0 8px 18px -8px rgba(17, 19, 24, .7) !important; }
+html body .tab-pill-body { background: var(--pk-bg) !important; box-shadow: 0 8px 18px -8px rgba(79, 124, 247, .55) !important; }
 
 .bottombar .tab { color: #4A4F66; }
 
@@ -86,8 +86,8 @@ html[data-motion='reduce'] .sch-line, html[data-motion='reduce'] .sch-area { str
 
 /* Asosiy tugmalar, chiplar va pastki menyu tabletkasi: yorug'da qora, tungi rejimda oq (namunadagidek) */
 html:root[data-theme='light'] {
-  --pk-bg: #111318 !important; --pk-ink: #FFFFFF !important;
-  --pk-ring: inset 0 0 0 1px rgba(255, 255, 255, .06) !important;
+  --pk-bg: linear-gradient(120deg, #8B5CF6 0%, #4F7CF7 40%, #14B8C6 75%, #2BD9A0 100%) !important; --pk-ink: #FFFFFF !important;
+  --pk-ring: inset 0 0 0 1px rgba(255, 255, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .35) !important;
 }
 /* Tungi rejimda: aurora gradienti (oq tugma/toggle qorong'i fonda ko'rinmay qolardi — egasi 2026-12-19) */
 html:root:not([data-theme='light']), html:root[data-theme='dark'] {
@@ -95,14 +95,14 @@ html:root:not([data-theme='light']), html:root[data-theme='dark'] {
   --pk-ring: inset 0 0 0 1px rgba(255, 255, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .35) !important;
 }
 html:not([data-theme='light']) body input[type='checkbox']:not(:checked) { background: rgba(255, 255, 255, .14) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2) !important; }
-html body .tab-pill-body, html body .seg button.on, html body .wl-quick button.on { background: var(--pk-bg) !important; color: var(--pk-ink) !important; box-shadow: 0 8px 18px -10px rgba(17, 19, 24, .6) !important; }
+html body .tab-pill-body, html body .seg button.on, html body .wl-quick button.on { background: var(--pk-bg) !important; color: var(--pk-ink) !important; box-shadow: 0 8px 18px -10px rgba(79, 124, 247, .55) !important; }
 html body .bottombar .tab.active { color: var(--pk-ink) !important; }
 
 /* Balans kartasi: yumshoq shaftoli-lavanda shisha, to'q yozuv */
 html[data-theme='light'] .wl2-hero { color: #1B1D2A; background: radial-gradient(70% 60% at 92% 0%, rgba(255, 196, 168, .9), transparent 70%), linear-gradient(160deg, #FFE7DA 0%, #F6DDF0 50%, #E4E6FF 100%) !important; box-shadow: 0 20px 44px -28px rgba(40, 48, 90, .55); }
 html[data-theme='light'] .wl2-label, html[data-theme='light'] .wl2-big small { color: #6A6F86 !important; }
 html[data-theme='light'] .wl2-pill { background: rgba(255, 255, 255, .7); color: #1B1D2A; }
-html[data-theme='light'] .wl2-pill.on { background: #111318; color: #fff; }
+html[data-theme='light'] .wl2-pill.on { background: var(--pk-bg); color: #fff; }
 html[data-theme='light'] .wl2-pill.on .wl2-pill-ic { background: #fff; color: #111318; }
 html[data-theme='light'] .wl2-eye { color: #1B1D2A; background: rgba(255, 255, 255, .7); box-shadow: inset 0 0 0 1px #fff; }
 html[data-theme='light'] .wl2-hero .lm-chip { color: #1B1D2A; background: rgba(255, 255, 255, .75); }
@@ -118,12 +118,12 @@ html body .page-fx i:nth-child(3) { background: radial-gradient(closest-side, rg
 html:not([data-theme='light']) body .page-fx i:nth-child(1) { background: radial-gradient(closest-side, rgba(110, 120, 255, .16), transparent) !important; }
 html:not([data-theme='light']) body .page-fx i:nth-child(2) { background: radial-gradient(closest-side, rgba(255, 140, 110, .12), transparent) !important; }
 html:not([data-theme='light']) body .page-fx i:nth-child(3) { background: radial-gradient(closest-side, rgba(180, 130, 255, .1), transparent) !important; }
-html body .arail-ind, html body .arail-ind-body, html body .arail-ind-body::after { background: var(--pk-bg) !important; box-shadow: 0 8px 18px -10px rgba(17, 19, 24, .6) !important; }
+html body .arail-ind, html body .arail-ind-body, html body .arail-ind-body::after { background: var(--pk-bg) !important; box-shadow: 0 8px 18px -10px rgba(79, 124, 247, .55) !important; }
 html body nav.arail .arail-tab.on { color: var(--pk-ink) !important; }
 html body nav.arail .arail-tab.on svg { color: var(--pk-ink) !important; stroke: currentColor; }
 html[data-theme='light'] body nav.arail { background: rgba(255, 255, 255, .78) !important; border: 1px solid rgba(255, 255, 255, .95) !important; box-shadow: 0 16px 36px -18px rgba(40, 48, 90, .45) !important; }
 html:not([data-theme='light']) body nav.arail { background: rgba(28, 31, 48, .8) !important; }
-html.clay body nav.arail .arail-ind, html.clay body nav.arail.lg-on .arail-ind { background: var(--pk-bg) !important; box-shadow: 0 8px 18px -10px rgba(17, 19, 24, .6) !important; }
+html.clay body nav.arail .arail-ind, html.clay body nav.arail.lg-on .arail-ind { background: var(--pk-bg) !important; box-shadow: 0 8px 18px -10px rgba(79, 124, 247, .55) !important; }
 html.clay body nav.arail .arail-tab.on, html.clay body nav.arail.lg-on .arail-tab.on { color: var(--pk-ink) !important; }
 html.clay[data-theme='light'] body nav.arail, html.clay[data-theme='light'] body nav.arail.lg-on { background: rgba(255, 255, 255, .8) !important; }
 html.clay[data-theme='light'] body nav.arail .arail-tab:not(.on) { color: #3E414A !important; }

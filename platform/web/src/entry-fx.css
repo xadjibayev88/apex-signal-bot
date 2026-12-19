@@ -24,7 +24,7 @@ html[data-theme='light'] body .lock-aur .aur-sky {
   background: radial-gradient(60% 40% at 85% 10%, rgba(255, 196, 168, .6), transparent 70%), radial-gradient(60% 45% at 10% 0%, rgba(196, 206, 255, .8), transparent 70%), #ECEEF7 !important;
 }
 html[data-theme='light'] body .lock-aur .pin-key { background: rgba(255, 255, 255, .7) !important; border-color: rgba(255, 255, 255, .95) !important; color: #1B1D2A !important; }
-html[data-theme='light'] body .lock-aur .pin-key:active { background: #111318 !important; color: #fff !important; }
+html[data-theme='light'] body .lock-aur .pin-key:active { background: linear-gradient(120deg, #8B5CF6, #4F7CF7 40%, #14B8C6 75%, #2BD9A0) !important; color: #fff !important; }
 html[data-theme='light'] body .lock-aur .pin-box { background: rgba(255, 255, 255, .7) !important; border-color: rgba(255, 255, 255, .95) !important; }
 html[data-theme='light'] body .lock-aur .pin-box.filled { background: #111318 !important; border-color: #111318 !important; }
 html[data-theme='light'] body .lock-aur .pin-box.filled b { color: #fff !important; }

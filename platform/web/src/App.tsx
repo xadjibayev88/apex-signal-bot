@@ -1,10 +1,5 @@
 // ApexTrader — Voila ilovasining qobig'i (yuqori panel, sahifalar, pastki menyu, PIN, Liquid Glass) 1:1,
 // ichi signal botga moslangan: Signallar · Natijalar · Premium · Profil.
-import { SafeMount } from './components/pal/SafeMount';
-import { PalWatcher } from './components/pal/PalWatcher';
-import { Intro } from './components/Intro';
-import { WelcomeBack } from './components/WelcomeBack';
-import { InstallPill } from './components/Install';
 import { GlassRefraction, useLiquidGlassOn } from './components/LiquidGlass';
 import { motionAllowed } from './engine/motion';
 import { BoltIcon } from './components/TopBarIcons';
@@ -15,12 +10,11 @@ import { TabIcon } from './components/TabIcons';
 import { CountUp } from './components/CountUp';
 import type { TabItem } from './components/TabBar';
 import { Signals } from './screens/Signals';
-import { reloadAll, useSignals, useStats } from './state/data';
+import { reloadAll, useStats } from './state/data';
 import { FxLayer } from './components/fx/Fx';
 import { ClayBubbles, RailNav, useClayScroll } from './components/fx/Clay';
 import { PullToRefresh } from './components/PullToRefresh';
 import './components/page-fx.css';
-import { ApexAssistant } from './components/ApexAssistant';
 
 const loaders = {
   Market: () => import('./screens/Market').then((m) => ({ default: m.MarketPage })),
@@ -129,20 +123,7 @@ const Pane = memo(function Pane({ id, on, dir, go, wipe, leaveY }: { id: Tab; on
   );
 }, (a, b) => a.on === b.on && a.id === b.id && (!b.on || a.dir === b.dir) && a.wipe === b.wipe && a.leaveY === b.leaveY);
 
-// Apex maskoti har sahifada qanday kayfiyatda va nima deydi (kunda bir marta).
-const APEX_PAL_PAGES = {
-  signals: { mood: 'curious', say: 'Bugungi signallarni birga ko‘rib chiqamiz.' },
-  wallet: { mood: 'think', say: 'Balans va to‘ldirish shu yerda.' },
-  stats: { mood: 'happy', say: 'Natijalar ochiq: har bir savdo shu yerda.' },
-  premium: { mood: 'wink' },
-  profile: { mood: 'love' },
-} as const;
-
-// Ilova birinchi marta ochilganmi (oldin hech qanday apex.* yozuvi bo'lmagan) — tanishuv sahnasi uchun.
-const APEX_FRESH = (() => { try { return !Object.keys(localStorage).some((x) => x.startsWith('apex.')); } catch { return false; } })();
-
 export function App() {
-  const palSigs = useSignals();
   const { sync } = useAccount();
   const syncRef = useRef(sync);
   syncRef.current = sync;
@@ -247,19 +228,6 @@ export function App() {
       <FxLayer />
       <PageFx />
       <RailNav tabs={NAV_TABS} active={tab} onSelect={goStable} />
-      <SafeMount>{APEX_FRESH && <Intro app="apex" variant="apex" color="#10B981" name="Apex" desc="Signallar, natijalar va risk hisobini bir joyda ko‘rsatadigan savdo yordamchingiz." lines={["Salom!", "Bugungi signallar tayyor", "Risk hisobini birga qilamiz", "Har savdoda stop bilan"]} note="Futures savdosi yuqori xavfli. Bu moliyaviy maslahat emas." />}</SafeMount>
-      <SafeMount><PalWatcher
-        kind="blob"
-        app="apex"
-        pages={APEX_PAL_PAGES}
-        watch={() => {
-          const sig = palSigs?.signals?.find((x) => !x.closed && Date.now() - x.created < 3 * 3600 * 1000);
-          if (sig) return { text: `Yangi signal: ${sig.base} ${sig.side === 'LONG' ? 'LONG' : 'SHORT'}. Ko‘rib chiqamizmi?`, mood: 'shock' };
-          return null;
-        }}
-      /></SafeMount>
-      <SafeMount><WelcomeBack app="apex" variant="apex" title="Qaytdingizmi?! Bozor sizni kutyapti" sub={(n) => (n > 1 ? `${n} kun ko‘rinmadingiz. Yangi signallar va natijalar sizni kutmoqda.` : "Kecha ko‘rinmadingiz. Bugungi signallar tayyor.")} /></SafeMount>
-      <SafeMount><ApexAssistant onGo={goStable} /></SafeMount>
       <PullToRefresh onRefresh={refreshAll} />
       <ClayBubbles />
     </div>
@@ -307,7 +275,6 @@ function TopBar({ onGo }: { onGo: (t: Tab) => void }) {
         <img src="./apex-mark.svg?v=4" alt="" width={26} height={26} />
       </button>
       <span className="topbar-gap" />
-      <InstallPill />
       <button type="button" className="stat streak on" title="Ochiq signallar" onClick={() => onGo('signals')}>
         <span className="ico-anim"><BoltIcon /></span> <b><CountUp value={st?.open ?? 0} /></b>
       </button>

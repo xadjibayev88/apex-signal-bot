@@ -21,6 +21,7 @@ import './theme-b.css';
 import './entry-fx.css';
 import './screens/login-zap.css';
 import './win-motion.css';
+import './fx-ui.css';
 import './reduce-motion.css';
 import { initTheme } from './engine/theme';
 import { initI18n } from './i18n';
