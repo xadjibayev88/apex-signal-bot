@@ -128,10 +128,16 @@ function PalFlyer({ kind, say, sayId }: { kind: PalKind; say: string | null; say
     return () => { clearTimeout(t); window.removeEventListener('resize', onResize); };
   }, [still]);
 
+  // Yordamchi, sahna yoki tanishuv ochiq bo'lsa, uchuvchi maskot yashirinadi (ustiga chiqib qolmasin).
+  const [covered, setCovered] = useState(false);
+  useEffect(() => {
+    const id = window.setInterval(() => setCovered(!!document.querySelector('.zy-card, .cb, .in')), 400);
+    return () => clearInterval(id);
+  }, []);
   const open = () => { palHush(); (document.querySelector('.zy-launch') as HTMLElement | null)?.click(); };
   const bubbleLeft = pos.x > window.innerWidth / 2;
   return createPortal(
-    <div className={`pal-fly ${flying ? 'pal-flying' : ''} ${left ? 'pal-left' : ''}`} style={{ transform: `translate3d(${Math.round(pos.x)}px, ${Math.round(pos.y)}px, 0)` }}>
+    <div className={`pal-fly ${covered ? 'pal-covered' : ''} ${flying ? 'pal-flying' : ''} ${left ? 'pal-left' : ''}`} style={{ transform: `translate3d(${Math.round(pos.x)}px, ${Math.round(pos.y)}px, 0)` }}>
       {say && (
         <button key={sayId} type="button" className={`pal-say ${bubbleLeft ? 'pal-say-l' : 'pal-say-r'}`} onClick={open}>{say}</button>
       )}

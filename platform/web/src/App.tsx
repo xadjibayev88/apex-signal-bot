@@ -19,7 +19,7 @@ import { reloadAll, useSignals, useStats } from './state/data';
 import { FxLayer } from './components/fx/Fx';
 import { ClayBubbles, RailNav, useClayScroll } from './components/fx/Clay';
 import { MobileHead } from './components/MobileShell';
-import { PawPull } from './components/PawPull';
+import { PullToRefresh } from './components/PullToRefresh';
 import './components/page-fx.css';
 import { Confetti } from './components/Confetti';
 import { BurstCheck } from './components/StripeFx';
@@ -262,7 +262,7 @@ export function App() {
       /></SafeMount>
       <SafeMount><WelcomeBack app="apex" variant="apex" title="Qaytdingizmi?! Bozor sizni kutyapti" sub={(n) => (n > 1 ? `${n} kun ko‘rinmadingiz. Yangi signallar va natijalar sizni kutmoqda.` : "Kecha ko‘rinmadingiz. Bugungi signallar tayyor.")} /></SafeMount>
       <SafeMount><ApexAssistant onGo={goStable} /></SafeMount>
-      <PawPull onRefresh={refreshAll} />
+      <PullToRefresh onRefresh={refreshAll} />
       <ClayBubbles />
     </div>
   );

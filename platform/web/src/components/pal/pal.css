@@ -88,3 +88,5 @@ html[data-theme='dark'] .pal-say { color: #F3F6FF; background: #1C2234; backgrou
 .zy-pal.zy-hop > .pal { animation: pal-hop .7s cubic-bezier(.34, 1.4, .64, 1); }
 .zy-pal.zy-no > .pal { animation: pal-shock .5s ease; }
 @media (prefers-reduced-motion: reduce) { .pal-fly { transition: none; } .pal-flying .pal-fly-tilt { animation: none; } }
+
+.pal-fly.pal-covered { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
