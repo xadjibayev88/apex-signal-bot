@@ -10,6 +10,7 @@ import { Ic } from '../components/Icons';
 import { ago, fmtPx, reloadAll, sign, useSignals, useStats, type Sig } from '../state/data';
 import { accountApi, useAccount } from '../state/account';
 import './signal-compact.css';
+import { BalanceHero } from '../components/BalanceHero';
 
 type Filter = 'open' | 'closed';
 export function Signals({ onPremium }: { onPremium: () => void }) {
@@ -22,6 +23,7 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
   const wk = st?.periods.week;
   return (
     <div className="page sig-page">
+      <BalanceHero weekPnl={wk?.sum} />
       <header className="sig-hero">
         <div className="sig-kpis">
           <div><b><NumberTicker value={st?.open ?? 0} /></b><small>ochiq</small></div>

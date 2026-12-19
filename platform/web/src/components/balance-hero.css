@@ -1,0 +1,32 @@
+/* «B · Aurora» balans kartasi */
+.bh {
+  position: relative; overflow: hidden; isolation: isolate;
+  margin: 4px 0 14px; padding: 20px 20px 18px; border-radius: 24px; color: #fff;
+  background: linear-gradient(125deg, #8B5CF6 0%, #4F7CF7 40%, #14B8C6 75%, #2BD9A0 100%);
+  box-shadow: 0 18px 40px -18px rgba(79, 124, 247, .65), inset 0 1px 0 rgba(255, 255, 255, .35);
+  animation: bh-in .7s cubic-bezier(.2, .9, .25, 1.15) both;
+}
+.bh-glow {
+  position: absolute; inset: -40%; z-index: -1; pointer-events: none;
+  background: radial-gradient(35% 30% at 30% 30%, rgba(255, 255, 255, .35), transparent 70%),
+              radial-gradient(30% 28% at 75% 70%, rgba(43, 217, 160, .45), transparent 70%);
+  animation: bh-drift 12s ease-in-out infinite alternate;
+}
+.bh-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bh-top small { font-size: 13px; font-weight: 600; opacity: .88; }
+.bh-tag { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .2); }
+.bh-num { margin-top: 6px; font-size: 36px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.bh-pill { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .22); }
+.bh-pill.neg { background: rgba(194, 54, 74, .35); }
+.bh-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.bh-btn {
+  height: 44px; border: 0; border-radius: 14px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+  color: #fff; background: rgba(255, 255, 255, .2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35);
+  transition: transform .18s cubic-bezier(.3, 1.4, .5, 1), background .2s;
+}
+.bh-btn.solid { color: #3F46D8; background: #fff; box-shadow: 0 6px 16px -8px rgba(20, 24, 51, .5); }
+.bh-btn:active { transform: scale(.95); }
+.bh-btn:disabled { opacity: .55; cursor: default; }
+@keyframes bh-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes bh-drift { from { transform: translate(-6%, -4%) rotate(0deg); } to { transform: translate(6%, 5%) rotate(8deg); } }
+html[data-motion='reduce'] .bh, html[data-motion='reduce'] .bh-glow { animation: none; }
