@@ -96,6 +96,8 @@ function PalFlyer({ kind, say, sayId }: { kind: PalKind; say: string | null; say
   const home = () => ({ x: window.innerWidth - SIZE - 14, y: window.innerHeight - SIZE - 150 });
   const [pos, setPos] = useState(home);
   const [flying, setFlying] = useState(false);
+  const flyingRef = useRef(false);
+  flyingRef.current = flying;
   const [left, setLeft] = useState(false);
   const sayRef = useRef(say);
   sayRef.current = say;
@@ -128,16 +130,33 @@ function PalFlyer({ kind, say, sayId }: { kind: PalKind; say: string | null; say
     return () => { clearTimeout(t); window.removeEventListener('resize', onResize); };
   }, [still]);
 
-  // Yordamchi, sahna yoki tanishuv ochiq bo'lsa, uchuvchi maskot yashirinadi (ustiga chiqib qolmasin).
   const [covered, setCovered] = useState(false);
+  // Tasodifiy qiliqlar: tebranish, sakrash, aylanish, siqilish, raqs (Duolingo uslubi).
+  const [fx, setFx] = useState('');
+  useEffect(() => {
+    if (still) return;
+    const FX = ['wiggle', 'jump', 'spin', 'squish', 'dance', 'jump', 'wiggle'];
+    let t = 0;
+    const tick = () => {
+      t = window.setTimeout(() => {
+        if (!document.hidden && !flyingRef.current && !sayRef.current) {
+          setFx(FX[Math.floor(Math.random() * FX.length)]);
+          window.setTimeout(() => setFx(''), 1700);
+        }
+        tick();
+      }, 3200 + Math.random() * 3200);
+    };
+    tick();
+    return () => clearTimeout(t);
+  }, [still]);
   useEffect(() => {
     const id = window.setInterval(() => setCovered(!!document.querySelector('.zy-card, .cb, .in')), 400);
     return () => clearInterval(id);
   }, []);
-  const open = () => { palHush(); (document.querySelector('.zy-launch') as HTMLElement | null)?.click(); };
+  const open = () => { palHush(); setFx('squish'); window.setTimeout(() => (document.querySelector('.zy-launch') as HTMLElement | null)?.click(), 260); };
   const bubbleLeft = pos.x > window.innerWidth / 2;
   return createPortal(
-    <div className={`pal-fly ${covered ? 'pal-covered' : ''} ${flying ? 'pal-flying' : ''} ${left ? 'pal-left' : ''}`} style={{ transform: `translate3d(${Math.round(pos.x)}px, ${Math.round(pos.y)}px, 0)` }}>
+    <div className={`pal-fly ${covered ? 'pal-covered' : ''} ${flying ? 'pal-flying' : fx ? `pal-fx-${fx}` : ''} ${left ? 'pal-left' : ''}`} style={{ transform: `translate3d(${Math.round(pos.x)}px, ${Math.round(pos.y)}px, 0)` }}>
       {say && (
         <button key={sayId} type="button" className={`pal-say ${bubbleLeft ? 'pal-say-l' : 'pal-say-r'}`} onClick={open}>{say}</button>
       )}
