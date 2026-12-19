@@ -88,6 +88,9 @@ function tone(f: number, at: number, dur: number, vol: number, type: OscillatorT
     o.stop(t + dur + 0.02);
   } catch { /* ovozsiz */ }
 }
+/** Boshqa sahnalar (Intro) uchun ovoz chalish. */
+export function cbSound(n: Sfx, vol = 0.6, rate = 1) { void preloadCelebrateSounds(); play(n, vol, rate); }
+
 const sound = {
   whoosh: () => play('whoosh', 0.55),
   slam: () => play('slam', 0.8, 1, () => tone(160, 0, 0.32, 0.18, 'sine', 50)),

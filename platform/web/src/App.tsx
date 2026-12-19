@@ -1,5 +1,6 @@
 // ApexTrader — Voila ilovasining qobig'i (yuqori panel, sahifalar, pastki menyu, PIN, Liquid Glass) 1:1,
 // ichi signal botga moslangan: Signallar · Natijalar · Premium · Profil.
+import { Intro } from './components/Intro';
 import { WelcomeBack } from './components/WelcomeBack';
 import { InstallPill } from './components/Install';
 import { GlassRefraction, useLiquidGlassOn } from './components/LiquidGlass';
@@ -126,6 +127,9 @@ const Pane = memo(function Pane({ id, on, dir, go, wipe, leaveY }: { id: Tab; on
   );
 }, (a, b) => a.on === b.on && a.id === b.id && (!b.on || a.dir === b.dir) && a.wipe === b.wipe && a.leaveY === b.leaveY);
 
+// Ilova birinchi marta ochilganmi (oldin hech qanday apex.* yozuvi bo'lmagan) — tanishuv sahnasi uchun.
+const APEX_FRESH = (() => { try { return !Object.keys(localStorage).some((x) => x.startsWith('apex.')); } catch { return false; } })();
+
 export function App() {
   const { sync } = useAccount();
   const syncRef = useRef(sync);
@@ -233,6 +237,7 @@ export function App() {
       <PageFx />
       <PremiumCelebrate />
       <RailNav tabs={NAV_TABS} active={tab} onSelect={goStable} />
+      {APEX_FRESH && <Intro app="apex" variant="apex" color="#10B981" name="Apex" desc="Signallar, natijalar va risk hisobini bir joyda ko‘rsatadigan savdo yordamchingiz." lines={["Salom!", "Bugungi signallar tayyor", "Risk hisobini birga qilamiz", "Har savdoda stop bilan"]} note="Futures savdosi yuqori xavfli. Bu moliyaviy maslahat emas." />}
       <WelcomeBack app="apex" variant="apex" title="Qaytdingizmi?! Bozor sizni kutyapti" sub={(n) => (n > 1 ? `${n} kun ko‘rinmadingiz. Yangi signallar va natijalar sizni kutmoqda.` : "Kecha ko‘rinmadingiz. Bugungi signallar tayyor.")} />
       <ApexAssistant onGo={goStable} />
       <PawPull onRefresh={refreshAll} />
