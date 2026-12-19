@@ -30,36 +30,81 @@ type Phase = 'intro' | 'burst' | 'stage';
 
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+// Ovozlar: Pixabay litsenziyasidagi qisqa effektlar (public/sfx/cb). Yuklanmagan bo'lsa — sintez ovoz.
 let ctx: AudioContext | null = null;
-function tone(f: number, at: number, dur: number, vol: number, type: OscillatorType = 'sine', to?: number) {
+let muted = false;
+/** Ilova sozlamasidagi «ovoz» bilan bog'lanadi (WelcomeBack orqali). */
+export function setCelebrateMuted(m: boolean) { muted = m; }
+const audio = () => (ctx ??= new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)());
+type Sfx = 'whoosh' | 'slam' | 'sparkle' | 'fanfare' | 'pop' | 'jump' | 'land' | 'oops' | 'wake' | 'chime';
+const NAMES: Sfx[] = ['whoosh', 'slam', 'sparkle', 'fanfare', 'pop', 'jump', 'land', 'oops', 'wake', 'chime'];
+const buf = new Map<Sfx, AudioBuffer>();
+let loading: Promise<void> | null = null;
+/** Ovozlarni oldindan yuklash (ilova ochilganda bir marta). */
+export function preloadCelebrateSounds() {
+  if (loading || typeof window === 'undefined') return loading;
+  const base = `${import.meta.env.BASE_URL || '/'}sfx/cb/`;
+  loading = Promise.all(NAMES.map(async (n) => {
+    try {
+      const r = await fetch(`${base}${n}.mp3`);
+      if (!r.ok) return;
+      const data = await r.arrayBuffer();
+      buf.set(n, await new Promise<AudioBuffer>((ok, no) => audio().decodeAudioData(data, ok, no)));
+    } catch { /* sintez ovoz ishlatiladi */ }
+  })).then(() => undefined);
+  return loading;
+}
+function play(n: Sfx, vol = 0.7, rate = 1, fallback?: () => void) {
+  if (muted) return;
   try {
-    ctx ??= new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
-    const t = ctx.currentTime + at;
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
+    const b = buf.get(n);
+    if (!b) { fallback?.(); return; }
+    const c = audio();
+    if (c.state === 'suspended') void c.resume();
+    const src = c.createBufferSource();
+    const g = c.createGain();
+    src.buffer = b;
+    src.playbackRate.value = rate;
+    g.gain.value = vol;
+    src.connect(g).connect(c.destination);
+    src.start();
+  } catch { /* ovozsiz */ }
+}
+function tone(f: number, at: number, dur: number, vol: number, type: OscillatorType = 'sine', to?: number) {
+  if (muted) return;
+  try {
+    const c = audio();
+    const t = c.currentTime + at;
+    const o = c.createOscillator();
+    const g = c.createGain();
     o.type = type;
     o.frequency.setValueAtTime(f, t);
     if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(ctx.destination);
+    o.connect(g).connect(c.destination);
     o.start(t);
     o.stop(t + dur + 0.02);
   } catch { /* ovozsiz */ }
 }
 const sound = {
-  slam: () => { tone(160, 0, 0.32, 0.18, 'sine', 50); tone(900, 0, 0.12, 0.03, 'triangle', 300); },
-  rise: () => tone(300, 0, 0.5, 0.05, 'sawtooth', 1400),
-  pop: (i: number) => tone(660 + i * 140, 0, 0.12, 0.06, 'triangle'),
-  win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.09, 0.22, 0.07, 'triangle')),
-  boing: () => tone(220, 0, 0.35, 0.09, 'sine', 880),
-  land: () => tone(120, 0, 0.2, 0.14, 'sine', 60),
-  oops: () => { tone(500, 0, 0.12, 0.06, 'square', 380); tone(380, 0.12, 0.2, 0.06, 'square', 260); },
+  whoosh: () => play('whoosh', 0.55),
+  slam: () => play('slam', 0.8, 1, () => tone(160, 0, 0.32, 0.18, 'sine', 50)),
+  rise: () => play('sparkle', 0.6, 1, () => tone(300, 0, 0.5, 0.05, 'sawtooth', 1400)),
+  pop: (i: number) => play('pop', 0.55, 1 + i * 0.12, () => tone(660 + i * 140, 0, 0.12, 0.06, 'triangle')),
+  win: () => play('fanfare', 0.7, 1, () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.09, 0.22, 0.07, 'triangle'))),
+  chime: () => play('chime', 0.45),
+  boing: () => play('jump', 0.6, 1, () => tone(220, 0, 0.35, 0.09, 'sine', 880)),
+  land: () => play('land', 0.8, 0.9, () => tone(120, 0, 0.2, 0.14, 'sine', 60)),
+  wake: () => play('wake', 0.6),
+  snore: () => { tone(110, 0, 0.9, 0.035, 'sine', 90); tone(90, 1.1, 0.9, 0.03, 'sine', 75); },
+  oops: () => play('oops', 0.6, 1, () => { tone(500, 0, 0.12, 0.06, 'square', 380); tone(380, 0.12, 0.2, 0.06, 'square', 260); }),
 };
 
 export function Celebrate({ kind, variant, badge, title, sub, stats = [], cta = 'Davom etish', onClose }: Props) {
   const quick = reduced();
+  useEffect(() => { void preloadCelebrateSounds(); }, []);
   const [phase, setPhase] = useState<Phase>(quick || kind === 'loss' ? 'stage' : 'intro');
   const timers = useRef<number[]>([]);
 
@@ -68,7 +113,10 @@ export function Celebrate({ kind, variant, badge, title, sub, stats = [], cta = 
     if (quick) return;
     if (kind === 'loss') {
       sound.oops();
+      at(1500, sound.chime);
     } else if (kind === 'welcome') {
+      sound.snore();
+      at(1450, sound.wake);
       at(2000, sound.boing);
       at(3280, sound.land);
       at(3360, () => setPhase('stage'));
@@ -79,7 +127,8 @@ export function Celebrate({ kind, variant, badge, title, sub, stats = [], cta = 
       at(2080, () => setPhase('stage'));
       at(2320, sound.win);
     } else {
-      sound.slam();
+      sound.whoosh();
+      at(260, sound.slam);
       at(1312, () => { setPhase('burst'); sound.rise(); });
       at(2640, () => setPhase('stage'));
       at(2800, sound.win);
