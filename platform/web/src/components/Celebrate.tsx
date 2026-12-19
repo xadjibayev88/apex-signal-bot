@@ -3,13 +3,14 @@
 //  win/lesson: qiya tasma bilan katta maskot zarb bilan kiradi → yorqin nur va chaqmoq → qorong'i sahna,
 //              maskot tepada parvoz qiladi, sarlavha atrofida uchqunlar, kartalar ketma-ket chiqadi.
 //  league:     maskot yerga siqiladi → baland sakrab ekrandan chiqadi → tushib qo'nadi, uchqunlar sochiladi.
+//  welcome:    maskot uxlab yotadi → uyg'onib siqiladi → sakrab, qo'nadi (ilova qaytib ochilganda).
 //  loss:       maskot karta ortidan cho'chib chiqadi, titraydi, keyin tinchlantiruvchi gap.
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { ZiyoMascot, type ZiyoVariant } from '../shared/ziyo/ZiyoMascot';
 import './celebrate.css';
 
-export type CelebrateKind = 'lesson' | 'league' | 'win' | 'loss';
+export type CelebrateKind = 'lesson' | 'league' | 'win' | 'loss' | 'welcome';
 export type CelebrateStat = { label: string; value: string; color: string };
 
 type Props = {
@@ -65,6 +66,11 @@ export function Celebrate({ kind, variant, badge, title, sub, stats = [], cta = 
     if (quick) return;
     if (kind === 'loss') {
       sound.oops();
+    } else if (kind === 'welcome') {
+      at(1250, sound.boing);
+      at(2050, sound.land);
+      at(2100, () => setPhase('stage'));
+      at(2250, sound.win);
     } else if (kind === 'league') {
       at(450, sound.boing);
       at(1250, sound.land);
@@ -102,7 +108,7 @@ export function Celebrate({ kind, variant, badge, title, sub, stats = [], cta = 
   const mood = kind === 'loss' ? 'oops' : 'happy';
   return createPortal(
     <div className={`cb cb-${kind} cb-${phase} cb-v-${variant}`} role="dialog" aria-modal="true" aria-label={title} onClick={skip}>
-      {kind !== 'league' && phase === 'intro' && (
+      {kind !== 'league' && kind !== 'welcome' && phase === 'intro' && (
         <div className="cb-band">
           <div className="cb-band-mascot"><ZiyoMascot size={230} mood="happy" variant={variant} /></div>
           <div className="cb-band-word">{badge}</div>
@@ -117,8 +123,12 @@ export function Celebrate({ kind, variant, badge, title, sub, stats = [], cta = 
           <div className="cb-burst-mascot"><ZiyoMascot size={190} mood="happy" variant={variant} /></div>
         </div>
       )}
-      {kind === 'league' && phase === 'intro' && (
-        <div className="cb-jump"><div className="cb-jump-m"><ZiyoMascot size={170} mood="happy" variant={variant} /></div><span className="cb-jump-shadow" /></div>
+      {(kind === 'league' || kind === 'welcome') && phase === 'intro' && (
+        <div className="cb-jump">
+          {kind === 'welcome' && <span className="cb-zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>}
+          <div className="cb-jump-m"><ZiyoMascot size={170} mood={kind === 'welcome' ? 'idle' : 'happy'} variant={variant} /></div>
+          <span className="cb-jump-shadow" />
+        </div>
       )}
       {phase === 'stage' && (
         <div className="cb-stage" onClick={(e) => e.stopPropagation()}>

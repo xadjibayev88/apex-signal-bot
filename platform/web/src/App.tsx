@@ -1,5 +1,6 @@
 // ApexTrader — Voila ilovasining qobig'i (yuqori panel, sahifalar, pastki menyu, PIN, Liquid Glass) 1:1,
 // ichi signal botga moslangan: Signallar · Natijalar · Premium · Profil.
+import { WelcomeBack } from './components/WelcomeBack';
 import { InstallPill } from './components/Install';
 import { GlassRefraction, useLiquidGlassOn } from './components/LiquidGlass';
 import { motionAllowed } from './engine/motion';
@@ -232,6 +233,7 @@ export function App() {
       <PageFx />
       <PremiumCelebrate />
       <RailNav tabs={NAV_TABS} active={tab} onSelect={goStable} />
+      <WelcomeBack app="apex" variant="apex" title="Qaytdingizmi?! Bozor sizni kutyapti" sub={(n) => (n > 1 ? `${n} kun ko‘rinmadingiz. Yangi signallar va natijalar sizni kutmoqda.` : "Kecha ko‘rinmadingiz. Bugungi signallar tayyor.")} />
       <ApexAssistant onGo={goStable} />
       <PawPull onRefresh={refreshAll} />
       <ClayBubbles />
