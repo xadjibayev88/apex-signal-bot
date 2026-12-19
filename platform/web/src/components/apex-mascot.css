@@ -1,0 +1,28 @@
+/* Apex maskoti — Duolingo usulida harakat, maskot o'zimizniki (egasi 2026-12-19).
+   Tinch: nafas oladi. Signal TP bilan yopilganda: siqilib-cho'zilib, aylanib sakraydi. */
+.zy-theme-apex .zy-launch > .zy { transform-origin: 50% 100%; animation: am-breathe 3.2s ease-in-out infinite; }
+@keyframes am-breathe { 50% { transform: scale(1.015, 1.035); } }
+.zy-theme-apex .zy-launch.am-win > .zy { animation: am-win 1.3s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes am-win {
+  0% { transform: none; }
+  12% { transform: scale(1.16, .82); }
+  40% { transform: translateY(-34%) rotate(360deg) scale(.9, 1.12); }
+  60% { transform: translateY(0) rotate(360deg) scale(1.12, .88); }
+  72% { transform: translateY(-12%) rotate(360deg) scale(.96, 1.05); }
+  86% { transform: rotate(360deg) scale(1.04, .96); }
+  100% { transform: rotate(360deg); }
+}
+.am-toast {
+  position: fixed; right: 16px; bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 60;
+  padding: 10px 14px; border-radius: 16px 16px 4px 16px; background: #10B981; color: #fff;
+  font-weight: 700; font-size: 14px; box-shadow: 0 10px 24px -10px rgba(16, 185, 129, .7);
+  animation: am-toast 3.2s cubic-bezier(.2, .8, .3, 1) both; pointer-events: none;
+}
+@keyframes am-toast {
+  0% { opacity: 0; transform: translateY(12px) scale(.7); }
+  10%, 85% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zy-theme-apex .zy-launch > .zy, .zy-theme-apex .zy-launch.am-win > .zy, .am-toast { animation: none; }
+}

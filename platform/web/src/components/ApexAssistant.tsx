@@ -3,7 +3,8 @@
 // Aql va xotira (egasi 2026-12-18): yozilgan har qanday savolga karta ichida javob beradi (server: /api/assistant/ask, Gemini).
 // Suhbat qurilmada saqlanadi va har savolda tarix bo'lib boradi. Serverda AI kaliti bo'lmasa — so'rov kalit so'zlar
 // bo'yicha kerakli bo'limga yo'naltiriladi (eski yo'l).
-import { lazy, Suspense, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import './apex-mascot.css';
 import { ZiyoCard, type ZiyoApi, type ZiyoAsk, type ZiyoSfx } from '../shared/ziyo/ZiyoCard';
 import { useStats } from '../state/data';
 import { sfx as play } from '../engine/sfx';
@@ -63,8 +64,34 @@ const askApex: ZiyoAsk = async (q, history, onDelta, signal) => {
   throw new Error(b?.message || 'Apex hozir javob bera olmadi. Qayta urinib ko‘ring.');
 };
 
+
+/** Signal TP bilan yopilganda maskot quvonadi (bir signal uchun bir marta, oxirgi 12 soat ichida). */
+function useWinCelebration(recent: { id: number; base: string; result: number; closed: number; tp?: number }[] | undefined) {
+  const [toast, setToast] = useState<string | null>(null);
+  useEffect(() => {
+    if (!recent?.length) return;
+    let seen = 0;
+    try { seen = Number(localStorage.getItem('apex.mascotWin') || 0); } catch { /* yo'q */ }
+    const fresh = Date.now() / 1000 - 12 * 3600;
+    const win = recent.filter((r) => r.result > 0 && r.id > seen && r.closed > fresh).sort((a, b) => b.id - a.id)[0];
+    const top = Math.max(seen, ...recent.map((r) => r.id));
+    try { localStorage.setItem('apex.mascotWin', String(top)); } catch { /* yo'q */ }
+    if (!win) return;
+    const el = document.querySelector('.zy-theme-apex .zy-launch');
+    el?.classList.remove('am-win');
+    void (el as HTMLElement | null)?.offsetWidth;
+    el?.classList.add('am-win');
+    play.success();
+    setToast(win.tp ? `${win.base}: TP${win.tp} ga yetdi!` : `${win.base}: foyda bilan yopildi`);
+    const t = window.setTimeout(() => { el?.classList.remove('am-win'); setToast(null); }, 3300);
+    return () => clearTimeout(t);
+  }, [recent]);
+  return toast;
+}
+
 export function ApexAssistant({ onGo }: { onGo: (t: Go) => void }) {
   const st = useStats();
+  const winToast = useWinCelebration(st?.recent);
   const [calc, setCalc] = useState(false);
   const [listening, setListening] = useState(false);
   const recRef = useRef<SR | null>(null);
@@ -125,6 +152,7 @@ export function ApexAssistant({ onGo }: { onGo: (t: Go) => void }) {
 
   return (
     <>
+      {winToast && <div className="am-toast" role="status">{winToast}</div>}
       <ZiyoCard
         name="Apex"
         variant="apex"
