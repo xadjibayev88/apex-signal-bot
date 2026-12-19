@@ -285,19 +285,29 @@ def handle_update(upd: dict, send=None) -> None:
         else:
             on_notify(int(msg["from"]["id"]), True)
             name = (msg.get("from") or {}).get("first_name") or "treyder"
-            kb = app_keyboard()
-            if kb and PUBLIC_URL and is_admin_tg(int(msg["from"]["id"])):  # adminga — panel tugmasi ham
-                kb = {"inline_keyboard": [*kb["inline_keyboard"], dashboard_keyboard()["inline_keyboard"][0]]}
+            kb = menu_keyboard(is_admin_tg(int(msg["from"]["id"]))) or app_keyboard()
             send("sendMessage", chat_id=chat, reply_markup=kb, text=(
                 f"👋 Salom, {name}!\n\n"
                 "⛰ ApexTrader — kripto futures signallari.\n"
-                "📲 Ilova Telegram ichida ochiladi — kerakli bo'limni tanlang:\n"
-                "📡 Signallar · 💰 Balans · 📊 Natijalar · 👑 Premium · 👤 Profil\n\n"
+                "📲 Ilova Telegram ichida ochiladi — pastdagi menyudan tanlang:\n"
+                "📡 Signallar · 💰 Balans · 📊 Natijalar · 👑 Premium\n\n"
                 "⚠️ Moliyaviy maslahat emas."))
         return
+    text0 = str((msg or {}).get("text", "")).strip()
+    if msg and text0 == MENU["settings"]:
+        _send_settings(send, msg["chat"]["id"], int(msg["from"]["id"]))
+        return
+    if msg and text0 == MENU["help"]:
+        send("sendMessage", chat_id=msg["chat"]["id"], text=SUP_HELLO)
+        return
+    if msg and text0 == MENU["dash"]:
+        if is_admin_tg(int((msg.get("from") or {}).get("id", 0))) and PUBLIC_URL:
+            send("sendMessage", chat_id=msg["chat"]["id"], text="📊 ApexTrader boshqaruv paneli — onlayn, ro'yxatdan o'tganlar, obunalar va savdo faolligi.",
+                 reply_markup=dashboard_keyboard())
+        return
     cmd = str((msg or {}).get("text", "")).strip().split("@")[0].lower()
-    if msg and cmd in PAGE_CMDS and PUBLIC_URL:
-        page = PAGE_CMDS[cmd]
+    if msg and (cmd in PAGE_CMDS or text0 in MENU_PAGES) and PUBLIC_URL:
+        page = PAGE_CMDS.get(cmd) or MENU_PAGES[text0]
         hint = {"signals": "Faol va yopilgan signallar, grafik va TP/SL.", "wallet": "Balans, to'ldirish va yechib olish.",
                 "stats": "Signallar natijalari va foyda statistikasi.", "premium": "Barcha signallar va avto-savdo.",
                 "profile": "Hisob, xavfsizlik va sozlamalar."}[page]
@@ -435,6 +445,27 @@ def app_keyboard() -> dict | None:
         [b["stats"], b["premium"]],
         [b["profile"]],
     ]}
+
+
+# Pastki doimiy menyu (egasi 2026-12-19: «GoTopic'dagidek»). Matn tugmalari matni bo'yicha ushlanadi.
+MENU = {"app": "🚀 Ilovani ochish", "signals": "📡 Signallar", "wallet": "💰 Balans", "stats": "📊 Natijalar",
+        "premium": "👑 Premium", "settings": "⚙️ Sozlamalar", "help": "💬 Aloqa", "dash": "📈 Dashboard"}
+MENU_PAGES = {MENU["signals"]: "signals", MENU["wallet"]: "wallet", MENU["stats"]: "stats", MENU["premium"]: "premium"}
+
+
+def menu_keyboard(admin: bool = False) -> dict | None:
+    """Pastki doimiy menyu. «Ilovani ochish» — Mini App tugmasi; qolganlari bosilganda bot o'sha bo'limni ochadigan tugma yuboradi."""
+    if not PUBLIC_URL:
+        return None
+    rows = [
+        [{"text": MENU["app"], "web_app": {"url": f"{PUBLIC_URL}/#/signals"}}],
+        [{"text": MENU["signals"]}, {"text": MENU["wallet"]}],
+        [{"text": MENU["stats"]}, {"text": MENU["premium"]}],
+        [{"text": MENU["settings"]}, {"text": MENU["help"]}],
+    ]
+    if admin:
+        rows.append([{"text": MENU["dash"]}])
+    return {"keyboard": rows, "resize_keyboard": True, "is_persistent": True, "input_field_placeholder": "Menyudan tanlang"}
 
 
 def settings_info(tg_id: int) -> tuple[bool, bool]:  # main.py almashtiradi: (hisob ulanganmi, xabarlar yoqilganmi)

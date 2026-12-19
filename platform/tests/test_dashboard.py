@@ -136,6 +136,10 @@ def test_start_shows_dashboard_button_only_to_admin(c):
     send = lambda method, **kw: sent.append(kw)  # noqa: E731
     au.handle_update({"message": {"text": "/start", "chat": {"id": 555}, "from": {"id": 555, "first_name": "A"}}}, send=send)
     au.handle_update({"message": {"text": "/start", "chat": {"id": 777}, "from": {"id": 777, "first_name": "B"}}}, send=send)
-    flat = lambda kb: [b.get("web_app", {}).get("url", "") for row in kb["inline_keyboard"] for b in row]  # noqa: E731
-    assert not any("admin/dashboard" in u for u in flat(sent[0]["reply_markup"]))
-    assert "https://apex.example/admin/dashboard?only=apex" in flat(sent[1]["reply_markup"])
+    # Pastki menyu (2026-12-19): «📈 Dashboard» faqat admin menyusida, bosilganda panel Mini App bo'lib ochiladi.
+    texts = lambda kb: [b["text"] for row in kb["keyboard"] for b in row]  # noqa: E731
+    assert au.MENU["dash"] not in texts(sent[0]["reply_markup"])
+    assert au.MENU["dash"] in texts(sent[1]["reply_markup"])
+    sent.clear()
+    au.handle_update({"message": {"text": au.MENU["dash"], "chat": {"id": 777}, "from": {"id": 777}}}, send=send)
+    assert sent[-1]["reply_markup"]["inline_keyboard"][0][0]["web_app"]["url"] == "https://apex.example/admin/dashboard?only=apex"
