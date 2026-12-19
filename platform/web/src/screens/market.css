@@ -133,3 +133,14 @@ html[data-motion='reduce'] .mk-c { animation: none; }
 
 .mk-first .mk-row { animation: mk-in .45s cubic-bezier(.25, 1.2, .5, 1) both; animation-delay: calc(var(--k) * 28ms); }
 .mk-first .mk-mv { animation: mk-in .5s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(var(--k) * 45ms); }
+
+/* Logotiplar tasmasi (halden-port-hero g'oyasi: sokin osmon-ko'k, mijoz logotiplari qatori) */
+.mk-marquee { position: relative; overflow: hidden; margin: 0 -16px 12px; padding: 10px 0;
+  background: linear-gradient(90deg, rgba(186, 220, 255, .55), rgba(214, 232, 255, .35), rgba(186, 220, 255, .55));
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.mk-mq-track { display: flex; gap: 22px; width: max-content; animation: mk-mq 40s linear infinite; will-change: transform; }
+.mk-mq-i { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #3A5578; opacity: .85; }
+@keyframes mk-mq { to { transform: translateX(-50%); } }
+html:not([data-theme='light']) .mk-marquee { background: linear-gradient(90deg, rgba(60, 110, 200, .16), rgba(80, 140, 230, .1), rgba(60, 110, 200, .16)); }
+html:not([data-theme='light']) .mk-mq-i { color: #BFD4F2; }
+html[data-motion='reduce'] .mk-mq-track { animation: none; }

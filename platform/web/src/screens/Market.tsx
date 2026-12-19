@@ -122,6 +122,16 @@ export function MarketPage() {
         </div>
       </section>
 
+      {coins && coins.length > 8 && (
+        <div className="mk-marquee" aria-hidden="true">
+          <div className="mk-mq-track">
+            {[...coins.slice(0, 18), ...coins.slice(0, 18)].map((c, i) => (
+              <span key={c.id + i} className="mk-mq-i"><CoinLogo sym={c.sym} src={c.img} size={22} remoteFirst /><b>{c.sym.toUpperCase()}</b></span>
+            ))}
+          </div>
+        </div>
+      )}
+
       {movers.length > 0 && (
         <div className="mk-movers" role="list">
           {movers.map((c, i) => (
