@@ -9,6 +9,7 @@ import { Ic, type IconName } from './Icons';
 import './dashboard.css';
 
 type W = { balance: number; premium: boolean };
+let shown = false; // kirish harakati bir marta
 const MONTHS = ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyn', 'Iyl', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek'];
 
 function Tile({ icon, label, children, sub, hot, k, onClick }: { icon: IconName; label: string; children: React.ReactNode; sub: string; hot?: boolean; k: number; onClick?: () => void }) {
@@ -22,6 +23,7 @@ function Tile({ icon, label, children, sub, hot, k, onClick }: { icon: IconName;
 }
 
 export function Dashboard({ st }: { st: Stats | null }) {
+  const [first] = useState(() => { const f = !shown; shown = true; return f; });
   const [w, setW] = useState<W | null>(null);
   const [at, setAt] = useState(Date.now());
   useEffect(() => {
@@ -36,17 +38,17 @@ export function Dashboard({ st }: { st: Stats | null }) {
   const cur = months.length - 1;
   const go = (h: string) => { location.hash = h; };
   return (
-    <section className="db" aria-label="Sizning tahlilingiz">
+    <section className={`db ${first ? 'db-first' : ''}`} aria-label="Sizning tahlilingiz">
       <div className="db-box">
         <div className="db-top">
           <div>
             <small>Yangilandi {Math.max(0, Math.round((Date.now() - at) / 60000))} daqiqa oldin</small>
             <h2>Sizning tahlilingiz</h2>
           </div>
-          <span className="db-count"><b>4</b> vidjet</span>
+          <span className="db-count"><span className="panes" aria-hidden="true"><i /><i /><i /><i /></span><b>4</b> vidjet</span>
         </div>
         <div className="db-grid">
-          <Tile k={0} hot icon="card" label="Balans" sub={w?.premium ? 'Avto-savdo faol' : 'Umumiy hisob'} onClick={() => go('#/wallet')}>
+          <Tile k={0} hot icon="card" label="Balans" sub="Umumiy hisob" onClick={() => go('#/wallet')}>
             {w ? <RollNumber value={w.balance} prefix="$" /> : '—'}
           </Tile>
           <Tile k={1} icon="target" label="Win rate" sub="shu hafta" onClick={() => go('#/stats')}>

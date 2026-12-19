@@ -183,17 +183,6 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
   const hasSocial = !!(clientId || me.auth?.facebookAppId || me.auth?.appleClientId || me.auth?.telegramBot);
   const locked = !login && !agree;
   const firstName = (me.user?.name || name || '').trim().split(/\s+/)[0];
-  // Karta sochilganda zarrachalar (bir marta yaratiladi).
-  const bits = useRef(
-    Array.from({ length: 70 }, () => ({
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      dx: (Math.random() - 0.5) * 260,
-      dy: -60 - Math.random() * 260,
-      d: Math.random() * 0.35,
-      s: 2 + Math.random() * 4,
-    })),
-  ).current;
   return createPortal(
     <div className={`aur ${done ? 'is-done' : ''} is-${phase}`} role="dialog" aria-modal="true" aria-label={login ? 'Kirish' : "Ro'yxatdan o'tish"}>
       <AuroraSky phase={phase} />
@@ -207,6 +196,13 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
       </header>
 
       <main className="aur-stage">
+        <div className="zap-hero" aria-hidden={done}>
+          <h2 className="zap-h">
+            <span className="zap-line"><b className="zap-brand">ApexTrader</b></span>
+            <span className="zap-line">Savdo — aqlliroq,</span>
+            <span className="zap-line">tezroq, xavfsizroq.</span>
+          </h2>
+        </div>
         <div className="aur-card-wrap">
           <section className={`aur-card ${shake ? 'shake-' + (shake % 2) : ''}`} key={mode}>
             <img className="aur-logo" src="./apex-badge.svg" alt="" width={36} height={36} />
@@ -279,13 +275,6 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
               )}
             </p>
           </section>
-          {done && (
-            <div className="aur-bits" aria-hidden="true">
-              {bits.map((b, i) => (
-                <i key={i} style={{ left: `${b.x}%`, top: `${b.y}%`, width: b.s, height: b.s, '--dx': `${b.dx}px`, '--dy': `${b.dy}px`, animationDelay: `${b.d}s` } as React.CSSProperties} />
-              ))}
-            </div>
-          )}
         </div>
 
         {done && (

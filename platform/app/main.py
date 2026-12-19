@@ -1281,6 +1281,9 @@ app.include_router(_assistant_router)
 from .coins_market import router as _market_router  # noqa: E402  Market: top 100 kripto
 
 app.include_router(_market_router)
+from .coins_market import icon_router as _icon_router  # noqa: E402  asl kripto logotiplari
+
+app.include_router(_icon_router)
 if (SPA_DIR / "assets").exists():
     app.mount("/assets", StaticFiles(directory=SPA_DIR / "assets"), name="spa-assets")
 

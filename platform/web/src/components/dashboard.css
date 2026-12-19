@@ -4,11 +4,9 @@
   padding: 16px 14px 14px; border-radius: 30px; position: relative; overflow: hidden;
   background: linear-gradient(160deg, rgba(255, 255, 255, .6), rgba(255, 255, 255, .35)); border: 1px solid rgba(255, 255, 255, .95);
   box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 20px 44px -26px rgba(40, 48, 90, .45);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
-  animation: b-rise .6s cubic-bezier(.2, .9, .25, 1.1) both;
 }
 .db-box::before { content: ''; position: absolute; inset: -30% -20% auto auto; width: 70%; height: 70%; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(255, 190, 160, .55), transparent); animation: db-glow 10s ease-in-out infinite alternate; }
+  background: radial-gradient(closest-side, rgba(255, 190, 160, .55), transparent); }
 @keyframes db-glow { to { transform: translate(-18%, 20%) scale(1.15); } }
 .db-top { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; padding: 0 4px 12px; }
 .db-top small { font-size: 11px; color: var(--muted); }
@@ -19,7 +17,6 @@
   display: grid; align-content: space-between; gap: 14px; min-height: 124px; padding: 14px; text-align: left;
   border: 1px solid rgba(255, 255, 255, .95); border-radius: 22px; cursor: pointer; font: inherit; color: var(--text);
   background: rgba(255, 255, 255, .55); box-shadow: 0 10px 24px -18px rgba(40, 48, 90, .45);
-  animation: db-tile .6s cubic-bezier(.3, 1.35, .5, 1) both; animation-delay: calc(.12s + var(--k) * 70ms);
   transition: transform .2s cubic-bezier(.3, 1.5, .5, 1);
 }
 .db-t:active { transform: scale(.96); }
@@ -32,7 +29,6 @@
 
 .db-bars-card {
   margin-top: 12px; padding: 14px; border-radius: 26px; background: var(--c-card); border: 1px solid var(--c-line); box-shadow: var(--b-card-shadow);
-  animation: b-rise .6s .25s cubic-bezier(.2, .9, .25, 1.1) both;
 }
 .db-bars-h { display: flex; align-items: center; gap: 10px; } .db-bars-h span:last-child { display: grid; }
 .db-bars-h b { font-size: 15px; font-weight: 600; } .db-bars-h small { font-size: 11px; color: var(--muted); }
@@ -41,7 +37,6 @@
 .db-bar i {
   display: block; width: 100%; height: var(--h); border-radius: 14px; transform-origin: bottom;
   background: linear-gradient(180deg, #AEB8EE, #8C98DE); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5);
-  animation: db-grow .8s cubic-bezier(.3, 1.3, .5, 1) both; animation-delay: calc(.35s + var(--k) * 60ms);
 }
 .db-bar.neg i { background: linear-gradient(180deg, #E8A9B4, #D98495); }
 .db-bar.cur i { background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .55) 0 6px, transparent 6px 12px), linear-gradient(180deg, #FFC9A8, #FFE7DA); }
@@ -57,3 +52,7 @@ html:not([data-theme='light']) .db-ic { background: rgba(255, 255, 255, .12); co
 html[data-motion='reduce'] .db-box, html[data-motion='reduce'] .db-box::before, html[data-motion='reduce'] .db-t,
 html[data-motion='reduce'] .db-bars-card, html[data-motion='reduce'] .db-bar i, html[data-motion='reduce'] .db-bar em { animation: none !important; }
 .db-sec { margin: 6px 4px 10px; font-size: 18px; font-weight: 600; }
+
+/* Kirish harakati faqat birinchi ochilishda (.db-first) — bo'lim qayta ochilganda takrorlanmaydi */
+.db-first .db-t { animation: db-tile .6s cubic-bezier(.3, 1.35, .5, 1) both; animation-delay: calc(.12s + var(--k) * 70ms); }
+.db-first .db-bar i { animation: db-grow .8s cubic-bezier(.3, 1.3, .5, 1) both; animation-delay: calc(.35s + var(--k) * 60ms); }

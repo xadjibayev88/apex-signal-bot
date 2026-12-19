@@ -10,17 +10,17 @@ const USDT = (
   </svg>
 );
 
-export function CoinLogo({ sym, src, size, className = '' }: { sym: string; src?: string; size?: number; className?: string }) {
+export function CoinLogo({ sym, src, size, className = '', remoteFirst = false }: { sym: string; src?: string; size?: number; className?: string; remoteFirst?: boolean }) {
   const s = sym.toLowerCase();
-  const [stage, setStage] = useState(0); // 0 — mahalliy, 1 — tashqi, 2 — harf
+  const [stage, setStage] = useState(remoteFirst && src ? 1 : 0); // 0 — mahalliy, 1 — tashqi, 2 — harf
   const st = size ? { width: size, height: size } : undefined;
   if (s === 'usdt') return <span className={`coin-logo ${className}`} style={st}>{USDT}</span>;
-  const url = stage === 0 ? `/static/coins/${s}.svg` : src;
+  const url = stage === 0 || stage === 0.5 ? `/static/coins/${s}.svg` : src;
   if (stage >= 2 || !url) {
     return <span className={`coin-logo letter ${className}`} style={st}>{s.slice(0, 3).toUpperCase()}</span>;
   }
   return (
     <img className={`coin-logo ${className}`} style={st} src={url} alt="" loading="lazy" decoding="async"
-      onError={() => setStage((x) => (x === 0 && src ? 1 : 2))} />
+      onError={() => setStage((x) => (x === 0 && src ? 1 : x === 1 && remoteFirst ? 0.5 : 2))} />
   );
 }

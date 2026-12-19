@@ -91,24 +91,21 @@ export function WalletPage() {
           <div className="wl2-big"><RollNumber value={w.balance} prefix="$" group=" " /></div>
         </LockMorph>
         <div className="wl2-acts">
-          <button type="button" className="wl2-pill on" onClick={() => setSheet('deposit')}><span className="wl2-pill-ic"><Ic name="arrow" size={14} /></span>To'ldirish</button>
+          <button type="button" className="wl2-pill on ripple-host" onClick={() => setSheet('deposit')}><i className="rp3" aria-hidden="true" /><span className="wl2-pill-ic"><Ic name="arrow" size={14} /></span>To'ldirish</button>
           <button type="button" className="wl2-pill" onClick={() => setSheet('withdraw')} disabled={w.balance <= 0}>Yechish</button>
         </div>
         <div className="wl2-row">
           <div className="wl2-row-l">
-            <small>{w.premium ? 'Premium' : 'Premiumgacha'}</small>
-            <b>{w.premium ? 'Avto-savdo faol' : `$${Math.max(0, Math.ceil(w.premiumMin - w.balance)).toLocaleString('en-US')}`}</b>
+            <small>Avto-savdo</small>
+            <b>{w.balance > 0 ? 'Faol — signallar bo\'yicha savdo' : 'Balans to\'ldirilgach ishlaydi'}</b>
           </div>
           <div className="wl2-row-r">
             {(w.pendingDeposit > 0 || w.pendingWithdraw > 0) ? (
               <span className="wl2-chip"><Ic name="clock" size={14} /> {w.pendingDeposit > 0 ? `+$${w.pendingDeposit}` : `−$${w.pendingWithdraw}`}</span>
             ) : (
-              <span className={`wl2-badge ${w.premium ? 'on' : ''}`}><Ic name="crown" size={18} /></span>
+              <span className="wl2-badge on"><Ic name="bolt" size={18} /></span>
             )}
           </div>
-          {!w.premium && w.premiumMin > 0 && (
-            <span className="wl2-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, (w.balance / w.premiumMin) * 100)}%` }} /></span>
-          )}
         </div>
       </section>
 
@@ -131,7 +128,6 @@ export function WalletPage() {
           <b>Qanday ishlaydi</b>
           <ol>
             <li>Balansni to'ldirasiz — admin to'lovni tasdiqlaydi (Telegram orqali).</li>
-            <li>${w.premiumMin} va undan ko'p balansda Premium signallar avtomatik ochiladi.</li>
             <li>Balans umumiy hisobga qo'shiladi; avto-bot signallar bo'yicha savdo qiladi. Har bir yopilgan savdoning haqiqiy foydasi yoki zarari balansingizga ulushingizga qarab yoziladi.</li>
           </ol>
         </div>
@@ -147,7 +143,7 @@ function Hero() {
     <header className="sig-hero">
       <span className="sig-live"><i /> Umumiy hisob</span>
       <h1 className="sig-title">Balans</h1>
-      <p className="muted">Premium sotib olmasdan: balansni to'ldiring — Premium signallar va avto-savdo o'zi ishlaydi.</p>
+      <p className="muted">Balansni USDT bilan to'ldiring — avto-bot signallar bo'yicha savdo qiladi.</p>
     </header>
   );
 }
@@ -255,8 +251,8 @@ function DepositSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDon
           </button>
         ) : null}
         {usdt ? (
-          <button type="button" className="bnc-btn" onClick={() => { void navigator.clipboard?.writeText(addr).then(() => setCopied(true)).catch(() => undefined); openBinance(addr); }}>
-            <span className="bnc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2.5l2.9 2.9-5.4 5.4-2.9-2.9zM16.6 7.1l2.9 2.9-7.5 7.5-2.9-2.9zM7.4 7.1l2.9 2.9-2.9 2.9L4.5 10zM12 11.7l2.9 2.9-2.9 2.9-2.9-2.9zM19.5 12l-2.9 2.9-2.9-2.9 2.9-2.9zM12 16.5l2.9 2.9L12 22.3l-2.9-2.9z" /></svg></span>
+          <button type="button" className="bnc-btn ripple-host" onClick={() => { void navigator.clipboard?.writeText(addr).then(() => setCopied(true)).catch(() => undefined); openBinance(addr); }}>
+            <i className="rp3" aria-hidden="true" /><span className="bnc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2.5l2.9 2.9-5.4 5.4-2.9-2.9zM16.6 7.1l2.9 2.9-7.5 7.5-2.9-2.9zM7.4 7.1l2.9 2.9-2.9 2.9L4.5 10zM12 11.7l2.9 2.9-2.9 2.9-2.9-2.9zM19.5 12l-2.9 2.9-2.9-2.9 2.9-2.9zM12 16.5l2.9 2.9L12 22.3l-2.9-2.9z" /></svg></span>
             <span className="bnc-txt"><b>Binance orqali to'lash</b><small>Manzil nusxalanadi va Binance ilovasi ochiladi</small></span>
             <Ic name="arrow" size={18} />
           </button>

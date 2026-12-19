@@ -50,16 +50,41 @@ def test_bad_coin_id_and_days_rejected(c):
     assert cl.get("/api/market/bitcoin?days=99").status_code == 400
 
 
-def test_coin_detail(c, monkeypatch):
+def test_coin_detail_candles_from_binance(c, monkeypatch):
     cl, m = c
 
     def fake(url, timeout=8.0):
-        if "market_chart" in url:
-            return {"prices": [[1000 * i, 100.0 + i] for i in range(400)]}
-        return {"id": "bitcoin", "symbol": "btc", "name": "Bitcoin", "image": {"large": "L"}, "market_cap_rank": 1,
-                "description": {"en": "<b>Bitcoin</b> is money."}, "links": {"homepage": ["", "https://bitcoin.org"]},
-                "market_data": {"current_price": {"usd": 1.0}, "ath": {"usd": 2.0}, "circulating_supply": 19e6}}
+        if "klines" in url:
+            assert "SOLUSDT" in url and "interval=2h" in url
+            return [[1000 * i, "1", "2", "0.5", str(1.5 + i)] + [0] * 7 for i in range(84)]
+        return {"id": "solana", "symbol": "sol", "name": "Solana", "image": {"large": "L"}, "market_cap_rank": 7,
+                "description": {"en": "<b>Solana</b> is fast."}, "links": {"homepage": ["", "https://solana.com"]},
+                "market_data": {"current_price": {"usd": 60.0}}}
     monkeypatch.setattr(m, "_get", fake)
-    d = cl.get("/api/market/bitcoin?days=7").json()
-    assert d["info"]["desc"] == "Bitcoin is money." and d["info"]["home"] == "https://bitcoin.org"
-    assert 100 < len(d["chart"]) <= 170 and d["chart"][-1][1] == 499.0
+    d = cl.get("/api/market/solana?days=7&sym=sol").json()
+    assert d["info"]["desc"] == "Solana is fast." and d["info"]["home"] == "https://solana.com"
+    assert len(d["candles"]) == 84 and d["candles"][-1] == [83000, 1.0, 2.0, 0.5, 84.5]
+
+
+def test_coin_page_survives_info_rate_limit(c, monkeypatch):
+    """CoinGecko 429 bersa ham sahifa ochiladi: ma'lumot ro'yxatdan, grafik Binance'dan."""
+    cl, m = c
+    m._cache["top100"] = (9e18, [{"id": "solana", "sym": "sol", "name": "Solana", "img": "I", "rank": 7, "price": 60.3}])
+
+    def fake(url, timeout=8.0):
+        if "klines" in url:
+            return [[1, "1", "2", "0.5", "1.5"]]
+        raise OSError("429")
+    monkeypatch.setattr(m, "_get", fake)
+    d = cl.get("/api/market/solana?days=1&sym=sol").json()
+    assert d["info"]["name"] == "Solana" and d["info"]["rank"] == 7 and d["candles"] == [[1, 1.0, 2.0, 0.5, 1.5]]
+
+
+def test_coin_icon_resolves_and_redirects(c, monkeypatch):
+    cl, m = c
+    monkeypatch.setattr(m, "_get", lambda url, timeout=8.0: {"coins": [
+        {"symbol": "ZK", "market_cap_rank": 300, "large": "https://img/zk2.png"},
+        {"symbol": "ZK", "market_cap_rank": 90, "large": "https://img/zk.png"}]})
+    r = cl.get("/api/coin-icon/zk", follow_redirects=False)
+    assert r.status_code == 302 and r.headers["location"] == "https://img/zk.png"
+    assert cl.get("/api/coin-icon/..x", follow_redirects=False).status_code in (400, 404)

@@ -11,6 +11,7 @@ def c(tmp_path, monkeypatch):
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path}/s.db")
     monkeypatch.setenv("ENGINE_DISABLED", "1")
     monkeypatch.setenv("SECRET_KEY", "t")
+    monkeypatch.setenv("APEX_FREE_ALL", "0")  # pullik tartib kodi saqlangan — shu yerda sinaladi
     monkeypatch.setenv("LOGIN_BOT_TOKEN", "1:x")
     monkeypatch.setenv("LOGIN_BOT_USERNAME", "apex_bot")
     monkeypatch.setenv("PAY_CARD_NUMBER", "8600 0000 0000 0000")

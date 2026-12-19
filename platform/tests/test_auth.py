@@ -201,7 +201,7 @@ def test_bottom_menu_keyboard(monkeypatch):
     au.handle_update({"message": {"text": "/start", "chat": {"id": 42}, "from": {"id": 42, "first_name": "Ali"}}}, send)
     kb = sent[-1][1]["reply_markup"]
     assert kb["is_persistent"] and kb["keyboard"][0][0]["web_app"]["url"] == "https://apex.example/#/signals"
-    assert [b["text"] for b in kb["keyboard"][1]] == [au.MENU["signals"], au.MENU["wallet"]]
+    assert len(kb["keyboard"]) == 2 and [b["text"] for b in kb["keyboard"][1]] == [au.MENU["help"]]
     assert all(au.MENU["dash"] != b["text"] for r in kb["keyboard"] for b in r)  # oddiy foydalanuvchida panel yo'q
     sent.clear()
     au.handle_update({"message": {"text": au.MENU["wallet"], "chat": {"id": 42}, "from": {"id": 42}}}, send)

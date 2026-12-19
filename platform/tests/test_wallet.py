@@ -6,6 +6,7 @@ PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUl
 def test_deposit_premium_withdraw_and_pool_pnl(c, monkeypatch):  # noqa: F811
     cl, main = c
     monkeypatch.setenv("PAY_USDT_TRC20", "TJMtbJieW1pAZTQuiJLKi4H4nB8pgPWG8E")
+    monkeypatch.setenv("APEX_FREE_ALL", "0")  # pullik tartib kodi saqlangan — shu yerda sinaladi
     from app import wallet as wl
     cl.post("/api/auth/register", json={"email": "admin@b.uz", "password": "12345678"})   # admin
     cl.post("/api/auth/logout")

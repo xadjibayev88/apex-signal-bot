@@ -14,7 +14,7 @@ import urllib.parse
 import urllib.request
 
 from fastapi import APIRouter
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 
 router = APIRouter(prefix="/api/market")
 CG = "https://api.coingecko.com/api/v3"
@@ -70,6 +70,28 @@ def top100() -> list[dict]:
     return cached("top100", 90, fetch)
 
 
+BINANCE = ("https://data-api.binance.vision", "https://api.binance.com")
+KLINE = {1: ("15m", 96), 7: ("2h", 84), 30: ("8h", 90), 365: ("1w", 53)}
+SYM_RE = re.compile(r"^[a-z0-9]{1,15}$")
+
+
+def candles(coin: str, sym: str, days: int) -> list[list[float]]:
+    """Sham grafik [vaqt, ochilish, eng yuqori, eng past, yopilish]: avval Binance (SYMUSDT), bo'lmasa CoinGecko OHLC."""
+    def fetch():
+        iv, n = KLINE[days]
+        if sym and sym != "usdt" and SYM_RE.match(sym):
+            for host in BINANCE:
+                try:
+                    rows = _get(f"{host}/api/v3/klines?symbol={sym.upper()}USDT&interval={iv}&limit={n}", timeout=6.0)
+                    if isinstance(rows, list) and rows:
+                        return [[int(r[0]), float(r[1]), float(r[2]), float(r[3]), float(r[4])] for r in rows]
+                except Exception:
+                    continue
+        rows = _get(f"{CG}/coins/{coin}/ohlc?vs_currency=usd&days={days}")
+        return [[int(r[0]), float(r[1]), float(r[2]), float(r[3]), float(r[4])] for r in rows][-120:]
+    return cached(f"kl:{coin}:{sym}:{days}", 120 if days == 1 else 600, fetch)
+
+
 def chart(coin: str, days: int) -> list[list[float]]:
     def fetch():
         d = _get(f"{CG}/coins/{coin}/market_chart?vs_currency=usd&days={days}")
@@ -115,11 +137,60 @@ def api_top():
         return _err()
 
 
+def _from_list(coin: str) -> dict | None:
+    hit = _cache.get("top100")
+    for c in (hit[1] if hit else []):
+        if c.get("id") == coin:
+            return {**c, "img": c.get("img"), "desc": "", "home": None, "cats": []}
+    return None
+
+
 @router.get("/{coin}")
-def api_coin(coin: str, days: str = "1"):
-    if not ID_RE.match(coin) or days not in DAYS:
+def api_coin(coin: str, days: str = "1", sym: str = ""):
+    """Tanga sahifasi. Ma'lumot qismi ishlamasa ham sham grafik qaytadi (va aksincha) — sahifa bo'sh qolmaydi."""
+    sym = sym.lower()
+    if not ID_RE.match(coin) or days not in DAYS or (sym and not SYM_RE.match(sym)):
         return JSONResponse({"message": "Noto'g'ri so'rov"}, status_code=400)
     try:
-        return {"info": info(coin), "chart": chart(coin, DAYS[days])}
+        inf = info(coin)
     except Exception:
+        inf = _from_list(coin)
+    try:
+        kl = candles(coin, sym or (inf or {}).get("sym", ""), DAYS[days])
+    except Exception:
+        kl = []
+    if not inf and not kl:
         return _err()
+    return {"info": inf, "candles": kl}
+
+
+icon_router = APIRouter(prefix="/api/coin-icon")
+
+
+def icon_url(sym: str) -> str | None:
+    """Tanga belgisi bo'yicha asl logotip manzili: avval top 100 ro'yxatidan, keyin CoinGecko qidiruvidan (7 kun kesh)."""
+    hit = _cache.get("top100")
+    for c in (hit[1] if hit else []):
+        if c.get("sym") == sym and c.get("img"):
+            return c["img"]
+
+    def fetch():
+        d = _get(f"{CG}/search?query={urllib.parse.quote(sym)}")
+        coins = [c for c in d.get("coins") or [] if (c.get("symbol") or "").lower() == sym]
+        coins.sort(key=lambda c: c.get("market_cap_rank") or 10 ** 9)
+        return (coins[0].get("large") or coins[0].get("thumb")) if coins else ""
+    return cached(f"icon:{sym}", 7 * 86400, fetch) or None
+
+
+@icon_router.get("/{sym}")
+def api_icon(sym: str):
+    sym = sym.lower()
+    if not SYM_RE.match(sym):
+        return Response(status_code=400)
+    try:
+        url = icon_url(sym)
+    except Exception:
+        url = None
+    if not url or not url.startswith("https://"):
+        return Response(status_code=404, headers={"cache-control": "public, max-age=3600"})
+    return RedirectResponse(url, status_code=302, headers={"cache-control": "public, max-age=86400"})

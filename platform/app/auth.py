@@ -457,14 +457,9 @@ def menu_keyboard(admin: bool = False) -> dict | None:
     """Pastki doimiy menyu. «Ilovani ochish» — Mini App tugmasi; qolganlari bosilganda bot o'sha bo'limni ochadigan tugma yuboradi."""
     if not PUBLIC_URL:
         return None
-    rows = [
-        [{"text": MENU["app"], "web_app": {"url": f"{PUBLIC_URL}/#/signals"}}],
-        [{"text": MENU["signals"]}, {"text": MENU["wallet"]}],
-        [{"text": MENU["stats"]}, {"text": MENU["premium"]}],
-        [{"text": MENU["settings"]}, {"text": MENU["help"]}],
-    ]
-    if admin:
-        rows.append([{"text": MENU["dash"]}])
+    # Egasi (2026-12-19): foydalanuvchiga faqat «Ilovani ochish» va «Aloqa»; adminga yana «Dashboard».
+    rows = [[{"text": MENU["app"], "web_app": {"url": f"{PUBLIC_URL}/#/signals"}}]]
+    rows.append([{"text": MENU["help"]}, {"text": MENU["dash"]}] if admin else [{"text": MENU["help"]}])
     return {"keyboard": rows, "resize_keyboard": True, "is_persistent": True, "input_field_placeholder": "Menyudan tanlang"}
 
 

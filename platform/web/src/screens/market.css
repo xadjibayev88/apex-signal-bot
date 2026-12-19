@@ -19,7 +19,6 @@
   flex: none; display: grid; grid-template-columns: 28px auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center;
   padding: 10px 14px 10px 10px; border: 1px solid var(--c-line, rgba(255, 255, 255, .8)); border-radius: 18px; cursor: pointer; font: inherit; color: var(--text);
   background: var(--c-card, rgba(255, 255, 255, .7)); scroll-snap-align: start;
-  animation: mk-in .5s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(var(--k) * 45ms);
 }
 .mk-mv .coin-logo { grid-row: span 2; }
 .mk-mv b { font-size: 13px; text-align: left; } .mk-mv span { font-size: 12px; font-weight: 700; text-align: left; }
@@ -43,7 +42,6 @@
   display: grid; grid-template-columns: 22px 38px 1fr 64px auto; align-items: center; gap: 10px; width: 100%; min-height: 64px; padding: 10px 12px;
   border: 1px solid var(--c-line, rgba(255, 255, 255, .8)); border-radius: 20px; cursor: pointer; font: inherit; color: var(--text); text-align: left;
   background: var(--c-card, rgba(255, 255, 255, .7)); content-visibility: auto; contain-intrinsic-size: auto 64px;
-  animation: mk-in .45s cubic-bezier(.25, 1.2, .5, 1) both; animation-delay: calc(var(--k) * 28ms);
   transition: transform .2s cubic-bezier(.3, 1.5, .5, 1);
 }
 .mk-row:active { transform: scale(.98); }
@@ -117,6 +115,21 @@
 
 html[data-theme='dark'] .mk-sum-a { background: linear-gradient(150deg, #4A2C22, #4A2236 60%, #33255A) !important; color: #FFE9DC; }
 html[data-theme='dark'] .mk-sum-a small { color: #E9BFA8; }
-html[data-theme='dark'] .mk-chips button.on, html[data-theme='dark'] .mk-range button.on { background: #fff; color: #111318; border-color: #fff; }
+html:not([data-theme='light']) .mk-chips button.on, html:not([data-theme='light']) .mk-range button.on { background: linear-gradient(120deg, #8B5CF6, #4F7CF7 40%, #14B8C6 75%, #2BD9A0); color: #fff; border-color: transparent; }
 html[data-motion='reduce'] .mk-row, html[data-motion='reduce'] .mk-mv, html[data-motion='reduce'] .mk-cp, html[data-motion='reduce'] .mk-ch4 > div,
 html[data-motion='reduce'] .mk-stats > div, html[data-motion='reduce'] .mk-cp-logo, html[data-motion='reduce'] .mk-line, html[data-motion='reduce'] .mk-area { animation: none !important; stroke-dashoffset: 0; }
+
+/* Sham grafik (2026-12-19) */
+.mk-chart.empty { display: grid; place-items: center; color: var(--muted); font-size: 14px; }
+.mk-chart-tip { flex-wrap: wrap; font-size: 12px; gap: 4px 10px; }
+.mk-chart-tip span { color: var(--muted); } .mk-chart-tip span b { font-size: 12px; }
+.mk-c line { stroke-width: 1; vector-effect: non-scaling-stroke; }
+.mk-c.up line { stroke: #12A57B; } .mk-c.up rect { fill: #12A57B; }
+.mk-c.down line { stroke: #D2465A; } .mk-c.down rect { fill: #D2465A; }
+.mk-c { transform-box: fill-box; transform-origin: center; animation: mk-candle .5s cubic-bezier(.3, 1.3, .5, 1) both; animation-delay: calc(var(--k) * 6ms); }
+.mk-c.on { opacity: 1; } .mk-chart svg:has(.mk-c.on) .mk-c:not(.on) { opacity: .45; }
+@keyframes mk-candle { from { transform: scaleY(0); opacity: 0; } to { transform: none; opacity: 1; } }
+html[data-motion='reduce'] .mk-c { animation: none; }
+
+.mk-first .mk-row { animation: mk-in .45s cubic-bezier(.25, 1.2, .5, 1) both; animation-delay: calc(var(--k) * 28ms); }
+.mk-first .mk-mv { animation: mk-in .5s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(var(--k) * 45ms); }

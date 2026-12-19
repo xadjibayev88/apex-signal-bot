@@ -1,5 +1,4 @@
 import { SignalChart } from '../components/SignalChart';
-import { AlertSheet, CalcSheet } from './SignalTools';
 import { PriceMeter, RollNum, SwipeConfirm } from '../components/fx/Watch';
 import type { CSSProperties } from 'react';
 import { BorderBeam } from '../components/fx/Fx';
@@ -10,6 +9,7 @@ import { ago, fmtPx, reloadAll, sign, useSignals, useStats, type Sig } from '../
 import { accountApi, useAccount } from '../state/account';
 import './signal-compact.css';
 import { Dashboard } from '../components/Dashboard';
+import { CoinLogo } from '../components/CoinLogo';
 
 type Filter = 'open' | 'closed';
 export function Signals({ onPremium }: { onPremium: () => void }) {
@@ -60,12 +60,8 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
 }
 
 function Coin({ g }: { g: Sig }) {
-  const [err, setErr] = useState(false);
-  return g.icon && !err ? (
-    <img className="sig-coin" src={g.icon} alt="" width={40} height={40} loading="lazy" onError={() => setErr(true)} />
-  ) : (
-    <span className="sig-coin letter">{g.base.slice(0, 3)}</span>
-  );
+  // Asl logotip: serverdagi SVG, bo'lmasa CoinGecko'dan topilgan rasm (server keshlaydi).
+  return <CoinLogo sym={g.base} src={`./api/coin-icon/${encodeURIComponent(g.base.toLowerCase())}`} className="sig-coin" />;
 }
 
 function statusOf(g: Sig): { text: string; cls: string } {
@@ -99,7 +95,6 @@ function AdminClose({ id }: { id: number }) {
 function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => void }) {
   const s = statusOf(g);
   const long = g.side === 'LONG';
-  const [tool, setTool] = useState<'alert' | 'calc' | null>(null);
   return (
     <article className={`panel sig-card fx-in ${long ? 'long' : 'short'} ${g.locked ? 'locked' : ''}`} style={{ '--i': Math.min(i, 6) } as CSSProperties}>
       {!g.closed && i === 0 && !g.locked && <BorderBeam duration={7} />}
@@ -164,16 +159,8 @@ function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => v
             </div>
           )}
         </div>
-        {!g.closed && (
-          <div className="sig-tools">
-            <button type="button" onClick={() => setTool('alert')}><Ic name="bell" size={16} /> Ogohlantirish</button>
-            <button type="button" onClick={() => setTool('calc')}><Ic name="target" size={16} /> Kalkulyator</button>
-          </div>
-        )}
         </>
       )}
-      {tool === 'alert' && <AlertSheet symbol={g.base} onClose={() => setTool(null)} />}
-      {tool === 'calc' && <CalcSheet preset={{ entry: g.entry, stop: g.stop, targets: g.targets, leverage: g.leverage, base: g.base }} onClose={() => setTool(null)} />}
       {!g.closed && <AdminClose id={g.id} />}
       {g.closed && (
         <div className={`sig-result ${g.result > 0 ? 'pos' : g.result < 0 ? 'neg' : ''}`}>

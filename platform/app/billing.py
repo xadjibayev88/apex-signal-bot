@@ -163,7 +163,14 @@ def active_plan(s, user: User | None) -> dict:
     return {"plan": sub.plan, "expires_at": exp, "premium": True}
 
 
+def free_for_all() -> bool:
+    """Egasi (2026-12-19): Premium olib tashlandi — hamma imkoniyat bepul. APEX_FREE_ALL=0 eski tartibni qaytaradi."""
+    return env("APEX_FREE_ALL") != "0"
+
+
 def is_premium(s, user: User | None) -> bool:
+    if free_for_all():
+        return True
     if active_plan(s, user)["premium"]:
         return True
     from .wallet import wallet_premium   # balansni to'ldirganlar ham Premium

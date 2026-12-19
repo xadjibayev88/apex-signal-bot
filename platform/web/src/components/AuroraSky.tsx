@@ -1,156 +1,65 @@
-// Kirish sahifasi foni: shimoliy yog'du (aurora), yulduzlar, uchar yulduzlar va qorli tog'lar.
-// Faqat kirish ochiq turganda ishlaydi. phase: 'idle' — yashil-binafsha, 'error' — qizil-to'q sariq,
-// 'flood' — to'g'ri paroldan keyin hamma rang yorqinlashib, ekranni yorug'lik bosadi.
+// Kirish va PIN foni — «Royal Violet» (egasi 2026-12-19): qora yulduzli osmon, tepada ulkan sayyoraning
+// binafsha yog'duli cheti. Hammasi BIR MARTA canvas'ga chiziladi; harakat faqat CSS opacity/transform
+// (yog'du sekin «nafas oladi», chiziqlar chetdan uchadi) — shuning uchun qotmaydi.
+// phase: 'idle' — binafsha, 'error' — qizg'ish, 'flood' — to'g'ri PIN/parol: yog'du ekranni yoritadi.
 import { useEffect, useRef } from 'react';
-import { uiMotionAllowed } from '../engine/motion';
+import './zap-sky.css';
 
 export type SkyPhase = 'idle' | 'error' | 'flood';
 
-type RGB = [number, number, number];
-const PALETTE: Record<SkyPhase, RGB[]> = {
-  // ufqdan yuqoriga: pastki yorqin qism, o'rta, tepa
-  idle: [[30, 210, 186], [79, 124, 247], [123, 47, 224]],
-  error: [[255, 70, 90], [255, 120, 70], [255, 170, 90]],
-  flood: [[255, 255, 255], [190, 200, 255], [200, 160, 255]],
-};
-const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+function paint(stars: HTMLCanvasElement, rim: HTMLCanvasElement) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = innerWidth, H = innerHeight;
+  for (const c of [stars, rim]) { c.width = W * dpr; c.height = H * dpr; }
+  const s = stars.getContext('2d')!;
+  const n = Math.round((W * H) / 1900);
+  for (let i = 0; i < n; i++) {
+    const big = Math.random() < 0.06;
+    s.globalAlpha = big ? 0.9 : 0.25 + Math.random() * 0.5;
+    s.fillStyle = '#fff';
+    s.beginPath();
+    s.arc(Math.random() * W * dpr, Math.random() * H * dpr, (big ? 1.2 : 0.55) * dpr, 0, Math.PI * 2);
+    s.fill();
+  }
+  // Sayyora: ekran kengligidan katta doira, markazi tepadan tashqarida; faqat cheti yorug'.
+  const g = rim.getContext('2d')!;
+  g.scale(dpr, dpr);
+  const R = Math.max(W * 1.25, 620), cx = W / 2, cy = -R + Math.min(H * 0.2, 170);
+  g.fillStyle = '#000';
+  g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill();
+  for (const [w, a, col] of [[90, 0.18, '147,18,255'], [46, 0.32, '160,32,255'], [20, 0.55, '200,90,255'], [6, 0.95, '240,200,255']] as [number, number, string][]) {
+    const gr = g.createRadialGradient(cx, cy, R - 2, cx, cy, R + w);
+    gr.addColorStop(0, `rgba(${col},${a})`);
+    gr.addColorStop(1, `rgba(${col},0)`);
+    g.fillStyle = gr;
+    g.beginPath(); g.arc(cx, cy, R + w, 0, Math.PI * 2); g.arc(cx, cy, R - 2, 0, Math.PI * 2, true); g.fill();
+  }
+  // Ichki chetdan magenta nur
+  const inner = g.createRadialGradient(cx, cy, R - 70, cx, cy, R);
+  inner.addColorStop(0, 'rgba(255,47,208,0)');
+  inner.addColorStop(1, 'rgba(255,47,208,.28)');
+  g.fillStyle = inner;
+  g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill();
+}
 
 export function AuroraSky({ phase }: { phase: SkyPhase }) {
-  const auroraRef = useRef<HTMLCanvasElement>(null);
-  const starsRef = useRef<HTMLCanvasElement>(null);
-  const phaseRef = useRef(phase);
-  phaseRef.current = phase;
-
-  // Yulduzlar: bir marta chiziladi.
+  const stars = useRef<HTMLCanvasElement>(null);
+  const rim = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const c = starsRef.current;
-    if (!c) return;
-    const draw = () => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      c.width = innerWidth * dpr;
-      c.height = innerHeight * dpr;
-      const g = c.getContext('2d')!;
-      g.clearRect(0, 0, c.width, c.height);
-      const n = Math.round((innerWidth * innerHeight) / 2600);
-      for (let i = 0; i < n; i++) {
-        const x = Math.random() * c.width;
-        const y = Math.random() * c.height * 0.8;
-        const r = (Math.random() < 0.08 ? 1.3 : 0.6) * dpr;
-        g.globalAlpha = 0.35 + Math.random() * 0.6;
-        g.fillStyle = '#fff';
-        g.beginPath();
-        g.arc(x, y, r, 0, Math.PI * 2);
-        g.fill();
-      }
-    };
-    draw();
-    addEventListener('resize', draw);
-    return () => removeEventListener('resize', draw);
+    const a = stars.current, b = rim.current;
+    if (!a || !b) return;
+    paint(a, b);
+    let t = 0;
+    const re = () => { clearTimeout(t); t = window.setTimeout(() => paint(a, b), 200); };
+    addEventListener('resize', re);
+    return () => { removeEventListener('resize', re); clearTimeout(t); };
   }, []);
-
-  // Aurora: past o'lchamli kanvasda vertikal «pardalar», CSS blur bilan yumshatiladi.
-  useEffect(() => {
-    const c = auroraRef.current;
-    if (!c) return;
-    const g = c.getContext('2d')!;
-    const moving = uiMotionAllowed();
-    const cur: RGB[] = PALETTE.idle.map((p) => [...p] as RGB);
-    let glow = 1;
-    let raf = 0;
-    let W = 0;
-    let H = 0;
-    const size = () => {
-      W = Math.max(80, Math.round(innerWidth / 4));
-      H = Math.max(120, Math.round(innerHeight / 4));
-      c.width = W;
-      c.height = H;
-    };
-    size();
-    addEventListener('resize', size);
-    const t0 = performance.now();
-
-    const frame = (now: number) => {
-      const t = (now - t0) / 1000;
-      const ph = phaseRef.current;
-      const target = PALETTE[ph];
-      const k = ph === 'flood' ? 0.06 : 0.045;
-      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) cur[i][j] = lerp(cur[i][j], target[i][j], k);
-      glow = lerp(glow, ph === 'flood' ? 2.6 : ph === 'error' ? 1.25 : 1, 0.05);
-
-      g.clearRect(0, 0, W, H);
-      g.globalCompositeOperation = 'lighter';
-      const horizon = H * 0.78;
-      const grad = g.createLinearGradient(0, horizon, 0, 0);
-      const [a, b, d] = cur;
-      grad.addColorStop(0, `rgba(${a[0] | 0},${a[1] | 0},${a[2] | 0},0.95)`);
-      grad.addColorStop(0.18, `rgba(${b[0] | 0},${b[1] | 0},${b[2] | 0},0.55)`);
-      grad.addColorStop(0.5, `rgba(${d[0] | 0},${d[1] | 0},${d[2] | 0},0.35)`);
-      grad.addColorStop(1, `rgba(${d[0] | 0},${d[1] | 0},${d[2] | 0},0)`);
-      g.fillStyle = grad;
-      const flood = ph === 'flood';
-      for (let x = 0; x < W; x++) {
-        const u = x / W;
-        // bir nechta to'lqin — pardalar sekin chayqaladi
-        const n =
-          Math.sin(u * 9 + t * 0.6) * 0.5 +
-          Math.sin(u * 23 - t * 0.9) * 0.3 +
-          Math.sin(u * 51 + t * 1.7) * 0.2;
-        const ray = Math.max(0, n * 0.5 + 0.5);
-        const top = horizon - H * (0.3 + 0.5 * ray) * Math.min(1.5, glow);
-        g.globalAlpha = Math.min(1, (0.25 + ray * 0.75) * glow * 0.8);
-        if (flood) {
-          const hue = (u * 360 + t * 90) % 360;
-          const fg = g.createLinearGradient(0, horizon, 0, 0);
-          fg.addColorStop(0, `hsla(${hue},100%,85%,1)`);
-          fg.addColorStop(0.5, `hsla(${(hue + 40) % 360},100%,70%,.6)`);
-          fg.addColorStop(1, `hsla(${hue},100%,70%,0)`);
-          g.fillStyle = fg;
-          g.fillRect(x, 0, 1, horizon + H * 0.1);
-          g.fillStyle = grad;
-        }
-        g.fillRect(x, top, 1, horizon - top + H * 0.06);
-      }
-      g.globalAlpha = 1;
-      g.globalCompositeOperation = 'source-over';
-      if (moving) raf = requestAnimationFrame(frame);
-    };
-    // Harakat o'chirilgan bo'lsa ham phase o'zgarganda bitta kadr chizamiz.
-    raf = requestAnimationFrame(frame);
-    const onVis = () => {
-      cancelAnimationFrame(raf);
-      if (!document.hidden && moving) raf = requestAnimationFrame(frame);
-    };
-    document.addEventListener('visibilitychange', onVis);
-    return () => {
-      cancelAnimationFrame(raf);
-      removeEventListener('resize', size);
-      document.removeEventListener('visibilitychange', onVis);
-    };
-  }, []);
-
   return (
-    <div className={`aur-sky is-${phase}`} aria-hidden="true">
-      <canvas ref={starsRef} className="aur-stars" />
-      <canvas ref={auroraRef} className="aur-aurora" />
-      <span className="aur-shoot s1" />
-      <span className="aur-shoot s2" />
-      <svg className="aur-mtn" viewBox="0 0 1000 260" preserveAspectRatio="xMidYMax slice">
-        <defs>
-          <linearGradient id="aurSnow" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#eef2f7" />
-            <stop offset=".55" stopColor="#9aa4b4" />
-            <stop offset="1" stopColor="#3d4554" />
-          </linearGradient>
-          <linearGradient id="aurShade" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#7d8798" />
-            <stop offset="1" stopColor="#252b36" />
-          </linearGradient>
-        </defs>
-        <path fill="url(#aurShade)" opacity=".85" d="M0 150 L70 110 L130 140 L210 80 L290 135 L360 100 L430 150 L520 95 L600 140 L690 85 L770 130 L850 90 L930 135 L1000 105 V260 H0Z" />
-        <path fill="url(#aurSnow)" d="M0 200 L60 170 L120 190 L190 120 L240 160 L300 140 L380 205 L450 175 L520 110 L560 150 L610 135 L680 200 L760 160 L820 100 L870 150 L940 130 L1000 170 V260 H0Z" />
-        <path fill="#2a313d" opacity=".55" d="M190 120 L215 175 L200 215 L240 160Z M520 110 L540 170 L525 210 L560 150Z M820 100 L840 160 L828 205 L870 150Z" />
-      </svg>
-      <div className="aur-flash" />
+    <div className={`zap-sky is-${phase}`} aria-hidden="true">
+      <canvas ref={stars} className="zap-stars" />
+      <canvas ref={rim} className="zap-rim" />
+      <span className="zap-streak k1" /><span className="zap-streak k2" /><span className="zap-streak k3" />
+      <span className="zap-flood" />
     </div>
   );
 }

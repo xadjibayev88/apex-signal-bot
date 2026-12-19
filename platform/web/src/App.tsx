@@ -18,11 +18,8 @@ import { Signals } from './screens/Signals';
 import { reloadAll, useSignals, useStats } from './state/data';
 import { FxLayer } from './components/fx/Fx';
 import { ClayBubbles, RailNav, useClayScroll } from './components/fx/Clay';
-import { MobileHead } from './components/MobileShell';
 import { PullToRefresh } from './components/PullToRefresh';
 import './components/page-fx.css';
-import { Confetti } from './components/Confetti';
-import { BurstCheck } from './components/StripeFx';
 import { ApexAssistant } from './components/ApexAssistant';
 
 const loaders = {
@@ -62,12 +59,11 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'market', label: 'Market' },
   { id: 'wallet', label: 'Balans' },
   { id: 'stats', label: 'Natijalar' },
-  { id: 'premium', label: 'Premium' },
   { id: 'profile', label: 'Profil' },
 ];
 const TAB_ITEMS: readonly TabItem<Tab>[] = TABS.map((t) => ({ id: t.id, label: t.label, icon: (on: boolean) => <TabIcon id={t.id} on={on} /> }));
 
-// Pastki menyu: 5 bo'lim — Signallar, Balans, Natijalar, o'ng tomonda Premium va Profil (egasi 2026-12-13).
+// Pastki menyu: Signallar, Market, Balans, Natijalar, Profil. Premium olib tashlandi — hammasi bepul (egasi 2026-12-19).
 const NAV_TABS = TAB_ITEMS;
 
 function readTab(): Tab {
@@ -78,12 +74,12 @@ function readTab(): Tab {
 const PaneBody = memo(function PaneBody({ id, go }: { id: Tab; go: (t: Tab) => void }) {
   return (
     <Suspense fallback={<Loading />}>
-      {id === 'signals' && <Signals onPremium={() => go('premium')} />}
+      {id === 'signals' && <Signals onPremium={() => go('wallet')} />}
       {id === 'market' && <MarketPage />}
       {id === 'stats' && <StatsPage />}
       {id === 'wallet' && <WalletPage />}
       {id === 'premium' && <Premium onStats={() => go('stats')} />}
-      {id === 'profile' && <Profile onPremium={() => go('premium')} />}
+      {id === 'profile' && <Profile onPremium={() => go('wallet')} />}
     </Suspense>
   );
 });
@@ -234,7 +230,6 @@ export function App() {
       </nav>
 
       <div className="main">
-        <MobileHead onMenu={() => goStable('profile')} onBell={() => goStable('signals')} />
         <div className="content">
           {visited.map((id) => (
             <Pane key={id} id={id} on={id === tab} dir={dir} go={goStable} wipe={id === tab ? leaving?.n : undefined} leaveY={leaving && leaving.id === id && id !== tab ? leaving.y : undefined} />
@@ -251,7 +246,6 @@ export function App() {
 
       <FxLayer />
       <PageFx />
-      <PremiumCelebrate />
       <RailNav tabs={NAV_TABS} active={tab} onSelect={goStable} />
       <SafeMount>{APEX_FRESH && <Intro app="apex" variant="apex" color="#10B981" name="Apex" desc="Signallar, natijalar va risk hisobini bir joyda ko‘rsatadigan savdo yordamchingiz." lines={["Salom!", "Bugungi signallar tayyor", "Risk hisobini birga qilamiz", "Har savdoda stop bilan"]} note="Futures savdosi yuqori xavfli. Bu moliyaviy maslahat emas." />}</SafeMount>
       <SafeMount><PalWatcher
@@ -303,7 +297,6 @@ function useScrolledPast(px: number): boolean {
 /** Yuqori panel: logotip, ochiq signallar, haftalik win rate va haftalik PnL. */
 function TopBar({ onGo }: { onGo: (t: Tab) => void }) {
   const st = useStats();
-  const { premium } = useAccount();
   const compact = useScrolledPast(28);
   const glass = useLiquidGlassOn();
   const wk = st?.periods.week;
@@ -312,7 +305,6 @@ function TopBar({ onGo }: { onGo: (t: Tab) => void }) {
       {glass && <GlassRefraction radius={30} />}
       <button type="button" className="stat flag apex-brand" title="ApexTrader" aria-label="Profil" onClick={() => onGo('profile')}>
         <img src="./apex-mark.svg?v=4" alt="" width={26} height={26} />
-        {premium && <span className="apex-pro">PRO</span>}
       </button>
       <span className="topbar-gap" />
       <InstallPill />
@@ -344,58 +336,7 @@ function SidePanel({ onGo }: { onGo: (t: Tab) => void }) {
           <span className="muted">{p ? `${p.week.n} ta signal · win rate ${p.week.wr}%` : ''}</span>
         </div>
       </div>
-      <div className="panel" onClick={() => onGo('premium')}>
-        <div className="panel-h">
-          <b>Premium signallar</b>
-          <span className="link">Ko'rish</span>
-        </div>
-        <p className="muted">Pullik signallar, 20x, 3 ta Take Profit. Yangi signal Telegram botga darhol keladi.</p>
-      </div>
     </>
   );
 }
 
-/** Admin to'lovni tasdiqlab Premium yoqilganda — bir marta tabrik: konfetti, belgi, avto-savdo ishga tushdi. */
-function PremiumCelebrate() {
-  const { premium, loaded, me } = useAccount();
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    if (!loaded || !me.user) return;
-    const key = `apex.premiumSeen.${me.user.id}`;
-    let seen: string | null = null;
-    try {
-      seen = localStorage.getItem(key);
-    } catch {
-      /* e'tiborsiz */
-    }
-    if (premium && seen !== '1') {
-      // Admin hisobi yoki oldindan Premium bo'lganlar uchun tabrik chiqmaydi — faqat yangi tasdiqlanganlar.
-      if (seen === '0') setShow(true);
-      try {
-        localStorage.setItem(key, '1');
-      } catch {
-        /* e'tiborsiz */
-      }
-    } else if (!premium && seen === null) {
-      try {
-        localStorage.setItem(key, '0');
-      } catch {
-        /* e'tiborsiz */
-      }
-    }
-  }, [premium, loaded, me.user]);
-  if (!show) return null;
-  return (
-    <div className="modal-back prem-cele" onClick={() => setShow(false)}>
-      <Confetti count={90} />
-      <div className="sheet prem-cele-sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="super-badge">PREMIUM</div>
-        <BurstCheck label="Tabriklaymiz! Premium yoqildi" />
-        <p className="muted">Premium signallar ochildi. Binance ulangan bo'lsa, avto-savdo endi signal chiqishi bilan o'zi pozitsiya ochadi.</p>
-        <button type="button" className="btn btn-primary btn-lg" onClick={() => { setShow(false); location.hash = '#/profile'; }}>
-          Avto-savdoni ko'rish
-        </button>
-      </div>
-    </div>
-  );
-}
