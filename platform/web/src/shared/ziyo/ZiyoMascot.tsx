@@ -4,6 +4,7 @@
 // Ranglar CSS o'zgaruvchilaridan olinadi (--zy-1 … --zy-3), shuning uchun har ilova o'z ranglarini beradi.
 // «Aqua splash» ko'rinishi (egasi 2026-12-18): yorqin suv rangli tana, ichida to'lqin, pastda suv sachrashi va uchib yurgan tomchilar.
 // Bu fayl hech qaysi ilovaga bog'liq emas: boshqa React ilovaga shu papkani ko'chirib qo'yish kifoya.
+import { Pal } from '../../components/pal/Pal';
 import { type CSSProperties, useEffect, useId, useRef } from 'react';
 import './ziyo.css';
 
@@ -54,6 +55,14 @@ export function ZiyoMascot({ size = 64, mood = 'idle', variant = 'ziyo', hop = 0
   useEffect(() => replay(ref.current, 'zy-no', shake), [shake]);
 
   const g = (n: string) => `zy${uid}${n}`;
+  if ((variant as string) === 'apex') {
+    const pm = ({ idle: 'auto', happy: 'happy', listen: 'listen', think: 'think', oops: 'shock' } as const)[mood];
+    return (
+      <span ref={ref} className={`zy zy-pal zy-${mood} zy-v-${variant} ${className}`} style={{ display: 'inline-block', lineHeight: 0, ...style }} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+        <Pal kind={'blob'} size={size} mood={pm} />
+      </span>
+    );
+  }
   return (
     <span
       ref={ref}

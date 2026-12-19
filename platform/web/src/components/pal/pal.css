@@ -1,0 +1,79 @@
+/* Maskot harakati: tinch suzish, pirpiratish, ko'z kuzatishi va har hissiyotning o'z harakati. */
+.pal { --ex: 0; --ey: 0; display: inline-block; position: relative; line-height: 0; flex: none; }
+.pal svg { overflow: visible; display: block; }
+.pal-body { transform-box: fill-box; transform-origin: 50% 100%; animation: pal-float 3.6s ease-in-out infinite; }
+.pal-shadow { transform-box: fill-box; transform-origin: 50% 50%; animation: pal-shadow 3.6s ease-in-out infinite; }
+@keyframes pal-float { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-5px) scale(.99, 1.015); } }
+@keyframes pal-shadow { 50% { transform: scale(.88); opacity: .75; } }
+.pal-look { transform: translate(calc(var(--ex) * 1px), calc(var(--ey) * 1px)); transition: transform .25s cubic-bezier(.22, 1, .36, 1); }
+.pal-blink { transform-box: fill-box; transform-origin: 50% 50%; animation: pal-blink 4.8s infinite; }
+@keyframes pal-blink { 0%, 93%, 100% { scale: 1 1; } 95.5% { scale: 1 .08; } }
+.pal-bars rect { transform-box: fill-box; transform-origin: 50% 100%; }
+
+/* xursand: sakraydi, chiziqlar o'sadi */
+.pal-m-happy .pal-body { animation: pal-hop .9s cubic-bezier(.34, 1.4, .64, 1) 1, pal-float 3.6s ease-in-out .9s infinite; }
+.pal-m-cheer .pal-body { animation: pal-hop .8s cubic-bezier(.34, 1.4, .64, 1) 2, pal-float 3.6s ease-in-out 1.6s infinite; }
+@keyframes pal-hop { 0% { transform: none; } 18% { transform: scale(1.12, .86); } 45% { transform: translateY(-16%) scale(.92, 1.1); } 70% { transform: scale(1.06, .94); } 100% { transform: none; } }
+.pal-m-happy .pal-bars rect, .pal-m-cheer .pal-bars rect { animation: pal-grow .7s cubic-bezier(.34, 1.5, .64, 1) calc(var(--i) * .08s) both; }
+@keyframes pal-grow { from { transform: scaleY(.2); } }
+.pal-stars path { transform-box: fill-box; transform-origin: 50% 50%; animation: pal-twinkle 1.2s ease-in-out infinite; }
+.pal-stars path:nth-child(2) { animation-delay: .4s; }
+@keyframes pal-twinkle { 50% { transform: scale(.4) rotate(45deg); opacity: .5; } }
+
+/* sevgi: yurakcha urib turadi */
+.pal-heart { transform-box: fill-box; transform-origin: 50% 50%; animation: pal-beat .9s ease-in-out infinite; }
+@keyframes pal-beat { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.25); } 60% { transform: scale(.95); } }
+
+/* qayg'u: cho'kadi, chiziqlar pasayadi, ko'z yoshi */
+.pal-m-sad .pal-body { animation: pal-droop 1s ease both, pal-sigh 4.5s ease-in-out 1s infinite; }
+@keyframes pal-droop { to { transform: translateY(4px) scale(1.03, .96); } }
+@keyframes pal-sigh { 0%, 100% { transform: translateY(4px) scale(1.03, .96); } 50% { transform: translateY(6px) scale(1.05, .94); } }
+.pal-m-sad .pal-bars rect { animation: pal-fall .8s ease both; fill: #F87171; }
+@keyframes pal-fall { to { transform: scaleY(.35); } }
+.pal-tear { transform-box: fill-box; animation: pal-tear 2.2s ease-in infinite; }
+@keyframes pal-tear { 0% { opacity: 0; transform: translateY(-4px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(26px); } }
+
+/* hayrat: sakrab, titraydi */
+.pal-m-shock .pal-body { animation: pal-shock .75s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes pal-shock { 0% { transform: none; } 18% { transform: translateY(-12%) scale(.9, 1.14); } 32% { transform: translateY(-4%) translateX(-3px); } 44% { transform: translateY(-4%) translateX(3px); } 56% { transform: translateY(-3%) translateX(-2px); } 68% { transform: translateY(-2%) translateX(2px); } 100% { transform: none; } }
+
+/* o'ylash: biroz qiyshayadi, nuqtalar navbat bilan yonadi */
+.pal-m-think .pal-body { animation: pal-tilt 2.4s ease-in-out infinite; }
+@keyframes pal-tilt { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(3deg) translateY(-3px); } }
+.pal-dots circle { animation: pal-dot 1.4s ease-in-out infinite; }
+.pal-dots circle:nth-child(2) { animation-delay: .2s; }
+.pal-dots circle:nth-child(3) { animation-delay: .4s; }
+@keyframes pal-dot { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+
+/* uyqu: sekin nafas, «z» harflari ko'tariladi */
+.pal-m-sleep .pal-body { animation: pal-breathe 3.2s ease-in-out infinite; }
+@keyframes pal-breathe { 0%, 100% { transform: scale(1.03, .96); } 50% { transform: scale(1.06, .93); } }
+.pal-z text { animation: pal-z 2.4s ease-out infinite; }
+.pal-z text:nth-child(2) { animation-delay: .6s; }
+.pal-z text:nth-child(3) { animation-delay: 1.2s; }
+@keyframes pal-z { 0% { opacity: 0; transform: translateY(8px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+
+/* tinglash / qiziqish: oldinga engashadi */
+.pal-m-listen .pal-body, .pal-m-curious .pal-body { animation: pal-lean 1.6s ease-in-out infinite; }
+@keyframes pal-lean { 0%, 100% { transform: rotate(0) scale(1); } 50% { transform: rotate(-5deg) scale(1.03); } }
+.pal-m-wink .pal-body { animation: pal-hop .7s cubic-bezier(.34, 1.4, .64, 1) 1, pal-float 3.6s ease-in-out .7s infinite; }
+.pal-talk { transform-box: fill-box; transform-origin: 50% 50%; animation: pal-talk .26s ease-in-out infinite alternate; }
+@keyframes pal-talk { from { transform: scaleY(.5); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pal *, .pal { animation: none !important; transition: none !important; }
+}
+
+/* Burchakdagi maskot yonidagi gap pufagi */
+.pal-say {
+  position: fixed; right: 16px; bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 70; max-width: min(260px, calc(100vw - 32px));
+  padding: 11px 14px; border: 0; border-radius: 18px 18px 6px 18px; font: inherit; font-size: 14px; font-weight: 600; line-height: 1.35; text-align: left;
+  color: #0B1220; background: rgba(255, 255, 255, .92); box-shadow: 0 14px 30px -12px rgba(15, 30, 70, .45), inset 0 0 0 1px rgba(255, 255, 255, .7);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); cursor: pointer;
+  transform-origin: 92% 100%; animation: pal-say .5s cubic-bezier(.34, 1.36, .64, 1) both;
+}
+@keyframes pal-say { from { opacity: 0; transform: translateY(10px) scale(.6); } }
+html[data-theme='dark'] .pal-say { color: #F3F6FF; background: rgba(28, 34, 52, .9); box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .08); }
+/* ZiyoMascot ichidagi yangi maskot: sakrash va «yo'q» harakatlari */
+.zy-pal.zy-hop > .pal { animation: pal-hop .7s cubic-bezier(.34, 1.4, .64, 1); }
+.zy-pal.zy-no > .pal { animation: pal-shock .5s ease; }
