@@ -1,3 +1,4 @@
+import { reducedMotion } from './reduce-motion';
 // UI motion yordamchilari: skrollda paydo bo'lish (blur-in + tilt-in) va raqamlarning sanab chiqishi (count-up).
 // Yengil rejim (html.lite) va «prefers-reduced-motion» da hech narsa yashirilmaydi va animatsiya qilinmaydi.
 
@@ -23,13 +24,13 @@ export function uiMotionAllowed(): boolean {
   if (typeof window === 'undefined' || typeof document === 'undefined') return false;
   const c = document.documentElement.classList;
   if (c.contains('lite') && !c.contains('app')) return false;
-  return !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  return !reducedMotion();
 }
 
 export function motionAllowed(): boolean {
   if (typeof window === 'undefined' || typeof document === 'undefined') return false;
   if (document.documentElement.classList.contains('lite')) return false;
-  return !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  return !reducedMotion();
 }
 
 let started = false;

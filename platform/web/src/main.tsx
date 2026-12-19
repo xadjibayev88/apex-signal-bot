@@ -17,10 +17,14 @@ import './styles.css';
 import './apex.css';
 // Safar AI «Aurora» dizayni — oxirida yuklanadi (egasi 2026-12-13).
 import './theme-aurora.css';
+import './reduce-motion.css';
 import { initTheme } from './engine/theme';
 import { initI18n } from './i18n';
 import { installPromptCapture } from './components/Install';
 import { installPresence } from './engine/presence';
+import { initMotionPref } from './engine/reduce-motion';
+
+initMotionPref();
 
 initTheme();
 installPromptCapture();

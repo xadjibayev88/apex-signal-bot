@@ -11,6 +11,7 @@ import { ZiyoMascot, type ZiyoVariant } from '../shared/ziyo/ZiyoMascot';
 import { Pal, type PalKind } from './pal/Pal';
 import type { PalMood } from './pal/pal-store';
 import './celebrate.css';
+import { reducedMotion } from '../engine/reduce-motion';
 
 // Sahnadagi maskot: egasining maskoti bo'lsa (mushukcha, tomchi, uchuvchi, beretli) — har bosqichda
 // o'z hissiyoti bilan (yulduz ko'z, qah-qah, faxr, jahl-qat'iyat, uyqu, cho'chish...).
@@ -47,7 +48,7 @@ export type CelebrateProps = Omit<Props, 'variant' | 'onClose'>;
 
 type Phase = 'intro' | 'burst' | 'stage';
 
-const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => reducedMotion();
 
 // Ovozlar: Pixabay litsenziyasidagi qisqa effektlar (public/sfx/cb). Yuklanmagan bo'lsa — sintez ovoz.
 let ctx: AudioContext | null = null;

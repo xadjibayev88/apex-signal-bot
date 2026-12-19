@@ -7,6 +7,7 @@
 // (6 px, 3 marta, 0.3 s). «Kamroq harakat» yoqilgan bo'lsa — faqat yumshoq paydo bo'lish.
 import { type FormEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ZiyoMascot, type ZiyoMood, type ZiyoVariant } from './ZiyoMascot';
+import { reducedMotion } from '../../engine/reduce-motion';
 
 export type ZiyoChip = { id: string; label: string; icon?: ReactNode };
 export type ZiyoSfx = 'open' | 'tap' | 'error' | 'close';
@@ -79,7 +80,7 @@ function loadTurns(key: string): ZiyoTurn[] {
   }
 }
 
-const motionOk = () => typeof window !== 'undefined' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const motionOk = () => typeof window !== 'undefined' && !reducedMotion();
 
 export function ZiyoCard(p: Props) {
   const name = p.name ?? 'Ziyo';

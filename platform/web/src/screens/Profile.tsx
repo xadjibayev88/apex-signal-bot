@@ -19,6 +19,7 @@ import { AuthScreen } from './Auth';
 import { InstallCard } from '../components/Install';
 import { LANGUAGES, LANG_EVENT, currentLang, type Lang } from '../i18n';
 import { chooseLanguage } from '../i18n/choose';
+import { MotionSetting } from '../components/MotionSetting';
 
 /** t.me havolasi: Telegram ichida — Telegram'ning o'zida, brauzerda — yangi oynada. */
 function openTg(e: React.MouseEvent<HTMLAnchorElement>) {
@@ -80,6 +81,7 @@ export function Profile({ onPremium }: { onPremium: () => void }) {
       <div className="settings">
         <LanguageSetting />
         <ThemeSetting />
+        <MotionSetting />
         <PinSetting />
       </div>
       <h2 className="section-title">Fikringiz</h2>

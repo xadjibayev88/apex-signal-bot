@@ -7,6 +7,7 @@
 import { Pal } from '../../components/pal/Pal';
 import { type CSSProperties, useEffect, useId, useRef } from 'react';
 import './ziyo.css';
+import { reducedMotion } from '../../engine/reduce-motion';
 
 export type ZiyoMood = 'idle' | 'happy' | 'listen' | 'think' | 'oops';
 /** Maskot oilasi bitta (yuz, kayfiyat, harakat bir xil), ko'rinish ilova belgisiga moslanadi (egasi 2026-12-18):
@@ -27,7 +28,7 @@ type Props = {
   style?: CSSProperties;
 };
 
-const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => reducedMotion();
 
 export function ZiyoMascot({ size = 64, mood = 'idle', variant = 'ziyo', hop = 0, shake = 0, className = '', label, style }: Props) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');

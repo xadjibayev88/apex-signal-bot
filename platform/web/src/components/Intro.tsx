@@ -9,6 +9,7 @@ import { SceneMascot, faceVoice } from './Celebrate';
 import type { PalMood } from './pal/pal-store';
 import { cbSound } from './Celebrate';
 import './intro.css';
+import { reducedMotion } from '../engine/reduce-motion';
 
 type Props = {
   app: string;
@@ -21,7 +22,7 @@ type Props = {
   onDone?: () => void;
 };
 
-const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => reducedMotion();
 
 const INTRO_FACES: PalMood[] = ['cheer', 'wink', 'love', 'laugh', 'star', 'proud'];
 function IntroMascot({ variant }: { variant: ZiyoVariant }) {

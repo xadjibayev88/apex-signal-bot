@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pal, type PalKind } from './Pal';
 import { createPortal } from 'react-dom';
 import { palMood, palSay, palHush, startPalEyes, usePal, PAL_FACES, type PalMood } from './pal-store';
+import { reducedMotion } from '../../engine/reduce-motion';
 
 export type PalLine = { text: string; mood?: PalMood };
 type Props = {
@@ -81,7 +82,7 @@ export function PalWatcher({ app, pages, watch, hidden, kind }: Props) {
   return hidden ? null : <PalFlyer kind={kind} say={pal.say} sayId={pal.sayId} />;
 }
 
-const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => reducedMotion();
 const ARRIVE: PalMood[] = ['wink', 'love', 'curious', 'cheer', 'think', 'happy', 'listen', 'laugh', 'proud', 'star', 'cool', 'silly'];
 const SIZE = 68;
 
