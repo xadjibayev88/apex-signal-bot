@@ -10,7 +10,6 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useStore } from '../state/store';
 import { AccountCard } from '../components/AccountCard';
-import { HomeScreenButton } from '../components/HomeScreenButton';
 import { ReviewForm } from '../components/ReviewForm';
 import { Avatar, AvatarPicker } from '../components/Avatar';
 import { accountApi, useAccount } from '../state/account';
@@ -57,7 +56,6 @@ export function Profile({ onPremium }: { onPremium: () => void }) {
       </div>
       {picking && <AvatarPicker value={state.avatar} googlePhoto={u?.avatar} onPick={(v) => update((s) => ({ ...s, avatar: v }))} onClose={() => setPicking(false)} />}
       <AccountCard />
-      <HomeScreenButton className="btn btn-ghost btn-lg" />
 
       {u ? <BinanceCard /> : (
         <button type="button" className="panel bn-cta" onClick={() => setAuth(true)}>
