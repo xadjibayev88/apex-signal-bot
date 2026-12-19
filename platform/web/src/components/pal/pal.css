@@ -135,3 +135,117 @@ html[data-theme='dark'] .pal-say { color: #F3F6FF; background: #1C2234; backgrou
 @media (prefers-reduced-motion: reduce) {
   .pal-flying .pal-fly-tilt > .pal, .pal-fx-wiggle .pal-fly-tilt > .pal, .pal-fx-jump .pal-fly-tilt > .pal, .pal-fx-spin .pal-fly-tilt > .pal, .pal-fx-squish .pal-fly-tilt > .pal, .pal-fx-dance .pal-fly-tilt > .pal, .pal-eyes { animation: none !important; }
 }
+
+/* ===== Qo'lli yumaloq maskotlar (Safar AI «pilot», Voilà «beret») va 20 yuz × 17 harakat ===== */
+.pal-arm { transform-box: fill-box; }
+.pal-arm-l { transform-origin: 100% 40%; animation: pal-arm-idle-l 1.5s cubic-bezier(.45,0,.55,1) infinite; }
+.pal-arm-r { transform-origin: 0% 40%; animation: pal-arm-idle-r 1.5s cubic-bezier(.45,0,.55,1) infinite; }
+@keyframes pal-arm-idle-l { 0%, 100% { transform: rotate(0); } 45% { transform: rotate(10deg) translateY(-2px); } }
+@keyframes pal-arm-idle-r { 0%, 100% { transform: rotate(0); } 45% { transform: rotate(-10deg) translateY(-2px); } }
+.pal-hat { transform-box: fill-box; transform-origin: 50% 100%; animation: pal-hat 1.5s cubic-bezier(.45,0,.55,1) infinite; }
+@keyframes pal-hat { 0%, 100% { transform: translateY(0) rotate(0); } 45% { transform: translateY(-3px) rotate(-2deg); } }
+.pal-brows { transform-box: fill-box; transform-origin: 50% 50%; animation: pal-brow-in .35s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes pal-brow-in { from { transform: translateY(4px) scaleX(.6); opacity: 0; } }
+
+/* Yangi yuzlar uchun tana harakati */
+.pal-m-laugh .pal-body { animation: pal-laugh .32s ease-in-out infinite alternate; }
+@keyframes pal-laugh { from { transform: rotate(-4deg) scale(1.03, .97); } to { transform: rotate(4deg) translateY(-4px) scale(.98, 1.03); } }
+.pal-m-angry .pal-body { animation: pal-fume .14s linear infinite alternate; }
+@keyframes pal-fume { from { transform: translateX(-2px) scale(1.04, .96); } to { transform: translateX(2px) scale(1.04, .96); } }
+.pal-m-nervous .pal-body { animation: pal-jitter .5s ease-in-out infinite; }
+@keyframes pal-jitter { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-2px) rotate(-1.5deg); } 75% { transform: translateX(2px) rotate(1.5deg); } }
+.pal-m-star .pal-body { animation: pal-hop .7s cubic-bezier(.34, 1.4, .64, 1) infinite; }
+.pal-stareyes path { transform-box: fill-box; transform-origin: 50% 50%; animation: pal-starspin 1.6s linear infinite; }
+@keyframes pal-starspin { 50% { transform: scale(1.25) rotate(36deg); } 100% { transform: rotate(72deg); } }
+.pal-m-cool .pal-body { animation: pal-groove 1.2s ease-in-out infinite; }
+@keyframes pal-groove { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg) translateY(-3px); } }
+.pal-m-shy .pal-body { animation: pal-shy 2.2s ease-in-out infinite; }
+@keyframes pal-shy { 0%, 100% { transform: rotate(-6deg) scale(1.02, .98); } 50% { transform: rotate(-2deg) scale(1, 1); } }
+.pal-m-silly .pal-body { animation: pal-wobble 1s ease-in-out infinite; }
+@keyframes pal-wobble { 0%, 100% { transform: rotate(0) scale(1); } 25% { transform: rotate(-8deg) scale(1.05, .95); } 75% { transform: rotate(8deg) scale(.95, 1.05); } }
+.pal-m-proud .pal-body { animation: pal-puff 1.6s ease-in-out infinite; }
+@keyframes pal-puff { 0%, 100% { transform: scale(1, 1); } 50% { transform: translateY(-4px) scale(1.07, 1.04); } }
+.pal-tongue { transform-box: fill-box; transform-origin: 50% 0; animation: pal-tongue .5s ease-in-out infinite alternate; }
+@keyframes pal-tongue { from { transform: scaleY(.6); } }
+.pal-sweat { transform-box: fill-box; animation: pal-tear 1.6s ease-in infinite; }
+.pal-vein { transform-box: fill-box; transform-origin: 50% 50%; animation: pal-beat .5s ease-in-out infinite; }
+
+/* Yuzga qarab qo'llar */
+.pal-m-cheer .pal-arm-l, .pal-m-star .pal-arm-l { animation: pal-up-l .45s ease-in-out infinite alternate; }
+.pal-m-cheer .pal-arm-r, .pal-m-star .pal-arm-r { animation: pal-up-r .45s ease-in-out infinite alternate; }
+@keyframes pal-up-l { from { transform: rotate(60deg) translateY(-10px); } to { transform: rotate(80deg) translateY(-14px); } }
+@keyframes pal-up-r { from { transform: rotate(-60deg) translateY(-10px); } to { transform: rotate(-80deg) translateY(-14px); } }
+.pal-m-angry .pal-arm-l { animation: pal-fist-l .18s linear infinite alternate; }
+.pal-m-angry .pal-arm-r { animation: pal-fist-r .18s linear infinite alternate; }
+@keyframes pal-fist-l { from { transform: rotate(-20deg) translate(4px, 4px); } to { transform: rotate(-30deg) translate(6px, 2px); } }
+@keyframes pal-fist-r { from { transform: rotate(20deg) translate(-4px, 4px); } to { transform: rotate(30deg) translate(-6px, 2px); } }
+.pal-m-shy .pal-arm-l, .pal-m-nervous .pal-arm-l { animation: none; transform: rotate(-40deg) translate(12px, 4px); }
+.pal-m-shy .pal-arm-r, .pal-m-nervous .pal-arm-r { animation: none; transform: rotate(40deg) translate(-12px, 4px); }
+.pal-m-sad .pal-arm-l { animation: none; transform: rotate(-24deg) translateY(6px); }
+.pal-m-sad .pal-arm-r { animation: none; transform: rotate(24deg) translateY(6px); }
+.pal-m-think .pal-arm-r { animation: none; transform: rotate(-70deg) translate(-16px, -16px); }
+.pal-m-proud .pal-arm-l { animation: none; transform: rotate(-30deg) translate(4px, 8px); }
+.pal-m-proud .pal-arm-r { animation: none; transform: rotate(30deg) translate(-4px, 8px); }
+.pal-m-laugh .pal-arm-l { animation: pal-clap-l .32s ease-in-out infinite alternate; }
+.pal-m-laugh .pal-arm-r { animation: pal-clap-r .32s ease-in-out infinite alternate; }
+.pal-m-shock .pal-arm-l { animation: none; transform: rotate(70deg) translateY(-12px); }
+.pal-m-shock .pal-arm-r { animation: none; transform: rotate(-70deg) translateY(-12px); }
+.pal-m-cool .pal-arm-r { animation: pal-wave-r .9s ease-in-out infinite; }
+
+/* Harakatlar (uchuvchi maskot tasodifiy tanlaydi). Qo'llar faqat qo'lli maskotlarda ko'rinadi. */
+.pal-fx-wave .pal-fly-tilt > .pal { animation: pal-lean-in .9s ease-in-out 2; transform-origin: 50% 100%; }
+@keyframes pal-lean-in { 50% { transform: rotate(-6deg); } }
+.pal-fx-wave .pal-arm-r { animation: pal-wave-r .45s ease-in-out 4; }
+@keyframes pal-wave-r { 0%, 100% { transform: rotate(-110deg) translateY(-14px); } 50% { transform: rotate(-70deg) translateY(-14px); } }
+.pal-fx-clap .pal-fly-tilt > .pal { animation: pal-squish .3s ease 5; transform-origin: 50% 100%; }
+.pal-fx-clap .pal-arm-l { animation: pal-clap-l .3s ease-in-out 5; }
+.pal-fx-clap .pal-arm-r { animation: pal-clap-r .3s ease-in-out 5; }
+@keyframes pal-clap-l { 0%, 100% { transform: rotate(-20deg); } 50% { transform: rotate(-55deg) translate(34px, 6px); } }
+@keyframes pal-clap-r { 0%, 100% { transform: rotate(20deg); } 50% { transform: rotate(55deg) translate(-34px, 6px); } }
+.pal-fx-hug .pal-fly-tilt > .pal { animation: pal-squeeze 1.4s ease-in-out; transform-origin: 50% 100%; }
+@keyframes pal-squeeze { 0%, 100% { transform: none; } 30%, 70% { transform: scale(.92, 1.04); } }
+.pal-fx-hug .pal-arm-l { animation: pal-hug-l 1.4s ease-in-out; }
+.pal-fx-hug .pal-arm-r { animation: pal-hug-r 1.4s ease-in-out; }
+@keyframes pal-hug-l { 0%, 100% { transform: none; } 30%, 70% { transform: rotate(-60deg) translate(30px, -2px); } }
+@keyframes pal-hug-r { 0%, 100% { transform: none; } 30%, 70% { transform: rotate(60deg) translate(-30px, -2px); } }
+.pal-fx-point .pal-fly-tilt > .pal { animation: pal-lean-r 1.4s ease-in-out; transform-origin: 50% 100%; }
+@keyframes pal-lean-r { 0%, 100% { transform: none; } 25%, 75% { transform: rotate(8deg) translateX(4px); } }
+.pal-fx-point .pal-arm-r { animation: pal-point 1.4s ease-in-out; }
+@keyframes pal-point { 0%, 100% { transform: none; } 20%, 80% { transform: rotate(-20deg) translateX(10px) scaleX(1.3); } 40% { transform: rotate(-26deg) translateX(14px) scaleX(1.3); } 60% { transform: rotate(-16deg) translateX(10px) scaleX(1.3); } }
+.pal-fx-shrug .pal-fly-tilt > .pal { animation: pal-shrug 1.2s ease-in-out; transform-origin: 50% 100%; }
+@keyframes pal-shrug { 0%, 100% { transform: none; } 30%, 70% { transform: translateY(-4px) scale(1.04, .96) rotate(-4deg); } }
+.pal-fx-shrug .pal-arm-l { animation: pal-shrug-l 1.2s ease-in-out; }
+.pal-fx-shrug .pal-arm-r { animation: pal-shrug-r 1.2s ease-in-out; }
+@keyframes pal-shrug-l { 0%, 100% { transform: none; } 30%, 70% { transform: rotate(40deg) translate(-6px, -10px); } }
+@keyframes pal-shrug-r { 0%, 100% { transform: none; } 30%, 70% { transform: rotate(-40deg) translate(6px, -10px); } }
+.pal-fx-flex .pal-fly-tilt > .pal { animation: pal-puff .6s ease-in-out 2; transform-origin: 50% 100%; }
+.pal-fx-flex .pal-arm-l { animation: pal-flex-l .6s ease-in-out 2; }
+.pal-fx-flex .pal-arm-r { animation: pal-flex-r .6s ease-in-out 2; }
+@keyframes pal-flex-l { 0%, 100% { transform: rotate(80deg) translateY(-12px); } 50% { transform: rotate(95deg) translateY(-14px) scale(1.25); } }
+@keyframes pal-flex-r { 0%, 100% { transform: rotate(-80deg) translateY(-12px); } 50% { transform: rotate(-95deg) translateY(-14px) scale(1.25); } }
+.pal-fx-salute .pal-fly-tilt > .pal { animation: pal-stand 1.4s ease-in-out; transform-origin: 50% 100%; }
+@keyframes pal-stand { 0%, 100% { transform: none; } 20%, 80% { transform: scale(.95, 1.06); } }
+.pal-fx-salute .pal-arm-r { animation: pal-salute 1.4s cubic-bezier(.3,1.4,.5,1); }
+@keyframes pal-salute { 0%, 100% { transform: none; } 20%, 80% { transform: rotate(-125deg) translate(-26px, -40px); } }
+.pal-fx-bow .pal-fly-tilt > .pal { animation: pal-bow 1.4s ease-in-out; transform-origin: 50% 100%; }
+@keyframes pal-bow { 0%, 100% { transform: none; } 35%, 65% { transform: rotate(18deg) scale(1.03, .95); } }
+.pal-fx-bow .pal-arm-l { animation: pal-hug-l 1.4s ease-in-out; }
+.pal-fx-peek .pal-fly-tilt > .pal { animation: pal-peekaboo 1.6s ease-in-out; transform-origin: 50% 100%; }
+@keyframes pal-peekaboo { 0%, 100% { transform: none; } 25% { transform: translateX(-14px) rotate(-14deg); } 60% { transform: translateX(14px) rotate(14deg); } }
+.pal-fx-peek .pal-arm-l { animation: pal-cover-l 1.6s ease-in-out; }
+.pal-fx-peek .pal-arm-r { animation: pal-cover-r 1.6s ease-in-out; }
+@keyframes pal-cover-l { 0%, 100% { transform: none; } 15%, 40% { transform: rotate(-80deg) translate(40px, -20px); } }
+@keyframes pal-cover-r { 0%, 100% { transform: none; } 15%, 40% { transform: rotate(80deg) translate(-40px, -20px); } }
+.pal-fx-hop .pal-fly-tilt > .pal { animation: pal-hop .5s cubic-bezier(.34, 1.4, .64, 1) 3; transform-origin: 50% 100%; }
+.pal-fx-hop .pal-arm-l, .pal-fx-jump .pal-arm-l, .pal-fx-spin .pal-arm-l { animation: pal-up-l .25s ease-in-out 6 alternate; }
+.pal-fx-hop .pal-arm-r, .pal-fx-jump .pal-arm-r, .pal-fx-spin .pal-arm-r { animation: pal-up-r .25s ease-in-out 6 alternate; }
+.pal-fx-dance .pal-arm-l { animation: pal-up-l .4s ease-in-out 4 alternate; }
+.pal-fx-dance .pal-arm-r { animation: pal-clap-r .4s ease-in-out 4; }
+.pal-fx-wiggle .pal-arm-l { animation: pal-clap-l .3s ease-in-out 3; }
+.pal-flying .pal-arm-l { animation: pal-flap-l .22s ease-in-out infinite alternate; }
+.pal-flying .pal-arm-r { animation: pal-flap-r .22s ease-in-out infinite alternate; }
+@keyframes pal-flap-l { from { transform: rotate(20deg); } to { transform: rotate(70deg) translateY(-8px); } }
+@keyframes pal-flap-r { from { transform: rotate(-20deg); } to { transform: rotate(-70deg) translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .pal-arm, .pal-hat, .pal-brows, [class*="pal-fx-"] .pal-fly-tilt > .pal { animation: none !important; }
+}

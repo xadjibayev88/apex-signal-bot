@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pal, type PalKind } from './Pal';
 import { createPortal } from 'react-dom';
-import { palMood, palSay, palHush, startPalEyes, usePal, type PalMood } from './pal-store';
+import { palMood, palSay, palHush, startPalEyes, usePal, PAL_FACES, type PalMood } from './pal-store';
 
 export type PalLine = { text: string; mood?: PalMood };
 type Props = {
@@ -82,7 +82,7 @@ export function PalWatcher({ app, pages, watch, hidden, kind }: Props) {
 }
 
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-const ARRIVE: PalMood[] = ['wink', 'love', 'curious', 'cheer', 'think', 'happy', 'listen'];
+const ARRIVE: PalMood[] = ['wink', 'love', 'curious', 'cheer', 'think', 'happy', 'listen', 'laugh', 'proud', 'star', 'cool', 'silly'];
 const SIZE = 68;
 
 /** Maskot ilova bo'ylab uchib yuradi: har bir necha soniyada yangi joyga egri yo'l bilan uchadi,
@@ -135,12 +135,14 @@ function PalFlyer({ kind, say, sayId }: { kind: PalKind; say: string | null; say
   const [fx, setFx] = useState('');
   useEffect(() => {
     if (still) return;
-    const FX = ['wiggle', 'jump', 'spin', 'squish', 'dance', 'jump', 'wiggle'];
+    const FX = ['wiggle', 'jump', 'spin', 'squish', 'dance', 'wave', 'clap', 'hug', 'point', 'shrug', 'flex', 'salute', 'bow', 'peek', 'hop', 'wave', 'jump'];
     let t = 0;
     const tick = () => {
       t = window.setTimeout(() => {
         if (!document.hidden && !flyingRef.current && !sayRef.current) {
           setFx(FX[Math.floor(Math.random() * FX.length)]);
+          // Har qiliqqa tasodifiy yuz: 20 yuz × 17 harakat = 300+ xil holat.
+          if (Math.random() < 0.75) palMood(PAL_FACES[Math.floor(Math.random() * 17)], 1900);
           window.setTimeout(() => setFx(''), 1700);
         }
         tick();

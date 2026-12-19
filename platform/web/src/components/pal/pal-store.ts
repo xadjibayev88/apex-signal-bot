@@ -2,7 +2,10 @@
 // burchakdagi va sahifalardagi maskotlar shu holatni ko'rsatadi.
 import { useSyncExternalStore } from 'react';
 
-export type PalMood = 'idle' | 'happy' | 'cheer' | 'love' | 'sad' | 'shock' | 'think' | 'sleep' | 'wink' | 'listen' | 'talk' | 'curious';
+export type PalMood = 'idle' | 'happy' | 'cheer' | 'love' | 'sad' | 'shock' | 'think' | 'sleep' | 'wink' | 'listen' | 'talk' | 'curious'
+  | 'angry' | 'proud' | 'laugh' | 'cool' | 'shy' | 'silly' | 'nervous' | 'star';
+/** Tasodifiy qiliqlar uchun yuzlar (20 ta). Harakatlar bilan birga 300+ birikma beradi. */
+export const PAL_FACES: PalMood[] = ['happy', 'cheer', 'love', 'sad', 'shock', 'think', 'wink', 'curious', 'angry', 'proud', 'laugh', 'cool', 'shy', 'silly', 'nervous', 'star', 'listen', 'idle', 'sleep', 'talk'];
 type State = { mood: PalMood; say: string | null; sayId: number };
 
 let state: State = { mood: 'idle', say: null, sayId: 0 };
