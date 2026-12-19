@@ -253,7 +253,7 @@ export function App() {
         app="apex"
         pages={APEX_PAL_PAGES}
         watch={() => {
-          const sig = palSigs?.signals?.find((x) => !x.closed && Date.now() / 1000 - x.created < 3 * 3600);
+          const sig = palSigs?.signals?.find((x) => !x.closed && Date.now() - x.created < 3 * 3600 * 1000);
           if (sig) return { text: `Yangi signal: ${sig.base} ${sig.side === 'LONG' ? 'LONG' : 'SHORT'}. Ko‘rib chiqamizmi?`, mood: 'shock' };
           return null;
         }}

@@ -66,7 +66,7 @@
 
 /* Burchakdagi maskot yonidagi gap pufagi */
 .pal-say {
-  position: fixed; right: 16px; bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 70; max-width: min(260px, calc(100vw - 32px));
+  position: fixed; right: 16px; bottom: calc(168px + env(safe-area-inset-bottom)); z-index: 70; max-width: min(260px, calc(100vw - 32px));
   padding: 11px 14px; border: 0; border-radius: 18px 18px 6px 18px; font: inherit; font-size: 14px; font-weight: 600; line-height: 1.35; text-align: left;
   color: #0B1220; background: rgba(255, 255, 255, .92); box-shadow: 0 14px 30px -12px rgba(15, 30, 70, .45), inset 0 0 0 1px rgba(255, 255, 255, .7);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); cursor: pointer;
@@ -77,3 +77,9 @@ html[data-theme='dark'] .pal-say { color: #F3F6FF; background: rgba(28, 34, 52, 
 /* ZiyoMascot ichidagi yangi maskot: sakrash va «yo'q» harakatlari */
 .zy-pal.zy-hop > .pal { animation: pal-hop .7s cubic-bezier(.34, 1.4, .64, 1); }
 .zy-pal.zy-no > .pal { animation: pal-shock .5s ease; }
+
+/* Burchakdagi yordamchi: to'q katakcha o'rniga katta, erkin suzuvchi maskot */
+.zy-launch:has(.zy-pal) { width: 78px; height: 78px; border-radius: 50%; background: transparent; box-shadow: none; }
+.zy-launch:has(.zy-pal):active { transform: scale(.94); box-shadow: none; }
+.zy-launch .zy-pal, .zy-launch .zy-pal .pal, .zy-launch .zy-pal svg { width: 76px !important; height: 76px !important; }
+.zy-launch .zy-pal .pal { filter: drop-shadow(0 8px 14px rgba(15, 30, 70, .28)); }

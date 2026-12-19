@@ -74,7 +74,7 @@ function useClosedTrade(recent: Closed[] | undefined) {
     if (!recent?.length) return;
     let seen = 0;
     try { seen = Number(localStorage.getItem('apex.mascotWin') || 0); } catch { /* yo'q */ }
-    const fresh = Date.now() / 1000 - 12 * 3600;
+    const fresh = Date.now() - 12 * 3600 * 1000;
     const last = recent.filter((r) => r.id > seen && r.closed > fresh).sort((a, b) => b.id - a.id)[0];
     const top = Math.max(seen, ...recent.map((r) => r.id));
     try { localStorage.setItem('apex.mascotWin', String(top)); } catch { /* yo'q */ }
