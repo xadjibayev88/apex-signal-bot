@@ -24,6 +24,8 @@ type Props = {
   onClose: () => void;
 };
 
+export type CelebrateProps = Omit<Props, 'variant' | 'onClose'>;
+
 type Phase = 'intro' | 'burst' | 'stage';
 
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

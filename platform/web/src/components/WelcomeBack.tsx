@@ -5,8 +5,22 @@ import type { ZiyoVariant } from '../shared/ziyo/ZiyoMascot';
 
 const GAP_MS = 20 * 3600 * 1000;
 
-export function WelcomeBack({ app, variant, hidden, title, sub }: { app: string; variant: ZiyoVariant; hidden?: boolean; title?: string; sub?: (days: number) => string }) {
+type Lost = { value: number; day: string } | null | undefined;
+
+export function WelcomeBack({ app, variant, hidden, title, sub, lost }: { app: string; variant: ZiyoVariant; hidden?: boolean; title?: string; sub?: (days: number) => string; lost?: Lost }) {
   const [away, setAway] = useState(0);
+  // Seriya uzilgani — bir uzilish uchun bir marta, «qaytdingiz» sahnasi o'rniga ko'rsatiladi.
+  const [lostShow, setLostShow] = useState<Lost>(null);
+  useEffect(() => {
+    if (!lost) return;
+    const key = `${app}.lostSeen`;
+    let seen = '';
+    try { seen = localStorage.getItem(key) || ''; } catch { /* yo'q */ }
+    const id = `${lost.day}:${lost.value}`;
+    if (seen === id) return;
+    try { localStorage.setItem(key, id); } catch { /* yo'q */ }
+    setLostShow(lost);
+  }, [app, lost]);
   useEffect(() => {
     const key = `${app}.lastOpen`;
     const now = Date.now();
@@ -19,7 +33,22 @@ export function WelcomeBack({ app, variant, hidden, title, sub }: { app: string;
     const t = window.setInterval(() => { try { localStorage.setItem(key, String(Date.now())); } catch { /* yo'q */ } }, 60_000);
     return () => clearInterval(t);
   }, [app]);
-  if (!away || hidden) return null;
+  if (hidden) return null;
+  if (lostShow) {
+    return (
+      <Celebrate
+        kind="loss"
+        variant={variant}
+        badge=""
+        title={`${lostShow.value} kunlik seriya uzildi`}
+        sub="Hech qisi yo‘q, hamma bilan bo‘ladi. 2 kun ichida seriyani tiklash mumkin. Yoki bugun yangisini boshlaymiz."
+        stats={[{ label: 'SERIYA', value: `${lostShow.value} kun`, color: '#FB923C' }, { label: 'TIKLASH', value: '2 kun', color: '#60A5FA' }]}
+        cta="Bugun davom etaman"
+        onClose={() => { setLostShow(null); setAway(0); }}
+      />
+    );
+  }
+  if (!away) return null;
   return (
     <Celebrate
       kind="welcome"
