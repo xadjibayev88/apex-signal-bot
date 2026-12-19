@@ -4,7 +4,9 @@
 // Maskot bitta joyda (IntroMascot) — egasi yangi maskot bersa, faqat shu almashtiriladi.
 import { useEffect, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { ZiyoMascot, type ZiyoVariant } from '../shared/ziyo/ZiyoMascot';
+import { type ZiyoVariant } from '../shared/ziyo/ZiyoMascot';
+import { SceneMascot } from './Celebrate';
+import type { PalMood } from './pal/pal-store';
 import { cbSound } from './Celebrate';
 import './intro.css';
 
@@ -21,8 +23,15 @@ type Props = {
 
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+const INTRO_FACES: PalMood[] = ['cheer', 'wink', 'love', 'laugh', 'star', 'proud'];
 function IntroMascot({ variant }: { variant: ZiyoVariant }) {
-  return <ZiyoMascot size={172} mood="happy" variant={variant} />;
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (reduced()) return;
+    const id = window.setInterval(() => setI((n) => (n + 1) % INTRO_FACES.length), 2600);
+    return () => clearInterval(id);
+  }, []);
+  return <SceneMascot size={172} face={INTRO_FACES[i]} variant={variant} />;
 }
 
 export function introSeen(app: string): boolean {

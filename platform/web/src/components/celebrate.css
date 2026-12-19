@@ -138,3 +138,8 @@
 @media (prefers-reduced-motion: reduce) {
   .cb *, .cb { animation: none !important; transition: none !important; }
 }
+
+/* Natija sahnasida maskot qo'l silkitadi (yangi qo'lli maskotlar) */
+.cb-stage:not(.cb-loss) .cb-hero-m .pal-arm-r { animation: pal-wave-r .45s ease-in-out 6 !important; }
+.cb-burst .pal-arm-l { animation: pal-up-l .25s ease-in-out infinite alternate !important; }
+.cb-burst .pal-arm-r { animation: pal-up-r .25s ease-in-out infinite alternate !important; }

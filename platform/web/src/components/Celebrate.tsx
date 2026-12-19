@@ -8,7 +8,26 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { ZiyoMascot, type ZiyoVariant } from '../shared/ziyo/ZiyoMascot';
+import { Pal, type PalKind } from './pal/Pal';
+import type { PalMood } from './pal/pal-store';
 import './celebrate.css';
+
+// Sahnadagi maskot: egasining maskoti bo'lsa (mushukcha, tomchi, uchuvchi, beretli) — har bosqichda
+// o'z hissiyoti bilan (yulduz ko'z, qah-qah, faxr, jahl-qat'iyat, uyqu, cho'chish...).
+const PAL_OF: Partial<Record<string, PalKind>> = { gotopic: 'cat', apex: 'blob', safar: 'pilot', voila: 'beret' };
+export function SceneMascot({ variant, size, face, fallback = 'happy' }: { variant: ZiyoVariant; size: number; face: PalMood; fallback?: 'idle' | 'happy' | 'oops' }) {
+  const k = PAL_OF[variant as string];
+  if (k) return <Pal kind={k} size={size} mood={face} />;
+  return <ZiyoMascot size={size} mood={fallback} variant={variant} />;
+}
+const START: Record<string, PalMood> = { lesson: 'star', win: 'star', league: 'angry', welcome: 'sleep', loss: 'shock' };
+const STAGE_FACES: Record<string, PalMood[]> = {
+  loss: ['nervous', 'shy', 'think'],
+  welcome: ['love', 'laugh', 'wink', 'cheer'],
+  league: ['star', 'cheer', 'proud', 'laugh'],
+  lesson: ['proud', 'cheer', 'love', 'laugh', 'wink'],
+  win: ['proud', 'cool', 'cheer', 'laugh'],
+};
 
 export type CelebrateKind = 'lesson' | 'league' | 'win' | 'loss' | 'welcome';
 export type CelebrateStat = { label: string; value: string; color: string };
@@ -110,34 +129,45 @@ export function Celebrate({ kind, variant, badge, title, sub, stats = [], cta = 
   useEffect(() => { void preloadCelebrateSounds(); }, []);
   const [phase, setPhase] = useState<Phase>(quick || kind === 'loss' ? 'stage' : 'intro');
   const timers = useRef<number[]>([]);
+  const [face, setFace] = useState<PalMood>(START[kind] ?? 'happy');
 
   useEffect(() => {
     const at = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms));
     if (quick) return;
     if (kind === 'loss') {
       sound.oops();
-      at(1500, sound.chime);
+      at(1500, () => { sound.chime(); setFace('nervous'); });
     } else if (kind === 'welcome') {
       sound.snore();
-      at(1450, sound.wake);
-      at(2000, sound.boing);
-      at(3280, sound.land);
+      at(1450, () => { sound.wake(); setFace('shock'); });
+      at(2000, () => { sound.boing(); setFace('laugh'); });
+      at(3280, () => { sound.land(); setFace('cheer'); });
       at(3360, () => setPhase('stage'));
       at(3600, sound.win);
     } else if (kind === 'league') {
-      at(720, sound.boing);
+      at(720, () => { sound.boing(); setFace('cheer'); });
       at(2000, sound.land);
       at(2080, () => setPhase('stage'));
       at(2320, sound.win);
     } else {
       sound.whoosh();
       at(260, sound.slam);
-      at(1312, () => { setPhase('burst'); sound.rise(); });
+      at(1312, () => { setPhase('burst'); setFace('laugh'); sound.rise(); });
       at(2640, () => setPhase('stage'));
       at(2800, sound.win);
     }
     return () => timers.current.forEach(clearTimeout);
   }, [kind, quick]);
+
+  useEffect(() => {
+    if (phase !== 'stage') return;
+    const list = STAGE_FACES[kind] ?? STAGE_FACES.lesson;
+    let i = 0;
+    setFace(list[0]);
+    if (quick) return;
+    const id = window.setInterval(() => { i = (i + 1) % list.length; setFace(list[i]); }, 2300);
+    return () => clearInterval(id);
+  }, [phase, kind, quick]);
 
   useEffect(() => {
     if (phase !== 'stage' || quick) return;
@@ -164,7 +194,7 @@ export function Celebrate({ kind, variant, badge, title, sub, stats = [], cta = 
     <div className={`cb cb-${kind} cb-${phase} cb-v-${variant}`} role="dialog" aria-modal="true" aria-label={title} onClick={skip}>
       {kind !== 'league' && kind !== 'welcome' && phase === 'intro' && (
         <div className="cb-band">
-          <div className="cb-band-mascot"><ZiyoMascot size={230} mood="happy" variant={variant} /></div>
+          <div className="cb-band-mascot"><SceneMascot size={230} face={face} variant={variant} /></div>
           <div className="cb-band-word">{badge}</div>
           {Array.from({ length: 10 }, (_, i) => <i key={i} className="cb-chip" style={{ '--i': i } as CSSProperties} />)}
         </div>
@@ -174,13 +204,13 @@ export function Celebrate({ kind, variant, badge, title, sub, stats = [], cta = 
           <div className="cb-rays" />
           <svg className="cb-bolt cb-bolt-a" viewBox="0 0 40 120" aria-hidden="true"><path d="M26 0 6 64h14L10 120l26-76H22L30 0z" /></svg>
           <svg className="cb-bolt cb-bolt-b" viewBox="0 0 40 120" aria-hidden="true"><path d="M26 0 6 64h14L10 120l26-76H22L30 0z" /></svg>
-          <div className="cb-burst-mascot"><ZiyoMascot size={190} mood="happy" variant={variant} /></div>
+          <div className="cb-burst-mascot"><SceneMascot size={190} face={face} variant={variant} /></div>
         </div>
       )}
       {(kind === 'league' || kind === 'welcome') && phase === 'intro' && (
         <div className="cb-jump">
           {kind === 'welcome' && <span className="cb-zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>}
-          <div className="cb-jump-m"><ZiyoMascot size={170} mood={kind === 'welcome' ? 'idle' : 'happy'} variant={variant} /></div>
+          <div className="cb-jump-m"><SceneMascot size={170} face={face} fallback={kind === 'welcome' ? 'idle' : 'happy'} variant={variant} /></div>
           <span className="cb-jump-shadow" />
         </div>
       )}
@@ -188,7 +218,7 @@ export function Celebrate({ kind, variant, badge, title, sub, stats = [], cta = 
         <div className="cb-stage" onClick={(e) => e.stopPropagation()}>
           <div className="cb-hero">
             {kind === 'loss' && <div className="cb-wall" />}
-            <div className="cb-hero-m"><ZiyoMascot size={kind === 'loss' ? 150 : 168} mood={mood} variant={variant} /></div>
+            <div className="cb-hero-m"><SceneMascot size={kind === 'loss' ? 150 : 168} face={face} fallback={mood} variant={variant} /></div>
             {kind !== 'loss' && Array.from({ length: 8 }, (_, i) => <i key={i} className="cb-spark" style={{ '--i': i, '--x': `${Math.round(Math.cos(i * 0.785) * 130)}px`, '--y': `${Math.round(Math.sin(i * 0.785) * 110)}px` } as CSSProperties} />)}
           </div>
           <div className="cb-titlebox">
