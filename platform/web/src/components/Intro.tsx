@@ -5,7 +5,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { type ZiyoVariant } from '../shared/ziyo/ZiyoMascot';
-import { SceneMascot } from './Celebrate';
+import { SceneMascot, faceVoice } from './Celebrate';
 import type { PalMood } from './pal/pal-store';
 import { cbSound } from './Celebrate';
 import './intro.css';
@@ -28,7 +28,7 @@ function IntroMascot({ variant }: { variant: ZiyoVariant }) {
   const [i, setI] = useState(0);
   useEffect(() => {
     if (reduced()) return;
-    const id = window.setInterval(() => setI((n) => (n + 1) % INTRO_FACES.length), 2600);
+    const id = window.setInterval(() => setI((n) => { const k = (n + 1) % INTRO_FACES.length; faceVoice(INTRO_FACES[k]); return k; }), 2600);
     return () => clearInterval(id);
   }, []);
   return <SceneMascot size={172} face={INTRO_FACES[i]} variant={variant} />;

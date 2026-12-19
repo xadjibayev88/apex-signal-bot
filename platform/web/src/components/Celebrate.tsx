@@ -107,6 +107,49 @@ function tone(f: number, at: number, dur: number, vol: number, type: OscillatorT
     o.stop(t + dur + 0.02);
   } catch { /* ovozsiz */ }
 }
+// Maskotning «ovozi» (Duolingo qahramonlaridek ma'nosiz, yoqimli tovushlar): har hissiyotga o'z ohangi.
+// [boshlang'ich chastota, oxirgi chastota, davomiyligi, keyingi bo'g'ingacha oraliq]
+type Syl = [number, number, number, number];
+const VOICE: Partial<Record<PalMood, Syl[]>> = {
+  laugh: [[880, 1100, 0.07, 0.09], [820, 1040, 0.07, 0.09], [760, 980, 0.07, 0.09], [700, 900, 0.09, 0.1]],
+  cheer: [[520, 780, 0.1, 0.1], [700, 1240, 0.22, 0]],
+  star: [[1320, 1760, 0.08, 0.07], [1568, 2093, 0.08, 0.07], [1760, 2349, 0.14, 0]],
+  love: [[660, 880, 0.18, 0.16], [880, 700, 0.26, 0]],
+  proud: [[392, 392, 0.1, 0.11], [523, 523, 0.1, 0.11], [659, 784, 0.24, 0]],
+  wink: [[900, 1400, 0.06, 0.05], [1400, 1200, 0.05, 0]],
+  cool: [[300, 180, 0.22, 0.04], [420, 520, 0.12, 0]],
+  shock: [[500, 1300, 0.16, 0]],
+  nervous: [[520, 470, 0.08, 0.08], [500, 450, 0.08, 0.08], [480, 420, 0.12, 0]],
+  shy: [[740, 820, 0.07, 0.12], [700, 760, 0.07, 0]],
+  sad: [[520, 330, 0.36, 0]],
+  think: [[260, 300, 0.18, 0.12], [300, 260, 0.22, 0]],
+  angry: [[180, 140, 0.12, 0.05], [200, 150, 0.14, 0]],
+  sleep: [[120, 95, 0.7, 0]],
+  silly: [[600, 1200, 0.08, 0.04], [1200, 500, 0.1, 0]],
+  curious: [[400, 760, 0.16, 0]],
+  happy: [[620, 860, 0.1, 0.08], [860, 1000, 0.12, 0]],
+};
+/** Maskot hissiyoti almashganda qisqa «gap». */
+export function faceVoice(face: PalMood) {
+  if (muted) return;
+  const v = VOICE[face];
+  if (!v) return;
+  let t = 0;
+  for (const [f, to, d, gap] of v) {
+    const type: OscillatorType = face === 'angry' || face === 'cool' ? 'triangle' : 'sine';
+    tone(f, t, d, face === 'sleep' ? 0.035 : 0.07, type, to);
+    tone(f * 2, t, d * 0.8, 0.012, 'sine', to * 2); // yengil «yorqinlik»
+    t += d + gap;
+  }
+  if (face === 'star') play('sparkle', 0.35, 1.3);
+  if (face === 'cheer') play('pop', 0.4, 1.4);
+}
+// Telegram/brauzer ovozni faqat birinchi bosishdan keyin ruxsat beradi: birinchi tegishda ovozni yoqamiz.
+if (typeof window !== 'undefined') {
+  const unlock = () => { try { const c = audio(); if (c.state === 'suspended') void c.resume(); } catch { /* */ } };
+  window.addEventListener('pointerdown', unlock, { once: true, passive: true });
+  window.addEventListener('touchstart', unlock, { once: true, passive: true });
+}
 /** Boshqa sahnalar (Intro) uchun ovoz chalish. */
 export function cbSound(n: Sfx, vol = 0.6, rate = 1) { void preloadCelebrateSounds(); play(n, vol, rate); }
 
@@ -130,6 +173,11 @@ export function Celebrate({ kind, variant, badge, title, sub, stats = [], cta = 
   const [phase, setPhase] = useState<Phase>(quick || kind === 'loss' ? 'stage' : 'intro');
   const timers = useRef<number[]>([]);
   const [face, setFace] = useState<PalMood>(START[kind] ?? 'happy');
+  const firstFace = useRef(true);
+  useEffect(() => {
+    if (firstFace.current) { firstFace.current = false; if (kind === 'welcome' || kind === 'loss') return; }
+    if (!quick) faceVoice(face);
+  }, [face, kind, quick]);
 
   useEffect(() => {
     const at = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms));
