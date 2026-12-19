@@ -1,0 +1,152 @@
+// To'liq ekranli maskot sahnasi (egasi 2026-12-19): dars tugaganda, yangi ligaga o'tganda, savdo yopilganda.
+// Harakat usuli Duolingo sahnalaridan o'rganilgan (60fps.design), maskot va rasm — o'zimizniki.
+//  win/lesson: qiya tasma bilan katta maskot zarb bilan kiradi → yorqin nur va chaqmoq → qorong'i sahna,
+//              maskot tepada parvoz qiladi, sarlavha atrofida uchqunlar, kartalar ketma-ket chiqadi.
+//  league:     maskot yerga siqiladi → baland sakrab ekrandan chiqadi → tushib qo'nadi, uchqunlar sochiladi.
+//  loss:       maskot karta ortidan cho'chib chiqadi, titraydi, keyin tinchlantiruvchi gap.
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
+import { ZiyoMascot, type ZiyoVariant } from '../shared/ziyo/ZiyoMascot';
+import './celebrate.css';
+
+export type CelebrateKind = 'lesson' | 'league' | 'win' | 'loss';
+export type CelebrateStat = { label: string; value: string; color: string };
+
+type Props = {
+  kind: CelebrateKind;
+  variant: ZiyoVariant;
+  badge: string;
+  title: string;
+  sub?: string;
+  stats?: CelebrateStat[];
+  cta?: string;
+  onClose: () => void;
+};
+
+type Phase = 'intro' | 'burst' | 'stage';
+
+const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+let ctx: AudioContext | null = null;
+function tone(f: number, at: number, dur: number, vol: number, type: OscillatorType = 'sine', to?: number) {
+  try {
+    ctx ??= new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+    const t = ctx.currentTime + at;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(ctx.destination);
+    o.start(t);
+    o.stop(t + dur + 0.02);
+  } catch { /* ovozsiz */ }
+}
+const sound = {
+  slam: () => { tone(160, 0, 0.32, 0.18, 'sine', 50); tone(900, 0, 0.12, 0.03, 'triangle', 300); },
+  rise: () => tone(300, 0, 0.5, 0.05, 'sawtooth', 1400),
+  pop: (i: number) => tone(660 + i * 140, 0, 0.12, 0.06, 'triangle'),
+  win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.09, 0.22, 0.07, 'triangle')),
+  boing: () => tone(220, 0, 0.35, 0.09, 'sine', 880),
+  land: () => tone(120, 0, 0.2, 0.14, 'sine', 60),
+  oops: () => { tone(500, 0, 0.12, 0.06, 'square', 380); tone(380, 0.12, 0.2, 0.06, 'square', 260); },
+};
+
+export function Celebrate({ kind, variant, badge, title, sub, stats = [], cta = 'Davom etish', onClose }: Props) {
+  const quick = reduced();
+  const [phase, setPhase] = useState<Phase>(quick || kind === 'loss' ? 'stage' : 'intro');
+  const timers = useRef<number[]>([]);
+
+  useEffect(() => {
+    const at = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms));
+    if (quick) return;
+    if (kind === 'loss') {
+      sound.oops();
+    } else if (kind === 'league') {
+      at(450, sound.boing);
+      at(1250, sound.land);
+      at(1300, () => setPhase('stage'));
+      at(1450, sound.win);
+    } else {
+      sound.slam();
+      at(820, () => { setPhase('burst'); sound.rise(); });
+      at(1650, () => setPhase('stage'));
+      at(1750, sound.win);
+    }
+    return () => timers.current.forEach(clearTimeout);
+  }, [kind, quick]);
+
+  useEffect(() => {
+    if (phase !== 'stage' || quick) return;
+    const ts = stats.map((_, i) => window.setTimeout(() => sound.pop(i), 650 + i * 160));
+    return () => ts.forEach(clearTimeout);
+  }, [phase, stats, quick]);
+
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const k = (e: KeyboardEvent) => e.key === 'Enter' && onClose();
+    window.addEventListener('keydown', k);
+    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', k); };
+  }, [onClose]);
+
+  const skip = () => {
+    if (phase === 'stage') return;
+    timers.current.forEach(clearTimeout);
+    setPhase('stage');
+  };
+
+  const mood = kind === 'loss' ? 'oops' : 'happy';
+  return createPortal(
+    <div className={`cb cb-${kind} cb-${phase} cb-v-${variant}`} role="dialog" aria-modal="true" aria-label={title} onClick={skip}>
+      {kind !== 'league' && phase === 'intro' && (
+        <div className="cb-band">
+          <div className="cb-band-mascot"><ZiyoMascot size={230} mood="happy" variant={variant} /></div>
+          <div className="cb-band-word">{badge}</div>
+          {Array.from({ length: 10 }, (_, i) => <i key={i} className="cb-chip" style={{ '--i': i } as CSSProperties} />)}
+        </div>
+      )}
+      {phase === 'burst' && (
+        <div className="cb-burst">
+          <div className="cb-rays" />
+          <svg className="cb-bolt cb-bolt-a" viewBox="0 0 40 120" aria-hidden="true"><path d="M26 0 6 64h14L10 120l26-76H22L30 0z" /></svg>
+          <svg className="cb-bolt cb-bolt-b" viewBox="0 0 40 120" aria-hidden="true"><path d="M26 0 6 64h14L10 120l26-76H22L30 0z" /></svg>
+          <div className="cb-burst-mascot"><ZiyoMascot size={190} mood="happy" variant={variant} /></div>
+        </div>
+      )}
+      {kind === 'league' && phase === 'intro' && (
+        <div className="cb-jump"><div className="cb-jump-m"><ZiyoMascot size={170} mood="happy" variant={variant} /></div><span className="cb-jump-shadow" /></div>
+      )}
+      {phase === 'stage' && (
+        <div className="cb-stage" onClick={(e) => e.stopPropagation()}>
+          <div className="cb-hero">
+            {kind === 'loss' && <div className="cb-wall" />}
+            <div className="cb-hero-m"><ZiyoMascot size={kind === 'loss' ? 150 : 168} mood={mood} variant={variant} /></div>
+            {kind !== 'loss' && Array.from({ length: 8 }, (_, i) => <i key={i} className="cb-spark" style={{ '--i': i, '--x': `${Math.round(Math.cos(i * 0.785) * 130)}px`, '--y': `${Math.round(Math.sin(i * 0.785) * 110)}px` } as CSSProperties} />)}
+          </div>
+          <div className="cb-titlebox">
+            {kind !== 'loss' && <svg className="cb-zap cb-zap-l" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 15h8l-3 8 10-12h-8l3-8z" /></svg>}
+            <h2 className="cb-title">{title}</h2>
+            {kind !== 'loss' && <svg className="cb-zap cb-zap-r" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 15h8l-3 8 10-12h-8l3-8z" /></svg>}
+          </div>
+          {sub && <p className="cb-sub">{sub}</p>}
+          {stats.length > 0 && (
+            <div className="cb-stats">
+              {stats.map((s, i) => (
+                <div key={s.label} className="cb-stat" style={{ '--i': i, '--c': s.color } as CSSProperties}>
+                  <b>{s.label}</b>
+                  <span>{s.value}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          <button type="button" className="cb-cta" style={{ '--i': stats.length } as CSSProperties} onClick={onClose}>{cta}</button>
+        </div>
+      )}
+    </div>,
+    document.body,
+  );
+}

@@ -5,6 +5,7 @@
 // bo'yicha kerakli bo'limga yo'naltiriladi (eski yo'l).
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import './apex-mascot.css';
+import { Celebrate } from './Celebrate';
 import { ZiyoCard, type ZiyoApi, type ZiyoAsk, type ZiyoSfx } from '../shared/ziyo/ZiyoCard';
 import { useStats } from '../state/data';
 import { sfx as play } from '../engine/sfx';
@@ -65,33 +66,26 @@ const askApex: ZiyoAsk = async (q, history, onDelta, signal) => {
 };
 
 
-/** Signal TP bilan yopilganda maskot quvonadi (bir signal uchun bir marta, oxirgi 12 soat ichida). */
-function useWinCelebration(recent: { id: number; base: string; result: number; closed: number; tp?: number }[] | undefined) {
-  const [toast, setToast] = useState<string | null>(null);
+type Closed = { id: number; base: string; side?: string; leverage?: number; result: number; closed: number; tp?: number };
+/** Savdo yopilganda to'liq ekranli maskot sahnasi (bir signal uchun bir marta, oxirgi 12 soat ichida). */
+function useClosedTrade(recent: Closed[] | undefined) {
+  const [shown, setShown] = useState<Closed | null>(null);
   useEffect(() => {
     if (!recent?.length) return;
     let seen = 0;
     try { seen = Number(localStorage.getItem('apex.mascotWin') || 0); } catch { /* yo'q */ }
     const fresh = Date.now() / 1000 - 12 * 3600;
-    const win = recent.filter((r) => r.result > 0 && r.id > seen && r.closed > fresh).sort((a, b) => b.id - a.id)[0];
+    const last = recent.filter((r) => r.id > seen && r.closed > fresh).sort((a, b) => b.id - a.id)[0];
     const top = Math.max(seen, ...recent.map((r) => r.id));
     try { localStorage.setItem('apex.mascotWin', String(top)); } catch { /* yo'q */ }
-    if (!win) return;
-    const el = document.querySelector('.zy-theme-apex .zy-launch');
-    el?.classList.remove('am-win');
-    void (el as HTMLElement | null)?.offsetWidth;
-    el?.classList.add('am-win');
-    play.success();
-    setToast(win.tp ? `${win.base}: TP${win.tp} ga yetdi!` : `${win.base}: foyda bilan yopildi`);
-    const t = window.setTimeout(() => { el?.classList.remove('am-win'); setToast(null); }, 3300);
-    return () => clearTimeout(t);
+    if (last) setShown(last);
   }, [recent]);
-  return toast;
+  return [shown, () => setShown(null)] as const;
 }
 
 export function ApexAssistant({ onGo }: { onGo: (t: Go) => void }) {
   const st = useStats();
-  const winToast = useWinCelebration(st?.recent);
+  const [closed, closeScene] = useClosedTrade(st?.recent);
   const [calc, setCalc] = useState(false);
   const [listening, setListening] = useState(false);
   const recRef = useRef<SR | null>(null);
@@ -152,7 +146,32 @@ export function ApexAssistant({ onGo }: { onGo: (t: Go) => void }) {
 
   return (
     <>
-      {winToast && <div className="am-toast" role="status">{winToast}</div>}
+      {closed && (closed.result > 0 ? (
+        <Celebrate
+          kind="win"
+          variant="apex"
+          badge={closed.tp ? `TP${closed.tp}!` : 'FOYDA!'}
+          title={closed.tp ? `${closed.base} TP${closed.tp} ga yetdi!` : `${closed.base} foyda bilan yopildi`}
+          sub="Reja bo‘yicha ishladi: kirish, maqsad va stop oldindan belgilangan edi."
+          stats={[
+            { label: 'JUFTLIK', value: closed.base, color: '#A3E635' },
+            { label: 'NATIJA', value: closed.tp ? `TP${closed.tp}` : 'Foyda', color: '#34D399' },
+            ...(closed.leverage ? [{ label: 'YELKA', value: `${closed.leverage}x`, color: '#FFC83D' }] : []),
+          ]}
+          onClose={closeScene}
+        />
+      ) : (
+        <Celebrate
+          kind="loss"
+          variant="apex"
+          badge="STOP"
+          title="Stop sizni himoya qildi"
+          sub={`${closed.base} savdosi stop bilan yopildi. Stop katta yo‘qotishning oldini oladi — keyingi signal yangi imkoniyat.`}
+          stats={[{ label: 'JUFTLIK', value: closed.base, color: '#F59E0B' }, { label: 'NATIJA', value: 'Stop', color: '#FB7185' }]}
+          cta="Tushunarli"
+          onClose={closeScene}
+        />
+      ))}
       <ZiyoCard
         name="Apex"
         variant="apex"
