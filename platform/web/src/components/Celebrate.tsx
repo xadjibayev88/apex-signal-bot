@@ -69,27 +69,27 @@ export function Celebrate({ kind, variant, badge, title, sub, stats = [], cta = 
     if (kind === 'loss') {
       sound.oops();
     } else if (kind === 'welcome') {
-      at(1250, sound.boing);
-      at(2050, sound.land);
-      at(2100, () => setPhase('stage'));
-      at(2250, sound.win);
+      at(2000, sound.boing);
+      at(3280, sound.land);
+      at(3360, () => setPhase('stage'));
+      at(3600, sound.win);
     } else if (kind === 'league') {
-      at(450, sound.boing);
-      at(1250, sound.land);
-      at(1300, () => setPhase('stage'));
-      at(1450, sound.win);
+      at(720, sound.boing);
+      at(2000, sound.land);
+      at(2080, () => setPhase('stage'));
+      at(2320, sound.win);
     } else {
       sound.slam();
-      at(820, () => { setPhase('burst'); sound.rise(); });
-      at(1650, () => setPhase('stage'));
-      at(1750, sound.win);
+      at(1312, () => { setPhase('burst'); sound.rise(); });
+      at(2640, () => setPhase('stage'));
+      at(2800, sound.win);
     }
     return () => timers.current.forEach(clearTimeout);
   }, [kind, quick]);
 
   useEffect(() => {
     if (phase !== 'stage' || quick) return;
-    const ts = stats.map((_, i) => window.setTimeout(() => sound.pop(i), 650 + i * 160));
+    const ts = stats.map((_, i) => window.setTimeout(() => sound.pop(i), 1040 + i * 260));
     return () => ts.forEach(clearTimeout);
   }, [phase, stats, quick]);
 

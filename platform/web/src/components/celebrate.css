@@ -1,10 +1,10 @@
 /* To'liq ekranli maskot sahnasi. Ranglar har ilova uchun --cb-a / --cb-b orqali. */
 .cb {
   --cb-a: #2F7BFF; --cb-b: #20D3C2; --cb-bg: #0E1424; --cb-ink: #fff;
-  --spring: cubic-bezier(.34, 1.56, .64, 1); --out: cubic-bezier(.2, .8, .3, 1);
+  --spring: cubic-bezier(.34, 1.32, .64, 1); --out: cubic-bezier(.22, 1, .36, 1);
   position: fixed; inset: 0; z-index: 1000; overflow: hidden; background: var(--cb-bg); color: var(--cb-ink);
   display: grid; place-items: center; font-family: inherit; -webkit-tap-highlight-color: transparent;
-  animation: cb-fade .18s both;
+  animation: cb-fade .29s both;
 }
 .cb-v-gotopic { --cb-a: #FF5A79; --cb-b: #FFB547; }
 .cb-v-voila { --cb-a: #3D7BFF; --cb-b: #FF5C7A; }
@@ -17,34 +17,34 @@
   position: absolute; left: -10%; right: -10%; top: 22%; height: 46%;
   background: linear-gradient(100deg, var(--cb-a), var(--cb-b));
   transform: skewY(-9deg); display: grid; place-items: center;
-  animation: cb-band-in .42s var(--out) both;
+  animation: cb-band-in .67s var(--out) both;
 }
 @keyframes cb-band-in { from { transform: skewY(-9deg) translateX(-110%); } }
-.cb-band-mascot { margin-bottom: 18%; transform: skewY(9deg); filter: drop-shadow(0 0 0 #fff) drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff); animation: cb-slam .6s var(--spring) .12s both; }
+.cb-band-mascot { margin-bottom: 18%; transform: skewY(9deg); filter: drop-shadow(0 0 0 #fff) drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff); animation: cb-slam .96s var(--spring) .19s both; }
 @keyframes cb-slam { 0% { transform: skewY(9deg) scale(2.4) rotate(-8deg); opacity: 0; } 55% { transform: skewY(9deg) scale(.9, 1.08); opacity: 1; } 75% { transform: skewY(9deg) scale(1.05, .95); } 100% { transform: skewY(9deg) scale(1); } }
 .cb-band-word {
   position: absolute; bottom: 4%; z-index: 2; transform: skewY(9deg); font-size: clamp(40px, 13vw, 64px); font-weight: 900; letter-spacing: -.02em;
-  color: #fff; text-shadow: 0 4px 0 rgba(0, 0, 0, .25); animation: cb-word .5s var(--spring) .28s both;
+  color: #fff; text-shadow: 0 4px 0 rgba(0, 0, 0, .25); animation: cb-word .8s var(--spring) .45s both;
 }
 @keyframes cb-word { from { transform: skewY(9deg) translateY(40px) scale(.6); opacity: 0; } }
-.cb-chip { position: absolute; width: 12px; height: 12px; background: #fff; border-radius: 2px; left: calc(8% + var(--i) * 9%); top: 50%; opacity: 0; animation: cb-chip .9s var(--out) calc(.15s + var(--i) * .03s) both; }
+.cb-chip { position: absolute; width: 12px; height: 12px; background: #fff; border-radius: 2px; left: calc(8% + var(--i) * 9%); top: 50%; opacity: 0; animation: cb-chip 1.44s var(--out) calc(.24s + var(--i) * .05s) both; }
 @keyframes cb-chip { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(calc((var(--i) - 5) * 18px - 160px)) translateX(calc((var(--i) - 5) * 14px)) rotate(220deg); } }
 
 /* 2) Yorqin nur va chaqmoq */
-.cb-burst { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, #fff 0, var(--cb-b) 38%, var(--cb-a) 100%); animation: cb-flash .25s both; }
+.cb-burst { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, #fff 0, var(--cb-b) 38%, var(--cb-a) 100%); animation: cb-flash .4s both; }
 @keyframes cb-flash { from { filter: brightness(2.2); } }
-.cb-rays { position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 255, 255, .28) 0 9deg, transparent 9deg 22deg); animation: cb-spin 4s linear infinite; }
+.cb-rays { position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 255, 255, .28) 0 9deg, transparent 9deg 22deg); animation: cb-spin 6.4s linear infinite; }
 @keyframes cb-spin { to { transform: rotate(360deg); } }
-.cb-bolt { position: absolute; width: 60px; fill: #fff; filter: drop-shadow(0 0 10px rgba(255, 255, 255, .9)); animation: cb-bolt .5s steps(2) both; }
+.cb-bolt { position: absolute; width: 60px; fill: #fff; filter: drop-shadow(0 0 10px rgba(255, 255, 255, .9)); animation: cb-bolt .8s steps(2) both; }
 .cb-bolt-a { left: 12%; top: 50%; transform: rotate(18deg); }
-.cb-bolt-b { right: 14%; top: 16%; transform: rotate(-14deg) scale(.7); animation-delay: .12s; }
+.cb-bolt-b { right: 14%; top: 16%; transform: rotate(-14deg) scale(.7); animation-delay: .19s; }
 @keyframes cb-bolt { 0% { opacity: 0; } 30%, 70% { opacity: 1; } 100% { opacity: .2; } }
-.cb-burst-mascot { position: relative; padding: 18px; border-radius: 48%; background: #111; box-shadow: 0 0 0 6px #111; animation: cb-shrink .8s var(--spring) both; }
+.cb-burst-mascot { position: relative; padding: 18px; border-radius: 48%; background: #111; box-shadow: 0 0 0 6px #111; animation: cb-shrink 1.28s var(--spring) both; }
 @keyframes cb-shrink { 0% { transform: scale(1.4); } 40% { transform: scale(.82) rotate(-6deg); } 70% { transform: scale(1.04) rotate(4deg); } 100% { transform: scale(1); } }
 
 /* «Liga» — siqilib, baland sakrab, qo'nadi */
 .cb-jump { position: relative; display: grid; place-items: center; }
-.cb-jump-m { transform-origin: 50% 100%; animation: cb-jump 1.3s var(--out) both; }
+.cb-jump-m { transform-origin: 50% 100%; animation: cb-jump 2.08s var(--out) both; }
 @keyframes cb-jump {
   0% { transform: scale(1.25, .55); }
   30% { transform: scale(1.35, .45); }
@@ -55,14 +55,14 @@
   92% { transform: scale(1.2, .8); }
   100% { transform: none; }
 }
-.cb-jump-shadow { width: 120px; height: 14px; border-radius: 50%; background: rgba(255, 255, 255, .12); margin-top: -6px; animation: cb-jshadow 1.3s var(--out) both; }
+.cb-jump-shadow { width: 120px; height: 14px; border-radius: 50%; background: rgba(255, 255, 255, .12); margin-top: -6px; animation: cb-jshadow 2.08s var(--out) both; }
 @keyframes cb-jshadow { 50%, 70% { transform: scale(.2); opacity: 0; } }
 
 /* «Qaytdingiz» — uxlab yotgan maskot uyg'onib sakraydi */
 .cb-welcome { --cb-a: #8B5CF6; --cb-b: #FDE047; }
 .cb-v-apex.cb-welcome { --cb-a: #10B981; --cb-b: #A3E635; }
-.cb-welcome .cb-jump-m { animation: cb-wake 2.1s var(--out) both; }
-.cb-welcome .cb-jump-m .zy-face { animation: cb-eyes 2.1s steps(1) both; }
+.cb-welcome .cb-jump-m { animation: cb-wake 3.36s var(--out) both; }
+.cb-welcome .cb-jump-m .zy-face { animation: cb-eyes 3.36s steps(1) both; }
 @keyframes cb-eyes { 0%, 44% { opacity: .35; } 45% { opacity: 1; } }
 @keyframes cb-wake {
   0% { transform: scale(1.3, .55); }
@@ -77,55 +77,60 @@
   95% { transform: scale(1.2, .8); }
   100% { transform: none; }
 }
-.cb-welcome .cb-jump-shadow { animation: cb-wshadow 2.1s var(--out) both; }
+.cb-welcome .cb-jump-shadow { animation: cb-wshadow 3.36s var(--out) both; }
 @keyframes cb-wshadow { 0%, 50% { transform: scale(1.3); } 66%, 84% { transform: scale(.2); opacity: 0; } }
 .cb-zzz { position: absolute; left: 60%; top: -20px; display: flex; gap: 4px; font-weight: 900; color: var(--cb-b); pointer-events: none; }
-.cb-zzz i { font-style: normal; font-size: 18px; opacity: 0; animation: cb-z 1s ease-out infinite; }
-.cb-zzz i:nth-child(2) { font-size: 24px; animation-delay: .3s; }
-.cb-zzz i:nth-child(3) { font-size: 32px; animation-delay: .6s; }
+.cb-zzz i { font-style: normal; font-size: 18px; opacity: 0; animation: cb-z 1.6s ease-out infinite; }
+.cb-zzz i:nth-child(2) { font-size: 24px; animation-delay: .48s; }
+.cb-zzz i:nth-child(3) { font-size: 32px; animation-delay: .96s; }
 @keyframes cb-z { 0% { opacity: 0; transform: translateY(10px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px); } }
-.cb-welcome .cb-zzz { animation: cb-zout .2s 0.95s both; }
+.cb-welcome .cb-zzz { animation: cb-zout .32s 1.52s both; }
 @keyframes cb-zout { to { opacity: 0; } }
-.cb-welcome .cb-hero-m { animation: cb-wobble .9s var(--out) both, cb-flap 1.6s ease-in-out .9s infinite; }
+.cb-welcome .cb-hero-m { animation: cb-wobble 1.44s var(--out) both, cb-flap 2.56s ease-in-out 1.44s infinite; }
+
+/* Bosqichlar orasida yumshoq o'tish */
+.cb-band, .cb-burst, .cb-jump, .cb-stage { will-change: transform, opacity; }
+.cb-burst { animation: cb-flash .5s both, cb-fade .4s both; }
+.cb-stage { animation: cb-fade .6s var(--out) both; }
 
 /* 3) Asosiy sahna */
 .cb, .cb * { box-sizing: border-box; }
 .cb-stage { width: min(420px, 100%); padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; text-align: center; }
 .cb-hero { position: relative; height: 210px; display: grid; place-items: center; }
-.cb-hero-m { animation: cb-arrive .7s var(--spring) both, cb-flap 1.6s ease-in-out .7s infinite; }
+.cb-hero-m { animation: cb-arrive 1.12s var(--spring) both, cb-flap 2.56s ease-in-out 1.12s infinite; }
 @keyframes cb-arrive { from { transform: translateY(60px) scale(.5); opacity: 0; } }
 @keyframes cb-flap { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
-.cb-league .cb-hero-m { animation: cb-wobble .9s var(--out) both, cb-flap 1.6s ease-in-out .9s infinite; }
+.cb-league .cb-hero-m { animation: cb-wobble 1.44s var(--out) both, cb-flap 2.56s ease-in-out 1.44s infinite; }
 @keyframes cb-wobble { 0% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 55% { transform: rotate(9deg); } 80% { transform: rotate(-4deg); } 100% { transform: none; } }
 .cb-spark { position: absolute; left: 50%; top: 45%; width: 10px; height: 10px; border-radius: 3px; background: var(--cb-b); transform: rotate(45deg); opacity: 0;
-  animation: cb-spark 1s var(--out) calc(.1s + var(--i) * .04s) both; }
+  animation: cb-spark 1.6s var(--out) calc(.16s + var(--i) * .06s) both; }
 .cb-spark:nth-child(odd) { background: var(--cb-a); border-radius: 50%; }
 @keyframes cb-spark { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.3); } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.1) rotate(90deg); } }
 .cb-titlebox { position: relative; display: flex; align-items: center; gap: 8px; margin-top: 6px; }
-.cb-title { margin: 0; font-size: clamp(24px, 7vw, 30px); font-weight: 900; letter-spacing: -.02em; line-height: 1.12; color: var(--cb-b); animation: cb-pop .5s var(--spring) .25s both; }
+.cb-title { margin: 0; font-size: clamp(24px, 7vw, 30px); font-weight: 900; letter-spacing: -.02em; line-height: 1.12; color: var(--cb-b); animation: cb-pop .8s var(--spring) .4s both; }
 @keyframes cb-pop { from { transform: scale(.4); opacity: 0; } }
-.cb-zap { width: 26px; fill: var(--cb-b); opacity: 0; animation: cb-zap 1.6s steps(1) .6s infinite; }
-.cb-zap-r { animation-delay: 1.4s; transform: scaleX(-1); }
+.cb-zap { width: 26px; fill: var(--cb-b); opacity: 0; animation: cb-zap 2.56s steps(1) .96s infinite; }
+.cb-zap-r { animation-delay: 2.24s; transform: scaleX(-1); }
 @keyframes cb-zap { 0% { opacity: 1; transform: scale(1.15); } 12% { opacity: 0; } 100% { opacity: 0; } }
 .cb-zap-r { animation-name: cb-zapr; }
 @keyframes cb-zapr { 0% { opacity: 1; transform: scaleX(-1) scale(1.15); } 12% { opacity: 0; } 100% { opacity: 0; } }
-.cb-sub { margin: 10px 0 0; max-width: 320px; font-size: 15.5px; line-height: 1.45; color: rgba(255, 255, 255, .78); animation: cb-up .45s var(--out) .4s both; }
+.cb-sub { margin: 10px 0 0; max-width: 320px; font-size: 15.5px; line-height: 1.45; color: rgba(255, 255, 255, .78); animation: cb-up .72s var(--out) .64s both; }
 @keyframes cb-up { from { transform: translateY(12px); opacity: 0; } }
 .cb-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 10px; width: 100%; margin-top: 22px; }
-.cb-stat { border: 2px solid var(--c); border-radius: 16px; overflow: hidden; background: rgba(255, 255, 255, .04); animation: cb-card .5s var(--spring) calc(.65s + var(--i) * .16s) both; }
+.cb-stat { border: 2px solid var(--c); border-radius: 16px; overflow: hidden; background: rgba(255, 255, 255, .04); animation: cb-card .8s var(--spring) calc(1.04s + var(--i) * .26s) both; }
 .cb-stat b { display: block; padding: 5px 6px; background: var(--c); color: #111; font-size: 11.5px; font-weight: 800; letter-spacing: .02em; }
 .cb-stat span { display: block; padding: 12px 6px; font-size: 21px; font-weight: 900; color: var(--c); }
 @keyframes cb-card { from { transform: translateX(-26px) scale(.7); opacity: 0; } }
 .cb-cta {
   width: 100%; margin-top: 24px; padding: 16px; border: 0; border-radius: 16px; font: inherit; font-size: 17px; font-weight: 800; color: #0B1220;
   background: linear-gradient(100deg, var(--cb-a), var(--cb-b)); box-shadow: 0 5px 0 rgba(0, 0, 0, .35); cursor: pointer;
-  animation: cb-up .45s var(--out) calc(.75s + var(--i) * .16s) both; transition: transform .08s, box-shadow .08s;
+  animation: cb-up .72s var(--out) calc(1.2s + var(--i) * .26s) both; transition: transform .13s, box-shadow .13s;
 }
 .cb-cta:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0, 0, 0, .35); }
 
 /* «Zarar» — maskot devor ortidan cho'chib chiqadi */
 .cb-wall { position: absolute; bottom: 8px; width: 200px; height: 70px; border-radius: 18px; background: rgba(255, 255, 255, .08); z-index: 2; }
-.cb-loss .cb-hero-m { animation: cb-peek .8s var(--spring) both, cb-tremble .5s linear .8s 2, cb-flap 2.2s ease-in-out 1.9s infinite; }
+.cb-loss .cb-hero-m { animation: cb-peek 1.28s var(--spring) both, cb-tremble .8s linear 1.28s 2, cb-flap 3.52s ease-in-out 3.04s infinite; }
 @keyframes cb-peek { from { transform: translateY(90px); } 60% { transform: translateY(-14px) scale(.92, 1.1); } }
 @keyframes cb-tremble { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-4px) rotate(-2deg); } 40% { transform: translateX(4px) rotate(2deg); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
 .cb-loss .cb-title { color: var(--cb-a); }
