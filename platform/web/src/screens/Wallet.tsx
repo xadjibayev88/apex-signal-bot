@@ -1,14 +1,15 @@
 // Balans (umumiy hisob): rozilik shartlari, balans (sekin "sizib chiqadigan" raqam), to'ldirish, yechib olish, tarix.
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import './wallet-home.css';
-import { CardsSheet } from './CardsSheet';
-import { useCards, maskNumber, formatNumber } from '../state/cards';
-import { cardArt } from '../state/banks';
+import { RollNumber } from '../components/fx60/RollNumber';
+import { NetPick, type PickItem } from '../components/fx60/NetPick';
+import { LockMorph, useHidden } from '../components/fx60/LockMorph';
+import { CoinLogo } from '../components/CoinLogo';
 import { openBinance } from '../engine/binance';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
 import { postWithProgress, ReceiptDrop, receiptProblem, type ReceiptStage } from '../components/ReceiptDrop';
-import { GlassPayCard, SendButton } from '../components/StripeFx';
+import { SendButton } from '../components/StripeFx';
 import { accountApi, useAccount } from '../state/account';
 import { ago } from '../state/data';
 import { AuthScreen } from './Auth';
@@ -16,44 +17,20 @@ import { fileToDataUrl } from './Super';
 
 type Tx = { id: number; kind: 'deposit' | 'withdraw' | 'pnl'; method: string; amount: number; status: string; note: string; created: number };
 type W = { terms: boolean; balance: number; pendingDeposit: number; pendingWithdraw: number; premiumMin: number; minDeposit: number; premium: boolean; history: Tx[] };
-type Method = 'card' | 'visa' | 'visauzs' | 'usdt_trc20' | 'usdt_bep20';
-const LABEL: Record<Method, string> = { card: 'Karta (Uzcard/Humo)', visauzs: "Visa (so'm)", visa: 'Visa ($)', usdt_trc20: 'USDT · TRC20', usdt_bep20: 'USDT · BEP20' };
-
-/** Balans raqami: eski qiymatdan yangisiga sekin, suyuqlikdek "sizib" chiqadi (2.4 s, ease-out). */
-function FlowNumber({ value }: { value: number }) {
-  const [shown, setShown] = useState(value);
-  const from = useRef(value);
-  useEffect(() => {
-    const a = from.current;
-    if (a === value) return;
-    const t0 = performance.now();
-    let raf = 0;
-    const step = (now: number) => {
-      const k = Math.min(1, (now - t0) / 2400);
-      const e = 1 - Math.pow(1 - k, 4);
-      setShown(a + (value - a) * e);
-      if (k < 1) raf = requestAnimationFrame(step);
-      else from.current = value;
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [value]);
-  const [i, f] = shown.toFixed(2).split('.');
-  return (
-    <span className="wl-num">
-      <span className="wl-cur">$</span>
-      {Number(i).toLocaleString('en-US').replace(/,/g, ' ')}
-      <small>.{f}</small>
-    </span>
-  );
-}
+// Egasi (2026-12-19): faqat kripto — USDT (TRC20 / BEP20) va Binance orqali.
+type Method = 'usdt_trc20' | 'usdt_bep20';
+const LABEL: Record<string, string> = { usdt_trc20: 'USDT · TRC20', usdt_bep20: 'USDT · BEP20', card: 'Karta', visa: 'Visa', visauzs: 'Visa' };
+const NETS: PickItem<Method>[] = [
+  { id: 'usdt_trc20', label: 'TRC20', sub: 'TRON tarmog\'i', logo: <CoinLogo sym="trx" /> },
+  { id: 'usdt_bep20', label: 'BEP20', sub: 'BNB Smart Chain', logo: <CoinLogo sym="bnb" /> },
+];
 
 // Kirish animatsiyasi faqat birinchi ochilishda — bo'lim qayta ochilganda takrorlanmaydi (qaltirash shundan edi).
 let introDone = false;
 
 export function WalletPage() {
   const { me, refresh } = useAccount();
-  const cards = useCards();
+  const [hidden, setHidden] = useHidden('apex.hideBalance');
   const [intro, setIntro] = useState(() => !introDone);
   useEffect(() => {
     if (!intro) return;
@@ -62,7 +39,7 @@ export function WalletPage() {
     return () => clearTimeout(t);
   }, [intro]);
   const [w, setW] = useState<W | null>(null);
-  const [sheet, setSheet] = useState<null | 'deposit' | 'withdraw' | 'cards'>(null);
+  const [sheet, setSheet] = useState<null | 'deposit' | 'withdraw'>(null);
   const [auth, setAuth] = useState(false);
   const [rise, setRise] = useState(false);
   const prev = useRef<number | null>(null);
@@ -106,12 +83,13 @@ export function WalletPage() {
     <div className={`page wl-page wl2${intro ? ' wl2-intro' : ''}`}>
       <section className={`wl2-hero ${rise ? 'rise' : ''}`}>
         <span className="wl2-fx" aria-hidden="true"><i /><i /><i /><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 92 L30 84 L55 88 L80 70 L110 76 L140 58 L165 64 L195 44 L225 52 L250 36 L280 42 L310 26 L340 32 L370 16 L400 20" /><path className="fill" d="M0 92 L30 84 L55 88 L80 70 L110 76 L140 58 L165 64 L195 44 L225 52 L250 36 L280 42 L310 26 L340 32 L370 16 L400 20 V120 H0Z" /></svg></span>
-        <button type="button" className={`wl2-stack${cards.length ? ' mine' : ''}`} onClick={() => setSheet('cards')} aria-label="Kartalarim">
-          {[0, 1, 2].map((i) => { const c = cards[i]; const a = c ? cardArt(c.number, c.brand, c.art) : null; return <i key={i} className={c ? `uc-${c.brand}` : 'empty'} style={a ? { backgroundImage: `url(./${a})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined} />; })}
-          <b className="wl2-stack-plus">{cards.length ? cards.length : <Ic name="plus" size={14} />}</b>
+        <button type="button" className="wl2-eye" onClick={() => setHidden(!hidden)} aria-label={hidden ? "Balansni ko'rsatish" : 'Balansni yashirish'}>
+          <Ic name={hidden ? 'lock' : 'eye'} size={18} />
         </button>
         <small className="wl2-label">Umumiy balans</small>
-        <div className="wl2-big"><FlowNumber value={w.balance} /></div>
+        <LockMorph locked={hidden} onUnlock={() => setHidden(false)} label="Balans yashirilgan">
+          <div className="wl2-big"><RollNumber value={w.balance} prefix="$" group=" " /></div>
+        </LockMorph>
         <div className="wl2-acts">
           <button type="button" className="wl2-pill on" onClick={() => setSheet('deposit')}><span className="wl2-pill-ic"><Ic name="arrow" size={14} /></span>To'ldirish</button>
           <button type="button" className="wl2-pill" onClick={() => setSheet('withdraw')} disabled={w.balance <= 0}>Yechish</button>
@@ -159,7 +137,6 @@ export function WalletPage() {
         </div>
       </section>
       {sheet === 'deposit' && <DepositSheet w={w} onClose={() => setSheet(null)} onDone={() => { setSheet(null); void load(); }} />}
-      {sheet === 'cards' && <CardsSheet onClose={() => setSheet(null)} />}
       {sheet === 'withdraw' && <WithdrawSheet w={w} onClose={() => setSheet(null)} onDone={() => { setSheet(null); void load(); }} />}
     </div>
   );
@@ -222,8 +199,8 @@ function Terms({ onOk }: { onOk: () => void }) {
 
 function DepositSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDone: () => void }) {
   const { me } = useAccount();
-  const methods = (['usdt_trc20', 'usdt_bep20', 'card', 'visauzs', 'visa'] as Method[]).filter((m) => me.billing.providers.includes(m));
-  const [m, setM] = useState<Method>(methods[0] ?? 'card');
+  const methods = (['usdt_trc20', 'usdt_bep20'] as Method[]).filter((m) => me.billing.providers.includes(m));
+  const [m, setM] = useState<Method>(methods[0] ?? 'usdt_trc20');
   const [amount, setAmount] = useState(String(Math.max(50, w.minDeposit)));
   const [file, setFile] = useState<File | null>(null);
   const [stage, setStage] = useState<ReceiptStage>('idle');
@@ -232,11 +209,8 @@ function DepositSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDon
   const [err, setErr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const usd = Math.max(0, Number(amount) || 0);
-  const rate = me.billing.usdRate || 12800;
-  const uzs = Math.round((usd * rate) / 1000) * 1000;
-  const usdt = m === 'usdt_trc20' || m === 'usdt_bep20';
-  const addr = usdt ? me.billing.usdt?.[m === 'usdt_trc20' ? 'trc20' : 'bep20'] ?? '' : '';
-  const card = m === 'card' ? me.billing.card : m === 'visa' ? me.billing.visa : m === 'visauzs' ? me.billing.visauzs : null;
+  const usdt = methods.length > 0;
+  const addr = me.billing.usdt?.[m === 'usdt_trc20' ? 'trc20' : 'bep20'] ?? '';
   const pick = async (f: File) => {
     const p = receiptProblem(f);
     if (p) return (setStage('error'), setErr(p));
@@ -265,13 +239,14 @@ function DepositSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDon
   return createPortal(
     <div className="modal-back" onClick={onClose}>
       <div className="sheet card-pay wl-sheet" onClick={(e) => e.stopPropagation()}>
-        <h3><Ic name="card" size={22} /> Balansni to'ldirish</h3>
+        <h3><CoinLogo sym="usdt" size={24} /> Balansni to'ldirish</h3>
         <label className="bn-field">
           <span>Summa (USD)</span>
           <span className="bn-row"><span className="wl-dollar">$</span><input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} /></span>
         </label>
         <div className="wl-quick">{[50, 100, 300, 500].map((v) => <button key={v} type="button" className={usd === v ? 'on' : ''} onClick={() => setAmount(String(v))}>${v}</button>)}</div>
-        <div className="wl-methods">{methods.map((x) => <button key={x} type="button" className={m === x ? 'on' : ''} onClick={() => { setM(x); setCopied(false); }}>{LABEL[x]}</button>)}</div>
+        {methods.length > 1 ? <NetPick items={NETS.filter((x) => methods.includes(x.id))} value={m} onChange={(x) => { setM(x); setCopied(false); }} /> : null}
+        {!usdt && <p className="auth-error">Kripto to'lov hali sozlanmagan. Admin bilan bog'laning.</p>}
         {usdt ? (
           <button type="button" className={`usdt-addr ${copied ? 'ok' : ''}`} onClick={() => void navigator.clipboard?.writeText(addr).then(() => setCopied(true))}>
             <span className="usdt-net">{m === 'usdt_trc20' ? 'TRON · TRC20' : 'BNB CHAIN · BEP20'} · {usd} USDT</span>
@@ -294,9 +269,6 @@ function DepositSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDon
             <li>Yuborgach, shu yerga chek (skrinshot) yuklang</li>
           </ol>
         ) : null}
-        {!usdt && card ? (
-          <GlassPayCard number={card.number} owner={card.owner} bank={card.bank} kind={m === 'card' ? 'card' : 'visa'} amount={m === 'visa' ? `$${usd}` : `${uzs.toLocaleString('ru-RU')} so'm`} />
-        ) : null}
         <p className="muted wl-step">To'lov cheki yoki skrinshotini yuklang{usdt ? ' (TxID ko‘rinib tursin)' : ''}:</p>
         <ReceiptDrop stage={stage} file={file} progress={progress} error={err} onPick={(f) => void pick(f)} onOver={() => undefined} />
         {err && stage !== 'error' && <p className="auth-error">{err}</p>}
@@ -309,7 +281,7 @@ function DepositSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDon
 }
 
 function WithdrawSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDone: () => void }) {
-  const cards = useCards();
+  const [net, setNet] = useState<Method>('usdt_trc20');
   const free = Math.max(0, w.balance - w.pendingWithdraw);
   const [amount, setAmount] = useState(free.toFixed(2));
   const [dest, setDest] = useState('');
@@ -317,7 +289,10 @@ function WithdrawSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDo
   const [busy, setBusy] = useState(false);
   const send = async () => {
     setBusy(true);
-    const r = await accountApi<{ message?: string }>('wallet/withdraw', { method: 'POST', body: JSON.stringify({ amount: Number(amount), dest }) });
+    const a = dest.trim();
+    const ok = net === 'usdt_trc20' ? /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(a) : /^0x[0-9a-fA-F]{40}$/.test(a);
+    if (!ok) { setBusy(false); return setErr(net === 'usdt_trc20' ? "TRC20 manzil T harfi bilan boshlanadi va 34 belgidan iborat" : "BEP20 manzil 0x bilan boshlanadi va 42 belgidan iborat"); }
+    const r = await accountApi<{ message?: string }>('wallet/withdraw', { method: 'POST', body: JSON.stringify({ amount: Number(amount), dest: `${net === 'usdt_trc20' ? 'TRC20' : 'BEP20'}: ${a}` }) });
     setBusy(false);
     if (!r.ok) return setErr(r.body.message ?? "Yuborib bo'lmadi");
     onDone();
@@ -325,19 +300,11 @@ function WithdrawSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDo
   return createPortal(
     <div className="modal-back" onClick={onClose}>
       <div className="sheet wl-sheet" onClick={(e) => e.stopPropagation()}>
-        <h3>Yechib olish</h3>
+        <h3><CoinLogo sym="usdt" size={24} /> Yechib olish</h3>
         <p className="muted">Mavjud: <b>${free.toFixed(2)}</b>. Admin pulni o'tkazgach tasdiqlaydi.</p>
         <label className="bn-field"><span>Summa (USD)</span><span className="bn-row"><span className="wl-dollar">$</span><input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} /></span></label>
-        {cards.length > 0 && (
-          <div className="wd-cards">
-            {cards.map((c) => (
-              <button key={c.id} type="button" className={dest === formatNumber(c.number) ? 'on' : ''} onClick={() => setDest(formatNumber(c.number))}>
-                <span className={`wd-dot uc-${c.brand}`} />{maskNumber(c.number)}
-              </button>
-            ))}
-          </div>
-        )}
-        <label className="bn-field"><span>Qayerga: karta raqami yoki USDT manzili (tarmog'i bilan)</span><span className="bn-row"><input value={dest} onChange={(e) => setDest(e.target.value)} placeholder="8600 ... yoki T... (TRC20)" /></span></label>
+        <NetPick items={NETS} value={net} onChange={(x) => { setNet(x); setErr(null); }} />
+        <label className="bn-field"><span>USDT manzilingiz ({net === 'usdt_trc20' ? 'TRC20' : 'BEP20'})</span><span className="bn-row"><input value={dest} onChange={(e) => setDest(e.target.value)} placeholder={net === 'usdt_trc20' ? 'T…' : '0x…'} autoComplete="off" spellCheck={false} /></span></label>
         {err && <p className="auth-error">{err}</p>}
         <button type="button" className="btn btn-primary btn-lg" disabled={busy} onClick={() => void send()}>{busy ? 'Yuborilmoqda…' : "So'rov yuborish"}</button>
         <button type="button" className="btn btn-text" onClick={onClose}>Bekor qilish</button>

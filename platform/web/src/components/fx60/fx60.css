@@ -1,0 +1,73 @@
+/* ===== 60fps effektlari (egasi 2026-12-19) ===== */
+
+/* 1. Raqam g'altagi */
+.rn { display: inline-flex; align-items: baseline; font-variant-numeric: tabular-nums; line-height: 1; }
+.rn-c { position: relative; display: inline-block; height: 1em; overflow: hidden; }
+.rn-ghost { visibility: hidden; }
+.rn-col { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; transition: transform .85s cubic-bezier(.2, .85, .25, 1); }
+.rn-col > span { height: 1em; line-height: 1; text-align: center; }
+.rn.spin .rn-col { animation: rn-blur .85s ease-out; }
+@keyframes rn-blur { 0% { filter: blur(0); } 25% { filter: blur(2.4px); } 100% { filter: blur(0); } }
+
+/* 2. Tanlov kartalari */
+.np { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 10px; }
+.np-c {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px;
+  height: 128px; padding: 12px 8px; border: 0; border-radius: 20px; cursor: pointer; font: inherit; color: var(--muted);
+  background: linear-gradient(180deg, rgba(120, 130, 160, .08), rgba(120, 130, 160, .14));
+  transition: background .45s ease, color .3s, transform .2s cubic-bezier(.3, 1.5, .5, 1);
+}
+.np-c:active { transform: scale(.96); }
+.np-c b { font-size: 14px; font-weight: 700; }
+.np-c small { font-size: 11px; opacity: .75; }
+.np-c.on { color: var(--text); background: linear-gradient(180deg, rgba(196, 212, 255, .55), rgba(120, 214, 196, .55)); }
+.np-ghost { position: absolute; top: 18px; left: 50%; translate: -50% 0; width: 44px; height: 44px; filter: grayscale(1); opacity: .3; transition: opacity .3s; }
+.np-c.on .np-ghost { opacity: 0; }
+.np-ghost svg, .np-ghost img, .np-fly svg, .np-fly img { width: 100%; height: 100%; display: block; }
+.np-fly {
+  position: absolute; z-index: 2; pointer-events: none; top: 18px; width: 44px; height: 44px;
+  left: calc((100% - (var(--n) - 1) * 10px) / var(--n) * (var(--i) + .5) + var(--i) * 10px - 22px);
+  animation: np-hop .6s cubic-bezier(.3, 1.4, .5, 1) both;
+}
+@keyframes np-hop { 0% { transform: translateY(-26px) scale(.6) rotate(-14deg); opacity: 0; } 55% { transform: translateY(4px) scale(1.12) rotate(4deg); opacity: 1; } 100% { transform: none; } }
+
+/* 3. Aylanib ochiladigan dumaloq statistikalar */
+.fb { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; perspective: 900px; }
+.fb-c { aspect-ratio: 1; animation: fb-pop .55s cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(var(--k) * 70ms); }
+.fb-c:nth-child(3n+2) { translate: 0 18px; }
+.fb-in { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3, 1.3, .5, 1); transition-delay: calc(var(--k) * 110ms); }
+.fb.open .fb-in { transform: rotateY(180deg); }
+.fb-back, .fb-front { position: absolute; inset: 0; border-radius: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; place-items: center; }
+.fb-back { background: rgba(255, 255, 255, .75); box-shadow: 0 10px 24px -14px rgba(21, 24, 51, .35); }
+.fb-back i { position: absolute; width: 9%; height: 9%; border-radius: 50%; border: 1.5px solid rgba(91, 96, 128, .35); }
+.fb-back i:nth-child(1) { translate: 0 -120%; } .fb-back i:nth-child(2) { translate: 105% -60%; } .fb-back i:nth-child(3) { translate: 105% 60%; }
+.fb-back i:nth-child(4) { translate: 0 120%; } .fb-back i:nth-child(5) { translate: -105% 60%; } .fb-back i:nth-child(6) { translate: -105% -60%; }
+.fb-front { transform: rotateY(180deg); background: rgba(255, 255, 255, .92); color: #151833; box-shadow: 0 12px 28px -14px rgba(21, 24, 51, .4); }
+.fb-front svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fb-front text { font-size: 8.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; fill: #5B6080; }
+.fb-front b { font-size: clamp(18px, 6vw, 26px); font-weight: 600; letter-spacing: -.02em; }
+.fb-front.pos b { color: #0E8F6A; } .fb-front.neg b { color: #C2364A; }
+@keyframes fb-pop { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+html[data-theme='dark'] .fb-back { background: rgba(255, 255, 255, .1); }
+html[data-theme='dark'] .fb-front { background: rgba(26, 30, 60, .92); color: #fff; }
+html[data-theme='dark'] .fb-front text { fill: #A9B0CF; }
+
+/* 4. Qulfga yig'ilish */
+.lm { position: relative; }
+.lm-body { transform-origin: 50% 0; transition: transform .55s cubic-bezier(.5, 0, .2, 1), opacity .4s, filter .4s, max-height .55s cubic-bezier(.5, 0, .2, 1); max-height: 1200px; }
+.lm.locked .lm-body { transform: scale(.08, .04); opacity: 0; filter: blur(6px); max-height: 0; pointer-events: none; }
+.lm-chip {
+  display: flex; align-items: center; gap: 6px; margin: 0 auto; height: 0; padding: 0 12px; overflow: hidden;
+  border: 0; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+  color: #6E3FF3; background: rgba(139, 92, 246, .14); opacity: 0; transform: scale(.4);
+  transition: transform .45s cubic-bezier(.3, 1.5, .5, 1) .25s, opacity .3s .25s, height .3s .2s;
+}
+.lm.locked .lm-chip { height: 36px; opacity: 1; transform: none; }
+
+html[data-motion='reduce'] .rn-col, html[data-motion='reduce'] .fb-in, html[data-motion='reduce'] .lm-body, html[data-motion='reduce'] .lm-chip { transition: none !important; animation: none !important; }
+html[data-motion='reduce'] .np-fly, html[data-motion='reduce'] .fb-c, html[data-motion='reduce'] .rn.spin .rn-col { animation: none !important; }
+
+/* Kripto logotipi */
+.coin-logo { display: inline-grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; object-fit: contain; flex: none; }
+.coin-logo svg { width: 100%; height: 100%; }
+.coin-logo.letter { font-size: 10px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #8B5CF6, #14B8C6); }

@@ -26,11 +26,13 @@ import { BurstCheck } from './components/StripeFx';
 import { ApexAssistant } from './components/ApexAssistant';
 
 const loaders = {
+  Market: () => import('./screens/Market').then((m) => ({ default: m.MarketPage })),
   Stats: () => import('./screens/Stats').then((m) => ({ default: m.StatsPage })),
   Wallet: () => import('./screens/Wallet').then((m) => ({ default: m.WalletPage })),
   Premium: () => import('./screens/Super').then((m) => ({ default: m.SuperPage })),
   Profile: () => import('./screens/Profile').then((m) => ({ default: m.Profile })),
 };
+const MarketPage = lazy(loaders.Market);
 const StatsPage = lazy(loaders.Stats);
 const WalletPage = lazy(loaders.Wallet);
 const Premium = lazy(loaders.Premium);
@@ -54,9 +56,10 @@ function useMedia(q: string): boolean {
 
 const Loading = () => <div className="page-loading" aria-busy="true" />;
 
-type Tab = 'signals' | 'stats' | 'wallet' | 'premium' | 'profile';
+type Tab = 'signals' | 'market' | 'stats' | 'wallet' | 'premium' | 'profile';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'signals', label: 'Signallar' },
+  { id: 'market', label: 'Market' },
   { id: 'wallet', label: 'Balans' },
   { id: 'stats', label: 'Natijalar' },
   { id: 'premium', label: 'Premium' },
@@ -76,6 +79,7 @@ const PaneBody = memo(function PaneBody({ id, go }: { id: Tab; go: (t: Tab) => v
   return (
     <Suspense fallback={<Loading />}>
       {id === 'signals' && <Signals onPremium={() => go('premium')} />}
+      {id === 'market' && <MarketPage />}
       {id === 'stats' && <StatsPage />}
       {id === 'wallet' && <WalletPage />}
       {id === 'premium' && <Premium onStats={() => go('stats')} />}

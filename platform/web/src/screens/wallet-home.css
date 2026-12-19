@@ -138,3 +138,12 @@ html.lite .wl2 *:not(.wl2-fx i) { animation: none !important; }
 
 .bnc-steps { margin: 10px 0 4px; padding: 12px 14px 12px 32px; border-radius: 16px; background: rgba(240, 185, 11, .09); border: 1px solid rgba(240, 185, 11, .28); font-size: 13px; line-height: 1.45; display: grid; gap: 6px; }
 .bnc-steps li::marker { color: #C99A06; font-weight: 800; }
+
+/* Balansni yashirish tugmasi (kartalar to'plami o'rnida, 2026-12-19) */
+.wl2-eye {
+  position: absolute; top: 18px; right: 18px; z-index: 3; width: 40px; height: 40px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; cursor: pointer; color: inherit; background: rgba(255, 255, 255, .22);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); transition: transform .2s cubic-bezier(.3, 1.5, .5, 1);
+}
+.wl2-eye:active { transform: scale(.9); }
+.wl2-hero .lm-chip { margin: 10px 0 6px; color: #fff; background: rgba(255, 255, 255, .22); }

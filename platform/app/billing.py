@@ -94,6 +94,9 @@ def per_month(plan: str) -> float:
     return round(price_usd(plan) / (PLANS[plan]["days"] / 30), 2)
 
 
+CRYPTO_PROVIDERS = ("usdt_trc20", "usdt_bep20")
+
+
 def providers() -> list[str]:
     out = []
     if env("PAYME_MERCHANT_ID") and env("PAYME_KEY"):
@@ -112,7 +115,11 @@ def providers() -> list[str]:
         out.append("usdt_trc20")
     if env("PAY_USDT_BEP20"):
         out.append("usdt_bep20")
-    return out
+    # Egasi (2026-12-19): ilovada faqat kripto to'lov (USDT va Binance orqali). Karta/Payme/Click o'chirilgan.
+    # PAY_CRYPTO_ONLY=0 bo'lsa eski usullar qaytadi (sinov va kelajak uchun).
+    if env("PAY_CRYPTO_ONLY") == "0":
+        return out
+    return [p for p in out if p in CRYPTO_PROVIDERS]
 
 
 RECEIPT_KINDS = ("card", "visa", "visauzs", "usdt_trc20", "usdt_bep20")   # chek/skrinshot bilan, admin tasdiqlaydi

@@ -2,15 +2,14 @@ import { SignalChart } from '../components/SignalChart';
 import { AlertSheet, CalcSheet } from './SignalTools';
 import { PriceMeter, RollNum, SwipeConfirm } from '../components/fx/Watch';
 import type { CSSProperties } from 'react';
-import { BorderBeam, NumberTicker } from '../components/fx/Fx';
-import { Odometer } from '../components/fx/Clay';
+import { BorderBeam } from '../components/fx/Fx';
 // Signallar: jonli signal kartalari (kirish, TP, SL, jonli PnL), Premium signal qulfi, filtr.
 import { useMemo, useState } from 'react';
 import { Ic } from '../components/Icons';
 import { ago, fmtPx, reloadAll, sign, useSignals, useStats, type Sig } from '../state/data';
 import { accountApi, useAccount } from '../state/account';
 import './signal-compact.css';
-import { BalanceHero } from '../components/BalanceHero';
+import { Dashboard } from '../components/Dashboard';
 
 type Filter = 'open' | 'closed';
 export function Signals({ onPremium }: { onPremium: () => void }) {
@@ -20,17 +19,10 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
   const [f, setF] = useState<Filter>('open');
   const src = data?.signals ?? null;
   const list = useMemo(() => (src ?? []).filter((g) => (f === 'open' ? !g.closed : !!g.closed)), [src, f]);
-  const wk = st?.periods.week;
   return (
     <div className="page sig-page">
-      <BalanceHero weekPnl={wk?.sum} />
-      <header className="sig-hero">
-        <div className="sig-kpis">
-          <div><b><NumberTicker value={st?.open ?? 0} /></b><small>ochiq</small></div>
-          <div><b>{wk ? <NumberTicker value={wk.wr} suffix="%" /> : '—'}</b><small>win rate (hafta)</small></div>
-          <div><b className={wk && wk.sum < 0 ? 'neg' : 'pos'}>{wk ? <Odometer value={wk.sum} decimals={Math.abs(wk.sum) < 10 ? 1 : 0} suffix="%" signed /> : '—'}</b><small>PnL (hafta)</small></div>
-        </div>
-      </header>
+      <Dashboard st={st ?? null} />
+      <h3 className="db-sec">Signallar</h3>
 
       <div className="seg sig-seg" role="tablist">
         {(['open', 'closed'] as Filter[]).map((k) => (

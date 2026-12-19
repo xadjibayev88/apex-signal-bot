@@ -1,9 +1,9 @@
 import { ResultDots } from '../components/fx/Watch';
 import { BorderBeam } from '../components/fx/Fx';
-import { Odometer } from '../components/fx/Clay';
+import { RollNumber } from '../components/fx60/RollNumber';
+import { FlipBadges } from '../components/fx60/FlipBadges';
 // Natijalar: davrlar bo'yicha PnL, win rate, egri chiziq, o'z savdolaringiz va so'nggi yopilgan signallar.
 import { useState } from 'react';
-import { CountUp } from '../components/CountUp';
 import { Ic } from '../components/Icons';
 import { ago, sign, useStats } from '../state/data';
 
@@ -28,7 +28,7 @@ export function StatsPage() {
         <BorderBeam duration={8} />
         <small className="muted">Signallar natijasi</small>
         <div className={`st-big ${d && d.sum < 0 ? 'neg' : 'pos'}`}>
-          <Odometer key={p} value={Math.round(d?.sum ?? 0)} suffix="%" signed />
+          <RollNumber value={d?.sum ?? 0} decimals={1} prefix={(d?.sum ?? 0) >= 0 ? '+' : ''} suffix="%" />
         </div>
         {p === 'all' && st?.spark && (
           <svg className="st-spark" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true">
@@ -42,12 +42,14 @@ export function StatsPage() {
             <polyline points={st.spark} fill="none" stroke={st.sparkUp ? '#34d399' : '#FF6B9A'} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
           </svg>
         )}
-        <div className="st-grid">
-          <div><small>Signallar</small><b><CountUp value={d?.n ?? 0} /></b></div>
-          <div><small>✅ / ❌</small><b><span className="pos">{d?.w ?? 0}</span> / <span className="neg">{d?.l ?? 0}</span></b></div>
-          <div><small>Win rate</small><b><CountUp value={d?.wr ?? 0} />%</b></div>
-          <div><small>Eng yaxshi / yomon</small><b><span className="pos">{sign(d?.best ?? 0)}</span> / <span className="neg">{sign(d?.worst ?? 0)}</span>%</b></div>
-        </div>
+        <FlipBadges key={p} items={[
+          { top: 'Jami', big: String(d?.n ?? 0), bottom: 'signal' },
+          { top: 'Win rate', big: `${Math.round(d?.wr ?? 0)}%`, bottom: LBL[p].toLowerCase() },
+          { top: 'Foydali', big: String(d?.w ?? 0), bottom: 'signal', tone: 'pos' },
+          { top: 'Stop', big: String(d?.l ?? 0), bottom: 'signal', tone: 'neg' },
+          { top: 'Eng yaxshi', big: `${sign(d?.best ?? 0)}%`, bottom: 'bitta signal', tone: 'pos' },
+          { top: 'Eng yomon', big: `${sign(d?.worst ?? 0)}%`, bottom: 'bitta signal', tone: 'neg' },
+        ]} />
       </section>
 
       {st?.mine && (

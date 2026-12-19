@@ -8,7 +8,7 @@ export type IconName =
   | 'warning' | 'info' | 'star' | 'trophy' | 'wheel' | 'arrow' | 'back' | 'gift' | 'target' | 'brain' | 'globe' | 'download'
   | 'sparkle' | 'crown' | 'medal' | 'calendar' | 'logout' | 'user' | 'card' | 'receipt' | 'palette' | 'sun'
   | 'moon' | 'headphones' | 'pencil' | 'refresh' | 'mute' | 'history' | 'bolt' | 'heart' | 'flame' | 'puzzle'
-  | 'shield' | 'bell' | 'clock' | 'film' | 'leaf' | 'compass' | 'letters' | 'plus';
+  | 'shield' | 'bell' | 'clock' | 'film' | 'leaf' | 'compass' | 'letters' | 'plus' | 'eye' | 'search' | 'market';
 
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 const C = 'url(#ic-candy)';
@@ -18,6 +18,9 @@ const G = 'url(#ic-gold)';
 const P: Record<IconName, ReactNode> = {
   close: <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" {...S} strokeWidth={2.4} />,
   plus: <path d="M12 5v14M5 12h14" {...S} strokeWidth={2.4} />,
+  eye: (<><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" {...S} /><circle cx="12" cy="12" r="3" fill={C} stroke="currentColor" strokeWidth={1.8} /></>),
+  search: (<><circle cx="11" cy="11" r="6.5" {...S} /><path d="M16 16l4.5 4.5" {...S} /></>),
+  market: (<><path d="M4 19V9M9.3 19V5M14.6 19v-8M20 19V7" {...S} /><path d="M3 21h18" {...S} /></>),
   check: <path d="M5 12.5l4.5 4.5L19 7.5" {...S} strokeWidth={2.6} />,
   lock: (
     <>

@@ -1,0 +1,45 @@
+/* ==========================================================
+   Kirish, PIN va qulf oynasi effektlari (egasi 2026-12-19, 60fps uslubida).
+   - Kirish oynasi: logotip sakrab tushadi, maydonlar birin-ketin chiqadi, fokusda yumshoq nur.
+   - PIN: to'ldirilgan katak «pop» bo'ladi; xato — silkinadi;
+     to'g'ri PIN — tugmalar pastga to'kiladi, karta qulf belgisiga yig'iladi va ilova ochiladi.
+   ========================================================== */
+.aur-logo { animation: np-hop .7s cubic-bezier(.3, 1.4, .5, 1) .1s both; }
+.aur-card-wrap > * { animation: b-rise .55s cubic-bezier(.2, .9, .25, 1.12) both; }
+.aur-card-wrap > :nth-child(2) { animation-delay: .06s; } .aur-card-wrap > :nth-child(3) { animation-delay: .12s; }
+.aur-card-wrap > :nth-child(4) { animation-delay: .18s; } .aur-card-wrap > :nth-child(5) { animation-delay: .24s; }
+.aur-card-wrap > :nth-child(n+6) { animation-delay: .3s; }
+.aur-fields > * { animation: b-rise .5s cubic-bezier(.2, .9, .25, 1.12) both; }
+.aur-fields > :nth-child(2) { animation-delay: .08s; } .aur-fields > :nth-child(3) { animation-delay: .16s; }
+.aur-field { transition: box-shadow .25s, border-color .25s, transform .2s cubic-bezier(.3, 1.5, .5, 1); }
+.aur-field:focus-within { box-shadow: 0 0 0 4px rgba(255, 190, 160, .35), 0 10px 24px -16px rgba(40, 48, 90, .5) !important; }
+.aur-submit, .ga-social-btn { transition: transform .2s cubic-bezier(.3, 1.5, .5, 1), filter .2s; }
+.aur-submit:active, .ga-social-btn:active { transform: scale(.96); }
+.aur-error { animation: pin-shake .42s cubic-bezier(.36, .07, .19, .97) both; }
+
+/* PIN */
+.pin-box.filled b { display: inline-block; animation: pin-pop .32s cubic-bezier(.3, 1.8, .5, 1) both; }
+@keyframes pin-pop { from { transform: scale(0); } to { transform: none; } }
+.lock-aur.is-error .pin-stage, .pin-st-error .pin-stage { animation: pin-shake .42s cubic-bezier(.36, .07, .19, .97) both; }
+@keyframes pin-shake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-7px); } 40%, 60% { transform: translateX(7px); } }
+
+/* To'g'ri PIN: tugmalar to'kiladi, karta qulfga yig'iladi (60fps «seed phrase» effekti) */
+.lock-aur.is-flood .pin-key { animation: pin-drop .5s cubic-bezier(.5, 0, .75, 0) both; }
+.lock-aur.is-flood .pin-key:nth-child(3n+1) { animation-delay: .02s; }
+.lock-aur.is-flood .pin-key:nth-child(3n+2) { animation-delay: .07s; }
+.lock-aur.is-flood .pin-key:nth-child(3n) { animation-delay: .12s; }
+@keyframes pin-drop { to { transform: translateY(60px) scale(.7); opacity: 0; } }
+.lock-aur.is-flood .pin-stage { animation: pin-gather .6s .15s cubic-bezier(.5, 0, .2, 1) both; }
+@keyframes pin-gather { 60% { transform: scale(.35); filter: blur(2px); } to { transform: translateY(-40px) scale(.12); opacity: 0; filter: blur(6px); } }
+
+/* Yorug' rejim: «sof shisha» ranglari */
+html[data-theme='light'] body .lock-aur .aur-sky {
+  background: radial-gradient(60% 40% at 85% 10%, rgba(255, 196, 168, .6), transparent 70%), radial-gradient(60% 45% at 10% 0%, rgba(196, 206, 255, .8), transparent 70%), #ECEEF7 !important;
+}
+html[data-theme='light'] body .lock-aur .pin-key { background: rgba(255, 255, 255, .7) !important; border-color: rgba(255, 255, 255, .95) !important; color: #1B1D2A !important; }
+html[data-theme='light'] body .lock-aur .pin-key:active { background: #111318 !important; color: #fff !important; }
+html[data-theme='light'] body .lock-aur .pin-box { background: rgba(255, 255, 255, .7) !important; border-color: rgba(255, 255, 255, .95) !important; }
+html[data-theme='light'] body .lock-aur .pin-box.filled { background: #111318 !important; border-color: #111318 !important; }
+html[data-theme='light'] body .lock-aur .pin-box.filled b { color: #fff !important; }
+
+html[data-motion='reduce'] :is(.aur-logo, .aur-card-wrap > *, .aur-fields > *, .aur-error, .pin-box.filled b, .pin-stage, .pin-key) { animation: none !important; }

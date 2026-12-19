@@ -13,6 +13,15 @@ const ICONS: Record<string, (on: boolean) => ReactNode> = {
     </>
   ),
   // Natijalar — o'sayotgan ustunlar va chiziq
+  // Sham grafigi — Market
+  market: (on) => (
+    <>
+      <path d="M6 5v14M12 3v18M18 7v12" {...S} strokeWidth={1.5} />
+      <rect x="4" y="8" width="4" height="7" rx="1.2" {...S} fill={on ? 'url(#ic-candy)' : 'none'} />
+      <rect x="10" y="6" width="4" height="10" rx="1.2" {...S} fill={on ? 'url(#ic-candy)' : 'none'} />
+      <rect x="16" y="10" width="4" height="6" rx="1.2" {...S} fill={on ? 'url(#ic-candy)' : 'none'} />
+    </>
+  ),
   stats: (on) => (
     <>
       <rect x="3.6" y="12.4" width="4" height="7.6" rx="1.4" {...S} fill={on ? 'url(#ic-candy)' : 'none'} />
