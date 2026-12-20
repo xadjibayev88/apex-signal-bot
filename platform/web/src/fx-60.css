@@ -1,0 +1,38 @@
+/* ===== 60fps.design'dagi mikro-o'zaro ta'sir turlaridan ilhomlanib, o'zimizcha qilingan (egasi 2026-12-20).
+   Kod yoki rasm ko'chirilmagan: faqat g'oya (toggle «cho'zilishi», nusxa olindi tasdig'i, xato tugmasi). ===== */
+
+/* 1) Toggle: tugmacha yo'l bo'ylab yugurganda cho'zilib, keyin joyiga «tushadi» */
+html body input[type='checkbox']:checked::before { animation: f60-tg-on .42s cubic-bezier(.34, 1.4, .5, 1); }
+html body input[type='checkbox']:not(:checked)::before { animation: f60-tg-off .42s cubic-bezier(.34, 1.4, .5, 1); }
+@keyframes f60-tg-on { 0% { scale: 1; } 40% { scale: 1.38 .86; } 100% { scale: 1; } }
+@keyframes f60-tg-off { 0% { scale: 1; } 40% { scale: 1.38 .86; } 100% { scale: 1; } }
+html body input[type='checkbox']:checked { animation: f60-track .5s ease-out; }
+@keyframes f60-track { 0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, .55); } 100% { box-shadow: 0 0 0 10px rgba(139, 92, 246, 0); } }
+
+/* 2) Manzil nusxalandi: blok sakrab, yashil nur tarqaladi, «Nusxalandi» belgisi pastdan chiqadi */
+html body .usdt-addr { position: relative; transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), box-shadow .35s; }
+html body .usdt-addr.ok { animation: f60-copied .55s cubic-bezier(.34, 1.56, .64, 1); box-shadow: 0 0 0 4px rgba(43, 217, 160, .18); }
+html body .usdt-addr.ok::after {
+  content: '✓ Nusxalandi'; position: absolute; right: 10px; top: -12px; padding: 3px 10px; border-radius: 999px;
+  background: linear-gradient(120deg, #14B8C6, #2BD9A0); color: #fff; font: 800 11px/1.4 inherit;
+  animation: f60-tag .45s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+@keyframes f60-copied { 0% { transform: scale(1); } 35% { transform: scale(.965); } 100% { transform: scale(1); } }
+@keyframes f60-tag { from { opacity: 0; transform: translateY(8px) scale(.7); } }
+
+/* 3) Kirishda xato: karta silkinganda tugma bir lahza qizarib, keyin o'z rangiga qaytadi */
+html body .aur-card:is(.shake-0, .shake-1) :is(button[type='submit'], .aur-submit) { animation: f60-err .9s ease both; }
+@keyframes f60-err { 0%, 55% { background: linear-gradient(120deg, #F0453A, #E2361A); box-shadow: 0 0 22px rgba(240, 59, 42, .55); } 100% { } }
+
+/* 4) Kartalar ekranga birinchi kirganda mayin «pop» (faqat birinchi ko'rinish, keyin qaytarilmaydi) */
+html body .db-first .db-box { animation: f60-pop .55s cubic-bezier(.34, 1.56, .64, 1) backwards; }
+html body .db-first .db-box:nth-child(2) { animation-delay: .06s; } html body .db-first .db-box:nth-child(3) { animation-delay: .12s; } html body .db-first .db-box:nth-child(4) { animation-delay: .18s; }
+@keyframes f60-pop { from { opacity: 0; transform: translate3d(0, 16px, 0) scale(.9); } }
+
+/* 5) LONG/SHORT yorlig'i: ichidan yengil nur o'tadi */
+html body .sig-side { position: relative; overflow: hidden; }
+html body .sig-side::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .55) 50%, transparent 70%);
+  transform: translateX(-130%); animation: f60-sweep 4.2s ease-in-out 1s infinite; pointer-events: none; }
+@keyframes f60-sweep { 0%, 75% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
+
+html[data-motion='reduce'] body :is(input[type='checkbox'], input[type='checkbox']::before, .usdt-addr, .usdt-addr::after, .aur-card button, .db-box, .sig-side::after) { animation: none !important; }
