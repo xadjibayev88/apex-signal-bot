@@ -82,6 +82,7 @@ export function WalletPage() {
   return (
     <div className={`page wl-page wl2${intro ? ' wl2-intro' : ''}`}>
       <section className={`wl2-hero ${rise ? 'rise' : ''}`}>
+        <span className="f60-bubbles" aria-hidden="true">{Array.from({ length: 7 }, (_, k) => <i key={k} style={{ '--b': k } as CSSProperties} />)}</span>
         <span className="wl2-fx" aria-hidden="true"><i /><i /><i /><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 92 L30 84 L55 88 L80 70 L110 76 L140 58 L165 64 L195 44 L225 52 L250 36 L280 42 L310 26 L340 32 L370 16 L400 20" /><path className="fill" d="M0 92 L30 84 L55 88 L80 70 L110 76 L140 58 L165 64 L195 44 L225 52 L250 36 L280 42 L310 26 L340 32 L370 16 L400 20 V120 H0Z" /></svg></span>
         <button type="button" className="wl2-eye" onClick={() => setHidden(!hidden)} aria-label={hidden ? "Balansni ko'rsatish" : 'Balansni yashirish'}>
           <Ic name={hidden ? 'lock' : 'eye'} size={18} />

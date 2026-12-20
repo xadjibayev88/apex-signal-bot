@@ -24,6 +24,18 @@ export function StatsPage() {
         ))}
       </div>
 
+      {(() => {
+        // Ketma-ket foydali signallar seriyasi (yangisidan boshlab) — olov belgisi bilan
+        let n = 0;
+        for (const g of st?.recent ?? []) { if (g.result > 0) n += 1; else break; }
+        return n >= 2 ? (
+          <div className="f60-streak" role="status">
+            <span className="f60-flame" aria-hidden="true"><i /><i /><i /></span>
+            <b>{n} ta signal ketma-ket foyda bilan</b>
+          </div>
+        ) : null;
+      })()}
+
       <section className="panel st-main" key={p}>
         <BorderBeam duration={8} />
         <small className="muted">Signallar natijasi</small>

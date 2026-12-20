@@ -186,6 +186,7 @@ const Row = memo(function Row({ c, i, fav, onOpen }: { c: Coin; i: number; fav: 
 const RANGES: [string, string][] = [['1', '24 soat'], ['7', '7 kun'], ['30', '30 kun'], ['365', '1 yil']];
 
 function CoinPage({ coin, fav, onFav, onClose }: { coin: Coin; fav: boolean; onFav: () => void; onClose: () => void }) {
+  const [burst, setBurst] = useState(0);
   const [days, setDays] = useState('1');
   const [info, setInfo] = useState<Info | null>(null);
   const [pts, setPts] = useState<number[][] | null>(null); // sham: [vaqt, ochilish, yuqori, past, yopilish]
@@ -225,7 +226,10 @@ function CoinPage({ coin, fav, onFav, onClose }: { coin: Coin; fav: boolean; onF
       <header className="mk-cp-top">
         <button type="button" className="mk-ib" onClick={close} aria-label="Orqaga"><Ic name="back" size={20} /></button>
         <span className="mk-cp-title"><CoinLogo sym={coin.sym} src={coin.img} size={26} remoteFirst /><b>{coin.name}</b><small>#{coin.rank}</small></span>
-        <button type="button" className={`mk-ib ${fav ? 'fav' : ''}`} onClick={onFav} aria-pressed={fav} aria-label="Sevimlilarga"><Ic name="star" size={20} /></button>
+        <button type="button" className={`mk-ib ${fav ? 'fav' : ''}`} onClick={() => { if (!fav) setBurst((b) => b + 1); onFav(); }} aria-pressed={fav} aria-label="Sevimlilarga">
+          <Ic name="star" size={20} />
+          {burst > 0 && <span key={burst} className="f60-burst" aria-hidden="true">{Array.from({ length: 8 }, (_, k) => <i key={k} style={{ '--k': k } as CSSProperties} />)}</span>}
+        </button>
       </header>
       <div className="mk-cp-body">
         <section className="mk-cp-hero">
