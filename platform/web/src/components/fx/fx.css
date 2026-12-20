@@ -86,7 +86,7 @@ html:not([data-theme='light']) .fx-aurora { opacity: .32; }
 @keyframes fx-jelly { 0% { transform: scale(.9, 1.08); } 50% { transform: scale(1.06, .95); } 100% { transform: none; } }
 
 /* Kamaytirilgan harakat va yengil rejim */
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   .fx-aurora, .fx-beam, .btn-primary::before, .fx-shiny, .super-badge, .apex-pro, .fx-in, .pane-morph, .seg button.on { animation: none !important; }
   .fx-aurora i { animation: none; }
 }

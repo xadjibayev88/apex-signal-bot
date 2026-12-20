@@ -237,7 +237,7 @@
 }
 
 /* «Kamroq harakat»: sakrash, uchqun, chayqalish va suzish yo'q — faqat yumshoq paydo bo'lish */
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   .zy *, .zy-root * { animation: none !important; }
   .zy-card, .zy-launch { animation: zy-fade .2s both !important; }
   .zy-3d:active { transform: none; }

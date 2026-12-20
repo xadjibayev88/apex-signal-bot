@@ -2,7 +2,7 @@
 // binafsha yog'duli cheti. Hammasi BIR MARTA canvas'ga chiziladi; harakat faqat CSS opacity/transform
 // (yog'du sekin «nafas oladi», chiziqlar chetdan uchadi) — shuning uchun qotmaydi.
 // phase: 'idle' — binafsha, 'error' — qizg'ish, 'flood' — to'g'ri PIN/parol: yog'du ekranni yoritadi.
-import { useEffect, useRef } from 'react';
+import { type CSSProperties, useEffect, useRef } from 'react';
 import './zap-sky.css';
 
 export type SkyPhase = 'idle' | 'error' | 'flood';
@@ -60,6 +60,7 @@ export function AuroraSky({ phase }: { phase: SkyPhase }) {
       <canvas ref={rim} className="zap-rim" />
       <span className="zap-streak k1" /><span className="zap-streak k2" /><span className="zap-streak k3" />
       <span className="zap-flood" />
+      <span className="zfx-motes">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ '--m': i } as CSSProperties} />)}</span>
     </div>
   );
 }

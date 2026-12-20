@@ -236,7 +236,7 @@ def signals(request: Request, q: str = "", res: str = "", days: int = 0, limit: 
     sigs = list(s.scalars(st.order_by(Signal.id.desc()).limit(max(1, min(limit, 300)))))
     refs = {t.signal_id: t for t in s.scalars(select(Trade).where(Trade.mode == "reference",
                                                                   Trade.signal_id.in_([g.id for g in sigs] or [0])))}
-    prices = {r["symbol"]: r["price"] for r in M.market_rows(200)}
+    prices = M.all_prices() or {r["symbol"]: r["price"] for r in M.market_rows(200)}
     return {"signals": [_sig(g, refs.get(g.id), prices, see) for g in sigs], "premium": see}
 
 

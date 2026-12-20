@@ -103,7 +103,7 @@ html body .aur-welcome button { height: 38px; padding: 0 20px; border-radius: 99
 @keyframes aurBit { from { opacity: 1; transform: translate(0,0) scale(1); } to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3); } }
 @keyframes aurWelcome { from { opacity: 0; transform: translateY(calc(-50% + 14px)); } to { opacity: 1; transform: translateY(-50%); } }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   .aur-stars, .aur-shoot, .aur-card, .aur-bits i, .aur-welcome, .aur.is-flood .aur-flash { animation: none !important; }
 }
 

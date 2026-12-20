@@ -476,7 +476,7 @@ p { margin: 0; }
 @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
 @keyframes dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-5px); opacity: 1; } }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
@@ -888,7 +888,7 @@ html.has-banner .bottombar { bottom: calc(66px + env(safe-area-inset-bottom)); }
 /* Ustoz tabidagi jonli mushukcha */
 .tab-cat, .nav-cat { display: inline-block; vertical-align: middle; }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   .vivi *, .voila-burst, .voila-burst .spark { animation: none !important; }
   .voila-burst { opacity: 1; }
 }
@@ -954,7 +954,7 @@ html.lite .vivi * { animation: none !important; }
 .rv-talk { display: block; width: 100%; margin: 0 0 10px; padding: 14px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .2); background: rgba(0, 0, 0, .35); color: #fff; font-weight: 800; font-size: 15px; touch-action: none; user-select: none; -webkit-user-select: none; }
 .rv-talk.on { background: linear-gradient(135deg, #ef4444, #f97316); border-color: transparent; }
 .badge-new { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: linear-gradient(135deg, #f97316, #FF5A3D); color: #fff; vertical-align: middle; margin-left: 4px; }
-@media (prefers-reduced-motion: reduce) { .call-stage.shake-a, .call-stage.shake-b { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .call-stage.shake-a, .call-stage.shake-b { animation: none; } }
 
 .sheet.help h4 { margin: 14px 0 4px; font-size: 14px; } .sheet.help .small { font-size: 12.5px; line-height: 1.5; text-align: left; } .sheet.help code, .sheet.help kbd { font-size: 11.5px; padding: 1px 5px; border-radius: 5px; background: rgba(255,255,255,.1); } .sheet.help { max-height: 86vh; overflow-y: auto; }
 .cloze { display: grid; gap: 6px; }
@@ -1026,7 +1026,7 @@ html.lite .vivi * { animation: none !important; }
 .tg-wait-row { grid-column: 2; display: flex; gap: 14px; font-weight: 700; }
 .tg-wait-row a, .tg-wait .btn-link { color: #229ED9; background: none; border: none; padding: 0; font: inherit; font-weight: 700; text-decoration: none; }
 @keyframes tg-wait-pulse { 50% { transform: scale(.55); opacity: .5; } }
-@media (prefers-reduced-motion: reduce) { .tg-wait-dot { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .tg-wait-dot { animation: none; } }
 .btn-social { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 13px 14px; border-radius: 999px; font-weight: 700; font-size: 15px; border: none; color: #fff; }
 .btn-social .si { font-weight: 900; font-size: 18px; width: 22px; text-align: center; }
 .btn-social.fb { background: #1877f2; }
@@ -1205,7 +1205,7 @@ html.lite .vivi * { animation: none !important; }
 .main > .topbar .stat { background: none !important; border: none !important; box-shadow: none !important; padding: 6px 10px; border-radius: 22px; transition: transform 0.15s, background 0.2s; }
 .main > .topbar .stat:active { transform: scale(0.9); background: rgba(255, 255, 255, 0.12) !important; }
 .main > .topbar .stat.flag { font-size: 21px; }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   .tab-lens { transition: none; }
   .tab.tapped .tab-ico-wrap, .tab.tapped .tab-ico * { animation: none !important; }
 }
@@ -1329,7 +1329,7 @@ html[data-theme='light'] :is(.call, .live-call) :is(.mic-lang-pill, .sub-tutor, 
 .page-fwd { --from-x: 28px; }
 .page-back { --from-x: -28px; }
 @keyframes page-in { from { opacity: 0; transform: translate3d(var(--from-x, 0), 0, 0) scale(.985); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
-@media (prefers-reduced-motion: reduce) { .page-anim { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .page-anim { animation: none; } }
 .tutor-mode .page-anim { height: 100%; }
 /* Turnir: ligalar nomi bilan, statistik kartalar, «qanday ishlaydi» */
 .lbadge { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
@@ -1358,7 +1358,7 @@ html[data-theme='light'] :is(.call, .live-call) :is(.mic-lang-pill, .sub-tutor, 
 .pane-morph { animation: pane-morph .34s cubic-bezier(.2, .8, .3, 1.08) calc(var(--mi, 0) * 30ms) backwards; }
 @keyframes pane-morph { from { transform: translate3d(calc(var(--dx, 26px) * .5), 14px, 0); } }
 .tutor-mode .tab-pane { height: 100%; }
-@media (prefers-reduced-motion: reduce) { .pane-morph { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .pane-morph { animation: none; } }
 .tab { touch-action: manipulation; }
 
 /* ---------- Ijtimoiy isbot: izohlar, xarid bildirishnomasi, qo'llab-quvvatlash ---------- */
@@ -1414,7 +1414,7 @@ html[data-theme='light'] :is(.call, .live-call) :is(.mic-lang-pill, .sub-tutor, 
 @keyframes flame-core { from { transform: scale(.9, .95); } to { transform: scale(1.08, 1.1) translateY(-.5px); } }
 .stat.streak { opacity: 1 !important; filter: none !important; }
 .stat.streak.on b { color: #ff7a1a; }
-@media (prefers-reduced-motion: reduce) { .streak-flame.lit, .streak-flame.lit .sf-inner { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .streak-flame.lit, .streak-flame.lit .sf-inner { animation: none; } }
 
 /* ==========================================================
    UI MOTION — Tab Bar: 6 uslub (Profil → «Menyu animatsiyasi»)
@@ -1624,7 +1624,7 @@ html[data-theme='light'] .tm-bubble .tab.active { color: #0284c7; }
 .tm-slot .tab.tapped .slot-reel { animation: slot-spin .75s cubic-bezier(.2, .7, .25, 1.12); }
 @keyframes slot-spin { 0% { transform: translateY(0); } 100% { transform: translateY(-75%); } }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   .tab-comet, .tab-particles, .seesaw-pivot, .bulge-ripple, .bubbles { display: none; }
   .tab-pill-body, .notch-ball-ico { animation: none !important; }
   .tm-seesaw, .tab.tapped .tab-ico-wrap, .tab.tapped .tab-ico-face, .tab.tapped .slot-reel, .count-up.bumped { animation: none !important; }
@@ -1718,7 +1718,7 @@ html.ptr-on, html.ptr-on body { overscroll-behavior-y: contain; }
 @keyframes undo-in { from { opacity: 0; transform: translateX(30px); } }
 @keyframes undo-timer { to { transform: scaleX(0); } }
 html[data-theme='light'] .swipe-undo { color: #9f1239; }
-@media (prefers-reduced-motion: reduce) { .swipe-row.peek, .swipe-undo, .undo-timer { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .swipe-row.peek, .swipe-undo, .undo-timer { animation: none; } }
 
 /* Scroll reveal: xiralikdan aniqlikka + kartalar pastdan egilib ko'tariladi */
 .rv { opacity: 0; }
@@ -1738,7 +1738,7 @@ html.lite .rv { opacity: 1; animation: none !important; }
 .count-up.bumped { animation: count-bump .5s cubic-bezier(.3, 1.6, .4, 1); }
 @keyframes count-bump { 0% { transform: scale(1); } 40% { transform: scale(1.28); color: #fde68a; } 100% { transform: scale(1); } }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   .tab-comet { display: none; }
   .tab.tapped .tab-ico-wrap, .count-up.bumped { animation: none; }
   .rv { opacity: 1; animation: none !important; }
@@ -1844,7 +1844,7 @@ html.lite .rv { opacity: 1; animation: none !important; }
 html[data-theme='light'] .glassy-auth:not(.with-backdrop) .ga-shell { filter: drop-shadow(0 18px 36px rgba(15, 40, 70, .35)); }
 html.lite .ga-backdrop i { animation: none; filter: none; opacity: .25; }
 html.lite .ga-card::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: #0b1b2b; }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   .ga-backdrop i, .ga-core .ga-piece, .ga-core .ga-rings i { animation: none !important; }
   .ga-card, .ga-content, .ga-piece { transition: none !important; }
 }
@@ -1920,7 +1920,7 @@ html.lite .ga-card::before { -webkit-backdrop-filter: none; backdrop-filter: non
 .pin-setting .pin-actions { display: flex; gap: 6px; align-items: center; }
 .pin-setting { gap: 10px; }
 .btn.small { padding: 8px 14px; font-size: 13.5px; }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   .pin-box, .pin-core, .pin-check { transition: none !important; }
   .pin-sparks i, .pin-links path, .pin-caret, .pin-st-error .pin-box { animation: none !important; }
 }
@@ -1954,7 +1954,7 @@ html.lite .ga-card::before { -webkit-backdrop-filter: none; backdrop-filter: non
 html.theme-anim, html.theme-anim body, html.theme-anim * { transition: background-color .55s ease, color .4s ease, border-color .55s ease, box-shadow .55s ease !important; }
 .theme-auto { border: 1px solid var(--line); background: none; color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 700; padding: 8px 12px; border-radius: 999px; }
 .theme-auto.on { color: #fff; border-color: transparent; background: linear-gradient(135deg, #0D9488, #2ED3CE); }
-@media (prefers-reduced-motion: reduce) { .theme-toggle.is-light .tt-sun { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .theme-toggle.is-light .tt-sun { animation: none; } }
 
 /* ==========================================================
    PAPKA (Folder) — yig'iladigan bo'lim, silliq ochilish va ketma-ket tushish
@@ -1989,7 +1989,7 @@ html.theme-anim, html.theme-anim body, html.theme-anim * { transition: backgroun
 .tm-folder.open .folder-inner { padding: 4px 12px 14px; }
 .tm-folder .folder-item { display: flex; }
 .tm-folder .tm-chip { width: 100%; }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   .folder-body, .folder-item, .folder-chev, .folder-icon { transition: none !important; }
 }
 
@@ -2054,7 +2054,7 @@ html[data-theme='light'] .rdrop { background: #f4f7fb; color: #1e293b; border-co
 html[data-theme='light'] .rd-idle small, html[data-theme='light'] .rd-ok small, html[data-theme='light'] .rd-progress small { color: #64748b; }
 html[data-theme='light'] .rd-file, html[data-theme='light'] .rd-ok b { color: #160A1A; }
 html[data-theme='light'] .rd-over .rd-idle b { color: #160A1A; }
-@media (prefers-reduced-motion: reduce) { .rd-arrow, .rd-ripple, .rd-check, .rd-badge { animation: none !important; } .rd-check svg path { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .rd-arrow, .rd-ripple, .rd-check, .rd-badge { animation: none !important; } .rd-check svg path { stroke-dashoffset: 0; } }
 
 /* ==========================================================================
    STRIPE MOTION — Glass→tilt karta, Button→pay, Number→roll, Line→draw,
@@ -2190,7 +2190,7 @@ html[data-theme='light'] .paybtn.pb-busy { background: #eef2ff; }
 html[data-theme='light'] .super-flow i { opacity: .28; }
 
 /* Kam harakat / lite rejim: hammasi joyida turadi, faqat natija ko'rinadi. */
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   .gcard, .gcard-blob, .gcard-shine, .gcard-number span, .super-flow i, .kinetic span, .kt-bar, .burst-ball, .burst-label, .paybtn.pb-done { animation: none !important; }
   .roll-strip, .paybtn { transition: none !important; }
   .dl-path { stroke-dashoffset: 0; } .dl-area, .dl-dot { opacity: 1; transform: none; }
@@ -2285,7 +2285,7 @@ html.lite .gcard, html.lite .gcard-blob, html.lite .gcard-shine, html.lite .supe
 html[data-theme='light'] .tbi-cup { color: #a8a29e; }
 html[data-theme='light'] .vw-z { color: #160A1A; }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   .vw-tail2, .vw-tail, .vw-eye, .vw-cat, .vw-leg, .vw-z, .tbi-coin-shine, .tbi-steam path, .vw-heart { animation: none !important; }
   .vw-pos { transition: none !important; }
 }
@@ -2328,7 +2328,7 @@ html.lite .vw-tail, html.lite .vw-tail2, html.lite .vw-eye, html.lite .tbi-coin-
 @keyframes drop-land { 0%, 84% { transform: scale(.6); opacity: .25; } 92% { transform: scale(1.16, .9); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 .tm-drop .tab.active { color: var(--text); }
 html[data-theme='light'] .drop-tint { background: radial-gradient(120% 140% at calc((var(--i) + .5) / var(--tabs) * 100%) 0%, hsl(calc(258 + var(--i) * 34) 85% 70% / .3), transparent 70%); }
-@media (prefers-reduced-motion: reduce) { .drop-fx { display: none; } .tm-drop .tab.tapped .tab-ico-wrap { animation: none; } .drop-tint { transition: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .drop-fx { display: none; } .tm-drop .tab.tapped .tab-ico-wrap { animation: none; } .drop-tint { transition: none; } }
 
 /* ==========================================================================
    LIQUID GLASS (skill: .claude/skills/liquid-glass) — yuqori panel va pastki menyu.
@@ -2432,7 +2432,7 @@ html[data-theme='light'] input[type='checkbox']:checked { background: linear-gra
 @keyframes btn-beam { to { transform: translate(-50%, -50%) rotate(360deg); } }
 html[data-theme='light'] .btn-gem:not(:disabled)::after { background: linear-gradient(160deg, #ffffff, #eefaf8); }
 html[data-theme='light'] .btn-gem:not(:disabled), html[data-theme='light'] .btn-beam:not(:disabled) { box-shadow: 0 0 14px -3px rgba(22, 10, 26, .35) !important; }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   input[type='checkbox']::before, input[type='checkbox']::after { transition: none; }
   .btn-gem:not(:disabled)::before, .btn-beam:not(:disabled)::before { animation: none; transform: translate(-50%, -50%) rotate(200deg); }
 }
@@ -2473,7 +2473,7 @@ html.lite .btn-gem:not(:disabled)::before, html.lite .btn-beam:not(:disabled)::b
   100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(var(--s)); }
 }
 html[data-theme='light'] .sendbtn { background: linear-gradient(180deg, #23244f, #14153a); }
-@media (prefers-reduced-motion: reduce) { .sb-bills { display: none; } .sb-busy .sb-arrow, .sb-done .sb-knob, .sb-tick { animation: none; stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .sb-bills { display: none; } .sb-busy .sb-arrow, .sb-done .sb-knob, .sb-tick { animation: none; stroke-dashoffset: 0; } }
 
 /* ==========================================================================
    PIN EKRANI — yangi dizayn: ilova rangidagi fon + aurora, Vivi qulf bilan, shisha karta,
@@ -2530,13 +2530,13 @@ html[data-theme='light'] .sendbtn { background: linear-gradient(180deg, #23244f,
 .lock-screen .pin-forgot { color: #99F6E4; }
 .lock-screen.sheet-mode { background: rgba(8, 8, 28, .88); }
 @media (max-height: 640px) { .lock-vivi { display: none; } .pin-key { height: 54px; } .lock-screen .pin-stage { height: 120px; } }
-@media (prefers-reduced-motion: reduce) { .lock-aurora, .lock-vivi, .pin-ripple, .pin-box b { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .lock-aurora, .lock-vivi, .pin-ripple, .pin-box b { animation: none !important; } }
 html.lite .lock-aurora { animation: none; }
 
 .consent-dirty { margin: 4px 0 -2px; font-size: 13px; font-weight: 700; color: #7B83FF; }
 .consent-save-dirty:not(:disabled) { animation: consent-pulse 1.6s ease-in-out infinite; }
 @keyframes consent-pulse { 50% { box-shadow: 0 0 0 6px rgba(46, 211, 206, .25), 0 0 22px rgba(46, 211, 206, .45); } }
-@media (prefers-reduced-motion: reduce) { .consent-save-dirty:not(:disabled) { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .consent-save-dirty:not(:disabled) { animation: none; } }
 
 /* ==========================================================================
    TURNIR — yangi dizayn: qahramon-karta (qalqon nishon), ligalar zinapoyasi, uch zonali jadval
@@ -2573,7 +2573,7 @@ html.lite .lock-aurora { animation: none; }
 .lg-board .brow.me { background: var(--primary-tint); box-shadow: inset 0 0 0 1.5px var(--primary); }
 .lg-board .brow.up + .brow.stay, .lg-board .brow.stay + .brow.down { margin-top: 8px; }
 html[data-theme='light'] .lg-board .brow.stay { background: rgba(42, 18, 48, .025); }
-@media (prefers-reduced-motion: reduce) { .lg-hero .lg-shield { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .lg-hero .lg-shield { animation: none; } }
 
 /* Ilova tili tanlash */
 .lang-folder .folder-inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 12px; }
@@ -2627,7 +2627,7 @@ html[data-theme='light'] .onboard-lang { background: rgba(255, 255, 255, .8); }
 .lg-board.v-cards .bname { flex: none; max-width: 100%; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lg-board.v-cards .bxp { font-size: 12px; font-weight: 800; opacity: .8; }
 .lg-board .brow { will-change: auto; }
-@media (prefers-reduced-motion: reduce) { .gbub-b { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .gbub-b { animation: none; } }
 
 /* ==========================================================================
    DO'KON ILGICHI — mahsulotlar arqonda osilgan, surganda chayqaladi; ichida suyuqlik darajasi
@@ -2688,7 +2688,7 @@ html[data-theme='light'] .hang-card, html[data-theme='light'] .item-big { backgr
 html[data-theme='light'] .item-sheet { background: linear-gradient(180deg, color-mix(in srgb, var(--lc) 14%, #ffffff), #ffffff) !important; }
 html[data-theme='light'] .item-price { color: #160A1A; }
 html[data-theme='light'] .hook { color: #94a3b8; }
-@media (prefers-reduced-motion: reduce) { .hanger-swing, .item-hang, .liq-wave { animation: none !important; } .hanger-swing, .liq-body { transition: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .hanger-swing, .item-hang, .liq-wave { animation: none !important; } .hanger-swing, .liq-body { transition: none; } }
 html.lite .liq-wave, html.lite .hanger-swing { animation: none; }
 
 /* Qotmasin: mahsulot oynasida harakatlanuvchi to'lqin bor — orqa blur (backdrop-filter) o'rniga to'q fon. */
@@ -2727,7 +2727,7 @@ html:is([lang='ja'], [lang='ko'], [lang='zh'], [lang='hi']) .tab small { font-si
 html[data-theme='light'] .vpay-card { background: linear-gradient(180deg, #ffffff, #eefaf8); border-color: rgba(22, 10, 26, .2); }
 html[data-theme='light'] .vpay-perks li { background: rgba(22, 10, 26, .06); border-color: rgba(22, 10, 26, .12); }
 html[data-theme='light'] .vpay-msg.in { background: rgba(42, 18, 48, .07); }
-@media (prefers-reduced-motion: reduce) { .vpay-wave i { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .vpay-wave i { animation: none; } }
 
 /* Dars ekrani: haqiqatda ko'rinib turgan balandlikka (dvh) mos ustun. Kontent o'rtada aylanadi, futer doim
    ekranning pastida ko'rinadi — brauzer paneli (Chrome Custom Tab) ko'rinib turganda ham tortish shart emas. */
@@ -2788,7 +2788,7 @@ html:not([data-theme='light']) .pr-chips span.bad { color: #fca5a5; }
 .strength.s-mid i.on { background: #f59e0b; }
 .strength.s-strong i.on { background: #22c55e; }
 .word-list { border-radius: 22px; }
-@media (prefers-reduced-motion: reduce) { .pr-ring-fg { animation: none; transition: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .pr-ring-fg { animation: none; transition: none; } }
 
 /* ==========================================================================
    PROFIL — yangi dizayn: hoshiyali profil kartasi (gradient chegara), ixcham hisob qatori,
@@ -2888,7 +2888,7 @@ html[data-theme='light'] .tbi-fish { color: #0D9488; }
 :where(html.live) .sf-sparks .s2 { animation: flame-spark 1.4s ease-out .5s 1 backwards; }
 :where(html.live) .sf-sparks .s3 { animation: flame-spark 1.4s ease-out 1s 1 backwards; }
 @keyframes flame-spark { 0% { opacity: 0; transform: translateY(4px); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-9px) translateX(1px); } }
-@media (prefers-reduced-motion: reduce) { .ico-anim, .tbi-coin, .tbi-fish, .tbi-fish-tail, .tbi-bubbles circle, .streak-flame.lit, .streak-flame.lit .sf-inner, .sf-sparks circle { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .ico-anim, .tbi-coin, .tbi-fish, .tbi-fish-tail, .tbi-bubbles circle, .streak-flame.lit, .streak-flame.lit .sf-inner, .sf-sparks circle { animation: none !important; } }
 html.lite .ico-anim, html.lite .tbi-fish-tail, html.lite .tbi-bubbles circle, html.lite .sf-sparks circle { animation: none !important; }
 
 /* Hisob qatori profil kartasi ichidan sirg'alib chiqadi */
@@ -3010,7 +3010,7 @@ html:not([data-theme='light']) .word-list .wr-emoji { background: radial-gradien
 .wheel-result > span { font-size: 44px; }
 .wheel-result b { font-size: 20px; }
 .modal-back:has(.wheel-sheet) { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(8, 6, 30, .6); }
-@media (prefers-reduced-motion: reduce) { .lnode-btn, .lnode-vivi, .lnode-btn::before { animation: none !important; } .wheel { transition-duration: .05s; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .lnode-btn, .lnode-vivi, .lnode-btn::before { animation: none !important; } .wheel { transition-duration: .05s; } }
 html.lite .lnode.next .lnode-btn, html.lite .lnode-vivi, html.lite .lnode-btn::before { animation: none; }
 html.lite .lpath-line.done { filter: none; }
 
@@ -3071,7 +3071,7 @@ html.lite .lpath-line.done { filter: none; }
 .vh2-sheet .vh-section { padding: 0; background: none !important; border: none !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .vh-sub { margin: 6px 0 -2px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
 html[data-theme='light'] .vh2-card, html[data-theme='light'] .vh2-mem { background: rgba(255,255,255,.85); }
-@media (prefers-reduced-motion: reduce) { .vh2-avatar { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .vh2-avatar { animation: none; } }
 html.lite .vh2-avatar { animation: none; }
 
 .ic { display: inline-block; vertical-align: -0.2em; flex: none; overflow: visible; }
@@ -3171,7 +3171,7 @@ html.lite .vh2-avatar { animation: none; }
 .lnode.t-chest.active .lnode-gbox { animation: lbox-wiggle 2.8s ease-in-out infinite; transform-origin: 50% 90%; }
 .lnode.t-chest.done .lnode-gbox .gbox-lid { transform: translate(-6px, -18px) rotate(-16deg); transform-box: fill-box; }
 .lnode.t-chest .lnode-title { top: 46px; }
-@media (prefers-reduced-motion: reduce) { .gbox, .box-rays, .box-dust i, .lnode-gbox { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .gbox, .box-rays, .box-dust i, .lnode-gbox { animation: none !important; } }
 html.lite .box-rays, html.lite .gbox, html.lite .box-dust, html.lite .lnode-gbox { animation: none !important; }
 html.lite .box-dust { display: none; }
 /* Vivi mo'ralovchi: matn maydoni chetidan boshchasi ko'rinadi */
@@ -3193,7 +3193,7 @@ html.lite .box-dust { display: none; }
 .vpeek-dots i { width: 5px; height: 5px; border-radius: 50%; background: #2ED3CE; animation: vpeek-dot 1s ease-in-out infinite; }
 .vpeek-dots i:nth-child(2) { animation-delay: .15s; background: #7B83FF; } .vpeek-dots i:nth-child(3) { animation-delay: .3s; background: #7FE3E0; }
 @keyframes vpeek-dot { 50% { transform: translateY(-4px); } }
-@media (prefers-reduced-motion: reduce) { .vpeek *, .vpeek { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .vpeek *, .vpeek { animation: none !important; } }
 html.lite .vpeek-cat, html.lite .vpeek-dots i { animation: none; }
 /* Qo'llanma: ichki ro'yxat oxirigacha aylanadi */
 .sheet.guide .guide-body { flex: 1 1 auto; min-height: 0; overscroll-behavior: contain; padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
@@ -3274,7 +3274,7 @@ html[data-theme='light'] .authx { background: #fbfaff; }
 .authx-legal i { font-style: normal; opacity: .5; }
 html:not([data-theme='light']) .authx-legal a, html:not([data-theme='light']) .authx-legal button { color: #2ED3CE; }
 @media (max-height: 720px) { .authx { --ph: 136px; } .authx-or { font-size: 11px; } .authx-inner { padding-bottom: calc(8px + env(safe-area-inset-bottom)); } .authx-vivi { width: 100px; } .authx-vivi > * { transform: scale(.82); } .authx-inner { gap: 6px; padding-top: 8px; } .authx-fields { gap: 7px; } .authx-inner h1 { font-size: 20px; } .authx-input { height: 44px; } .authx-submit { height: 46px; } .authx-consent small { display: none; } .authx-hello p { font-size: 12px; } }
-@media (prefers-reduced-motion: reduce) { .authx-panel, .authx-form { transition: none; } .authx-inner { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .authx-panel, .authx-form { transition: none; } .authx-inner { animation: none; } }
 .lmap-down { position: fixed; right: 16px; bottom: calc(108px + env(safe-area-inset-bottom)); z-index: 30; width: 52px; height: 52px; border-radius: 50%; border: 2px solid rgba(255,255,255,.7); display: grid; place-items: center; color: #fff;
   background: linear-gradient(135deg, #FF5A3D, #1FB5B1); box-shadow: 0 10px 24px -6px rgba(31, 181, 177, .6); opacity: 0; transform: translateY(18px) scale(.7); pointer-events: none; transition: opacity .25s, transform .35s cubic-bezier(.3, 1.5, .5, 1); }
 .lmap-down.on { opacity: 1; transform: none; pointer-events: auto; }
@@ -3282,7 +3282,7 @@ html:not([data-theme='light']) .authx-legal a, html:not([data-theme='light']) .a
 .lmap-down:active { transform: scale(.9); }
 @keyframes lmap-down { 0%, 60%, 100% { transform: none; } 75% { transform: translateY(4px); } }
 @media (min-width: 1000px) { .lmap-down { bottom: 28px; } }
-@media (prefers-reduced-motion: reduce) { .lmap-down.on svg { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .lmap-down.on svg { animation: none; } }
 /* ===== Mikro-interaksiyalar ===== */
 .hold-btn { position: relative; overflow: hidden; width: 100%; min-height: 50px; padding: 12px 18px; border-radius: 16px; border: 1.5px solid color-mix(in srgb, #FF5A3D 55%, transparent); background: color-mix(in srgb, #FF5A3D 8%, transparent); color: #e11d48; font-weight: 800; font-size: 15px; user-select: none; -webkit-user-select: none; touch-action: none; transition: transform .15s; }
 html:not([data-theme='light']) .hold-btn { color: #FF8FAE; }
@@ -3322,7 +3322,7 @@ html:not([data-theme='light']) .save-mark.on { color: #C9B8FF; }
 .rv-bubble { position: absolute; left: var(--p); bottom: calc(100% + 4px); transform: translateX(-50%) scale(.85); opacity: .0; padding: 3px 8px; border-radius: 9px; background: linear-gradient(135deg, #2ED3CE, #7B83FF); color: #fff; font-weight: 800; font-size: 12px; font-variant-numeric: tabular-nums; pointer-events: none; transition: opacity .2s, transform .25s cubic-bezier(.3, 1.6, .5, 1); box-shadow: 0 6px 14px -4px rgba(31, 181, 177, .5); white-space: nowrap; }
 .range-val:hover .rv-bubble, .range-val.active .rv-bubble, .range-val:focus-within .rv-bubble { opacity: 1; transform: translateX(-50%) scale(1); }
 .vh2-sheet .range-val { width: 100%; }
-@media (prefers-reduced-motion: reduce) { .vroll-new, .vroll-old, .save-mark.on .sm-ico svg, .sm-ring, .hb-hold .hb-ico, .hb-done { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .vroll-new, .vroll-old, .save-mark.on .sm-ico svg, .sm-ring, .hb-hold .hb-ico, .hb-done { animation: none !important; } }
 /* Tanishuv: ilova imkoniyatlari va daraja so'rovi */
 .ob-intro { gap: 14px; }
 .ob-features { display: flex; flex-direction: column; gap: 10px; }
@@ -3344,7 +3344,7 @@ html:not([data-theme='light']) .save-mark.on { color: #C9B8FF; }
 .ob-bars i.on { background: linear-gradient(180deg, #7B83FF, #1FB5B1); }
 .ob-level.selected .ob-bars i.on { background: linear-gradient(180deg, #7B83FF, #FF5A3D); }
 .ob-note { margin: 0; display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; font-size: 13px; line-height: 1.4; background: color-mix(in srgb, #7B83FF 14%, transparent); border: 1px solid color-mix(in srgb, #7B83FF 40%, transparent); animation: pop .3s; text-align: left; }
-@media (prefers-reduced-motion: reduce) { .ob-feature { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .ob-feature { animation: none; } }
 /* Vivi semantic cues: small movements on the existing cat parts only. */
 .vivi-cue-motion .vivi-cue-head { transform-origin: 100px 92px; transition: transform .22s ease; }
 .vivi-cue-state-listening .vivi-cue-head { animation: vivi-cue-listening 2.4s ease-in-out infinite; }
@@ -3361,7 +3361,7 @@ html:not([data-theme='light']) .save-mark.on { color: #C9B8FF; }
 .krua-mascot .vivi-eye { animation-duration: 4.4s; }
 @keyframes vivi-auto-blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(.08); } }
 html.lite .vivi .vivi-eye { animation: none; }
-@media (prefers-reduced-motion: reduce) { .vivi .vivi-eye { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .vivi .vivi-eye { animation: none; } }
 .vivi-cue-action-blink .vivi-eyes { transform-box: fill-box; transform-origin: center; animation: vivi-cue-blink .28s ease-in-out 1; }
 .vivi-cue-action-head_tilt .vivi-cue-head { animation: vivi-cue-head-tilt .52s ease-in-out 1; }
 .vivi-cue-action-ear_perk .vivi-ear-l,
@@ -3391,7 +3391,7 @@ html.lite .vivi .vivi-eye { animation: none; }
 /* Lite mode and OS reduced motion suppress cue motion without overriding SVG geometry. */
 html.lite .vivi-cue-motion,
 html.lite .vivi-cue-motion * { animation: none !important; transition: none !important; }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   .vivi-cue-motion,
   .vivi-cue-motion * { animation: none !important; transition: none !important; }
   .vivi-cue-motion .vivi-cue-body,
@@ -3462,7 +3462,7 @@ input[type='checkbox']:checked {
 input[type='checkbox']:checked::before { transform: translateX(20px) !important; background: #fff; }
 html:not([data-theme='light']) input[type='checkbox']:not(:checked) { background: rgba(192, 235, 251, .14) !important; box-shadow: inset 0 0 0 1.5px rgba(192, 235, 251, .25) !important; }
 input[type='checkbox']:disabled { opacity: .55; }
-@media (prefers-reduced-motion: reduce) { input[type='checkbox']::before { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { input[type='checkbox']::before { transition: none !important; } }
 
 /* Tortib yangilash: ilova belgisi */
 .ptr-mark { position: relative; display: block; width: 44px; height: 44px; }

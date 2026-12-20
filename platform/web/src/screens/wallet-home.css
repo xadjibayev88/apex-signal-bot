@@ -100,7 +100,7 @@
 @keyframes wl2-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes wl2-sheet { from { opacity: 0; transform: translateY(60px); } to { opacity: 1; transform: none; } }
 @keyframes wl2-row { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   .wl2-hero, .wl2-row, .wl2-sheet, .wl2-tx, .wl2-stack i, .wl2-bar i { animation: none !important; }
 }
 html.lite .wl2 *:not(.wl2-fx i) { animation: none !important; }
@@ -134,7 +134,7 @@ html.lite .wl2 *:not(.wl2-fx i) { animation: none !important; }
 .wd-cards button { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid rgba(127, 127, 127, .25); background: transparent; color: inherit; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .wd-cards button.on { border-color: #7B83FF; background: rgba(123, 131, 255, .16); }
 .wd-dot { width: 16px; height: 11px; border-radius: 3px; }
-@media (prefers-reduced-motion: reduce) { .wl2-fx i, .wl2-fx svg path { animation: none !important; stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .wl2-fx i, .wl2-fx svg path { animation: none !important; stroke-dashoffset: 0; } }
 
 .bnc-steps { margin: 10px 0 4px; padding: 12px 14px 12px 32px; border-radius: 16px; background: rgba(240, 185, 11, .09); border: 1px solid rgba(240, 185, 11, .28); font-size: 13px; line-height: 1.45; display: grid; gap: 6px; }
 .bnc-steps li::marker { color: #C99A06; font-weight: 800; }

@@ -135,7 +135,7 @@
 @keyframes cb-tremble { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-4px) rotate(-2deg); } 40% { transform: translateX(4px) rotate(2deg); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
 .cb-loss .cb-title { color: var(--cb-a); }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   .cb *, .cb { animation: none !important; transition: none !important; }
 }
 

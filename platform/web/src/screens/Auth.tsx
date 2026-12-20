@@ -1,5 +1,5 @@
 // Kirish / ro'yxatdan o'tish: Google, email + parol, yoki mehmon sifatida davom etish.
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { useAccount } from '../state/account';
 import { SocialLogin } from '../components/SocialLogin';
 import { uiMotionAllowed as motionAllowed } from '../engine/motion';
@@ -197,8 +197,9 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
 
       <main className="aur-stage">
         <div className="zap-hero" aria-hidden={done}>
+          <span className="zfx-orbit" aria-hidden="true"><i /><i /></span>
           <h2 className="zap-h">
-            <span className="zap-line"><b className="zap-brand">ApexTrader</b></span>
+            <span className="zap-line"><b className="zap-brand">{'ApexTrader'.split('').map((c, i) => <span key={i} className="zfx-ch" style={{ '--ci': i } as CSSProperties}>{c}</span>)}</b></span>
             <span className="zap-line">Savdo — aqlliroq,</span>
             <span className="zap-line">tezroq, xavfsizroq.</span>
           </h2>

@@ -94,4 +94,4 @@
 
 .in-quick *, .in-quick { animation-duration: .01s !important; animation-delay: 0s !important; }
 .in-quick .in-orb { display: none; }
-@media (prefers-reduced-motion: reduce) { .in * { animation-duration: .01s !important; animation-delay: 0s !important; } .in-orb { display: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .in * { animation-duration: .01s !important; animation-delay: 0s !important; } .in-orb { display: none; } }

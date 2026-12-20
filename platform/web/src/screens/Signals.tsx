@@ -15,7 +15,6 @@ type Filter = 'open' | 'closed';
 export function Signals({ onPremium }: { onPremium: () => void }) {
   const data = useSignals();
   const st = useStats();
-  const { premium } = useAccount();
   const [f, setF] = useState<Filter>('open');
   const src = data?.signals ?? null;
   const list = useMemo(() => (src ?? []).filter((g) => (f === 'open' ? !g.closed : !!g.closed)), [src, f]);
@@ -31,18 +30,6 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
           </button>
         ))}
       </div>
-
-      {!premium && (
-        <button type="button" className="panel sig-upsell" onClick={onPremium}>
-          <span className="sig-upsell-ico"><Ic name="crown" size={22} /></span>
-          <span>
-            <b>Premium signallar</b>
-            <small>Pullik signallar ochiladi va Telegram botga darhol keladi</small>
-          </span>
-          <Ic name="arrow" size={18} />
-          <BorderBeam duration={5} from="#E2361A" to="#2ED3CE" />
-        </button>
-      )}
 
       {!src && Array.from({ length: 3 }, (_, i) => <div key={i} className="panel sig-card sig-skel" />)}
       {src && list.length === 0 && (

@@ -45,7 +45,7 @@
 .rdots.in i { animation: rd-in .45s cubic-bezier(.2, .9, .3, 1.3) both; animation-delay: calc(var(--k) * 22ms); }
 @keyframes rd-in { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   .rn-s, .pm-now, .swc-fill, .swc-knob { transition: none; }
   .sig-tag.st.open::after { animation: none; }
   .rdots i { transform: none; opacity: 1; }
@@ -83,7 +83,7 @@ html:not([data-theme='light']) .tm-h b { color: #A5ABFF; }
 .wseq.wseq-in > *:nth-child(5) { animation-delay: 240ms; } .wseq.wseq-in > *:nth-child(6) { animation-delay: 300ms; }
 .wseq.wseq-in > *:nth-child(n+7) { animation-delay: 360ms; }
 @keyframes wseq { to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .wseq > * { opacity: 1; transform: none; } .wseq.wseq-in > * { animation: none; } .tm-ticks i.on, .dring-fg { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .wseq > * { opacity: 1; transform: none; } .wseq.wseq-in > * { animation: none; } .tm-ticks i.on, .dring-fg { animation: none; } }
 html.lite .wseq > * { opacity: 1; transform: none; animation: none !important; }
 .pf-ring { margin-left: auto; align-self: center; } .pf-ring .dring-t b { font-size: 19px; }
 
@@ -110,7 +110,7 @@ html:not([data-theme='light']) .sch-tag { background: rgba(20, 22, 26, .75); col
 .sch-tag.sl { color: #E2452F; } .sch-tag.tp { color: #3E9A1A; }
 html:not([data-theme='light']) .sch-tag.tp { color: #A5ABFF; }
 .sch-cap { position: absolute; right: 10px; top: 6px; font-size: 10px; font-weight: 700; opacity: .6; color: var(--text, #333); }
-@media (prefers-reduced-motion: reduce) { .sch-line, .sch-area, .sch-skel, .sch-dot::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .sch-line, .sch-area, .sch-skel, .sch-dot::after { animation: none; } }
 html.lite .sch-dot::after, html.lite .sch-skel { animation: none; }
 
 /* Signal asboblari tugmalari */

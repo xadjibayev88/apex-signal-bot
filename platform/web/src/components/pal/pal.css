@@ -60,7 +60,7 @@
 .pal-talk { transform-box: fill-box; transform-origin: 50% 50%; animation: pal-talk .26s ease-in-out infinite alternate; }
 @keyframes pal-talk { from { transform: scaleY(.5); } }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   .pal *, .pal { animation: none !important; transition: none !important; }
 }
 
@@ -87,7 +87,7 @@ html[data-theme='dark'] .pal-say { color: #F3F6FF; background: #1C2234; backgrou
 /* ZiyoMascot ichidagi yangi maskot: sakrash va «yo'q» harakatlari */
 .zy-pal.zy-hop > .pal { animation: pal-hop .7s cubic-bezier(.34, 1.4, .64, 1); }
 .zy-pal.zy-no > .pal { animation: pal-shock .5s ease; }
-@media (prefers-reduced-motion: reduce) { .pal-fly { transition: none; } .pal-flying .pal-fly-tilt { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .pal-fly { transition: none; } .pal-flying .pal-fly-tilt { animation: none; } }
 
 .pal-fly.pal-covered { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
 
@@ -132,7 +132,7 @@ html[data-theme='dark'] .pal-say { color: #F3F6FF; background: #1C2234; backgrou
 @keyframes pal-squish { 0%, 100% { transform: none; } 25% { transform: scale(1.3, .7); } 55% { transform: scale(.85, 1.2); } 80% { transform: scale(1.05, .95); } }
 .pal-fx-dance .pal-fly-tilt > .pal { animation: pal-dance 1.6s ease-in-out; transform-origin: 50% 100%; }
 @keyframes pal-dance { 0%, 100% { transform: none; } 12% { transform: translateX(-8px) rotate(-10deg) scale(1.05, .95); } 25% { transform: translateY(-10px) rotate(0); } 37% { transform: translateX(8px) rotate(10deg) scale(1.05, .95); } 50% { transform: translateY(-10px) rotate(0); } 62% { transform: translateX(-8px) rotate(-10deg); } 75% { transform: translateY(-14px) scale(.95, 1.06); } 88% { transform: scale(1.1, .9); } }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   .pal-flying .pal-fly-tilt > .pal, .pal-fx-wiggle .pal-fly-tilt > .pal, .pal-fx-jump .pal-fly-tilt > .pal, .pal-fx-spin .pal-fly-tilt > .pal, .pal-fx-squish .pal-fly-tilt > .pal, .pal-fx-dance .pal-fly-tilt > .pal, .pal-eyes { animation: none !important; }
 }
 
@@ -246,6 +246,6 @@ html[data-theme='dark'] .pal-say { color: #F3F6FF; background: #1C2234; backgrou
 .pal-flying .pal-arm-r { animation: pal-flap-r .22s ease-in-out infinite alternate; }
 @keyframes pal-flap-l { from { transform: rotate(20deg); } to { transform: rotate(70deg) translateY(-8px); } }
 @keyframes pal-flap-r { from { transform: rotate(-20deg); } to { transform: rotate(-70deg) translateY(-8px); } }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   .pal-arm, .pal-hat, .pal-brows, [class*="pal-fx-"] .pal-fly-tilt > .pal { animation: none !important; }
 }

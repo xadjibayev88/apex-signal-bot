@@ -57,7 +57,4 @@ html body .mk-first .mk-row:nth-child(-n+8) { animation: ux-row .5s cubic-bezier
 html body .ux-flash { animation: ux-flash .7s ease; }
 @keyframes ux-flash { 0% { filter: brightness(1.5); } 100% { filter: none; } }
 
-@media (prefers-reduced-motion: reduce) {
-  html body * { animation: none !important; transition: none !important; }
-}
 html[data-motion='reduce'] body * { animation: none !important; transition: none !important; }

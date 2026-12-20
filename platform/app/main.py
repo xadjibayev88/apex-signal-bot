@@ -272,6 +272,7 @@ def _refresh_ticks() -> None:
         return
     try:
         rows = [r for r in eng.public.tickers_24h() if r["symbol"].endswith("USDT")]
+        _tick_cache["all"] = {r["symbol"]: float(r["lastPrice"]) for r in rows if r.get("lastPrice")}
         top = set(eng.universe.get(rows))
         if top:
             rows = [r for r in rows if r["symbol"] in top]
@@ -285,6 +286,12 @@ def _refresh_ticks() -> None:
 
 def _refresh_async() -> None:
     __import__("threading").Thread(target=_refresh_ticks, daemon=True).start()
+
+
+def all_prices() -> dict[str, float]:
+    """Birjadagi barcha USDT juftliklari narxi (top-200 bilan cheklanmaydi: signal har qanday tangada bo'lishi mumkin)."""
+    market_rows(1)
+    return dict(_tick_cache.get("all") or {})
 
 
 def market_rows(limit: int = 200) -> list[dict]:

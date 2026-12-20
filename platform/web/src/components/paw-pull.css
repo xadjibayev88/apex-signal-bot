@@ -22,4 +22,4 @@ html.paw-on .main .content { transform: translateY(calc(var(--paw, 0px) * .55));
 html.paw-on body .mh { transform: translateY(calc(var(--paw, 0px) * .7)); }
 html.paw-back .main .content, html.paw-back body .mh { animation: paw-spring .65s cubic-bezier(.2, .9, .25, 1); }
 @keyframes paw-spring { 0% { transform: translateY(calc(var(--paw-from, 40px))); } 45% { transform: translateY(-10px); } 75% { transform: translateY(3px); } 100% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .paw { display: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .paw { display: none; } }

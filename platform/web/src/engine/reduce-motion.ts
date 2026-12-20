@@ -16,8 +16,9 @@ export function getMotionPref(): MotionPref {
 /** Harakat kamaytirilishi kerakmi: ilovadagi tugma yoki telefon sozlamasi. */
 export function reducedMotion(): boolean {
   if (typeof window === 'undefined') return false;
-  if (getMotionPref() === 'reduce') return true;
-  return !!mq()?.matches;
+  // Faqat ilovadagi tugma: ko'p Android telefonlar quvvat tejashda tizim sozlamasini yoqib qo'yadi va ilova
+  // butunlay harakatsiz qolardi (egasi 2026-12-20: «animatsiyalar umuman yo'q»).
+  return getMotionPref() === 'reduce';
 }
 
 export function applyMotionPref(): void {
