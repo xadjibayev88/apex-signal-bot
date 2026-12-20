@@ -148,3 +148,56 @@ html:is([data-theme], :not([data-theme])) body .aur :is(button[type='submit'], .
 }
 html[data-motion='reduce'] body :is(.zfx-ch, .zap-brand, .zfx-orbit i, .zfx-motes i, .aur-card::before, .aur-card-wrap) { animation: none !important; }
 html[data-motion='reduce'] body .zfx-motes { display: none; }
+
+/* ===== PIN ekrani: splash bilan bir uslubda (egasi 2026-12-20: «PIN ekranini ham shunaqa chiroyli qil») ===== */
+html:is([data-theme], :not([data-theme])) body .lock-aur .pin-card { text-align: center !important; align-items: center !important; }
+html:is([data-theme], :not([data-theme])) body .lock-aur :is(.pin-title, .pin-sub) { text-align: center !important; margin-left: auto !important; margin-right: auto !important; }
+html:is([data-theme], :not([data-theme])) body .lock-aur .pin-title { font-size: 26px !important; letter-spacing: -.02em; animation: zfx-ch .8s cubic-bezier(.16, 1, .3, 1) .15s both; }
+html:is([data-theme], :not([data-theme])) body .lock-aur .pin-sub { max-width: 280px; color: rgba(247, 247, 248, .62) !important; animation: zap-rise .7s cubic-bezier(.16, 1, .3, 1) .25s both; }
+html:is([data-theme], :not([data-theme])) body .lock-aur .aur-top { justify-content: center; }
+
+/* Qulf «sayyorasi»: atrofida ikki orbita aylanadi */
+.pl-orb { position: relative; display: grid; place-items: center; width: 76px; height: 76px; margin: 0 auto 14px; border-radius: 50%; color: #fff;
+  background: radial-gradient(circle at 35% 30%, #C27BFF, #7A1CF8 55%, #2A0758 100%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .18) inset, 0 0 40px rgba(160, 32, 255, .65), 0 0 90px rgba(160, 32, 255, .35);
+  animation: pl-in .9s cubic-bezier(.34, 1.4, .64, 1) both, pl-breath 3.4s ease-in-out 1s infinite alternate; }
+.pl-orb svg { position: relative; z-index: 1; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .35)); }
+.pl-ring { position: absolute; inset: -14px; border-radius: 50%; border: 1.5px solid rgba(194, 123, 255, .5); transform: rotateX(70deg); animation: pl-spin 7s linear infinite; }
+.pl-ring::after { content: ''; position: absolute; top: -4px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 3px rgba(194, 123, 255, .9); }
+.pl-ring.r2 { inset: -26px; border-color: rgba(79, 124, 247, .35); animation-duration: 11s; animation-direction: reverse; transform: rotateX(70deg) rotateY(30deg); }
+@keyframes pl-in { from { opacity: 0; transform: scale(.4) translateY(20px); filter: blur(8px); } }
+@keyframes pl-breath { to { box-shadow: 0 0 0 1px rgba(255, 255, 255, .22) inset, 0 0 56px rgba(180, 70, 255, .85), 0 0 120px rgba(160, 32, 255, .45); } }
+@keyframes pl-spin { from { transform: rotateX(70deg) rotateZ(0); } to { transform: rotateX(70deg) rotateZ(360deg); } }
+.lock-aur.is-error .pl-orb { background: radial-gradient(circle at 35% 30%, #FF8A7A, #E2361A 55%, #4A0A08 100%); box-shadow: 0 0 50px rgba(240, 59, 42, .7); animation: pl-shake .45s ease; }
+@keyframes pl-shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+.lock-aur.is-flood .pl-orb { animation: pl-open .7s cubic-bezier(.34, 1.4, .64, 1) forwards; }
+@keyframes pl-open { 50% { transform: scale(1.25); } 100% { transform: scale(1.1); box-shadow: 0 0 120px rgba(190, 110, 255, 1); } }
+
+/* PIN nuqtalari: orbitadagi yulduzlardek; to'lganlari yonib, ingichka nur bilan ulanadi */
+html:is([data-theme], :not([data-theme])) body .lock-aur .pin-box { width: 16px !important; height: 16px !important; border-radius: 50% !important;
+  background: #0b0612 !important; border: 1.5px solid rgba(194, 123, 255, .45) !important; transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), box-shadow .3s; }
+html:is([data-theme], :not([data-theme])) body .lock-aur .pin-box.filled { background: radial-gradient(circle at 35% 30%, #fff, #C27BFF 45%, #8A2BFF) !important; border-color: transparent !important;
+  box-shadow: 0 0 14px rgba(194, 123, 255, .95), 0 0 30px rgba(160, 32, 255, .55); scale: 1.2; }
+html:is([data-theme], :not([data-theme])) body .lock-aur .pin-box.active:not(.filled) { animation: pl-blink 1.1s ease-in-out infinite; }
+@keyframes pl-blink { 50% { box-shadow: 0 0 0 6px rgba(194, 123, 255, .18); } }
+.lock-aur.is-error .pin-box { border-color: rgba(255, 90, 80, .8) !important; }
+
+/* Klaviatura: shisha tugmalar, binafsha cheti, navbat bilan chiqadi, bosilganda nur portlaydi */
+html:is([data-theme], :not([data-theme])) body .lock-aur .pin-key {
+  background: radial-gradient(circle at 50% 0%, rgba(194, 123, 255, .16), rgba(255, 255, 255, .03) 60%) !important;
+  border: 1px solid rgba(194, 123, 255, .22) !important; color: #fff !important; font-weight: 600 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 10px 24px -14px rgba(160, 32, 255, .6) !important;
+  animation: pl-key .6s cubic-bezier(.34, 1.4, .64, 1) both; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), box-shadow .2s, background .2s !important; }
+html:is([data-theme], :not([data-theme])) body .lock-aur .pin-key:nth-child(1) { animation-delay: .30s; } html:is([data-theme], :not([data-theme])) body .lock-aur .pin-key:nth-child(2) { animation-delay: .34s; }
+html:is([data-theme], :not([data-theme])) body .lock-aur .pin-key:nth-child(3) { animation-delay: .38s; } html:is([data-theme], :not([data-theme])) body .lock-aur .pin-key:nth-child(4) { animation-delay: .42s; }
+html:is([data-theme], :not([data-theme])) body .lock-aur .pin-key:nth-child(5) { animation-delay: .46s; } html:is([data-theme], :not([data-theme])) body .lock-aur .pin-key:nth-child(6) { animation-delay: .50s; }
+html:is([data-theme], :not([data-theme])) body .lock-aur .pin-key:nth-child(7) { animation-delay: .54s; } html:is([data-theme], :not([data-theme])) body .lock-aur .pin-key:nth-child(8) { animation-delay: .58s; }
+html:is([data-theme], :not([data-theme])) body .lock-aur .pin-key:nth-child(9) { animation-delay: .62s; } html:is([data-theme], :not([data-theme])) body .lock-aur .pin-key:nth-child(n+10) { animation-delay: .66s; }
+@keyframes pl-key { from { opacity: 0; transform: translateY(18px) scale(.8); } }
+html:is([data-theme], :not([data-theme])) body .lock-aur .pin-key:active, html:is([data-theme], :not([data-theme])) body .lock-aur .pin-key.hit {
+  background: radial-gradient(circle, rgba(194, 123, 255, .55), rgba(122, 28, 248, .35)) !important; transform: scale(.92);
+  box-shadow: 0 0 26px rgba(160, 32, 255, .75), inset 0 0 0 1px rgba(255, 255, 255, .35) !important; }
+html:is([data-theme], :not([data-theme])) body .lock-aur .pin-key.del { background: transparent !important; border-color: transparent !important; box-shadow: none !important; color: rgba(194, 123, 255, .9) !important; }
+html:is([data-theme], :not([data-theme])) body .lock-aur .pin-forgot { color: #C27BFF !important; animation: zap-rise .6s ease .75s both; }
+
+html[data-motion='reduce'] body .lock-aur :is(.pl-orb, .pl-ring, .pin-key, .pin-title, .pin-sub, .pin-box, .pin-forgot) { animation: none !important; }

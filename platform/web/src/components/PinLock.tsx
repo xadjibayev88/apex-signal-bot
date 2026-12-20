@@ -275,7 +275,12 @@ export function LockScreen({
         <span className="aur-brand">APEXTRADER</span>
       </header>
       <PinPad
-        badge={<img className="aur-logo" src="./apex-badge.svg" alt="" width={36} height={36} />}
+        badge={
+          <span className="pl-orb" aria-hidden="true">
+            <i className="pl-ring" /><i className="pl-ring r2" />
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.8" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" /><circle cx="12" cy="15.5" r="1.3" fill="currentColor" /></svg>
+          </span>
+        }
         title="Xush kelibsiz"
         subtitle="Signallar osmonini ochish uchun PIN kodingizni kiriting."
         successTitle="Osmonga xush kelibsiz"
