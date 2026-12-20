@@ -1,6 +1,5 @@
 // ApexTrader — Voila ilovasining qobig'i (yuqori panel, sahifalar, pastki menyu, PIN, Liquid Glass) 1:1,
 // ichi signal botga moslangan: Signallar · Natijalar · Premium · Profil.
-import { pageTransition } from './components/PageTransition';
 import { GlassRefraction, useLiquidGlassOn } from './components/LiquidGlass';
 import { motionAllowed } from './engine/motion';
 import { BoltIcon } from './components/TopBarIcons';
@@ -178,13 +177,12 @@ export function App() {
     scrolls.current[tab] = window.scrollY;
     const from = TABS.findIndex((x) => x.id === tab);
     const to = TABS.findIndex((x) => x.id === t);
-    setNavTab(t); // menyu belgisi darhol siljiydi, sahifa parda ostida almashadi
-    pageTransition(() => {
-      setDir(to >= from ? 'fwd' : 'back');
-      history.replaceState(null, '', `#/${t}`);
-      setVisited((v) => (v.includes(t) ? v : [...v, t]));
-      setTab(t);
-    });
+    // Sahifa darhol almashadi, o'tish animatsiyasisiz (egasi 2026-12-20: «olib tashla, qotmasin»).
+    setNavTab(t);
+    setDir(to >= from ? 'fwd' : 'back');
+    history.replaceState(null, '', `#/${t}`);
+    setVisited((v) => (v.includes(t) ? v : [...v, t]));
+    setTab(t);
   };
   const [goStable] = useState(() => (t: Tab) => go.current(t));
 

@@ -17,7 +17,6 @@ import { AuthScreen } from './Auth';
 import { LANGUAGES, LANG_EVENT, currentLang, type Lang } from '../i18n';
 import { chooseLanguage } from '../i18n/choose';
 import { MotionSetting } from '../components/MotionSetting';
-import { PT_KINDS, getPtKind, setPtKind, type PtKind } from '../components/PageTransition';
 
 /** t.me havolasi: Telegram ichida — Telegram'ning o'zida, brauzerda — yangi oynada. */
 function openTg(e: React.MouseEvent<HTMLAnchorElement>) {
@@ -66,7 +65,6 @@ export function Profile(_: { onPremium?: () => void }) {
       <div className="settings">
         <LanguageSetting />
         <ThemeSetting />
-        <TransitionSetting />
         <MotionSetting />
         <PinSetting />
       </div>
@@ -367,21 +365,6 @@ function ThemeSetting() {
     <div className="setting theme-setting sx-row">
       <span><Ic name="palette" size={18} /> Ko'rinish</span>
       <GlassThemeToggle />
-    </div>
-  );
-}
-
-/** Sahifa almashish uslubi: to'lqin, diagonal yoki logo (egasi 2026-12-20). */
-function TransitionSetting() {
-  const [k, setK] = useState<PtKind>(getPtKind);
-  return (
-    <div className="setting sx-row pt-setting">
-      <span><Ic name="sparkle" size={18} /> Sahifa o'tishi</span>
-      <div className="seg">
-        {PT_KINDS.map((x) => (
-          <button key={x.id} type="button" className={k === x.id ? 'on' : ''} onClick={() => { setPtKind(x.id); setK(x.id); }}>{x.label}</button>
-        ))}
-      </div>
     </div>
   );
 }
