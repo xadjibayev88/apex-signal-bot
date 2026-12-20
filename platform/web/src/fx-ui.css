@@ -1,13 +1,35 @@
 /* ===== Jonli interfeys (egasi 2026-12-19): sahifa almashishi, tugma bosilishi, togglelar.
    Faqat transform/opacity — GPU'da, qaltiramaydi. Reduce-motion'da o'chadi. ===== */
 
-/* Sahifa almashishi: yo'nalishga qarab yengil sirpanish + chuqurlikdan chiqish */
+/* Sahifa almashishi (egasi 2026-12-20: «juda tez, smooth bo'lsin»): sahifa 0,55 s da yumshoq sirpanib,
+   chuqurlikdan chiqadi; ichidagi birinchi 6 blok navbat bilan ko'tariladi. Faqat transform/opacity — qotmaydi.
+   Fill «backwards»: animatsiya tugagach transform qolmaydi (aks holda ichidagi oynalar ekrandan chiqib ketardi). */
 html body .tab-pane:not([hidden]):not(.pane-out) {
-  animation: ux-pane-in .32s cubic-bezier(.16, 1, .3, 1) backwards !important;
+  animation: ux-pane-in .55s cubic-bezier(.22, 1, .36, 1) backwards !important;
 }
 html body .tab-pane.page-back:not([hidden]):not(.pane-out) { animation-name: ux-pane-in-back !important; }
-@keyframes ux-pane-in { from { opacity: 0; transform: translate3d(22px, 0, 0) scale(.985); } }
-@keyframes ux-pane-in-back { from { opacity: 0; transform: translate3d(-22px, 0, 0) scale(.985); } }
+@keyframes ux-pane-in { from { opacity: 0; transform: translate3d(32px, 0, 0) scale(.975); } }
+@keyframes ux-pane-in-back { from { opacity: 0; transform: translate3d(-32px, 0, 0) scale(.975); } }
+html body .tab-pane:not([hidden]):not(.pane-out) > .page > *:nth-child(-n+6) {
+  animation: ux-block-in .6s cubic-bezier(.22, 1, .36, 1) backwards !important;
+}
+html body .tab-pane:not([hidden]) > .page > *:nth-child(1) { animation-delay: .06s !important; }
+html body .tab-pane:not([hidden]) > .page > *:nth-child(2) { animation-delay: .12s !important; }
+html body .tab-pane:not([hidden]) > .page > *:nth-child(3) { animation-delay: .18s !important; }
+html body .tab-pane:not([hidden]) > .page > *:nth-child(4) { animation-delay: .24s !important; }
+html body .tab-pane:not([hidden]) > .page > *:nth-child(5) { animation-delay: .30s !important; }
+html body .tab-pane:not([hidden]) > .page > *:nth-child(6) { animation-delay: .36s !important; }
+@keyframes ux-block-in { from { opacity: 0; transform: translate3d(0, 22px, 0); } }
+
+/* «Harakatni kamaytirish» rejimida ham animatsiya bor, lekin siljishsiz: sahifa va bloklar sekin xiralikdan chiqadi */
+html[data-motion='reduce'] body .tab-pane:not([hidden]):not(.pane-out) { animation: ux-fade .45s ease-out backwards !important; }
+html[data-motion='reduce'] body .tab-pane:not([hidden]):not(.pane-out) > .page > *:nth-child(-n+6) { animation: ux-fade .5s ease-out backwards !important; }
+html[data-motion='reduce'] body .tab-pane:not([hidden]) > .page > *:nth-child(2) { animation-delay: .06s !important; }
+html[data-motion='reduce'] body .tab-pane:not([hidden]) > .page > *:nth-child(3) { animation-delay: .12s !important; }
+html[data-motion='reduce'] body .tab-pane:not([hidden]) > .page > *:nth-child(4) { animation-delay: .18s !important; }
+html[data-motion='reduce'] body .tab-pane:not([hidden]) > .page > *:nth-child(5) { animation-delay: .24s !important; }
+html[data-motion='reduce'] body .tab-pane:not([hidden]) > .page > *:nth-child(6) { animation-delay: .30s !important; }
+@keyframes ux-fade { from { opacity: 0; } }
 
 /* Har qanday tugma: bosilganda yumshoq «botish», qo'yib yuborilganda prujinadek qaytish */
 html body :is(button, .btn, [role='button'], a.btn, .wl2-pill, .seg button, .mk-chip, .sig-card, .mk-row, .db-box) {
