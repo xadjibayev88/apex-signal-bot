@@ -23,6 +23,7 @@ import './screens/login-zap.css';
 import './win-motion.css';
 import './fx-ui.css';
 import './fx-60.css';
+import './page-transition.css';
 import './reduce-motion.css';
 import { initTheme } from './engine/theme';
 import { initI18n } from './i18n';

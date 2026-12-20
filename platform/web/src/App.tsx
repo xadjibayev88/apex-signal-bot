@@ -1,10 +1,11 @@
 // ApexTrader — Voila ilovasining qobig'i (yuqori panel, sahifalar, pastki menyu, PIN, Liquid Glass) 1:1,
 // ichi signal botga moslangan: Signallar · Natijalar · Premium · Profil.
+import { pageTransition } from './components/PageTransition';
 import { GlassRefraction, useLiquidGlassOn } from './components/LiquidGlass';
 import { motionAllowed } from './engine/motion';
 import { BoltIcon } from './components/TopBarIcons';
 import { Ic } from './components/Icons';
-import { type CSSProperties, lazy, memo, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { lazy, memo, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useAccount } from './state/account';
 import { TabIcon } from './components/TabIcons';
 import { CountUp } from './components/CountUp';
@@ -109,20 +110,13 @@ function morphPaneIn(): (() => void) | undefined {
   };
 }
 
-type Leave = { y: number; x: number; w: number };
-const Pane = memo(function Pane({ id, on, dir, go, wipe, leave }: { id: Tab; on: boolean; dir: 'fwd' | 'back'; go: (t: Tab) => void; wipe?: number; leave?: Leave }) {
-  const out = !on && leave !== undefined;
+const Pane = memo(function Pane({ id, on, go }: { id: Tab; on: boolean; dir: 'fwd' | 'back'; go: (t: Tab) => void }) {
   return (
-    <div
-      className={`tab-pane page-${dir}${on && wipe ? ' pane-in' : ''}${out ? ' pane-out' : ''}`}
-      hidden={!on && !out}
-      aria-hidden={!on}
-      style={out && leave ? ({ top: `${leave.y}px`, left: `${leave.x}px`, width: `${leave.w}px` } as CSSProperties) : undefined}
-    >
+    <div className="tab-pane" hidden={!on} aria-hidden={!on}>
       <PaneBody id={id} go={go} />
     </div>
   );
-}, (a, b) => a.on === b.on && a.id === b.id && (!b.on || a.dir === b.dir) && a.wipe === b.wipe && a.leave === b.leave);
+}, (a, b) => a.on === b.on && a.id === b.id);
 
 export function App() {
   const { sync } = useAccount();
@@ -132,8 +126,6 @@ export function App() {
   const [tab, setTab] = useState<Tab>(readTab);
   const [visited, setVisited] = useState<Tab[]>(() => [readTab()]);
   const scrolls = useRef<Partial<Record<Tab, number>>>({});
-  const [leaving, setLeaving] = useState<{ id: Tab; y: number; x: number; w: number; n: number } | null>(null);
-  const leaveTimer = useRef(0);
   useEffect(() => setVisited((v) => (v.includes(tab) ? v : [...v, tab])), [tab]);
   // Boshqa sahifalarni ham fonda (yashirin) oldindan tayyorlab qo'yamiz: birinchi o'tishda bo'sh ekran lipillamaydi.
   useEffect(() => {
@@ -174,6 +166,8 @@ export function App() {
   }, []);
   const wide = useMedia('(min-width: 1180px)');
   const [dir, setDir] = useState<'fwd' | 'back'>('fwd');
+  const [navTab, setNavTab] = useState<Tab>(tab);
+  useEffect(() => setNavTab(tab), [tab]);
   useClayScroll();
   const go = useRef((t: Tab) => void t);
   go.current = (t: Tab) => {
@@ -182,21 +176,15 @@ export function App() {
       return;
     }
     scrolls.current[tab] = window.scrollY;
-    // Sirpanib almashish (egasi 2026-12-20): eski sahifa ekrandagi joyida «muzlab», chetga chiqib ketadi.
-    const curPane = document.querySelector<HTMLElement>('.content > .tab-pane:not([hidden]):not(.pane-out)');
-    if (curPane && !document.documentElement.classList.contains('lite')) {
-      const r = curPane.getBoundingClientRect();
-      const n = (leaving?.n ?? 0) + 1;
-      setLeaving({ id: tab, y: r.top, x: r.left, w: r.width, n });
-      window.clearTimeout(leaveTimer.current);
-      leaveTimer.current = window.setTimeout(() => setLeaving(null), 620);
-    }
     const from = TABS.findIndex((x) => x.id === tab);
     const to = TABS.findIndex((x) => x.id === t);
-    setDir(to >= from ? 'fwd' : 'back');
-    history.replaceState(null, '', `#/${t}`);
-    setVisited((v) => (v.includes(t) ? v : [...v, t]));
-    setTab(t);
+    setNavTab(t); // menyu belgisi darhol siljiydi, sahifa parda ostida almashadi
+    pageTransition(() => {
+      setDir(to >= from ? 'fwd' : 'back');
+      history.replaceState(null, '', `#/${t}`);
+      setVisited((v) => (v.includes(t) ? v : [...v, t]));
+      setTab(t);
+    });
   };
   const [goStable] = useState(() => (t: Tab) => go.current(t));
 
@@ -207,8 +195,8 @@ export function App() {
           <img src="./apex-mark.svg?v=4" alt="" width={38} height={38} className="logo-cat" style={{ borderRadius: 11 }} /> ApexTrader
         </div>
         {TABS.map((t) => (
-          <button key={t.id} type="button" className={`nav-item ${tab === t.id ? 'active' : ''}`} onClick={() => goStable(t.id)}>
-            <span className="nav-icon"><TabIcon id={t.id} on={tab === t.id} /></span>
+          <button key={t.id} type="button" className={`nav-item ${navTab === t.id ? 'active' : ''}`} onClick={() => goStable(t.id)}>
+            <span className="nav-icon"><TabIcon id={t.id} on={navTab === t.id} /></span>
             <span>{t.label}</span>
           </button>
         ))}
@@ -217,7 +205,7 @@ export function App() {
       <div className="main">
         <div className="content">
           {visited.map((id) => (
-            <Pane key={id} id={id} on={id === tab} dir={dir} go={goStable} wipe={id === tab ? leaving?.n : undefined} leave={leaving && leaving.id === id && id !== tab ? leaving : undefined} />
+            <Pane key={id} id={id} on={id === tab} dir={dir} go={goStable} />
           ))}
         </div>
       </div>
@@ -231,7 +219,7 @@ export function App() {
 
       <FxLayer />
       <PageFx />
-      <RailNav tabs={NAV_TABS} active={tab} onSelect={goStable} />
+      <RailNav tabs={NAV_TABS} active={navTab} onSelect={goStable} />
       <PullToRefresh onRefresh={refreshAll} />
       <ClayBubbles />
     </div>

@@ -1,31 +1,6 @@
 /* ===== Jonli interfeys (egasi 2026-12-19): sahifa almashishi, tugma bosilishi, togglelar.
    Faqat transform/opacity — GPU'da, qaltiramaydi. Reduce-motion'da o'chadi. ===== */
 
-/* Sahifa almashishi — sirpanish (egasi 2026-12-20: «skat usulda»): yangi sahifa yon tomondan to'liq
-   sirpanib kiradi, eski sahifa ekrandagi joyida qotib, qarama-qarshi tomonga chiqib ketadi.
-   Faqat transform/opacity. Fill «backwards»: tugagach transform qolmaydi. */
-html body, html body .main, html body .content { overflow-x: clip !important; }
-html body .tab-pane:not([hidden]):not(.pane-out) {
-  animation: ux-slide-in .55s cubic-bezier(.32, .72, 0, 1) backwards !important;
-}
-html body .tab-pane.page-back:not([hidden]):not(.pane-out) { animation-name: ux-slide-in-back !important; }
-html body .tab-pane.pane-out {
-  display: block !important; position: fixed !important; z-index: 0; margin: 0 !important; pointer-events: none;
-  animation: ux-slide-out .55s cubic-bezier(.32, .72, 0, 1) forwards !important;
-}
-html body .tab-pane.pane-out.page-back { animation-name: ux-slide-out-back !important; }
-@keyframes ux-slide-in { from { transform: translate3d(100%, 0, 0); } to { transform: none; } }
-@keyframes ux-slide-in-back { from { transform: translate3d(-100%, 0, 0); } to { transform: none; } }
-@keyframes ux-slide-out { from { transform: none; opacity: 1; } to { transform: translate3d(-32%, 0, 0) scale(.96); opacity: .25; } }
-@keyframes ux-slide-out-back { from { transform: none; opacity: 1; } to { transform: translate3d(32%, 0, 0) scale(.96); opacity: .25; } }
-html body .tab-pane:not(.pane-out) { position: relative; z-index: 1; }
-
-/* «Harakatni kamaytirish»: siljishsiz, yumshoq almashinuv */
-html[data-motion='reduce'] body .tab-pane:not([hidden]):not(.pane-out) { animation: ux-fade .4s ease-out backwards !important; }
-html[data-motion='reduce'] body .tab-pane.pane-out { animation: ux-fade-out .3s ease-out forwards !important; }
-@keyframes ux-fade { from { opacity: 0; } }
-@keyframes ux-fade-out { to { opacity: 0; } }
-
 /* Har qanday tugma: bosilganda yumshoq «botish», qo'yib yuborilganda prujinadek qaytish */
 html body :is(button, .btn, [role='button'], a.btn, .wl2-pill, .seg button, .mk-chip, .sig-card, .mk-row, .db-box) {
   transition: transform .42s cubic-bezier(.34, 1.56, .64, 1), filter .2s ease, box-shadow .25s ease;
