@@ -109,19 +109,20 @@ function morphPaneIn(): (() => void) | undefined {
   };
 }
 
-const Pane = memo(function Pane({ id, on, dir, go, wipe, leaveY }: { id: Tab; on: boolean; dir: 'fwd' | 'back'; go: (t: Tab) => void; wipe?: number; leaveY?: number }) {
-  const out = !on && leaveY !== undefined;
+type Leave = { y: number; x: number; w: number };
+const Pane = memo(function Pane({ id, on, dir, go, wipe, leave }: { id: Tab; on: boolean; dir: 'fwd' | 'back'; go: (t: Tab) => void; wipe?: number; leave?: Leave }) {
+  const out = !on && leave !== undefined;
   return (
     <div
       className={`tab-pane page-${dir}${on && wipe ? ' pane-in' : ''}${out ? ' pane-out' : ''}`}
       hidden={!on && !out}
       aria-hidden={!on}
-      style={out ? ({ '--oy': `${-leaveY}px` } as CSSProperties) : undefined}
+      style={out && leave ? ({ top: `${leave.y}px`, left: `${leave.x}px`, width: `${leave.w}px` } as CSSProperties) : undefined}
     >
       <PaneBody id={id} go={go} />
     </div>
   );
-}, (a, b) => a.on === b.on && a.id === b.id && (!b.on || a.dir === b.dir) && a.wipe === b.wipe && a.leaveY === b.leaveY);
+}, (a, b) => a.on === b.on && a.id === b.id && (!b.on || a.dir === b.dir) && a.wipe === b.wipe && a.leave === b.leave);
 
 export function App() {
   const { sync } = useAccount();
@@ -131,7 +132,7 @@ export function App() {
   const [tab, setTab] = useState<Tab>(readTab);
   const [visited, setVisited] = useState<Tab[]>(() => [readTab()]);
   const scrolls = useRef<Partial<Record<Tab, number>>>({});
-  const [leaving, setLeaving] = useState<{ id: Tab; y: number; n: number } | null>(null);
+  const [leaving, setLeaving] = useState<{ id: Tab; y: number; x: number; w: number; n: number } | null>(null);
   const leaveTimer = useRef(0);
   useEffect(() => setVisited((v) => (v.includes(tab) ? v : [...v, tab])), [tab]);
   // Boshqa sahifalarni ham fonda (yashirin) oldindan tayyorlab qo'yamiz: birinchi o'tishda bo'sh ekran lipillamaydi.
@@ -181,11 +182,14 @@ export function App() {
       return;
     }
     scrolls.current[tab] = window.scrollY;
-    if (motionAllowed() && !document.documentElement.classList.contains('lite') && !window.matchMedia('(max-width: 899px)').matches) {
+    // Sirpanib almashish (egasi 2026-12-20): eski sahifa ekrandagi joyida «muzlab», chetga chiqib ketadi.
+    const curPane = document.querySelector<HTMLElement>('.content > .tab-pane:not([hidden]):not(.pane-out)');
+    if (curPane && !document.documentElement.classList.contains('lite')) {
+      const r = curPane.getBoundingClientRect();
       const n = (leaving?.n ?? 0) + 1;
-      setLeaving({ id: tab, y: window.scrollY, n });
+      setLeaving({ id: tab, y: r.top, x: r.left, w: r.width, n });
       window.clearTimeout(leaveTimer.current);
-      leaveTimer.current = window.setTimeout(() => setLeaving(null), 420);
+      leaveTimer.current = window.setTimeout(() => setLeaving(null), 620);
     }
     const from = TABS.findIndex((x) => x.id === tab);
     const to = TABS.findIndex((x) => x.id === t);
@@ -213,7 +217,7 @@ export function App() {
       <div className="main">
         <div className="content">
           {visited.map((id) => (
-            <Pane key={id} id={id} on={id === tab} dir={dir} go={goStable} wipe={id === tab ? leaving?.n : undefined} leaveY={leaving && leaving.id === id && id !== tab ? leaving.y : undefined} />
+            <Pane key={id} id={id} on={id === tab} dir={dir} go={goStable} wipe={id === tab ? leaving?.n : undefined} leave={leaving && leaving.id === id && id !== tab ? leaving : undefined} />
           ))}
         </div>
       </div>
