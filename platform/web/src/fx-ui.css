@@ -5,13 +5,23 @@
    chuqurlikdan chiqadi; ichidagi birinchi 6 blok navbat bilan ko'tariladi. Faqat transform/opacity — qotmaydi.
    Fill «backwards»: animatsiya tugagach transform qolmaydi (aks holda ichidagi oynalar ekrandan chiqib ketardi). */
 html body .tab-pane:not([hidden]):not(.pane-out) {
-  animation: ux-pane-in .55s cubic-bezier(.22, 1, .36, 1) backwards !important;
+  animation: ux-pane-in .65s cubic-bezier(.22, 1, .36, 1) backwards !important;
 }
 html body .tab-pane.page-back:not([hidden]):not(.pane-out) { animation-name: ux-pane-in-back !important; }
-@keyframes ux-pane-in { from { opacity: 0; transform: translate3d(32px, 0, 0) scale(.975); } }
-@keyframes ux-pane-in-back { from { opacity: 0; transform: translate3d(-32px, 0, 0) scale(.975); } }
+@keyframes ux-pane-in { 0% { opacity: 0; transform: perspective(900px) translate3d(46px, 0, -60px) rotateY(-9deg); } 60% { opacity: 1; } 100% { transform: none; } }
+@keyframes ux-pane-in-back { 0% { opacity: 0; transform: perspective(900px) translate3d(-46px, 0, -60px) rotateY(9deg); } 60% { opacity: 1; } 100% { transform: none; } }
+/* Sahifa almashganda ekran bo'ylab aurora nuri yugurib o'tadi (bitta qatlam, faqat transform) */
+html body .tab-pane { position: relative; }
+html body .tab-pane:not([hidden]):not(.pane-out)::before {
+  content: ''; position: fixed; z-index: 40; top: 0; bottom: 0; left: -40vw; width: 40vw; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(139, 92, 246, .16) 35%, rgba(79, 124, 247, .22) 50%, rgba(43, 217, 160, .14) 65%, transparent);
+  filter: blur(2px); opacity: 0; animation: ux-sweep .75s cubic-bezier(.45, 0, .2, 1) .02s;
+}
+html body .tab-pane.page-back:not([hidden]):not(.pane-out)::before { animation-name: ux-sweep-back; }
+@keyframes ux-sweep { 0% { opacity: 1; transform: translateX(0); } 100% { opacity: 0; transform: translateX(180vw); } }
+@keyframes ux-sweep-back { 0% { opacity: 1; transform: translateX(180vw); } 100% { opacity: 0; transform: translateX(0); } }
 html body .tab-pane:not([hidden]):not(.pane-out) > .page > *:nth-child(-n+6) {
-  animation: ux-block-in .6s cubic-bezier(.22, 1, .36, 1) backwards !important;
+  animation: ux-block-in .7s cubic-bezier(.22, 1, .36, 1) backwards !important;
 }
 html body .tab-pane:not([hidden]) > .page > *:nth-child(1) { animation-delay: .06s !important; }
 html body .tab-pane:not([hidden]) > .page > *:nth-child(2) { animation-delay: .12s !important; }
@@ -19,10 +29,11 @@ html body .tab-pane:not([hidden]) > .page > *:nth-child(3) { animation-delay: .1
 html body .tab-pane:not([hidden]) > .page > *:nth-child(4) { animation-delay: .24s !important; }
 html body .tab-pane:not([hidden]) > .page > *:nth-child(5) { animation-delay: .30s !important; }
 html body .tab-pane:not([hidden]) > .page > *:nth-child(6) { animation-delay: .36s !important; }
-@keyframes ux-block-in { from { opacity: 0; transform: translate3d(0, 22px, 0); } }
+@keyframes ux-block-in { 0% { opacity: 0; transform: translate3d(0, 30px, 0) scale(.94); } 70% { opacity: 1; transform: translate3d(0, -3px, 0) scale(1.005); } 100% { transform: none; } }
 
 /* «Harakatni kamaytirish» rejimida ham animatsiya bor, lekin siljishsiz: sahifa va bloklar sekin xiralikdan chiqadi */
 html[data-motion='reduce'] body .tab-pane:not([hidden]):not(.pane-out) { animation: ux-fade .45s ease-out backwards !important; }
+html[data-motion='reduce'] body .tab-pane::before { display: none !important; }
 html[data-motion='reduce'] body .tab-pane:not([hidden]):not(.pane-out) > .page > *:nth-child(-n+6) { animation: ux-fade .5s ease-out backwards !important; }
 html[data-motion='reduce'] body .tab-pane:not([hidden]) > .page > *:nth-child(2) { animation-delay: .06s !important; }
 html[data-motion='reduce'] body .tab-pane:not([hidden]) > .page > *:nth-child(3) { animation-delay: .12s !important; }

@@ -201,3 +201,26 @@ html:is([data-theme], :not([data-theme])) body .lock-aur .pin-key.del { backgrou
 html:is([data-theme], :not([data-theme])) body .lock-aur .pin-forgot { color: #C27BFF !important; animation: zap-rise .6s ease .75s both; }
 
 html[data-motion='reduce'] body .lock-aur :is(.pl-orb, .pl-ring, .pin-key, .pin-title, .pin-sub, .pin-box, .pin-forgot) { animation: none !important; }
+
+/* ===== PIN: bosilganda to'lqin, nuqta «yulduz bo'lib yonadi» (egasi 2026-12-20: «oddiy bosilyapti») ===== */
+html:is([data-theme], :not([data-theme])) body .lock-aur .pin-key { position: relative; isolation: isolate; overflow: visible !important; }
+html:is([data-theme], :not([data-theme])) body .lock-aur .pin-ripple {
+  display: block !important; z-index: -1; width: 74px; height: 74px; margin: -37px 0 0 -37px; background: radial-gradient(circle, rgba(194, 123, 255, .75), rgba(122, 28, 248, .25) 55%, transparent 70%);
+  animation: pl-rip .6s cubic-bezier(.16, 1, .3, 1) forwards !important; }
+html:is([data-theme], :not([data-theme])) body .lock-aur .pin-ripple::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid rgba(194, 123, 255, .9);
+  animation: pl-ring .65s cubic-bezier(.16, 1, .3, 1) forwards; }
+@keyframes pl-rip { 0% { transform: scale(.3); opacity: 1; } 100% { transform: scale(1.55); opacity: 0; } }
+@keyframes pl-ring { 0% { transform: scale(.6); opacity: 1; } 100% { transform: scale(1.9); opacity: 0; } }
+
+html:is([data-theme], :not([data-theme])) body .lock-aur .pin-box b { opacity: 0 !important; }
+html:is([data-theme], :not([data-theme])) body .lock-aur .pin-box.filled { animation: pl-fill .6s cubic-bezier(.34, 1.56, .64, 1) both !important; }
+@keyframes pl-fill {
+  0% { scale: .2; box-shadow: 0 0 0 0 rgba(194, 123, 255, .9), 0 0 0 rgba(160, 32, 255, 0); }
+  45% { scale: 1.65; box-shadow: 0 0 0 10px rgba(194, 123, 255, .25), 0 0 34px rgba(190, 90, 255, 1); }
+  100% { scale: 1.2; box-shadow: 0 0 0 18px rgba(194, 123, 255, 0), 0 0 16px rgba(194, 123, 255, .95); }
+}
+html:is([data-theme], :not([data-theme])) body .lock-aur .pin-box.filled::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%;
+  background: #fff; box-shadow: 10px -6px 0 -1px #E5CCFF, -9px -8px 0 -1px #C27BFF, 8px 9px 0 -1px #C27BFF, -10px 7px 0 -1px #E5CCFF; animation: pl-spark .6s ease-out forwards; pointer-events: none; }
+@keyframes pl-spark { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(2.6); opacity: 0; } }
+html:is([data-theme], :not([data-theme])) body .lock-aur .pin-box { position: absolute; }
+html[data-motion='reduce'] body .lock-aur :is(.pin-ripple, .pin-ripple::after, .pin-box.filled, .pin-box.filled::after) { animation-duration: .2s !important; }
