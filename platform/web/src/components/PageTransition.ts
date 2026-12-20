@@ -3,11 +3,11 @@
 // keyin ochiladi. Faqat transform/opacity — GPU'da, qotmaydi.
 export type PtKind = 'wave' | 'diag' | 'logo';
 export const PT_KINDS: { id: PtKind; label: string }[] = [
-  { id: 'wave', label: "To'lqin" },
   { id: 'diag', label: 'Diagonal' },
+  { id: 'wave', label: "To'lqin" },
   { id: 'logo', label: 'Logo' },
 ];
-const KEY = 'apex.pt';
+const KEY = 'apex.pt2'; // egasi 2026-12-20: standart — diagonal
 export const PT_EVENT = 'apex-pt-change';
 
 export function getPtKind(): PtKind {
@@ -15,7 +15,7 @@ export function getPtKind(): PtKind {
     const v = localStorage.getItem(KEY);
     if (v === 'wave' || v === 'diag' || v === 'logo') return v;
   } catch { /* xotira yopiq */ }
-  return 'wave';
+  return 'diag';
 }
 export function setPtKind(k: PtKind) {
   try { localStorage.setItem(KEY, k); } catch { /* xotira yopiq */ }
