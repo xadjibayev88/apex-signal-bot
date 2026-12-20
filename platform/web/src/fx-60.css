@@ -20,9 +20,6 @@ html body .usdt-addr.ok::after {
 @keyframes f60-copied { 0% { transform: scale(1); } 35% { transform: scale(.965); } 100% { transform: scale(1); } }
 @keyframes f60-tag { from { opacity: 0; transform: translateY(8px) scale(.7); } }
 
-/* 3) Kirishda xato: karta silkinganda tugma bir lahza qizarib, keyin o'z rangiga qaytadi */
-html body .aur-card:is(.shake-0, .shake-1) :is(button[type='submit'], .aur-submit) { animation: f60-err .9s ease both; }
-@keyframes f60-err { 0%, 55% { background: linear-gradient(120deg, #F0453A, #E2361A); box-shadow: 0 0 22px rgba(240, 59, 42, .55); } 100% { } }
 
 /* 4) Kartalar ekranga birinchi kirganda mayin «pop» (faqat birinchi ko'rinish, keyin qaytarilmaydi) */
 html body .db-first .db-box { animation: f60-pop .55s cubic-bezier(.34, 1.56, .64, 1) backwards; }
@@ -63,12 +60,14 @@ html body .mk-ib.fav svg { color: #F5B400; fill: #F5B400; animation: f60-starpop
 .f60-burst i:nth-child(even) { width: 4px; height: 9px; border-radius: 2px; }
 @keyframes f60-fly { 0% { transform: rotate(calc(var(--k) * 45deg)) translateY(0) scale(1); opacity: 1; } 100% { transform: rotate(calc(var(--k) * 45deg)) translateY(-30px) scale(.2); opacity: 0; } }
 
-/* 8) Xato tugmasi: qizil «plazma» tugma bo'ylab oqib turadi */
-html body .aur-card:is(.shake-0, .shake-1) :is(button[type='submit'], .aur-submit) {
-  background: linear-gradient(110deg, #FF3B2F, #FF7A59, #E2361A, #FF3B6B, #FF3B2F) !important; background-size: 300% 100% !important;
-  animation: f60-plasma 1.4s linear 2 !important; box-shadow: 0 0 24px rgba(240, 59, 42, .55) !important;
+/* 8) Xato tugmasi: qizil «plazma» tugma bo'ylab bir marta oqib o'tadi va so'nadi (rang o'zgarib qolmaydi) */
+html body .aur-card:is(.shake-0, .shake-1) :is(button[type='submit'], .aur-submit) { position: relative; overflow: hidden; isolation: isolate; }
+html body .aur-card:is(.shake-0, .shake-1) :is(button[type='submit'], .aur-submit)::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(110deg, #FF3B2F, #FF7A59, #E2361A, #FF3B6B, #FF3B2F); background-size: 300% 100%;
+  animation: f60-plasma 1.6s linear forwards;
 }
-@keyframes f60-plasma { from { background-position: 0% 50%; } to { background-position: 300% 50%; } }
+@keyframes f60-plasma { 0% { background-position: 0% 50%; opacity: 1; } 75% { opacity: 1; } 100% { background-position: 300% 50%; opacity: 0; } }
 
 /* 9) Ikonkalar havoda yengil qiyalanadi (Binance belgisi, balans tugmalari) */
 html body :is(.bn-logo, .wl2-pill-ic, .sig-upsell-ico) { display: inline-grid; animation: f60-tilt 5s ease-in-out infinite; transform-style: preserve-3d; }
