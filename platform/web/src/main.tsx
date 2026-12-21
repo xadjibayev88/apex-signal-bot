@@ -4,6 +4,8 @@ import '@fontsource/plus-jakarta-sans/500.css';
 import '@fontsource/plus-jakarta-sans/600.css';
 import '@fontsource/plus-jakarta-sans/700.css';
 import '@fontsource/plus-jakarta-sans/800.css';
+// «Aurora Obscura» (2026-12-21): katta raqamlar va sarlavhalar uchun Unbounded.
+import '@fontsource/unbounded/600.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
@@ -29,6 +31,7 @@ import './reduce-motion.css';
 import './taste-pass.css';
 import './spells.css';
 import './press.css';
+import './obscura.css'; // «Aurora Obscura» — eng oxirida (egasi 2026-12-21)
 import { installPress } from './engine/press';
 import { initTheme } from './engine/theme';
 import { initI18n } from './i18n';

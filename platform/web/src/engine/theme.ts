@@ -5,10 +5,10 @@ const KEY = 'salut.theme';
 export function themePref(): ThemePref {
   try {
     const v = localStorage.getItem(KEY);
-    // Sukut bo'yicha kunduzgi rejim; «auto» (telefon sozlamasi) faqat foydalanuvchi o'zi tanlasa.
-    return v === 'light' || v === 'dark' || v === 'auto' ? v : 'light';
+    // Sukut bo'yicha tungi «Aurora Obscura» rejimi (2026-12-21); «auto» (telefon sozlamasi) faqat foydalanuvchi o'zi tanlasa.
+    return v === 'light' || v === 'dark' || v === 'auto' ? v : 'dark';
   } catch {
-    return 'light';
+    return 'dark';
   }
 }
 
@@ -20,7 +20,7 @@ function resolve(p: ThemePref): 'light' | 'dark' {
 export function applyTheme(p: ThemePref = themePref()) {
   const t = resolve(p);
   document.documentElement.dataset.theme = t;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#E9F7FD' : '#160A1A');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#F6F7FB' : '#090B14');
 }
 
 export function setThemePref(p: ThemePref) {

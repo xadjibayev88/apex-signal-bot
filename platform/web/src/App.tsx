@@ -14,6 +14,7 @@ import { reloadAll, useStats } from './state/data';
 import { FxLayer } from './components/fx/Fx';
 import { ClayBubbles, RailNav, useClayScroll } from './components/fx/Clay';
 import { PullToRefresh } from './components/PullToRefresh';
+import { useTelegramChrome } from './engine/tgui';
 import './components/page-fx.css';
 
 const loaders = {
@@ -58,7 +59,8 @@ const TABS: { id: Tab; label: string }[] = [
 const TAB_ITEMS: readonly TabItem<Tab>[] = TABS.map((t) => ({ id: t.id, label: t.label, icon: (on: boolean) => <TabIcon id={t.id} on={on} /> }));
 
 // Pastki menyu: Signallar, Market, Balans, Natijalar, Profil. Premium olib tashlandi — hammasi bepul (egasi 2026-12-19).
-const NAV_TABS = TAB_ITEMS;
+// Aurora Obscura (2026-12-21): pastki menyuda 4 ta asosiy bo'lim; Market bosh sahifadagi havola orqali ochiladi (#/market).
+const NAV_TABS = TAB_ITEMS.filter((t) => t.id !== 'market');
 
 function readTab(): Tab {
   const h = location.hash.replace('#/', '').split('?')[0] as Tab;
@@ -185,6 +187,7 @@ export function App() {
     setTab(t);
   };
   const [goStable] = useState(() => (t: Tab) => go.current(t));
+  useTelegramChrome(tab !== 'signals', () => goStable('signals'));
 
   return (
     <div className="shell">

@@ -1,0 +1,236 @@
+/* ==========================================================
+   ApexTrader — «APEX AURORA · AURORA OBSCURA» (egasi 2026-12-21).
+   Faqat ko'rinish: ranglar, shrift, sirtlar, menyu va yengil harakat. Mantiq va API o'zgarmaydi.
+   Tungi rejim (sukut bo'yicha) uchun; kunduzgi rejim eski «Sof shisha» bo'yicha qoladi.
+   Tezlik: fon — bitta statik gradient (animatsiyasiz), kartalarda blur yo'q, soyalar yengil,
+   doimiy (cheksiz) bezak animatsiyalari o'chirilgan. Harakat faqat bir martalik va transform/opacity.
+   Barcha CSS dan keyin yuklanadi (main.tsx).
+   ========================================================== */
+
+:root {
+  --ao-bg: #090B14; --ao-bg-2: #111627; --ao-surface: #0F1322; --ao-raise: #151B2E;
+  --ao-mint: #16D6B0; --ao-violet: #7557F6; --ao-cyan: #35D9FF; --ao-blue: #4F6BFF;
+  --ao-text: #F4F5FC; --ao-muted: #929AAF; --ao-faint: #5E6680; --ao-coral: #FF7A93;
+  --ao-hair: rgba(244, 245, 252, .07);
+  --ao-aurora: linear-gradient(110deg, #7557F6 0%, #4F6BFF 38%, #35D9FF 70%, #16D6B0 100%);
+  --ao-edge: linear-gradient(135deg, rgba(53, 217, 255, .5), rgba(117, 87, 246, .32) 38%, rgba(244, 245, 252, .04) 66%, rgba(22, 214, 176, .38));
+  --ao-ease: cubic-bezier(.2, .8, .2, 1);
+  --ao-spring: cubic-bezier(.34, 1.3, .5, 1);
+  --font-display-ao: 'Unbounded', 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+/* ---------- Tokenlar (tungi rejim) ---------- */
+html:root:not([data-theme='light']) {
+  --bg: #090B14; --bg-2: #111627; --c-bg: #090B14; --surface-solid: #111627;
+  --surface: rgba(17, 22, 39, .86); --surface-2: rgba(21, 27, 46, .8);
+  --text: #F4F5FC; --muted: #929AAF; --line: rgba(244, 245, 252, .07);
+  --c-card: #0F1322; --c-line: rgba(244, 245, 252, .07);
+  --b-card-shadow: inset 0 1px 0 rgba(244, 245, 252, .04);
+  --primary: #8B74FF; --primary-2: #16D6B0; --teal: #16D6B0; --lagoon: #35D9FF;
+  --primary-tint: rgba(117, 87, 246, .16);
+  --grad: var(--ao-aurora); --au-grad: var(--ao-aurora);
+  --pk-bg: linear-gradient(110deg, #7557F6, #4F6BFF 60%, #35A9FF) !important;
+  --pk-ring: inset 0 1px 0 rgba(255, 255, 255, .22) !important;
+  --success-text: #16D6B0; --danger: #FF7A93;
+  --lg-shadow: 0 10px 24px -14px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+html:not([data-theme='light']) body { background: var(--ao-bg); color: var(--ao-text); }
+
+/* Fon: statik aurora yog'dusi (animatsiyasiz — past darajali Android uchun) */
+html:not([data-theme='light']) body::before {
+  background:
+    radial-gradient(70% 38% at 0% -6%, rgba(117, 87, 246, .30), transparent 70%),
+    radial-gradient(60% 34% at 100% 0%, rgba(53, 217, 255, .16), transparent 70%),
+    radial-gradient(80% 40% at 60% 108%, rgba(22, 214, 176, .10), transparent 72%),
+    #090B14 !important;
+  animation: none !important;
+}
+
+/* Doimiy bezak harakatlari — o'chiq (tezlik) */
+html:not([data-theme='light']) :is(.page-fx, .clay-bubbles, .f60-bubbles, .wl2-fx > i) { display: none !important; }
+
+/* Foyda/zarar ranglari: mint va yumshoq marjon (ma'nosi o'zgarmaydi) */
+html:not([data-theme='light']) .pos { color: #16D6B0 !important; }
+html:not([data-theme='light']) .neg { color: #FF7A93 !important; }
+
+/* ---------- Tipografiya ---------- */
+html:not([data-theme='light']) :is(.sig-title, .mk-head h1, .db-sec, .section-title, .pr-name, .ao-title) {
+  font-family: var(--font-display-ao); font-weight: 600; letter-spacing: -.035em; color: var(--ao-text);
+}
+html:not([data-theme='light']) .db-sec { font-size: 17px !important; margin: 26px 2px 12px !important; }
+html:not([data-theme='light']) :is(.sig-title, .mk-head h1) { font-size: 30px !important; line-height: 1.05; }
+html:not([data-theme='light']) .muted { color: var(--ao-muted); }
+
+/* ---------- Sirtlar: chuqur qatlam, ingichka yorug' chegara, blur yo'q ---------- */
+html:not([data-theme='light']) :is(.page .panel, .sig-kpis > div, .wl2-row, .wl2-sheet, .st-card, .db-bars-card) {
+  background: var(--ao-surface) !important;
+  border: 1px solid var(--ao-hair) !important;
+  box-shadow: inset 0 1px 0 rgba(244, 245, 252, .035) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  border-radius: 24px !important;
+}
+html:not([data-theme='light']) .page .panel.sig-card { border-radius: 26px !important; }
+html:not([data-theme='light']) :is(.page .panel, .sig-card) :is(.panel, .sig-row) { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+/* Segmentlar: tanlangan — aurora tabletka */
+html:not([data-theme='light']) .seg { background: rgba(244, 245, 252, .04) !important; border: 1px solid var(--ao-hair) !important; }
+html:not([data-theme='light']) .seg button { color: var(--ao-muted); }
+html:not([data-theme='light']) :is(.seg button.on, .seg .on) {
+  background: var(--pk-bg) !important; color: #fff !important; box-shadow: 0 6px 16px -10px rgba(79, 107, 255, .9) !important;
+}
+
+/* Asosiy tugmalar */
+html:not([data-theme='light']) .btn-primary {
+  background: var(--pk-bg) !important; color: #fff !important; border: 0 !important;
+  box-shadow: 0 10px 22px -14px rgba(79, 107, 255, .95), inset 0 1px 0 rgba(255, 255, 255, .2) !important;
+}
+
+/* ==========================================================
+   BOSH SAHIFA — katta balans markazda
+   ========================================================== */
+.ao-home { margin: 4px 0 8px; }
+.ao-hero {
+  position: relative; overflow: hidden; isolation: isolate;
+  padding: 26px 22px 22px; border-radius: 32px;
+  border: 1px solid transparent;
+  background: linear-gradient(165deg, #141A30 0%, #0E1221 58%, #0C101D 100%) padding-box, var(--ao-edge) border-box;
+}
+.ao-hero-glow {
+  position: absolute; z-index: -1; top: -38%; right: -26%; width: 88%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(117, 87, 246, .42), rgba(53, 217, 255, .12) 55%, transparent);
+}
+.ao-ribbon { position: absolute; z-index: -1; inset: auto 0 0 0; width: 100%; height: 62%; pointer-events: none; opacity: .9; }
+.ao-ribbon path { fill: none; stroke: url(#ao-rib); stroke-linecap: round; }
+.ao-ribbon .r1 { stroke-width: 2; opacity: .75; }
+.ao-ribbon .r2 { stroke-width: 1; opacity: .35; }
+.ao-eyebrow {
+  display: block; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--ao-muted);
+}
+.ao-balance {
+  margin: 10px 0 2px; font-family: var(--font-display-ao); font-weight: 600;
+  font-size: clamp(42px, 13.4vw, 60px); line-height: 1; letter-spacing: -.05em; color: var(--ao-text);
+  font-variant-numeric: tabular-nums; min-height: 1em;
+}
+.ao-title { margin: 12px 0 4px; font-size: clamp(22px, 6.4vw, 27px); line-height: 1.14; }
+.ao-dim { color: var(--ao-faint); }
+.ao-skel {
+  display: inline-block; width: 62%; height: .82em; border-radius: 14px; vertical-align: middle;
+  background: linear-gradient(90deg, rgba(244, 245, 252, .05), rgba(244, 245, 252, .11), rgba(244, 245, 252, .05)) 0 0 / 200% 100%;
+  animation: ao-shimmer 1.4s linear infinite;
+}
+@keyframes ao-shimmer { to { background-position: -200% 0; } }
+.ao-err { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; font-size: 12.5px; color: var(--ao-coral); }
+.ao-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.ao-chip {
+  display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border-radius: 15px;
+  font-size: 12.5px; font-weight: 600; color: var(--ao-muted);
+  background: rgba(244, 245, 252, .05); border: 1px solid var(--ao-hair);
+}
+.ao-chip.on { color: var(--ao-text); }
+.ao-chip.pos { color: #16D6B0; } .ao-chip.neg { color: var(--ao-coral); }
+.ao-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ao-faint); }
+.ao-chip.on .ao-dot { background: #16D6B0; box-shadow: 0 0 0 3px rgba(22, 214, 176, .18), 0 0 10px rgba(22, 214, 176, .8); }
+.ao-cta {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; height: 54px; margin-top: 22px; padding: 0 18px 0 20px;
+  border: 0; border-radius: 18px; cursor: pointer; font: inherit; font-size: 15px; font-weight: 700; color: #fff;
+  background: var(--pk-bg, var(--ao-aurora));
+  box-shadow: 0 14px 28px -16px rgba(79, 107, 255, .95), inset 0 1px 0 rgba(255, 255, 255, .22);
+  transition: transform .18s var(--ao-ease), filter .18s;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.ao-cta:active { transform: scale(.975); filter: brightness(1.08); }
+.ao-cta .ic { transition: transform .25s var(--ao-ease); }
+.ao-cta:active .ic { transform: translateX(3px); }
+
+.ao-stats { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; margin-top: 10px; }
+.ao-stat {
+  display: grid; gap: 4px; padding: 16px 16px 14px; text-align: left; border-radius: 24px; font: inherit; color: var(--ao-text);
+  background: var(--ao-surface); border: 1px solid var(--ao-hair); cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+button.ao-stat { cursor: pointer; transition: transform .18s var(--ao-ease); }
+button.ao-stat:active { transform: scale(.97); }
+.ao-stat small { font-size: 11.5px; font-weight: 600; color: var(--ao-muted); }
+.ao-stat b { font-family: var(--font-display-ao); font-size: 24px; font-weight: 600; letter-spacing: -.04em; line-height: 1.15; }
+.ao-stat em { font-style: normal; font-size: 11.5px; color: var(--ao-faint); }
+.ao-link {
+  display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 14px 16px; border-radius: 20px;
+  color: var(--ao-muted); text-decoration: none; font-size: 13.5px; font-weight: 600;
+  background: rgba(244, 245, 252, .03); border: 1px solid var(--ao-hair);
+}
+.ao-link .ic:last-child { margin-left: auto; }
+.ao-link:active { background: rgba(244, 245, 252, .06); }
+
+/* Oylik ustunlar — aurora */
+html:not([data-theme='light']) .db-bars-card { margin-top: 10px; padding: 16px; }
+html:not([data-theme='light']) .db-bars { height: 132px; }
+html:not([data-theme='light']) .db-bar i { border-radius: 12px; background: linear-gradient(180deg, rgba(117, 87, 246, .75), rgba(79, 107, 255, .28)); box-shadow: none; }
+html:not([data-theme='light']) .db-bar.neg i { background: linear-gradient(180deg, rgba(255, 122, 147, .6), rgba(255, 122, 147, .16)); }
+html:not([data-theme='light']) .db-bar.cur i { background: linear-gradient(180deg, #35D9FF, #16D6B0); }
+html:not([data-theme='light']) .db-bar em { background: #F4F5FC; color: #090B14; box-shadow: none; }
+html:not([data-theme='light']) .db-bar small { color: var(--ao-faint); }
+
+/* Kunduzgi rejimda yangi bloklar (asosiy dizayn — tungi) */
+html[data-theme='light'] .ao-hero { background: linear-gradient(165deg, #FFFFFF, #F3F1FF) padding-box, var(--ao-edge) border-box; }
+html[data-theme='light'] :is(.ao-balance, .ao-title, .ao-stat) { color: #141A2E; }
+html[data-theme='light'] :is(.ao-stat, .ao-link, .ao-chip) { background: rgba(255, 255, 255, .7); border-color: rgba(20, 26, 46, .08); }
+html[data-theme='light'] :is(.ao-eyebrow, .ao-stat small, .ao-link, .ao-chip) { color: #5B6178; }
+html[data-theme='light'] .ao-chip.on, html[data-theme='light'] .ao-chip.pos { color: #0E8F76; }
+
+/* ==========================================================
+   BALANS — o'sha hero tili
+   ========================================================== */
+html:not([data-theme='light']) .wl2-hero {
+  border: 1px solid transparent !important; border-radius: 32px !important;
+  background: linear-gradient(165deg, #141A30 0%, #0E1221 58%, #0C101D 100%) padding-box, var(--ao-edge) border-box !important;
+  box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html:not([data-theme='light']) .wl2-big {
+  font-family: var(--font-display-ao) !important; font-weight: 600 !important; letter-spacing: -.05em !important; color: var(--ao-text) !important;
+}
+html:not([data-theme='light']) .wl2-fx svg path { stroke: url(#ao-rib); stroke: #35D9FF; opacity: .55; }
+html:not([data-theme='light']) .wl2-fx svg path.fill { fill: rgba(53, 217, 255, .07); stroke: none; }
+html:not([data-theme='light']) .wl2-pill.on { background: var(--pk-bg) !important; color: #fff !important; }
+html:not([data-theme='light']) .wl2-pill:not(.on) { background: rgba(244, 245, 252, .06) !important; color: var(--ao-text) !important; border-color: var(--ao-hair) !important; }
+html:not([data-theme='light']) .sig-live { color: var(--ao-muted) !important; letter-spacing: .14em; text-transform: uppercase; font-size: 11px !important; }
+html:not([data-theme='light']) .wl-sim-now b { font-family: var(--font-display-ao); letter-spacing: -.04em; }
+
+/* Natijalar: katta raqam */
+html:not([data-theme='light']) .st-big { font-family: var(--font-display-ao) !important; font-weight: 600 !important; letter-spacing: -.05em !important; font-size: clamp(40px, 13vw, 60px) !important; }
+
+/* ==========================================================
+   PASTKI MENYU — 4 bo'lim, aurora indikator, blur yo'q
+   ========================================================== */
+@media (max-width: 899px) {
+  html.clay:not([data-theme='light']) body nav.arail {
+    background: rgba(13, 17, 31, .96) !important; border: 1px solid rgba(244, 245, 252, .08) !important;
+    box-shadow: 0 18px 34px -14px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(244, 245, 252, .05) !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  html.clay:not([data-theme='light']) body nav.arail .arail-ind {
+    background: linear-gradient(110deg, #7557F6, #4F6BFF 60%, #35A9FF) !important;
+    box-shadow: 0 6px 16px -6px rgba(79, 107, 255, .85) !important;
+    transition: transform .5s var(--ao-spring), opacity .2s ease, scale .3s ease !important;
+  }
+  html.clay:not([data-theme='light']) body nav.arail .arail-tab { color: #6F7891 !important; }
+  html.clay:not([data-theme='light']) body nav.arail .arail-tab.on { color: #FFFFFF !important; }
+  html.clay:not([data-theme='light']) body nav.arail .arail-tab:active .arail-ico { transform: scale(.88); transition: transform .12s ease; }
+}
+
+/* ==========================================================
+   HARAKAT — bir martalik, faqat transform/opacity
+   ========================================================== */
+/* Ilovadagi «Harakatni kamaytirish» tugmasi (data-motion=reduce) va yengil rejim (.lite) — harakatsiz. */
+@media all {
+  html:not(.lite):not([data-motion='reduce']) .tab-pane:not([hidden]) > .page { animation: ao-page .42s var(--ao-ease) both; }
+  html:not(.lite):not([data-motion='reduce']) .db-first .ao-hero { animation: ao-rise .6s var(--ao-ease) both; }
+  html:not(.lite):not([data-motion='reduce']) .db-first .ao-stat { animation: ao-rise .55s var(--ao-ease) both; animation-delay: calc(.12s + var(--k, 0) * .07s); }
+  html:not(.lite):not([data-motion='reduce']) .db-first .ao-ribbon path { stroke-dasharray: 520; stroke-dashoffset: 520; animation: ao-draw 1.4s .2s var(--ao-ease) forwards; }
+  html:not(.lite):not([data-motion='reduce']) .db-first .ao-hero-glow { animation: ao-glow 1.2s var(--ao-ease) both; }
+}
+@keyframes ao-page { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes ao-rise { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes ao-draw { to { stroke-dashoffset: 0; } }
+@keyframes ao-glow { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
+html.lite .ao-skel, html[data-motion='reduce'] .ao-skel { animation: none; }

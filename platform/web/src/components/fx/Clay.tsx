@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { uiMotionAllowed } from '../../engine/motion';
 import { GlassRefraction, useLiquidGlassOn } from '../LiquidGlass';
+import { haptic } from '../../engine/tgui';
 import './clay.css';
 import './bottom-nav.css';
 
@@ -51,7 +52,7 @@ export function RailNav<T extends string>({ tabs, active, onSelect }: { tabs: re
             if (min) setMin(false);
             if (i === found) return;
             setHop((h) => h + 1);
-            onSelect(t.id);
+            haptic(); onSelect(t.id);
           }}
         >
           <span key={i === found ? hop : 0} className="arail-ico">{t.icon(i === found)}</span>
