@@ -1,0 +1,40 @@
+/* Design Spells to'plami (egasi 2026-12-21, designspells.com/?tag=mobile g'oyalari asosida, kod o'zimizniki).
+   1) Sahifa o'tishi — «chuqurlikdan ko'tarilish» (Find My / Doji). Eski parda o'tishi (PageTransition.ts) ulanmagan edi.
+   2) Pastdan chiqadigan oyna: fon chuqurlashadi (sheet transitions)  3) Bosib turib tasdiqlash: bosim + portlash.
+   Tugmalar joylashuvi o'zgarmaydi. Faqat transform/opacity (GPU), qisqa. Lite rejim va «harakatni kamaytirish»da o'chadi. Oxirida yuklanadi. */
+
+/* ---------- 1) Sahifa o'tishi ---------- */
+html:not(.lite) body .content > .tab-pane:not([hidden]):not(.pane-out) { animation: sp-pane-in .36s cubic-bezier(.22, 1, .36, 1) backwards !important; }
+@keyframes sp-pane-in { 0% { opacity: 0; transform: translate3d(18px, 12px, 0) scale(.97); } 55% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+
+/* ---------- 2) Pastdan chiqadigan oyna ---------- */
+html:not(.lite) body .modal-back { animation: sp-back-in .3s ease-out both; }
+html:not(.lite) body .modal-back > .sheet { animation: sp-sheet-in .44s cubic-bezier(.22, 1, .36, 1) both; transform-origin: 50% 100%; }
+@keyframes sp-back-in { from { background: rgba(5, 6, 20, 0); } }
+@keyframes sp-sheet-in { from { transform: translate3d(0, 104%, 0); } 70% { transform: translate3d(0, -0.6%, 0); } to { transform: none; } }
+@media (min-width: 640px) { @keyframes sp-sheet-in { from { opacity: 0; transform: translate3d(0, 32px, 0) scale(.96); } to { opacity: 1; transform: none; } } }
+html:not(.lite) .content { transition: transform .44s cubic-bezier(.22, 1, .36, 1), opacity .3s ease; transform-origin: 50% 0; }
+@media (max-width: 639px) {
+  html:not(.lite) body:has(> .modal-back) .content { transform: scale(.955) translate3d(0, 8px, 0); opacity: .82; }
+}
+
+/* ---------- 3) Bosib turib tasdiqlash ---------- */
+.hold-btn { overflow: visible; isolation: isolate; }
+.hold-btn .hb-fill { border-radius: inherit; }
+.hold-btn.hb-hold { transform: scale(.965); transition: transform var(--hold, 1.4s) cubic-bezier(.3, 0, .2, 1); }
+.hold-btn.hb-done { animation: sp-hb-pop .42s cubic-bezier(.22, 1, .36, 1); }
+@keyframes sp-hb-pop { from { transform: scale(.965); } 40% { transform: scale(1.03); } to { transform: none; } }
+.hb-burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 2; pointer-events: none; }
+.hb-burst i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--c, #FF5A3D); opacity: 0;
+  animation: sp-burst .62s cubic-bezier(.22, 1, .36, 1) forwards; transform: rotate(var(--a)) translate3d(0, 0, 0); }
+@keyframes sp-burst { 0% { opacity: 1; transform: rotate(var(--a)) translate3d(0, 0, 0) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translate3d(0, calc(-1 * var(--d, 70px)), 0) scale(.4); } }
+.hb-ring { position: absolute; inset: -2px; border-radius: inherit; border: 2px solid #FF5A3D; z-index: 1; pointer-events: none; opacity: 0; animation: sp-ring .6s ease-out forwards; }
+@keyframes sp-ring { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.18, 1.6); } }
+
+/* ---------- Harakatni kamaytirish ---------- */
+html[data-motion='reduce'] :is(.content > .tab-pane, .hold-btn, .hb-burst i, .hb-ring, .modal-back, .modal-back > .sheet) { animation: none !important; }
+html[data-motion='reduce'] .content { transform: none !important; transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.content > .tab-pane, .hold-btn, .hb-burst i, .hb-ring, .modal-back, .modal-back > .sheet) { animation: none !important; }
+  .content { transform: none !important; transition: none; }
+}

@@ -27,6 +27,7 @@ import './page-transition.css'; // o'tish o'chiq: faqat sahifa animatsiyalarini 
 import './perf.css';
 import './reduce-motion.css';
 import './taste-pass.css';
+import './spells.css';
 import { initTheme } from './engine/theme';
 import { initI18n } from './i18n';
 import { installPromptCapture } from './components/Install';
