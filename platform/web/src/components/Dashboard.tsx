@@ -1,9 +1,13 @@
-// Bosh sahifa (Aurora, 2026-12-21): aurora kartasi markazida katta balans, bugungi PnL, avto-savdo holati,
+// Bosh sahifa — Aurora Obsidian kompozitsiyasi (2026-12-22): Binance futures hisobi markazda, avto-savdo boshqaruvi,
+// ochiq pozitsiyalar, ilova balansi, signallar natijasi. Oldingi izoh (2026-12-21): aurora kartasi markazida katta balans, bugungi PnL, avto-savdo holati,
 // signallarning haqiqiy egri chizig'i va bitta asosiy tugma. Hamma raqam haqiqiy: balans va bugungi PnL — /api/wallet,
 // qolgani — /api/stats. Kirmagan foydalanuvchiga balans o'rniga kirish taklifi ko'rsatiladi (soxta raqam yo'q).
 import { memo, useEffect, useState, type CSSProperties } from 'react';
 import { accountApi, useAccount } from '../state/account';
-import type { Stats } from '../state/data';
+import { useBalance, type Stats } from '../state/data';
+import { AutoTradePanel, ConnectCard, FuturesHero, Positions } from '../nx/Futures';
+import { AiOrb } from '../nx/ApexAI';
+import { openAi } from '../nx/Dock';
 import { RollNumber } from './fx60/RollNumber';
 import { Ic } from './Icons';
 import { Money } from './ao/Money';
@@ -26,6 +30,7 @@ const usd = (v: number) => `${v < 0 ? '−' : '+'}$${Math.abs(v).toFixed(2)}`;
 
 export const Dashboard = memo(function Dashboard({ st }: { st: Stats | null }) {
   const { me } = useAccount();
+  const bal = useBalance();
   const [first] = useState(() => { const f = !shown; shown = true; return f; });
   const [w, setW] = useState<W | null>(null);
   const [err, setErr] = useState(false);
@@ -48,75 +53,96 @@ export const Dashboard = memo(function Dashboard({ st }: { st: Stats | null }) {
   const cur = months.length - 1;
   const go = (h: string) => { location.hash = h; };
   const day = todayPnl(w?.history);
-  const active = !!w && w.balance > 0;
   const curve = fromSpark(st?.spark);
+  const futures = user && !!bal?.connected;
+  const firstName = (me.user?.name ?? '').split(' ')[0];
 
   return (
-    <section className={`ao-home ${first ? 'ao-first' : ''}`} aria-label="Umumiy ko'rinish">
-      <header className="ao-top">
-        <img src="./apex-mark.svg?v=4" alt="" width={34} height={34} className="ao-top-mark" />
-        <span className="ao-top-name"><b>ApexTrader</b><small className="ao-label">Futures · avto-savdo</small></span>
-        <span className="ao-live" title="Signallar jonli yangilanadi"><i aria-hidden="true" />Live</span>
+    <section className={`nx-home ${first ? 'nx-first' : ''}`} aria-label="Asosiy">
+      <header className="nx-top">
+        <img src="./apex-mark.svg?v=4" alt="" width={36} height={36} className="nx-top-mark" />
+        <span className="nx-top-t">
+          <small className="nx-mono">{user ? 'Xush kelibsiz' : 'Futures signallari'}</small>
+          <b>{user && firstName ? firstName : 'ApexTrader'}</b>
+        </span>
+        <span className="nx-live" title="Ma'lumot jonli yangilanadi"><i aria-hidden="true" />Live</span>
+        <button type="button" className="nx-top-ai" onClick={openAi} aria-label="Apex AI yordamchisini ochish">
+          <AiOrb size={30} />
+        </button>
       </header>
 
-      <div className="ao-hero">
-        <span className="ao-label">{user ? 'Umumiy balans' : 'Signallar bo\'yicha avto-savdo'}</span>
-        {user ? (
-          <div className="ao-balance">
-            {w ? <Money value={w.balance} /> : err ? <span className="ao-dim">—</span> : <span className="ao-skel" aria-busy="true" />}
-          </div>
-        ) : (
-          <h2 className="ao-title">Signal chiqadi —<br />bot o'zi savdo qiladi</h2>
-        )}
-        {user && err && <p className="ao-err"><Ic name="warning" size={14} /> Balansni yuklab bo'lmadi. Internetni tekshiring.</p>}
-        {user && w && (
-          <div className="ao-chips">
-            <span className={`ao-chip ${active ? 'on' : ''}`}>
-              <i className="ao-dot" aria-hidden="true" />
-              {active ? 'Avto-savdo faol' : 'Avto-savdo kutmoqda'}
-            </span>
-            {day !== null && (
+      {futures && bal ? (
+        <>
+          <FuturesHero b={bal} />
+          <AutoTradePanel />
+          {bal.ok && <Positions b={bal} />}
+        </>
+      ) : (
+        <div className="ao-hero nx-wallet-hero">
+          <span className="ao-label">{user ? 'Ilova balansi · USDT' : 'Signallar bo\'yicha avto-savdo'}</span>
+          {user ? (
+            <div className="ao-balance">
+              {w ? <Money value={w.balance} /> : err ? <span className="ao-dim">—</span> : <span className="ao-skel" aria-busy="true" />}
+            </div>
+          ) : (
+            <h2 className="ao-title">Signal chiqadi —<br />bot o'zi savdo qiladi</h2>
+          )}
+          {user && err && <p className="ao-err"><Ic name="warning" size={14} /> Balansni yuklab bo'lmadi. Internetni tekshiring.</p>}
+          {user && w && day !== null && (
+            <div className="ao-chips">
               <span className={`ao-chip ${day > 0 ? 'pos' : day < 0 ? 'neg' : ''}`}>Bugun {day === 0 ? '$0.00' : usd(day)}</span>
-            )}
-          </div>
-        )}
-        {curve.length > 1 && (
-          <figure className="ao-hero-chart">
-            <AuroraLine values={curve} height={64} />
-            <figcaption className="ao-label">Signallar egri chizig'i · boshidan</figcaption>
+            </div>
+          )}
+          <button type="button" className="ao-cta" onClick={() => go(user ? '#/wallet' : '#/profile')}>
+            <span>{user ? 'Balansni boshqarish' : 'Kirish va boshlash'}</span>
+            <span className="ao-cta-arrows" aria-hidden="true"><Ic name="arrow" size={16} /></span>
+          </button>
+        </div>
+      )}
+      {user && bal && !bal.connected && <ConnectCard />}
+
+      {futures && (
+        <button type="button" className="nx-card nx-mini" onClick={() => go('#/wallet')}>
+          <span className="nx-mini-ic"><Ic name="card" size={18} /></span>
+          <span className="nx-mini-t">
+            <span className="nx-mono">Ilova balansi</span>
+            <b>{w ? <Money value={w.balance} /> : err ? '—' : '…'}</b>
+          </span>
+          {day !== null && day !== 0 && <span className={`nx-pill ${day > 0 ? 'pos' : 'neg'}`}>Bugun {usd(day)}</span>}
+          <Ic name="arrow" size={16} />
+        </button>
+      )}
+
+      <section className="nx-card nx-perf" aria-label="Signallar natijasi">
+        <header className="nx-card-h">
+          <b>Signallar natijasi</b>
+          <button type="button" className="nx-link" onClick={() => go('#/stats')}>Batafsil <Ic name="arrow" size={13} /></button>
+        </header>
+        {curve.length > 1 ? (
+          <figure className="nx-perf-chart">
+            <AuroraLine values={curve} height={70} />
+            <figcaption className="nx-mono">egri chiziq · birinchi signaldan beri, marjaga nisbatan</figcaption>
           </figure>
-        )}
-        <button type="button" className="ao-cta" onClick={() => go('#/wallet')}>
-          <span>{user ? (active ? 'Balansni boshqarish' : "Balansni to'ldirish") : 'Boshlash'}</span>
-          <span className="ao-cta-arrows" aria-hidden="true"><Ic name="arrow" size={16} /></span>
-        </button>
-      </div>
-
-      <div className="ao-strip">
-        <button type="button" className="ao-cell" style={{ '--k': 0 } as CSSProperties} onClick={() => go('#/stats')}>
-          <small className="ao-label">Hafta</small>
-          <b className={wk && wk.sum < 0 ? 'neg' : 'pos'}>{wk ? <RollNumber value={wk.sum} decimals={1} prefix={wk.sum >= 0 ? '+' : ''} suffix="%" /> : '—'}</b>
-          <em>{wk?.n ?? 0} signal</em>
-        </button>
-        <span className="ao-cell" style={{ '--k': 1 } as CSSProperties}>
-          <small className="ao-label">Ochiq</small>
-          <b><RollNumber value={st?.open ?? 0} decimals={0} /></b>
-          <em>hozir</em>
-        </span>
-        <button type="button" className="ao-cell" style={{ '--k': 2 } as CSSProperties} onClick={() => go('#/stats')}>
-          <small className="ao-label">Yopilgan</small>
-          <b><RollNumber value={all?.n ?? 0} decimals={0} /></b>
-          <em>jami</em>
-        </button>
-      </div>
-
-      {months.length > 1 && (
-        <div className="ao-months">
-          <div className="ao-months-h">
-            <b>Oylik natija</b>
-            <small className="ao-label">% marjaga nisbatan</small>
+        ) : st ? null : <span className="ao-skel nx-perf-skel" aria-busy="true" />}
+        <div className="nx-perf-grid">
+          <div style={{ '--k': 0 } as CSSProperties}>
+            <span className="nx-mono">Hafta</span>
+            <b className={wk && wk.sum < 0 ? 'neg' : 'pos'}>{wk ? <RollNumber value={wk.sum} decimals={1} prefix={wk.sum >= 0 ? '+' : ''} suffix="%" /> : '—'}</b>
+            <em>{wk?.n ?? 0} signal</em>
           </div>
-          <div className="ao-caps">
+          <div style={{ '--k': 1 } as CSSProperties}>
+            <span className="nx-mono">Ochiq</span>
+            <b><RollNumber value={st?.open ?? 0} decimals={0} /></b>
+            <em>hozir</em>
+          </div>
+          <div style={{ '--k': 2 } as CSSProperties}>
+            <span className="nx-mono">Yopilgan</span>
+            <b><RollNumber value={all?.n ?? 0} decimals={0} /></b>
+            <em>jami</em>
+          </div>
+        </div>
+        {months.length > 1 && (
+          <div className="ao-caps nx-caps">
             {months.map((m, i) => {
               const h = 14 + (Math.abs(m.sum) / maxAbs) * 86;
               const mi = Number(m.m.slice(5, 7)) - 1;
@@ -129,11 +155,12 @@ export const Dashboard = memo(function Dashboard({ st }: { st: Stats | null }) {
               );
             })}
           </div>
-        </div>
-      )}
-      <a className="ao-link" href="#/market">
-        <span className="ao-link-ic"><Ic name="market" size={18} /></span>
-        <span><b>Kripto bozor</b><small>Top 100 tanga narxlari</small></span>
+        )}
+      </section>
+
+      <a className="nx-card nx-mini" href="#/market">
+        <span className="nx-mini-ic cyan"><Ic name="market" size={18} /></span>
+        <span className="nx-mini-t"><span className="nx-mono">Kripto bozor</span><b className="nx-mini-b">Top 100 tanga narxlari</b></span>
         <Ic name="arrow" size={16} />
       </a>
     </section>

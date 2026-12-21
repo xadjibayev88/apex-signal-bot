@@ -12,9 +12,9 @@ export function themePref(): ThemePref {
   }
 }
 
-function resolve(p: ThemePref): 'light' | 'dark' {
-  if (p !== 'auto') return p;
-  return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+// Aurora Obsidian (egasi 2026-12-22): ilova faqat tungi mavzuda. Saqlangan «light»/«auto» tanlovi endi ishlatilmaydi.
+function resolve(_p: ThemePref): 'light' | 'dark' {
+  return 'dark';
 }
 
 export function applyTheme(p: ThemePref = themePref()) {

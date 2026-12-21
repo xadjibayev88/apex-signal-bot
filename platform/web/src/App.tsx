@@ -12,9 +12,10 @@ import type { TabItem } from './components/TabBar';
 import { Signals } from './screens/Signals';
 import { reloadAll, useStats } from './state/data';
 import { FxLayer } from './components/fx/Fx';
-import { ClayBubbles, RailNav, useClayScroll } from './components/fx/Clay';
+import { ClayBubbles, useClayScroll } from './components/fx/Clay';
 import { PullToRefresh } from './components/PullToRefresh';
 import { useTelegramChrome } from './engine/tgui';
+import { Dock, AI_EVENT } from './nx/Dock';
 import './components/page-fx.css';
 
 const loaders = {
@@ -24,6 +25,7 @@ const loaders = {
   Premium: () => import('./screens/Super').then((m) => ({ default: m.SuperPage })),
   Profile: () => import('./screens/Profile').then((m) => ({ default: m.Profile })),
 };
+const ApexAI = lazy(() => import('./nx/ApexAI').then((m) => ({ default: m.ApexAI })));
 const MarketPage = lazy(loaders.Market);
 const StatsPage = lazy(loaders.Stats);
 const WalletPage = lazy(loaders.Wallet);
@@ -60,7 +62,9 @@ const TAB_ITEMS: readonly TabItem<Tab>[] = TABS.map((t) => ({ id: t.id, label: t
 
 // Pastki menyu: Signallar, Market, Balans, Natijalar, Profil. Premium olib tashlandi — hammasi bepul (egasi 2026-12-19).
 // Aurora Obscura (2026-12-21): pastki menyuda 4 ta asosiy bo'lim; Market bosh sahifadagi havola orqali ochiladi (#/market).
-const NAV_TABS = TAB_ITEMS.filter((t) => t.id !== 'market');
+// Aurora Obsidian (2026-12-22): yangi «Dock» — 4 bo'lim nomi bilan + o'rtada Apex AI.
+const DOCK_LABEL: Partial<Record<Tab, string>> = { signals: 'Asosiy', wallet: 'Balans', stats: 'Natijalar', profile: 'Profil' };
+const NAV_TABS = TAB_ITEMS.filter((t) => t.id !== 'market').map((t) => ({ ...t, label: DOCK_LABEL[t.id] ?? t.label }));
 
 function readTab(): Tab {
   const h = location.hash.replace('#/', '').split('?')[0] as Tab;
@@ -187,7 +191,14 @@ export function App() {
     setTab(t);
   };
   const [goStable] = useState(() => (t: Tab) => go.current(t));
-  useTelegramChrome(tab !== 'signals', () => goStable('signals'));
+  const [ai, setAi] = useState(false);
+  useEffect(() => {
+    const on = () => setAi(true);
+    window.addEventListener(AI_EVENT, on);
+    return () => window.removeEventListener(AI_EVENT, on);
+  }, []);
+  const [closeAi] = useState(() => () => setAi(false));
+  useTelegramChrome(ai || tab !== 'signals', () => (ai ? setAi(false) : goStable('signals')));
 
   return (
     <div className="shell">
@@ -220,7 +231,12 @@ export function App() {
 
       <FxLayer />
       <PageFx />
-      <RailNav tabs={NAV_TABS} active={navTab} onSelect={goStable} />
+      <Dock items={NAV_TABS} active={navTab} onSelect={goStable} aiOpen={ai} />
+      {ai && (
+        <Suspense fallback={null}>
+          <ApexAI onClose={closeAi} onGo={(t) => goStable(t as Tab)} />
+        </Suspense>
+      )}
       <PullToRefresh onRefresh={refreshAll} />
       <ClayBubbles />
     </div>

@@ -32,7 +32,8 @@ import './reduce-motion.css';
 import './taste-pass.css';
 import './spells.css';
 import './press.css';
-import './obscura.css'; // «Aurora Obscura» — eng oxirida (egasi 2026-12-21)
+import './obscura.css';
+import './nx/nx.css'; // «Aurora Obscura» — eng oxirida (egasi 2026-12-21)
 import { installPress } from './engine/press';
 import { initTheme } from './engine/theme';
 import { initI18n } from './i18n';

@@ -5,13 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#090B14" />
     <script>
-      // Kunduzgi/tungi rejim — sahifa chizilishidan oldin (oq-qora miltillash bo'lmasin).
-      try {
-        var t = localStorage.getItem('salut.theme');
-        if (t === 'auto') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-        else if (t !== 'light' && t !== 'dark') t = 'dark';
-        document.documentElement.dataset.theme = t;
-      } catch (e) {}
+      // Aurora Obsidian (2026-12-22): ilovada bitta — tungi — mavzu; eski «oq» tanlov e'tiborga olinmaydi.
+      document.documentElement.dataset.theme = 'dark';
     </script>
     <meta name="description" content="ApexTrader — kripto futures signallari: kuniga 3–4 ta saralangan signal, Premium va Telegram bot." />
     <title>ApexTrader — kripto signallari</title>
