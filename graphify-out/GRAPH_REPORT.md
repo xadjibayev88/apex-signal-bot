@@ -1,18 +1,18 @@
 # Graph Report - apex-signal-bot  (2026-12-21)
 
 ## Corpus Check
-- 458 files · ~720,843 words
+- 460 files · ~724,035 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 335 file(s) not represented in the graph (top: .woff2 252, .jsonl 32, .woff 26)
-- WARNING: 335 of 1304 files seen (26%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- WARNING: 335 of 1307 files seen (26%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 5380 nodes · 11547 edges · 396 communities (261 shown, 135 thin omitted)
+- 5391 nodes · 11577 edges · 389 communities (259 shown, 130 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 341 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `47411d50`
+- Built from commit: `f33af840`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -30,7 +30,7 @@
 - scripts
 - ludo.py
 - Liquid glass mikro UI
-- _admin_tg_ids
+- wallet.py
 - Signals.tsx
 - Signal matn parseri
 - Binance futures mijozi
@@ -40,12 +40,12 @@
 - Docker image CI
 - tp-50-30-20/vendor/gsap.min.js
 - Termux dry-run va exchange
-- http_json
+- manual.py
 - os
 - Termux bot runner
 - Auth.tsx
 - yelka-tuzogi/vendor/gsap.min.js
-- sys
+- assistant.py
 - r
 - timemachine.py
 - Termux Binance mijozi
@@ -53,7 +53,7 @@
 - TS sozlamalari
 - Market probe CI
 - test_manual.py
-- test_coins_market.py
+- reduce-motion.ts
 - Test CI
 - ticket.py
 - State
@@ -78,7 +78,7 @@
 - tun/vendor/gsap.min.js
 - yurak-akmal/vendor/gsap.min.js
 - yurak/vendor/gsap.min.js
-- test_assistant.py
+- test_spa_api.py
 - os
 - index.ts
 - service.py
@@ -86,7 +86,7 @@
 - ludo.ts
 - VelaPin.tsx
 - Tween
-- env
+- trader-analyst
 - size.py
 - trader-alerts/alerts.py
 - Tween
@@ -274,17 +274,16 @@
 - json
 - react
 - PalWatcher.tsx
-- Market.tsx
+- Wallet.tsx
 - argparse
 - engine.py
-- fetch_spark
+- trader-news
 - Pal.tsx
-- Props
+- _admin_signal_photo
 - r
 - r
 - r
 - r
-- test_balance_api
 - press.ts
 - Tween
 - Tween
@@ -309,13 +308,9 @@
 - la
 - la
 - _tg
-- test_key_connect_enables_autotrade
-- scan_orb
 - devDependencies
 - ZiyoMascot.tsx
-- Ziyo — yagona maskot
-- build_universe
-- Fx.tsx
+- ZiyoCard.tsx
 - ib
 - ib
 - ib
@@ -328,8 +323,6 @@
 - Sd
 - ga
 - Sd
-- dashboard_keyboard
-- app_keyboard
 - deploy/SKILL.md
 - TRADER-README.md
 - Xb
@@ -344,111 +337,107 @@
 - engines
 
 ## God Nodes (most connected - your core abstractions)
-1. `react` - 67 edges
+1. `react` - 69 edges
 2. `Ic()` - 59 edges
 3. `User` - 38 edges
 4. `Binance` - 31 edges
 5. `ExchangeError` - 31 edges
 6. `parse_signal()` - 29 edges
-7. `handle_update()` - 28 edges
-8. `useAccount()` - 28 edges
+7. `useAccount()` - 28 edges
+8. `handle_update()` - 28 edges
 9. `uiMotionAllowed()` - 27 edges
 10. `Trade` - 24 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `What it reads and writes` --references--> `sec_user_agent()`  [INFERRED]
+  .claude/skills/trader-news/SKILL.md → .claude/skills/trader-news/news.py
+- `test_inconsistent_signal_raises()` --uses--> `SignalError`  [INFERRED]
+  tests/test_bot.py → apexbot/parser.py
 - `FakeX` --uses--> `ExchangeError`  [INFERRED]
   tests/test_bot.py → apexbot/exchange.py
 - `run()` --indirect_call--> `msg()`  [INFERRED]
   platform/app/spa_api.py → tests/test_forwarder.py
 - `on_signal()` --indirect_call--> `cfg()`  [INFERRED]
   apexbot/bot.py → tests/test_bot.py
-- `test_split_sums_to_total_and_merges_dust()` --calls--> `split_targets()`  [EXTRACTED]
-  tests/test_bot.py → apexbot/sizing.py
-- `What it reads and writes` --references--> `sec_user_agent()`  [INFERRED]
-  .claude/skills/trader-news/SKILL.md → .claude/skills/trader-news/news.py
 
 ## Import Cycles
 - 2-file cycle: `platform/app/ludo.py -> platform/app/main.py -> platform/app/ludo.py`
 - 2-file cycle: `platform/app/main.py -> platform/app/spa_api.py -> platform/app/main.py`
 - 2-file cycle: `platform/app/assistant.py -> platform/app/main.py -> platform/app/assistant.py`
 
-## Communities (396 total, 135 thin omitted)
+## Communities (389 total, 130 thin omitted)
 
 ### Community 0 - "entry.py"
 Cohesion: 0.06
 Nodes (47): ampm(), bar_line(), chart_path(), chart_range(), cmd_check(), cmd_watch(), on_trigger(), provider() (+39 more)
 
 ### Community 1 - "Termux kanal nusxalovchi"
-Cohesion: 0.07
-Nodes (33): ad_reason(), attach(), attach_comments(), on_comment(), on_new(), clean_signal_text(), comment_allowed(), copy_message() (+25 more)
+Cohesion: 0.08
+Nodes (32): ad_reason(), attach_comments(), on_comment(), on_new(), clean_signal_text(), comment_allowed(), copy_message(), send() (+24 more)
 
 ### Community 2 - "Billing va to'lovlar"
 Cohesion: 0.06
 Nodes (58): active_plan(), BillingError, _by_tx(), click(), create_card_order(), create_order(), decide_order(), env() (+50 more)
 
 ### Community 3 - "test_autosig.py"
-Cohesion: 0.14
-Nodes (11): test_signals_page_shows_period_stats(), env(), signup(), test_all_pages_render(), test_first_user_is_admin_and_gets_paper_balance(), test_live_blocked_by_default(), test_signal_opens_paper_bot_and_targets_close_it(), test_stop_beyond_liquidation_rejected() (+3 more)
+Cohesion: 0.15
+Nodes (10): env(), signup(), test_all_pages_render(), test_first_user_is_admin_and_gets_paper_balance(), test_live_blocked_by_default(), test_signal_opens_paper_bot_and_targets_close_it(), test_stop_beyond_liquidation_rejected(), test_stop_loss_and_validation() (+2 more)
 
 ### Community 4 - "main.py"
 Cohesion: 0.04
-Nodes (80): paper_enabled(), admin_dashboard_page(), admin_page(), _admin_signal(), _admin_signal_photo(), all_prices(), api_chart(), api_markets() (+72 more)
+Nodes (81): User, paper_enabled(), admin_dashboard_page(), admin_page(), all_prices(), api_balance(), api_chart(), api_markets() (+73 more)
 
 ### Community 5 - "auth.py"
-Cohesion: 0.13
-Nodes (22): admin_chats(), confirm_login(), _gc(), handle_update(), is_admin_tg(), login_status(), menu_keyboard(), on_admin_signal() (+14 more)
+Cohesion: 0.10
+Nodes (28): admin_chats(), admin_summary(), app_keyboard(), confirm_login(), dashboard_keyboard(), _gc(), handle_update(), is_admin_tg() (+20 more)
 
 ### Community 6 - "Xavfsizlik va shifrlash"
-Cohesion: 0.10
-Nodes (45): verify_google(), PriceAlert, Review, admin_dashboard(), _alert(), alerts_add(), alerts_del(), alerts_list() (+37 more)
+Cohesion: 0.11
+Nodes (43): verify_telegram_webapp(), Review, admin_dashboard(), _alert(), alerts_add(), alerts_del(), alerts_list(), _auto_bot() (+35 more)
 
 ### Community 7 - "SignalTools.tsx"
 Cohesion: 0.22
 Nodes (15): Alert, AlertSheet(), add(), del(), reload(), calc(), CalcIn, CalcOut (+7 more)
 
 ### Community 8 - "AppLockGate.tsx"
-Cohesion: 0.13
-Nodes (35): AppLockGate(), waitText(), clearPin(), cooldownFor(), hashPin(), hasPin(), hex(), isValidPin() (+27 more)
+Cohesion: 0.12
+Nodes (37): AppLockGate(), waitText(), FingerIcon(), LockScreen(), clearPin(), cooldownFor(), hashPin(), hasPin() (+29 more)
 
 ### Community 9 - "Super.tsx"
-Cohesion: 0.05
-Nodes (53): LockMorph(), useHidden(), NetPick(), PickItem, DaysRing(), useSeq(), MAX_RECEIPT_BYTES, postWithProgress() (+45 more)
+Cohesion: 0.08
+Nodes (31): MAX_RECEIPT_BYTES, postWithProgress(), ReceiptDrop(), receiptProblem(), ReceiptStage, sizeText(), BILLS, BURST (+23 more)
 
 ### Community 10 - "scripts"
 Cohesion: 0.18
 Nodes (11): scripts, ai:off, ai:on, ai:status, build, dev, preview, server (+3 more)
 
 ### Community 11 - "ludo.py"
-Cohesion: 0.08
-Nodes (67): _act(), add_bot(), _apply(), _auth(), _av(), _begin(), _body(), _bot() (+59 more)
+Cohesion: 0.09
+Nodes (62): _act(), add_bot(), _apply(), _auth(), _av(), _begin(), _body(), _bot() (+54 more)
 
 ### Community 12 - "Liquid glass mikro UI"
-Cohesion: 0.06
-Nodes (46): vitest@2.1.8, CountUp(), BURST, HoldButton(), start(), RangeValue(), Roll(), SaveMark() (+38 more)
+Cohesion: 0.07
+Nodes (40): vitest@2.1.8, CountUp(), Aurora(), FxLayer(), fxOn(), NumberTicker(), PALETTE, Spark (+32 more)
 
-### Community 13 - "_admin_tg_ids"
-Cohesion: 0.16
-Nodes (11): send_many(), _tg_file(), _admin_summary(), _admin_tg_ids(), _order_from_tg(), _receipt_to_admins(), run(), _resend_receipts() (+3 more)
+### Community 13 - "wallet.py"
+Cohesion: 0.08
+Nodes (27): send_many(), _tg_file(), now(), WalletReceipt, WalletTx, _admin_summary(), _admin_tg_ids(), _order_from_tg() (+19 more)
 
 ### Community 14 - "Signals.tsx"
-Cohesion: 0.07
-Nodes (43): Dashboard, MONTHS, todayPnl(), Tx, usd(), W, RollNumber(), BorderBeam() (+35 more)
+Cohesion: 0.05
+Nodes (60): AuroraLine, cumulative(), fromSpark(), Money, reduced(), COLORS, Dashboard, MONTHS (+52 more)
 
 ### Community 15 - "Signal matn parseri"
-Cohesion: 0.10
-Nodes (23): _num(), parse_signal(), SignalError, cfg(), FakeX, make(), test_daily_loss_limit_pauses(), test_dry_run_sends_nothing() (+15 more)
-
-### Community 16 - "Binance futures mijozi"
-Cohesion: 0.10
-Nodes (3): Binance, api_balance(), BinanceFutures
+Cohesion: 0.11
+Nodes (21): validate(), parse_signal(), cfg(), FakeX, make(), test_daily_loss_limit_pauses(), test_dry_run_sends_nothing(), test_emergency_stop_cancels_closes_and_pauses() (+13 more)
 
 ### Community 17 - "App.tsx"
-Cohesion: 0.06
-Nodes (42): App(), loaders, Loading(), MarketPage, morphPaneIn(), NAV_TABS, PageFx(), Pane (+34 more)
+Cohesion: 0.05
+Nodes (53): App(), loaders, Loading(), MarketPage, morphPaneIn(), NAV_TABS, PageFx(), Pane (+45 more)
 
 ### Community 18 - "main.tsx"
-Cohesion: 0.06
-Nodes (24): IconDefs(), IconName, P, S, fire(), InstallCard(), InstallPill(), installPromptCapture() (+16 more)
+Cohesion: 0.05
+Nodes (29): IconDefs(), IconName, P, S, fire(), InstallCard(), InstallPill(), installPromptCapture() (+21 more)
 
 ### Community 19 - "Ijtimoiy kirish"
 Cohesion: 0.08
@@ -463,32 +452,32 @@ Cohesion: 0.06
 Nodes (15): ia(), ie(), ja(), Mc(), Nd(), oa(), Oc(), Od() (+7 more)
 
 ### Community 22 - "Termux dry-run va exchange"
-Cohesion: 0.13
-Nodes (13): is_live(), main(), Executor, Result, risk_reward(), Signal, d(), floor_step() (+5 more)
+Cohesion: 0.11
+Nodes (16): fmt_result(), is_live(), main(), Executor, Result, _num(), risk_reward(), Signal (+8 more)
 
-### Community 23 - "http_json"
+### Community 23 - "manual.py"
 Cohesion: 0.14
-Nodes (4): BinanceData, Bybit, http_json(), OKX
+Nodes (13): _close(), _f(), _lev(), looks_like_open(), ManualError, _ocr_price(), parse_open(), parse_ru() (+5 more)
 
 ### Community 24 - "os"
-Cohesion: 0.07
-Nodes (26): _allowed(), ask(), _call(), _call_model(), _clean(), _contents(), _key(), _market_context() (+18 more)
+Cohesion: 0.09
+Nodes (18): collect_own(), dashboard(), _day(), _day_start(), fetch_peer(), _provider(), public_key_b64(), record_visit() (+10 more)
 
 ### Community 25 - "Termux bot runner"
-Cohesion: 0.18
-Nodes (13): fmt_result(), main(), run(), emergency(), notify(), on_command(), on_signal(), watch_stop_file() (+5 more)
+Cohesion: 0.13
+Nodes (13): main(), run(), emergency(), notify(), on_command(), on_signal(), watch_stop_file(), single_instance() (+5 more)
 
 ### Community 26 - "Auth.tsx"
-Cohesion: 0.09
-Nodes (21): AuroraSky(), paint(), SkyPhase, FingerIcon(), Keypad(), KEYS, LockScreen(), PinPad() (+13 more)
+Cohesion: 0.08
+Nodes (25): AuroraSky(), paint(), SkyPhase, Keypad(), KEYS, PinPad(), at(), submit() (+17 more)
 
 ### Community 27 - "yelka-tuzogi/vendor/gsap.min.js"
 Cohesion: 0.06
 Nodes (15): ia(), ie(), ja(), Mc(), Nd(), oa(), Oc(), Od() (+7 more)
 
-### Community 28 - "sys"
-Cohesion: 0.18
-Nodes (5): fail(), project_dir(), pdf_to_text(), image_text(), OcrError
+### Community 28 - "assistant.py"
+Cohesion: 0.20
+Nodes (9): _allowed(), ask(), _call(), _call_model(), _clean(), _contents(), _key(), _market_context() (+1 more)
 
 ### Community 29 - "r"
 Cohesion: 0.18
@@ -497,6 +486,10 @@ Nodes (16): cb(), dc(), Fo(), gb(), hb(), jb(), kb(), ob() (+8 more)
 ### Community 30 - "timemachine.py"
 Cohesion: 0.06
 Nodes (43): build_pool(), cents_away(), chart_result(), chart_url(), clock12(), clock24(), cmd_chart(), cmd_run() (+35 more)
+
+### Community 31 - "Termux Binance mijozi"
+Cohesion: 0.13
+Nodes (3): Binance, ExchangeError, c()
 
 ### Community 32 - "r"
 Cohesion: 0.18
@@ -511,12 +504,12 @@ Cohesion: 0.14
 Nodes (13): jobs, probe, name, on, push, workflow_dispatch, runs-on, steps (+5 more)
 
 ### Community 35 - "test_manual.py"
-Cohesion: 0.09
-Nodes (36): _close(), _f(), _lev(), looks_like_open(), looks_like_signal(), ManualError, _margin_lines(), _ocr_price() (+28 more)
-
-### Community 36 - "test_coins_market.py"
 Cohesion: 0.15
-Nodes (5): c(), test_coin_detail_candles_from_binance(), fake(), test_coin_page_survives_info_rate_limit(), test_stale_copy_when_upstream_fails()
+Nodes (22): looks_like_signal(), _margin_lines(), parse(), Parsed, Plan, plan(), preview_text(), sizing_example() (+14 more)
+
+### Community 36 - "reduce-motion.ts"
+Cohesion: 0.38
+Nodes (8): MotionSetting(), pick(), applyMotionPref(), getMotionPref(), initMotionPref(), MotionPref, mq(), setMotionPref()
 
 ### Community 37 - "Test CI"
 Cohesion: 0.18
@@ -606,6 +599,10 @@ Nodes (15): ia(), ie(), ja(), Mc(), Nd(), oa(), Oc(), Od() (+7 more)
 Cohesion: 0.06
 Nodes (15): ia(), ie(), ja(), Mc(), Nd(), oa(), Oc(), Od() (+7 more)
 
+### Community 70 - "test_spa_api.py"
+Cohesion: 0.07
+Nodes (8): c(), test_answer_with_history_and_limit(), c(), test_admin_can_close_signal_others_cannot(), test_autotrade_premium_only(), test_key_connect_enables_autotrade(), test_price_alerts(), test_stats_sim_100()
+
 ### Community 71 - "os"
 Cohesion: 0.17
 Nodes (19): _answer_ok(), check(), deal(), init(), load_state(), main(), _num(), PanelError (+11 more)
@@ -615,8 +612,8 @@ Cohesion: 0.15
 Nodes (24): applyAttrs(), applyText(), ATTRS, cache, cachedTranslate(), compile(), esc(), exact (+16 more)
 
 ### Community 73 - "service.py"
-Cohesion: 0.04
-Nodes (52): analyze(), get(), _levels(), atr(), ema(), rsi(), SignalPost, signals_stats() (+44 more)
+Cohesion: 0.05
+Nodes (50): analyze(), get(), _levels(), atr(), ema(), rsi(), SignalPost, signals_stats() (+42 more)
 
 ### Community 74 - "Ludo.tsx"
 Cohesion: 0.10
@@ -633,6 +630,10 @@ Nodes (11): PIN_LENGTH, ac(), noise(), sfx, tone(), KEYS, Stage, VelaPin() (+3 m
 ### Community 77 - "Tween"
 Cohesion: 0.21
 Nodes (13): _assertThisInitialized(), Hc(), Ic(), jc(), t(), ta(), Timeline(), Tween() (+5 more)
+
+### Community 78 - "trader-analyst"
+Cohesion: 0.25
+Nodes (7): Example: the reel's stock, Safety, Steps, The rules, trader-analyst, What it never does, What it reads and writes
 
 ### Community 79 - "size.py"
 Cohesion: 0.07
@@ -707,8 +708,8 @@ Cohesion: 0.23
 Nodes (12): _a(), Be(), $d(), de(), fe(), ka(), ma(), me() (+4 more)
 
 ### Community 97 - "test_auth.py"
-Cohesion: 0.14
-Nodes (8): verify_telegram_webapp(), verify_telegram_widget(), env(), test_bot_login_flow(), test_bot_settings_and_admin(), test_receipt_decision_from_bot(), test_widget_and_webapp_verify(), _widget()
+Cohesion: 0.11
+Nodes (8): verify_telegram_widget(), env(), test_balance_api(), test_bot_login_flow(), test_bot_settings_and_admin(), test_receipt_decision_from_bot(), test_widget_and_webapp_verify(), _widget()
 
 ### Community 98 - "Tween"
 Cohesion: 0.21
@@ -763,8 +764,8 @@ Cohesion: 0.23
 Nodes (12): _a(), Be(), $d(), de(), fe(), ka(), ma(), me() (+4 more)
 
 ### Community 111 - "test_spa_api.py"
-Cohesion: 0.07
-Nodes (18): check(), fmt(), _loop(), message(), start(), AutoState, _left(), messages() (+10 more)
+Cohesion: 0.10
+Nodes (17): check(), fmt(), _loop(), message(), start(), AutoState, init_db(), PriceAlert (+9 more)
 
 ### Community 112 - "de"
 Cohesion: 0.23
@@ -831,8 +832,8 @@ Cohesion: 0.20
 Nodes (9): founder-ops, Output, Step 1: what the business has to do every day, Step 2: suppliers, Step 3: people, Step 4: routines (SOPs), Step 5: tools, Step 6: licences, permits and insurance (+1 more)
 
 ### Community 128 - "scan.py"
-Cohesion: 0.08
-Nodes (34): cmd_daily(), cmd_orb(), cmd_universe(), daily_closes(), day_label(), eastern_offset(), eastern_to_utc(), find_setups() (+26 more)
+Cohesion: 0.05
+Nodes (52): _absorb(), build_universe(), chart_path(), classify(), clock_label(), cmd_daily(), cmd_orb(), confirm() (+44 more)
 
 ### Community 129 - "package.json"
 Cohesion: 0.13
@@ -927,8 +928,8 @@ Cohesion: 0.25
 Nodes (7): founder-pricing, Output, Rules, Step 1: what buyers said, Step 2: what competitors charge, Step 3: what the business needs, Step 4: decide
 
 ### Community 152 - "news.py"
-Cohesion: 0.05
-Nodes (42): Example: the reel's stock, Safety, Steps, The rules, trader-analyst, What it never does, What it reads and writes, cik_map() (+34 more)
+Cohesion: 0.08
+Nodes (28): cik_map(), collect(), collect_moves(), dedupe(), eastern_offset(), Fetcher, fingerprint(), _json_ready() (+20 more)
 
 ### Community 153 - "Ludo"
 Cohesion: 0.39
@@ -1035,8 +1036,8 @@ Cohesion: 0.33
 Nodes (6): Context(), Db(), Eb(), fb(), ib(), Jw()
 
 ### Community 193 - "ptr.py"
-Cohesion: 0.10
-Nodes (23): main(), _amount(), describe(), download(), _fetch_and_read(), _finish(), iso(), load_index() (+15 more)
+Cohesion: 0.07
+Nodes (28): main(), fail(), project_dir(), _amount(), describe(), download(), _fetch_and_read(), _finish() (+20 more)
 
 ### Community 194 - "ga"
 Cohesion: 0.40
@@ -1139,20 +1140,20 @@ Cohesion: 0.09
 Nodes (24): analyse(), changes(), clean_title(), _date(), exhibit_name(), facts_for(), FactsError, Fetcher (+16 more)
 
 ### Community 219 - "ExchangeError"
-Cohesion: 0.12
-Nodes (16): ExchangeError, build_universe(), PublicMarket, Universe, Dead, fail(), fake_http(), http() (+8 more)
+Cohesion: 0.05
+Nodes (26): ExchangeError, BinanceData, build_universe(), Bybit, http_json(), OKX, PublicMarket, top_by_market_cap() (+18 more)
 
 ### Community 220 - "ib"
 Cohesion: 0.33
 Nodes (6): Context(), Db(), Eb(), fb(), ib(), Jw()
 
 ### Community 223 - "ApexAssistant.tsx"
-Cohesion: 0.07
-Nodes (21): ApexAssistant(), askApex(), CalcSheet, Closed, Go, GO_IDS, offlineAnswer(), routeAsk() (+13 more)
+Cohesion: 0.11
+Nodes (11): ApexAssistant(), askApex(), CalcSheet, Closed, Go, GO_IDS, offlineAnswer(), routeAsk() (+3 more)
 
 ### Community 291 - "Celebrate.tsx"
 Cohesion: 0.09
-Nodes (33): audio(), buf, cbSound(), Celebrate(), CelebrateKind, CelebrateProps, CelebrateStat, faceVoice() (+25 more)
+Nodes (32): audio(), buf, cbSound(), Celebrate(), CelebrateKind, CelebrateProps, CelebrateStat, faceVoice() (+24 more)
 
 ### Community 292 - "ga"
 Cohesion: 0.40
@@ -1187,40 +1188,44 @@ Cohesion: 0.06
 Nodes (15): ia(), ie(), ja(), Mc(), Nd(), oa(), Oc(), Od() (+7 more)
 
 ### Community 312 - "coins_market.py"
-Cohesion: 0.15
-Nodes (18): api_coin(), api_icon(), api_top(), cached(), candles(), fetch(), chart(), fetch() (+10 more)
+Cohesion: 0.10
+Nodes (22): api_coin(), api_icon(), api_top(), cached(), candles(), fetch(), chart(), fetch() (+14 more)
 
 ### Community 313 - "json"
 Cohesion: 0.16
 Nodes (15): analyse(), load(), main(), _money(), NumbersError, report(), sensitivity(), _sum() (+7 more)
 
 ### Community 314 - "react"
-Cohesion: 0.06
-Nodes (47): AccountCard(), Avatar(), AvatarPicker(), isImageAvatar(), PRESETS, toAvatar(), COLORS, Folder() (+39 more)
+Cohesion: 0.09
+Nodes (32): AccountCard(), Avatar(), AvatarPicker(), isImageAvatar(), PRESETS, toAvatar(), Folder(), GlassThemeToggle() (+24 more)
 
 ### Community 315 - "PalWatcher.tsx"
 Cohesion: 0.13
-Nodes (20): emit(), PAL_FACES, palHush(), PalMood, palMood(), palSay(), startPalEyes(), State (+12 more)
+Nodes (20): PalKind, emit(), PAL_FACES, palHush(), PalMood, palMood(), palSay(), startPalEyes() (+12 more)
 
-### Community 316 - "Market.tsx"
-Cohesion: 0.10
-Nodes (28): CoinLogo(), Badge, FlipBadges(), MotionSetting(), pick(), applyMotionPref(), getMotionPref(), initMotionPref() (+20 more)
+### Community 316 - "Wallet.tsx"
+Cohesion: 0.06
+Nodes (40): CoinLogo(), LockMorph(), useHidden(), NetPick(), PickItem, openBinance(), Tg, Chart() (+32 more)
 
 ### Community 317 - "argparse"
 Cohesion: 0.16
 Nodes (12): analyse(), cross(), curves(), _f(), main(), PricingError, read(), report() (+4 more)
 
 ### Community 318 - "engine.py"
-Cohesion: 0.05
-Nodes (53): expire(), _publish(), ApiKey, Base, Bot, now(), Signal, Trade (+45 more)
+Cohesion: 0.08
+Nodes (32): _publish(), ApiKey, Base, Bot, Receipt, Signal, Trade, apply_price() (+24 more)
 
-### Community 319 - "fetch_spark"
-Cohesion: 0.14
-Nodes (11): _absorb(), chart_path(), confirm(), fetch_spark(), parse_chart(), parse_spark(), progress(), series_from_result() (+3 more)
+### Community 319 - "trader-news"
+Cohesion: 0.25
+Nodes (7): Example: the reel, Safety, Steps, The rules, trader-news, What it never does, What it reads and writes
 
 ### Community 320 - "Pal.tsx"
 Cohesion: 0.16
 Nodes (13): ARM_AT, ARMS(), BODY, Brows(), EYES, Eyes(), Hat(), Mouth() (+5 more)
+
+### Community 321 - "_admin_signal_photo"
+Cohesion: 0.32
+Nodes (7): _admin_signal(), _admin_signal_confirm(), _admin_signal_photo(), _is_admin_tg(), _manual_plan(), _preview(), test_main_photo_signal_uses_ocr()
 
 ### Community 322 - "r"
 Cohesion: 0.18
@@ -1334,10 +1339,6 @@ Nodes (9): Aa(), Animation(), Ca(), Da(), la(), na(), Ua(), Va() (+1 more)
 Cohesion: 0.24
 Nodes (7): download_file(), _http_json(), _poll(), setup_bot(), start_bot(), _tg(), run()
 
-### Community 352 - "scan_orb"
-Cohesion: 0.25
-Nodes (4): clock_label(), orb_candidate(), orb_hit(), scan_orb()
-
 ### Community 353 - "devDependencies"
 Cohesion: 0.22
 Nodes (9): devDependencies, @types/node@^22.19.1, @types/react@18.3.12, @types/react-dom@18.3.1, typescript@5.6.3, @types/node, @types/react, @types/react-dom (+1 more)
@@ -1346,17 +1347,9 @@ Nodes (9): devDependencies, @types/node@^22.19.1, @types/react@18.3.12, @types/r
 Cohesion: 0.36
 Nodes (5): Props, reduced(), replay(), ZiyoMascot(), ZiyoMood
 
-### Community 355 - "Ziyo — yagona maskot"
-Cohesion: 0.29
-Nodes (6): Boshqa ilovaga qo'shish, Fayllar, Harakat qoidalari, Ziyo — yagona maskot, submit(), think()
-
-### Community 360 - "build_universe"
-Cohesion: 0.33
-Nodes (3): build_universe(), classify(), parse_symdir()
-
-### Community 361 - "Fx.tsx"
-Cohesion: 0.31
-Nodes (6): Aurora(), FxLayer(), fxOn(), NumberTicker(), PALETTE, Spark
+### Community 355 - "ZiyoCard.tsx"
+Cohesion: 0.08
+Nodes (17): Boshqa ilovaga qo'shish, Fayllar, Harakat qoidalari, Ziyo — yagona maskot, loadTurns(), motionOk(), parseAnswer(), Props (+9 more)
 
 ### Community 362 - "ib"
 Cohesion: 0.33
@@ -1406,35 +1399,27 @@ Nodes (5): ae(), ga(), ha(), oe(), pe()
 Cohesion: 0.40
 Nodes (5): Sd(), Wd(), Xd(), zd(), ze()
 
-### Community 374 - "dashboard_keyboard"
-Cohesion: 0.50
-Nodes (3): admin_summary(), dashboard_keyboard(), _send_admin()
-
-### Community 375 - "app_keyboard"
-Cohesion: 0.67
-Nodes (3): app_keyboard(), page_button(), run()
-
 ### Community 396 - "vite.config.ts"
 Cohesion: 0.29
 Nodes (5): vite@5.4.11, @vitejs/plugin-react@4.3.4, BUILD, vite, @vitejs/plugin-react
 
 ## Knowledge Gaps
-- **135 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **130 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `react` to `package.json`, `SignalTools.tsx`, `AppLockGate.tsx`, `Super.tsx`, `Liquid glass mikro UI`, `Signals.tsx`, `App.tsx`, `main.tsx`, `Ijtimoiy kirish`, `Auth.tsx`, `ImagePop.tsx`, `Celebrate.tsx`, `CardsSheet.tsx`, `HomeScreenButton.tsx`, `PalWatcher.tsx`, `Market.tsx`, `Pal.tsx`, `Ludo.tsx`, `VelaPin.tsx`, `ApexAssistant.tsx`, `ZiyoMascot.tsx`, `Fx.tsx`?**
-  _High betweenness centrality (0.016) - this node is a cross-community bridge._
+- **Why does `react` connect `Signals.tsx` to `package.json`, `SignalTools.tsx`, `AppLockGate.tsx`, `Super.tsx`, `Liquid glass mikro UI`, `App.tsx`, `main.tsx`, `Ijtimoiy kirish`, `Auth.tsx`, `ImagePop.tsx`, `Celebrate.tsx`, `reduce-motion.ts`, `CardsSheet.tsx`, `HomeScreenButton.tsx`, `react`, `PalWatcher.tsx`, `Wallet.tsx`, `Pal.tsx`, `Ludo.tsx`, `VelaPin.tsx`, `ApexAssistant.tsx`, `ZiyoMascot.tsx`, `ZiyoCard.tsx`?**
+  _High betweenness centrality (0.017) - this node is a cross-community bridge._
 - **Should `entry.py` be split into smaller, more focused modules?**
   _Cohesion score 0.059466848940533154 - nodes in this community are weakly interconnected._
-- **Why does `Binance` connect `Termux Binance mijozi` to `Termux bot runner`, `Termux dry-run va exchange`?**
-  _High betweenness centrality (0.008) - this node is a cross-community bridge._
+- **Why does `Binance` connect `Binance futures mijozi` to `main.py`, `Xavfsizlik va shifrlash`, `wallet.py`, `os`, `engine.py`?**
+  _High betweenness centrality (0.005) - this node is a cross-community bridge._
 - **Should `Termux kanal nusxalovchi` be split into smaller, more focused modules?**
-  _Cohesion score 0.07213114754098361 - nodes in this community are weakly interconnected._
-- **Why does `FakeX` connect `Signal matn parseri` to `test_coins_market.py`, `Termux Binance mijozi`?**
+  _Cohesion score 0.07706766917293233 - nodes in this community are weakly interconnected._
+- **Why does `copy_message()` connect `Termux kanal nusxalovchi` to `Termux bot runner`, `Signal matn parseri`?**
   _High betweenness centrality (0.004) - this node is a cross-community bridge._
 - **Should `Billing va to'lovlar` be split into smaller, more focused modules?**
-  _Cohesion score 0.06306306306306306 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.060833902939166094 - nodes in this community are weakly interconnected._
 - **Should `test_autosig.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.1368421052631579 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.14619883040935672 - nodes in this community are weakly interconnected._

@@ -594,9 +594,9 @@
     "semantic_hash": "931d6705e6599c45e24473075cabbb62"
   },
   "platform/web/src/main.tsx": {
-    "mtime": 1797871931.7854316,
-    "seen": 1797872236.8327217,
-    "ast_hash": "7b1d75a96d5a1bfbc91e442bee8abdee",
+    "mtime": 1797873413.704285,
+    "seen": 1797873670.4532735,
+    "ast_hash": "ae51ec14b6c71851f9d7bacdda1a315e",
     "semantic_hash": ""
   },
   "platform/web/src/screens/Auth.tsx": {
@@ -606,21 +606,21 @@
     "semantic_hash": ""
   },
   "platform/web/src/screens/Profile.tsx": {
-    "mtime": 1797869719.952565,
-    "seen": 1797870496.5243316,
-    "ast_hash": "b2872079a2e5e5ecd5105c732e37ac51",
+    "mtime": 1797873475.7600825,
+    "seen": 1797873670.453287,
+    "ast_hash": "b54abf94e848635fbdb18f2112ccff98",
     "semantic_hash": ""
   },
   "platform/web/src/screens/Signals.tsx": {
-    "mtime": 1797869719.952876,
-    "seen": 1797870496.5243332,
-    "ast_hash": "fea90eefa5682fa076560d5683957f49",
+    "mtime": 1797873159.7200806,
+    "seen": 1797873670.4532895,
+    "ast_hash": "ce2bc562a0dc632885ea2b413aa84aa2",
     "semantic_hash": ""
   },
   "platform/web/src/screens/Stats.tsx": {
-    "mtime": 1797869719.9529407,
-    "seen": 1797870496.5243344,
-    "ast_hash": "9d4868be62790a40175d6d691786b3d8",
+    "mtime": 1797873171.1822677,
+    "seen": 1797873670.4532907,
+    "ast_hash": "4c2a2b491a8b0d63489e29d8100a6f0f",
     "semantic_hash": ""
   },
   "platform/web/src/screens/Super.tsx": {
@@ -1020,9 +1020,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/screens/Wallet.tsx": {
-    "mtime": 1797870357.6008086,
-    "seen": 1797870496.524336,
-    "ast_hash": "a62ced3550bb56bb86554c354f4d3b54",
+    "mtime": 1797873411.4517527,
+    "seen": 1797873670.4532933,
+    "ast_hash": "03c4d1517959306f47cc752bf80dc2e4",
     "semantic_hash": ""
   },
   "platform/web/src/screens/aurora-login.css": {
@@ -4896,9 +4896,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/components/Dashboard.tsx": {
-    "mtime": 1797871872.953721,
-    "seen": 1797872236.8326008,
-    "ast_hash": "a85792c186463c17ecd1dbce17faf0c9",
+    "mtime": 1797873146.197808,
+    "seen": 1797873670.4531097,
+    "ast_hash": "826f659ae833203a173e3546b3ed10ac",
     "semantic_hash": ""
   },
   "platform/web/src/components/Intro.tsx": {
@@ -5802,15 +5802,33 @@
     "semantic_hash": ""
   },
   "platform/web/src/engine/tgui.ts": {
-    "mtime": 1797871820.933557,
-    "seen": 1797872236.832703,
-    "ast_hash": "c7e16ee7c2fc02becffcc12f1a91e791",
+    "mtime": 1797873467.5555694,
+    "seen": 1797873670.453255,
+    "ast_hash": "9ec667a8d098d93721d824c6148cff5b",
     "semantic_hash": ""
   },
   "platform/web/src/obscura.css": {
-    "mtime": 1797872138.3824935,
-    "seen": 1797872236.8327227,
-    "ast_hash": "c037c53623c9d9ff2a9b1ff2d63a79ee",
+    "mtime": 1797873656.4258263,
+    "seen": 1797873670.4532754,
+    "ast_hash": "835e2b8f4516e4169dec2a83e56be05c",
+    "semantic_hash": ""
+  },
+  "platform/web/src/components/ao/AuroraLine.tsx": {
+    "mtime": 1797873119.8018072,
+    "seen": 1797873670.4531765,
+    "ast_hash": "c9fb34c83353bf0c5937e0c30823998e",
+    "semantic_hash": ""
+  },
+  "platform/web/src/components/ao/Money.tsx": {
+    "mtime": 1797873119.789807,
+    "seen": 1797873670.4531786,
+    "ast_hash": "6bf77d1e9835f33ac3431582aa9c8b9d",
+    "semantic_hash": ""
+  },
+  "platform/web/public/aurora-bg.webp": {
+    "mtime": 1797873080.7636266,
+    "seen": 1797873670.454227,
+    "ast_hash": "a06e4a171df58914b7cd40210a16577b",
     "semantic_hash": ""
   },
   "platform/web/package-lock.json": {
