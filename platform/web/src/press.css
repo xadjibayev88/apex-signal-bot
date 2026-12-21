@@ -1,0 +1,3 @@
+/* Teginish to'lqini qatlami (engine/press.ts). Ilova daraxtidan tashqarida, element shaklida kesiladi; hech narsani surmaydi. */
+.tap-ink-box { position: fixed; z-index: 2147483000; overflow: hidden; pointer-events: none; contain: strict; }
+.tap-ink-box > i { position: absolute; border-radius: 50%; transform: scale(.12); will-change: transform, opacity; }

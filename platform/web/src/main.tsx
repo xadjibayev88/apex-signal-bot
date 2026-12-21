@@ -28,11 +28,15 @@ import './perf.css';
 import './reduce-motion.css';
 import './taste-pass.css';
 import './spells.css';
+import './press.css';
+import { installPress } from './engine/press';
 import { initTheme } from './engine/theme';
 import { initI18n } from './i18n';
 import { installPromptCapture } from './components/Install';
 import { installPresence } from './engine/presence';
 import { initMotionPref } from './engine/reduce-motion';
+
+installPress();
 
 initMotionPref();
 
