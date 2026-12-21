@@ -190,3 +190,22 @@ def test_contact_button_is_callback():
     from app import auth as au
     rows = au.app_keyboard() or {"inline_keyboard": []}
     assert not any("ApexTrader_Uz" in str(b.get("url", "")) for r in rows["inline_keyboard"] for b in r)
+
+
+def test_bottom_menu_keyboard(monkeypatch):
+    from app import auth as au
+    monkeypatch.setattr(au, "PUBLIC_URL", "https://apex.example")
+    monkeypatch.setattr(au, "on_notify", lambda *a, **k: None)
+    sent = []
+    send = lambda m, **kw: sent.append((m, kw))  # noqa: E731
+    au.handle_update({"message": {"text": "/start", "chat": {"id": 42}, "from": {"id": 42, "first_name": "Ali"}}}, send)
+    kb = sent[-1][1]["reply_markup"]
+    assert kb["is_persistent"] and kb["keyboard"][0][0]["web_app"]["url"] == "https://apex.example/#/signals"
+    assert len(kb["keyboard"]) == 2 and [b["text"] for b in kb["keyboard"][1]] == [au.MENU["help"]]
+    assert all(au.MENU["dash"] != b["text"] for r in kb["keyboard"] for b in r)  # oddiy foydalanuvchida panel yo'q
+    sent.clear()
+    au.handle_update({"message": {"text": au.MENU["wallet"], "chat": {"id": 42}, "from": {"id": 42}}}, send)
+    assert sent[-1][1]["reply_markup"]["inline_keyboard"][0][0]["web_app"]["url"] == "https://apex.example/#/wallet"
+    sent.clear()
+    au.handle_update({"message": {"text": au.MENU["dash"], "chat": {"id": 42}, "from": {"id": 42}}}, send)
+    assert sent == []  # Dashboard faqat adminga

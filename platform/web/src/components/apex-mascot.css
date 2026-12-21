@@ -1,0 +1,4 @@
+/* Burchakdagi Apex maskoti tinch holatda yengil nafas oladi (egasi 2026-12-19). */
+.zy-theme-apex .zy-launch > .zy { transform-origin: 50% 100%; animation: am-breathe 3.2s ease-in-out infinite; }
+@keyframes am-breathe { 50% { transform: scale(1.015, 1.035); } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .zy-theme-apex .zy-launch > .zy { animation: none; } }

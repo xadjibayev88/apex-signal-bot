@@ -1,0 +1,37 @@
+/* ==========================================================
+   Egasi yuborgan «Windows 11 motion» kodidan (2026-12-19), framer-motion'siz — faqat CSS:
+   1. Shisha dock: faol bo'lim belgisi sekin suzadi (2.2 s).
+   2. Qo'ng'iroq to'lqini: asosiy tugma (To'ldirish, Binance) atrofida 3 halqa tarqaladi.
+   3. Lenta nuri: dashboard bloki birinchi ochilganda ustidan qiyshiq yorug'lik o'tadi va matn chapdan ochiladi.
+   4. To'rt bo'lak: «vidjet» belgisi 4 kvadratdan prujina bilan yig'iladi.
+   Hammasi transform/opacity; kam harakat rejimida o'chadi.
+   ========================================================== */
+@keyframes dock-float { 0%, 100% { transform: translateY(-1px); } 50% { transform: translateY(-4px); } }
+html body nav.arail .arail-tab.on svg { animation: dock-float 2.2s ease-in-out infinite; }
+
+.ripple-host { position: relative; isolation: isolate; }
+.ripple-host::before, .ripple-host::after, .ripple-host > .rp3 {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none;
+  border: 1.5px solid rgba(160, 32, 255, .55); animation: call-ripple 2.1s ease-out infinite;
+}
+.ripple-host::after { animation-delay: .7s; }
+.ripple-host > .rp3 { animation-delay: 1.4s; }
+@keyframes call-ripple { from { transform: scale(.96); opacity: .85; } to { transform: scale(1.35, 1.9); opacity: 0; } }
+
+.db-first .db-box::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 34%; pointer-events: none; z-index: 3;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .65), transparent); transform: translateX(-120%) skewX(-20deg);
+  animation: ribbon-sweep 1.35s .2s cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes ribbon-sweep { to { transform: translateX(320%) skewX(-20deg); } }
+.db-first .db-top > div { animation: ribbon-clip .9s cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes ribbon-clip { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+.panes { display: inline-grid; grid-template-columns: 7px 7px; gap: 2px; margin-right: 6px; vertical-align: -2px; }
+.panes i { width: 7px; height: 7px; border-radius: 2px; background: #8C98DE; animation: pane-pop .65s cubic-bezier(.3, 1.6, .5, 1) both; }
+.panes i:nth-child(1) { background: #FFC9A8; } .panes i:nth-child(2) { background: #C9A2FF; animation-delay: .1s; }
+.panes i:nth-child(3) { background: #8C98DE; animation-delay: .2s; } .panes i:nth-child(4) { background: #9EE6CF; animation-delay: .3s; }
+@keyframes pane-pop { 0% { transform: scale(0); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: none; } }
+
+html[data-motion='reduce'] :is(nav.arail .arail-tab.on svg, .ripple-host::before, .ripple-host::after, .ripple-host > .rp3, .db-box::after, .db-top > div, .panes i) { animation: none !important; }
+html[data-motion='reduce'] .ripple-host::before, html[data-motion='reduce'] .ripple-host::after, html[data-motion='reduce'] .ripple-host > .rp3 { display: none; }

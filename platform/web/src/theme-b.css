@@ -1,0 +1,129 @@
+/* ==========================================================
+   ApexTrader «Sof shisha» dizayni (egasi 2026-12-19, namunadagi dashboard uslubi).
+   Yumshoq lavanda-shaftoli fon, yarim shaffof oq kartalar, ingichka katta raqamlar,
+   qora tanlangan tugmalar, oq shisha pastki menyu. Tugmalar joylashuvi o'zgarmaydi.
+   Harakatlar kam harakat rejimida o'chadi (reduce-motion.css).
+   ========================================================== */
+:root {
+  --c-peach: linear-gradient(150deg, #FFE2CF 0%, #FFD6DE 55%, #F3E4FF 100%);
+  --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+html:root[data-theme='light'] {
+  --bg: #ECEEF7; --bg-2: #E4E7F4; --surface: rgba(255, 255, 255, .72); --surface-2: rgba(255, 255, 255, .6); --surface-solid: #FFFFFF;
+  --text: #1B1D2A; --muted: #6A6F86; --line: rgba(255, 255, 255, .9);
+  --c-bg: #ECEEF7; --c-card: rgba(255, 255, 255, .62); --c-line: rgba(255, 255, 255, .95);
+  --b-card-shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 12px 30px -20px rgba(40, 48, 90, .35);
+}
+html:root:not([data-theme='light']), html:root[data-theme='dark'] {
+  --bg: #0D0F1A; --bg-2: #141726; --c-bg: #0D0F1A;
+  --c-card: rgba(255, 255, 255, .06); --c-line: rgba(255, 255, 255, .09);
+  --b-card-shadow: 0 12px 30px -18px rgba(0, 0, 0, .7);
+}
+
+/* Fon: yumshoq lavanda, yuqori o'ngda shaftoli nur (Safar aurora o'rniga) */
+html body::before {
+  background:
+    radial-gradient(60% 40% at 88% 12%, rgba(255, 196, 168, .55), transparent 70%),
+    radial-gradient(55% 40% at 8% 0%, rgba(196, 206, 255, .7), transparent 70%),
+    radial-gradient(70% 50% at 50% 100%, rgba(214, 222, 255, .6), transparent 70%),
+    #ECEEF7 !important;
+}
+html:not([data-theme='light']) body::before {
+  background:
+    radial-gradient(55% 35% at 90% 8%, rgba(255, 140, 110, .18), transparent 70%),
+    radial-gradient(55% 40% at 5% 0%, rgba(110, 120, 255, .22), transparent 70%),
+    #0D0F1A !important;
+}
+html::after, body::after, #root::after { display: none !important; } /* samolyotlar — toza ko'rinish uchun */
+
+/* Kartalar: shisha oq, oq chegarali */
+.page .panel, .sig-kpis > div, .wl2-row, .wl2-sheet, .st-card {
+  background: var(--c-card) !important;
+  border: 1px solid var(--c-line) !important;
+  border-radius: 22px !important;
+  box-shadow: var(--b-card-shadow) !important;
+}
+.sig-kpis b, .st-big, .wl2-big { font-weight: 500 !important; letter-spacing: -.02em; }
+
+/* Segment va chiplar: tanlangan — qora */
+.seg { background: var(--c-card) !important; border: 1px solid var(--c-line) !important; box-shadow: none !important; }
+.seg button.on, .seg .on { background: var(--pk-bg) !important; color: #fff !important; box-shadow: 0 6px 14px -8px rgba(79, 124, 247, .55) !important; }
+html:not([data-theme='light']) .seg button.on, html:not([data-theme='light']) .seg .on { background: var(--pk-bg) !important; color: #fff !important; }
+
+/* Pastki menyu: oq shisha tabletka, faol bo'lim — qora doira */
+.bottombar {
+  background: rgba(255, 255, 255, .78) !important; border: 1px solid rgba(255, 255, 255, .95) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: 0 16px 36px -18px rgba(40, 48, 90, .45) !important;
+}
+html:not([data-theme='light']) .bottombar { background: rgba(28, 31, 48, .78) !important; border-color: rgba(255, 255, 255, .08) !important; }
+html body .tab-pill-body { background: var(--pk-bg) !important; box-shadow: 0 8px 18px -8px rgba(79, 124, 247, .55) !important; }
+
+.bottombar .tab { color: #4A4F66; }
+
+/* ---------- Harakat ---------- */
+@keyframes b-rise { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: none; } }
+/* Tezlik (egasi 2026-12-19: «sahifaga kirganda qaltirayapti»): bo'limlar yashirilib-ochilganda CSS animatsiyalar
+   har safar qaytadan o'ynardi va oynali (blur) kartalar har kadrda qayta chizilardi. Endi kirish harakati yo'q,
+   kartalarda blur yo'q — faqat pastki menyuda. */
+.page .panel, .sig-kpis > div, .wl2-row, .wl2-sheet, .st-card, .db-box, .seg { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html[data-theme='light'] .page .panel, html[data-theme='light'] .wl2-sheet { background: rgba(255, 255, 255, .78) !important; }
+html:not([data-theme='light']) .page .panel, html:not([data-theme='light']) .wl2-sheet { background: #171A2A !important; }
+.page > *, .sig-card, .sig-row, .st-main, .pane-morph { animation: none !important; }
+
+.page button.panel, .seg button, .btn, .wl2-pill, .wl2-row {
+  transition: transform .2s cubic-bezier(.3, 1.5, .5, 1), box-shadow .2s, background-color .25s, color .25s;
+}
+.page button.panel:active, .seg button:active, .btn:active, .wl2-pill:active, .wl2-row:active { transform: scale(.97); }
+
+.sch-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: b-draw 1.2s .25s cubic-bezier(.4, 0, .2, 1) forwards; }
+.sch-area { animation: b-fade .8s .9s ease-out both; }
+@keyframes b-draw { to { stroke-dashoffset: 0; } }
+@keyframes b-fade { from { opacity: 0; } to { opacity: 1; } }
+
+html[data-motion='reduce'] .page > * { animation: none !important; }
+html[data-motion='reduce'] .sch-line, html[data-motion='reduce'] .sch-area { stroke-dasharray: none; stroke-dashoffset: 0; animation: none; }
+
+/* Asosiy tugmalar, chiplar va pastki menyu tabletkasi: yorug'da qora, tungi rejimda oq (namunadagidek) */
+html:root[data-theme='light'] {
+  --pk-bg: linear-gradient(120deg, #8B5CF6 0%, #4F7CF7 40%, #14B8C6 75%, #2BD9A0 100%) !important; --pk-ink: #FFFFFF !important;
+  --pk-ring: inset 0 0 0 1px rgba(255, 255, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .35) !important;
+}
+/* Tungi rejimda: aurora gradienti (oq tugma/toggle qorong'i fonda ko'rinmay qolardi — egasi 2026-12-19) */
+html:root:not([data-theme='light']), html:root[data-theme='dark'] {
+  --pk-bg: linear-gradient(120deg, #8B5CF6 0%, #4F7CF7 40%, #14B8C6 75%, #2BD9A0 100%) !important; --pk-ink: #FFFFFF !important;
+  --pk-ring: inset 0 0 0 1px rgba(255, 255, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .35) !important;
+}
+html:not([data-theme='light']) body input[type='checkbox']:not(:checked) { background: rgba(255, 255, 255, .14) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2) !important; }
+html body .tab-pill-body, html body .seg button.on, html body .wl-quick button.on { background: var(--pk-bg) !important; color: var(--pk-ink) !important; box-shadow: 0 8px 18px -10px rgba(79, 124, 247, .55) !important; }
+html body .bottombar .tab.active { color: var(--pk-ink) !important; }
+
+/* Balans kartasi: yumshoq shaftoli-lavanda shisha, to'q yozuv */
+html[data-theme='light'] .wl2-hero { color: #1B1D2A; background: radial-gradient(70% 60% at 92% 0%, rgba(255, 196, 168, .9), transparent 70%), linear-gradient(160deg, #FFE7DA 0%, #F6DDF0 50%, #E4E6FF 100%) !important; box-shadow: 0 20px 44px -28px rgba(40, 48, 90, .55); }
+html[data-theme='light'] .wl2-label, html[data-theme='light'] .wl2-big small { color: #6A6F86 !important; }
+html[data-theme='light'] .wl2-pill { background: rgba(255, 255, 255, .7); color: #1B1D2A; }
+html[data-theme='light'] .wl2-pill.on { background: var(--pk-bg); color: #fff; }
+html[data-theme='light'] .wl2-pill.on .wl2-pill-ic { background: #fff; color: #111318; }
+html[data-theme='light'] .wl2-eye { color: #1B1D2A; background: rgba(255, 255, 255, .7); box-shadow: inset 0 0 0 1px #fff; }
+html[data-theme='light'] .wl2-hero .lm-chip { color: #1B1D2A; background: rgba(255, 255, 255, .75); }
+html[data-theme='light'] .wl2-hero .wl2-row { background: rgba(255, 255, 255, .6) !important; color: #1B1D2A; }
+html[data-theme='light'] .wl2-hero .wl2-row small { color: #6A6F86; }
+html[data-theme='light'] .wl2-fx { opacity: .35; }
+
+/* Fon dog'lari (page-fx) va chap/pastki menyu ko'rsatkichi (arail) — «sof shisha» ranglari */
+html body .page-fx { background: transparent !important; }
+html body .page-fx i:nth-child(1) { background: radial-gradient(closest-side, rgba(190, 200, 255, .75), transparent) !important; }
+html body .page-fx i:nth-child(2) { background: radial-gradient(closest-side, rgba(255, 200, 175, .7), transparent) !important; }
+html body .page-fx i:nth-child(3) { background: radial-gradient(closest-side, rgba(235, 215, 255, .6), transparent) !important; }
+html:not([data-theme='light']) body .page-fx i:nth-child(1) { background: radial-gradient(closest-side, rgba(110, 120, 255, .16), transparent) !important; }
+html:not([data-theme='light']) body .page-fx i:nth-child(2) { background: radial-gradient(closest-side, rgba(255, 140, 110, .12), transparent) !important; }
+html:not([data-theme='light']) body .page-fx i:nth-child(3) { background: radial-gradient(closest-side, rgba(180, 130, 255, .1), transparent) !important; }
+html body .arail-ind, html body .arail-ind-body, html body .arail-ind-body::after { background: var(--pk-bg) !important; box-shadow: 0 8px 18px -10px rgba(79, 124, 247, .55) !important; }
+html body nav.arail .arail-tab.on { color: var(--pk-ink) !important; }
+html body nav.arail .arail-tab.on svg { color: var(--pk-ink) !important; stroke: currentColor; }
+html[data-theme='light'] body nav.arail { background: rgba(255, 255, 255, .78) !important; border: 1px solid rgba(255, 255, 255, .95) !important; box-shadow: 0 16px 36px -18px rgba(40, 48, 90, .45) !important; }
+html:not([data-theme='light']) body nav.arail { background: rgba(28, 31, 48, .8) !important; }
+html.clay body nav.arail .arail-ind, html.clay body nav.arail.lg-on .arail-ind { background: var(--pk-bg) !important; box-shadow: 0 8px 18px -10px rgba(79, 124, 247, .55) !important; }
+html.clay body nav.arail .arail-tab.on, html.clay body nav.arail.lg-on .arail-tab.on { color: var(--pk-ink) !important; }
+html.clay[data-theme='light'] body nav.arail, html.clay[data-theme='light'] body nav.arail.lg-on { background: rgba(255, 255, 255, .8) !important; }
+html.clay[data-theme='light'] body nav.arail .arail-tab:not(.on) { color: #3E414A !important; }

@@ -1,5 +1,5 @@
 // Kirish / ro'yxatdan o'tish: Google, email + parol, yoki mehmon sifatida davom etish.
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { useAccount } from '../state/account';
 import { SocialLogin } from '../components/SocialLogin';
 import { uiMotionAllowed as motionAllowed } from '../engine/motion';
@@ -23,19 +23,33 @@ declare global {
 }
 
 let gisPromise: Promise<void> | null = null;
-function loadGis(): Promise<void> {
-  gisPromise ??= new Promise((resolve, reject) => {
+function loadGisOnce(): Promise<void> {
+  return new Promise((resolve, reject) => {
     if (window.google?.accounts?.id) return resolve();
     const s = document.createElement('script');
-    s.src = 'https://accounts.google.com/gsi/client';
+    s.src = `https://accounts.google.com/gsi/client${gisTry ? `?r=${gisTry}` : ''}`;
     s.async = true;
-    s.onload = () => resolve();
-    s.onerror = () => {
-      gisPromise = null;
-      reject(new Error('gis'));
-    };
+    const t = window.setTimeout(() => { s.remove(); reject(new Error('gis-timeout')); }, 9000);
+    s.onload = () => { clearTimeout(t); window.google?.accounts?.id ? resolve() : reject(new Error('gis-empty')); };
+    s.onerror = () => { clearTimeout(t); s.remove(); reject(new Error('gis')); };
     document.head.appendChild(s);
   });
+}
+let gisTry = 0;
+/** Google skripti: sekin internet yoki Telegram ichida birinchi urinish yiqilishi mumkin — 3 marta qayta urinadi. */
+function loadGis(): Promise<void> {
+  gisPromise ??= (async () => {
+    for (;;) {
+      try {
+        await loadGisOnce();
+        return;
+      } catch (e) {
+        gisTry += 1;
+        if (gisTry >= 3) { gisPromise = null; gisTry = 0; throw e; }
+        await new Promise((r) => setTimeout(r, 1200 * gisTry));
+      }
+    }
+  })();
   return gisPromise;
 }
 
@@ -98,6 +112,8 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
   useEffect(() => () => (timers.current.forEach(clearTimeout), clearTimeout(phaseTimer.current)), []);
   const clientId = me.googleClientId;
   const native = !!window.AndroidAuth;
+  const [gFail, setGFail] = useState(false);
+  const [gTry, setGTry] = useState(0);
   const login = mode === 'login';
 
   // Ochiq turganda orqadagi sahifa aylanmasin.
@@ -144,11 +160,11 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
         });
         window.google.accounts.id.renderButton(gBtn.current, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: Math.min(360, gBtn.current.clientWidth || 320), locale: 'uz' });
       })
-      .catch(() => alive && setError("Google bilan kirish yuklanmadi — email orqali kiring"));
+      .catch(() => alive && setGFail(true));
     return () => {
       alive = false;
     };
-  }, [clientId, native, mode]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [clientId, native, mode, gTry]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const nativeGoogle = async () => {
     if (!clientId) return;
@@ -183,17 +199,6 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
   const hasSocial = !!(clientId || me.auth?.facebookAppId || me.auth?.appleClientId || me.auth?.telegramBot);
   const locked = !login && !agree;
   const firstName = (me.user?.name || name || '').trim().split(/\s+/)[0];
-  // Karta sochilganda zarrachalar (bir marta yaratiladi).
-  const bits = useRef(
-    Array.from({ length: 70 }, () => ({
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      dx: (Math.random() - 0.5) * 260,
-      dy: -60 - Math.random() * 260,
-      d: Math.random() * 0.35,
-      s: 2 + Math.random() * 4,
-    })),
-  ).current;
   return createPortal(
     <div className={`aur ${done ? 'is-done' : ''} is-${phase}`} role="dialog" aria-modal="true" aria-label={login ? 'Kirish' : "Ro'yxatdan o'tish"}>
       <AuroraSky phase={phase} />
@@ -207,6 +212,14 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
       </header>
 
       <main className="aur-stage">
+        <div className="zap-hero" aria-hidden={done}>
+          <span className="zfx-orbit" aria-hidden="true"><i /><i /></span>
+          <h2 className="zap-h">
+            <span className="zap-line"><b className="zap-brand">{'ApexTrader'.split('').map((c, i) => <span key={i} className="zfx-ch" style={{ '--ci': i } as CSSProperties}>{c}</span>)}</b></span>
+            <span className="zap-line">Savdo — aqlliroq,</span>
+            <span className="zap-line">tezroq, xavfsizroq.</span>
+          </h2>
+        </div>
         <div className="aur-card-wrap">
           <section className={`aur-card ${shake ? 'shake-' + (shake % 2) : ''}`} key={mode}>
             <img className="aur-logo" src="./apex-badge.svg" alt="" width={36} height={36} />
@@ -259,7 +272,12 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
                         <span className="g-logo">G</span> Google
                       </button>
                     ) : (
-                      <div className="ga-slot gis-wrap" ref={gBtn} />
+                      gFail ? (
+                        <button type="button" className="btn-social ga-retry" onClick={() => { setGFail(false); setGTry((n) => n + 1); }}>
+                          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.5z"/><path fill="#34A853" d="M12 23.5c3.1 0 5.7-1 7.6-2.8l-3.7-2.9c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.8v3A11.5 11.5 0 0 0 12 23.5z"/><path fill="#FBBC05" d="M5.6 14.2a6.9 6.9 0 0 1 0-4.4v-3H1.8a11.5 11.5 0 0 0 0 10.4z"/><path fill="#EA4335" d="M12 4.6c1.7 0 3.2.6 4.4 1.7l3.3-3.3A11.5 11.5 0 0 0 1.8 6.8l3.8 3C6.5 7 9 4.6 12 4.6z"/></svg>
+                          Google bilan kirish
+                        </button>
+                      ) : <div className="ga-slot gis-wrap" ref={gBtn} />
                     ))}
                   <SocialLogin onDone={finish} onError={setError} />
                 </div>
@@ -279,13 +297,6 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
               )}
             </p>
           </section>
-          {done && (
-            <div className="aur-bits" aria-hidden="true">
-              {bits.map((b, i) => (
-                <i key={i} style={{ left: `${b.x}%`, top: `${b.y}%`, width: b.s, height: b.s, '--dx': `${b.dx}px`, '--dy': `${b.dy}px`, animationDelay: `${b.d}s` } as React.CSSProperties} />
-              ))}
-            </div>
-          )}
         </div>
 
         {done && (

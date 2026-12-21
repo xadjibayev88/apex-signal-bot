@@ -15,6 +15,8 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path}/b.db")
     monkeypatch.setenv("ENGINE_DISABLED", "1")
     monkeypatch.setenv("SECRET_KEY", "test")
+    monkeypatch.setenv("PAY_CRYPTO_ONLY", "0")
+    monkeypatch.setenv("APEX_FREE_ALL", "0")  # pullik tartib kodi saqlangan — shu yerda sinaladi  # eski usullar kodi hali bor — shu yerda sinaladi
     monkeypatch.setenv("PAYME_MERCHANT_ID", "m1")
     monkeypatch.setenv("PAYME_KEY", "pk")
     monkeypatch.setenv("CLICK_SERVICE_ID", "11")
@@ -240,3 +242,19 @@ def test_visa_uzs_separate_method(env, monkeypatch):
     c.post(f"/admin/orders/{o.id}/approve")
     with main.Session() as s:
         assert bl.is_premium(s, s.query(main.User).filter_by(email="v@x.uz").one())
+
+
+def test_crypto_only_by_default(env, monkeypatch):
+    """Egasi (2026-12-19): ilovada faqat kripto to'lov ko'rinadi."""
+    monkeypatch.delenv("PAY_CRYPTO_ONLY", raising=False)
+    monkeypatch.setenv("PAY_CARD_NUMBER", "8600123412341234")
+    monkeypatch.setenv("PAY_USDT_TRC20", "TJMtbJieW1pAZTQuiJLKi4H4nB8pgPWG8E")
+    from app import billing as bl
+    assert bl.providers() == ["usdt_trc20"]
+
+
+def test_everything_free_by_default(env, monkeypatch):
+    """Egasi (2026-12-19): Premium yo'q — har bir foydalanuvchi hamma narsani ko'radi."""
+    monkeypatch.delenv("APEX_FREE_ALL", raising=False)
+    from app import billing as bl
+    assert bl.is_premium(None, None) is True

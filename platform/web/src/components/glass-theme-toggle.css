@@ -59,7 +59,7 @@
   70% { transform: scaleX(.94) scaleY(1.05); }
   100% { transform: none; }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   .gtt-knob, .gtt-txt, .gtt-core svg { transition: none; }
   .gtt-lens.go { animation: none; }
 }

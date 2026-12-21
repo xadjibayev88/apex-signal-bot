@@ -1,34 +1,27 @@
 import { SignalChart } from '../components/SignalChart';
-import { AlertSheet, CalcSheet } from './SignalTools';
 import { PriceMeter, RollNum, SwipeConfirm } from '../components/fx/Watch';
 import type { CSSProperties } from 'react';
-import { BorderBeam, NumberTicker } from '../components/fx/Fx';
-import { Odometer } from '../components/fx/Clay';
+import { BorderBeam } from '../components/fx/Fx';
 // Signallar: jonli signal kartalari (kirish, TP, SL, jonli PnL), Premium signal qulfi, filtr.
 import { useMemo, useState } from 'react';
 import { Ic } from '../components/Icons';
 import { ago, fmtPx, reloadAll, sign, useSignals, useStats, type Sig } from '../state/data';
 import { accountApi, useAccount } from '../state/account';
 import './signal-compact.css';
+import { Dashboard } from '../components/Dashboard';
+import { CoinLogo } from '../components/CoinLogo';
 
 type Filter = 'open' | 'closed';
 export function Signals({ onPremium }: { onPremium: () => void }) {
   const data = useSignals();
   const st = useStats();
-  const { premium } = useAccount();
   const [f, setF] = useState<Filter>('open');
   const src = data?.signals ?? null;
   const list = useMemo(() => (src ?? []).filter((g) => (f === 'open' ? !g.closed : !!g.closed)), [src, f]);
-  const wk = st?.periods.week;
   return (
     <div className="page sig-page">
-      <header className="sig-hero">
-        <div className="sig-kpis">
-          <div><b><NumberTicker value={st?.open ?? 0} /></b><small>ochiq</small></div>
-          <div><b>{wk ? <NumberTicker value={wk.wr} suffix="%" /> : '—'}</b><small>win rate (hafta)</small></div>
-          <div><b className={wk && wk.sum < 0 ? 'neg' : 'pos'}>{wk ? <Odometer value={wk.sum} decimals={Math.abs(wk.sum) < 10 ? 1 : 0} suffix="%" signed /> : '—'}</b><small>PnL (hafta)</small></div>
-        </div>
-      </header>
+      <Dashboard st={st ?? null} />
+      <h3 className="db-sec">Signallar</h3>
 
       <div className="seg sig-seg" role="tablist">
         {(['open', 'closed'] as Filter[]).map((k) => (
@@ -37,18 +30,6 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
           </button>
         ))}
       </div>
-
-      {!premium && (
-        <button type="button" className="panel sig-upsell" onClick={onPremium}>
-          <span className="sig-upsell-ico"><Ic name="crown" size={22} /></span>
-          <span>
-            <b>Premium signallar</b>
-            <small>Pullik signallar ochiladi va Telegram botga darhol keladi</small>
-          </span>
-          <Ic name="arrow" size={18} />
-          <BorderBeam duration={5} from="#E2361A" to="#2ED3CE" />
-        </button>
-      )}
 
       {!src && Array.from({ length: 3 }, (_, i) => <div key={i} className="panel sig-card sig-skel" />)}
       {src && list.length === 0 && (
@@ -66,12 +47,8 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
 }
 
 function Coin({ g }: { g: Sig }) {
-  const [err, setErr] = useState(false);
-  return g.icon && !err ? (
-    <img className="sig-coin" src={g.icon} alt="" width={40} height={40} loading="lazy" onError={() => setErr(true)} />
-  ) : (
-    <span className="sig-coin letter">{g.base.slice(0, 3)}</span>
-  );
+  // Asl logotip: serverdagi SVG, bo'lmasa CoinGecko'dan topilgan rasm (server keshlaydi).
+  return <CoinLogo sym={g.base} src={`./api/coin-icon/${encodeURIComponent(g.base.toLowerCase())}`} className="sig-coin" />;
 }
 
 function statusOf(g: Sig): { text: string; cls: string } {
@@ -105,7 +82,6 @@ function AdminClose({ id }: { id: number }) {
 function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => void }) {
   const s = statusOf(g);
   const long = g.side === 'LONG';
-  const [tool, setTool] = useState<'alert' | 'calc' | null>(null);
   return (
     <article className={`panel sig-card fx-in ${long ? 'long' : 'short'} ${g.locked ? 'locked' : ''}`} style={{ '--i': Math.min(i, 6) } as CSSProperties}>
       {!g.closed && i === 0 && !g.locked && <BorderBeam duration={7} />}
@@ -170,16 +146,8 @@ function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => v
             </div>
           )}
         </div>
-        {!g.closed && (
-          <div className="sig-tools">
-            <button type="button" onClick={() => setTool('alert')}><Ic name="bell" size={16} /> Ogohlantirish</button>
-            <button type="button" onClick={() => setTool('calc')}><Ic name="target" size={16} /> Kalkulyator</button>
-          </div>
-        )}
         </>
       )}
-      {tool === 'alert' && <AlertSheet symbol={g.base} onClose={() => setTool(null)} />}
-      {tool === 'calc' && <CalcSheet preset={{ entry: g.entry, stop: g.stop, targets: g.targets, leverage: g.leverage, base: g.base }} onClose={() => setTool(null)} />}
       {!g.closed && <AdminClose id={g.id} />}
       {g.closed && (
         <div className={`sig-result ${g.result > 0 ? 'pos' : g.result < 0 ? 'neg' : ''}`}>

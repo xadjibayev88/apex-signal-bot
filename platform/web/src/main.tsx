@@ -17,11 +17,23 @@ import './styles.css';
 import './apex.css';
 // Safar AI «Aurora» dizayni — oxirida yuklanadi (egasi 2026-12-13).
 import './theme-aurora.css';
+import './theme-b.css';
+import './entry-fx.css';
+import './screens/login-zap.css';
+import './win-motion.css';
+import './fx-ui.css';
+import './fx-60.css';
+import './page-transition.css'; // o'tish o'chiq: faqat sahifa animatsiyalarini bekor qiladi
+import './perf.css';
+import './reduce-motion.css';
 import './taste-pass.css';
 import { initTheme } from './engine/theme';
 import { initI18n } from './i18n';
 import { installPromptCapture } from './components/Install';
 import { installPresence } from './engine/presence';
+import { initMotionPref } from './engine/reduce-motion';
+
+initMotionPref();
 
 initTheme();
 installPromptCapture();
@@ -36,7 +48,8 @@ try {
   const weak = (nav.deviceMemory ?? 8) <= 3 || (navigator.hardwareConcurrency ?? 8) <= 3;
   // Android ilova (WebView) ichida doim yengil rejim: WebView blur va cheksiz animatsiyalarni sekin chizadi.
   const w = window as Window & { AndroidAuth?: unknown; AndroidAdMob?: unknown };
-  const inApp = !!w.AndroidAuth || !!w.AndroidAdMob || /; wv\)/.test(navigator.userAgent);
+  // Telegram ham Android WebView'da ochiladi ("; wv)"), lekin u yerda animatsiyalar kerak (egasi 2026-12-20) — faqat bizning APK.
+  const inApp = !!w.AndroidAuth || !!w.AndroidAdMob;
   if (inApp) document.documentElement.classList.add('app');
   // «Yengil rejim» tugmasi olib tashlandi (2026-12-11): faqat ilova ichida yoki juda zaif qurilmada avtomatik.
   void saved;
@@ -83,7 +96,10 @@ if (import.meta.env.PROD) {
         // Dars yoki suhbat o'rtasida bo'lmasa — darhol yangilaymiz.
         // PIN ekrani ochiq bo'lsa ham kutamiz — aks holda qulf ekrani ikki marta chiqadi.
         const busy = document.querySelector('.lock-screen, .modal-back');
-        if (!busy) {
+        if (busy) {
+          // PIN yoki oyna yopilishi bilan darhol yangilanadi (avval 5 daqiqagacha eski versiya qolardi).
+          setTimeout(() => { checking = false; void check(); }, 2500);
+        } else {
           const reg = await navigator.serviceWorker?.getRegistration();
           await reg?.update().catch(() => undefined);
           location.reload();

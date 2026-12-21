@@ -81,7 +81,7 @@
   html.clay body, html.clay body .main, html.clay body .content { overflow-x: clip !important; }
 }
 @keyframes pane-slide { from { opacity: 0; transform: translate3d(var(--dx, 34vw), 0, 0); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   .sd-panel, .sd-item, .main, .sd-back { transition: none !important; }
   .sd-bg i, .sd-bg b, .sd-bg svg g { animation: none !important; }
   html.clay .tab-pane.pane-in { animation: none !important; }

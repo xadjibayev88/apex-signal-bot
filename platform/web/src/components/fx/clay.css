@@ -94,7 +94,7 @@ html.clay .panel, html.clay .plan-card, html.clay .btn, html.clay .sig-upsell, h
 html.clay .btn:active, html.clay .plan-card:active, html.clay .sig-upsell:active, html.clay .stat:active, html.clay .seg button:active, html.clay .panel.sig-card:active, html.clay .setting:active { transform: none; }
 html.clay .seg button.on { animation: none; }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   .pane-in, .pane-out, .clay-bubbles i, .arail-ind-body, .arail-tab.on .arail-ico, html.clay .pane-morph, html.clay .cv.cv-in, html.clay .sig-row { animation: none !important; }
   .odo-col { transition: none; }
 }
@@ -162,7 +162,7 @@ html.clay .st-main { animation: none !important; }
   html.clay:not([data-theme='light']) .arail.min .arail-pf { color: #A5ABFF; }
   html.clay:not([data-theme='light']) .arail.min .arail-pf::after { background: rgba(123, 131, 255, .22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18); }
 }
-@media (prefers-reduced-motion: reduce) { .arail-tab { transition: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .arail-tab { transition: none; } }
 
 /* Qotmaslik va prujinasiz (2026-12-08): fon pufakchalari harakatsiz, tortganda sahifa cho'zilmaydi */
 .clay-bubbles i { animation: none !important; }

@@ -272,6 +272,7 @@ def _refresh_ticks() -> None:
         return
     try:
         rows = [r for r in eng.public.tickers_24h() if r["symbol"].endswith("USDT")]
+        _tick_cache["all"] = {r["symbol"]: float(r["lastPrice"]) for r in rows if r.get("lastPrice")}
         top = set(eng.universe.get(rows))
         if top:
             rows = [r for r in rows if r["symbol"] in top]
@@ -285,6 +286,12 @@ def _refresh_ticks() -> None:
 
 def _refresh_async() -> None:
     __import__("threading").Thread(target=_refresh_ticks, daemon=True).start()
+
+
+def all_prices() -> dict[str, float]:
+    """Birjadagi barcha USDT juftliklari narxi (top-200 bilan cheklanmaydi: signal har qanday tangada bo'lishi mumkin)."""
+    market_rows(1)
+    return dict(_tick_cache.get("all") or {})
 
 
 def market_rows(limit: int = 200) -> list[dict]:
@@ -1275,6 +1282,15 @@ app.include_router(_spa_router)
 from .ludo import router as _ludo_router  # noqa: E402
 
 app.include_router(_ludo_router)
+from .assistant import router as _assistant_router  # noqa: E402  «Apex» maskotining aqli
+
+app.include_router(_assistant_router)
+from .coins_market import router as _market_router  # noqa: E402  Market: top 100 kripto
+
+app.include_router(_market_router)
+from .coins_market import icon_router as _icon_router  # noqa: E402  asl kripto logotiplari
+
+app.include_router(_icon_router)
 if (SPA_DIR / "assets").exists():
     app.mount("/assets", StaticFiles(directory=SPA_DIR / "assets"), name="spa-assets")
 

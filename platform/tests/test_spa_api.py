@@ -11,6 +11,7 @@ def c(tmp_path, monkeypatch):
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path}/s.db")
     monkeypatch.setenv("ENGINE_DISABLED", "1")
     monkeypatch.setenv("SECRET_KEY", "t")
+    monkeypatch.setenv("APEX_FREE_ALL", "0")  # pullik tartib kodi saqlangan — shu yerda sinaladi
     monkeypatch.setenv("LOGIN_BOT_TOKEN", "1:x")
     monkeypatch.setenv("LOGIN_BOT_USERNAME", "apex_bot")
     monkeypatch.setenv("PAY_CARD_NUMBER", "8600 0000 0000 0000")
@@ -26,7 +27,7 @@ def c(tmp_path, monkeypatch):
 def test_me_register_login(c):
     cl, main = c
     me = cl.get("/api/me").json()
-    assert me["user"] is None and me["billing"]["plans"][0]["usd"] == 9 and "card" in me["billing"]["providers"]
+    assert me["user"] is None and me["billing"]["plans"][0]["usd"] == 9 and "card" not in me["billing"]["providers"]
     assert me["auth"]["telegramBot"] == "apex_bot"
     assert cl.post("/api/auth/register", json={"email": "a@b.uz", "password": "short"}).status_code == 400
     assert cl.post("/api/auth/register", json={"email": "a@b.uz", "password": "12345678", "name": "Ali"}).json()["ok"]

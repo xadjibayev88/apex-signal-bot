@@ -129,7 +129,7 @@
 .kc-sw.on i { transform: translateX(18px); background: #1C1E22; }
 .cs-foot { max-width: 420px; margin: 26px auto 0; font-size: 12.5px; color: rgba(255, 255, 255, .5); text-align: center; }
 html.lite .kc-glow { filter: blur(14px); }
-@media (prefers-reduced-motion: reduce) { .kc { animation: cs-fade .2s ease both; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .kc { animation: cs-fade .2s ease both; } }
 /* Dizayn tanlovi qatori sheet'ni kengaytirib, ekrandan chiqarib yubormasin. */
 .cs-sheet { overflow-x: hidden; align-items: stretch; }
 .cs-sheet > *, .cs-form, .cs-form > * { min-width: 0; max-width: 100%; }

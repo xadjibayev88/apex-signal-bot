@@ -1,5 +1,4 @@
 // Profil: hisob, Binance balansi va kalitlari, Telegram xabarlari, Voila sozlamalari (mavzu, menyu, shisha, PIN).
-import { DaysRing } from '../components/fx/Watch';
 import { Ic } from '../components/Icons';
 import { FingerIcon, PinSetupSheet } from '../components/PinLock';
 import { bioAvailable, bioEnabled, bioLabel, disableBio, enableBio } from '../engine/biometric';
@@ -10,15 +9,14 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useStore } from '../state/store';
 import { AccountCard } from '../components/AccountCard';
-import { HomeScreenButton } from '../components/HomeScreenButton';
 import { ReviewForm } from '../components/ReviewForm';
 import { Avatar, AvatarPicker } from '../components/Avatar';
 import { accountApi, useAccount } from '../state/account';
 import { fmtPx, load, sign, useBalance } from '../state/data';
 import { AuthScreen } from './Auth';
-import { InstallCard } from '../components/Install';
 import { LANGUAGES, LANG_EVENT, currentLang, type Lang } from '../i18n';
 import { chooseLanguage } from '../i18n/choose';
+import { MotionSetting } from '../components/MotionSetting';
 
 /** t.me havolasi: Telegram ichida — Telegram'ning o'zida, brauzerda — yangi oynada. */
 function openTg(e: React.MouseEvent<HTMLAnchorElement>) {
@@ -29,8 +27,8 @@ function openTg(e: React.MouseEvent<HTMLAnchorElement>) {
   }
 }
 
-export function Profile({ onPremium }: { onPremium: () => void }) {
-  const { me, premium } = useAccount();
+export function Profile(_: { onPremium?: () => void }) {
+  const { me } = useAccount();
   const { state, update } = useStore();
   const [picking, setPicking] = useState(false);
   const [auth, setAuth] = useState(false);
@@ -44,19 +42,14 @@ export function Profile({ onPremium }: { onPremium: () => void }) {
         <div className="pf-who">
           <h1>{u?.name ?? 'Mehmon'}</h1>
           <div className="pf-chips">
-            <span className="pf-chip">{premium ? <><Ic name="crown" size={14} /> Premium</> : 'Bepul'}</span>
             {me.admin && <span className="pf-chip"><Ic name="shield" size={14} /> Admin</span>}
             {me.admin && <a className="pf-chip pf-dash" href="/admin/dashboard">📊 Dashboard</a>}
             {me.telegram?.linked && <span className="pf-chip">✈️ Telegram</span>}
           </div>
         </div>
-        {premium && me.expiresAt && !me.admin && (
-          <span className="pf-ring"><DaysRing expiresAt={me.expiresAt} total={me.billing.plans.find((p) => p.id === me.plan)?.days ?? 30} size={72} /></span>
-        )}
       </div>
       {picking && <AvatarPicker value={state.avatar} googlePhoto={u?.avatar} onPick={(v) => update((s) => ({ ...s, avatar: v }))} onClose={() => setPicking(false)} />}
       <AccountCard />
-      <HomeScreenButton className="btn btn-ghost btn-lg" />
 
       {u ? <BinanceCard /> : (
         <button type="button" className="panel bn-cta" onClick={() => setAuth(true)}>
@@ -65,21 +58,14 @@ export function Profile({ onPremium }: { onPremium: () => void }) {
           <Ic name="arrow" size={18} />
         </button>
       )}
-      {!premium && (
-        <button type="button" className="panel sig-upsell" onClick={onPremium}>
-          <span className="sig-upsell-ico"><Ic name="crown" size={22} /></span>
-          <span><b>Premium'ga o'tish</b><small>Pullik signallar va Telegram xabarlari</small></span>
-          <Ic name="arrow" size={18} />
-        </button>
-      )}
       {u && <TelegramSetting />}
-      <InstallCard />
 
 
       <h2 className="section-title">Sozlamalar</h2>
       <div className="settings">
         <LanguageSetting />
         <ThemeSetting />
+        <MotionSetting />
         <PinSetting />
       </div>
       <h2 className="section-title">Fikringiz</h2>
@@ -321,14 +307,6 @@ function TelegramSetting() {
   const { me, refresh } = useAccount();
   const t = me.telegram;
   const [wait, setWait] = useState(false);
-  const [notify, setNotify] = useState<boolean | null>(null);
-  const toggle = async (on: boolean) => {
-    setNotify(on);
-    const r = await accountApi('me/notify', { method: 'POST', body: JSON.stringify({ on }) });
-    if (!r.ok) setNotify(!on);
-    await refresh();
-    setNotify(null);
-  };
   const link = async () => {
     const r = await accountApi<{ code?: string; bot?: string }>('auth/telegram/start', { method: 'POST', body: '{}' });
     if (!r.body.code) return;
@@ -351,12 +329,7 @@ function TelegramSetting() {
   };
   return (
     <div className="settings">
-      {t?.linked ? (
-        <label className="setting">
-          <span><Ic name="bell" size={18} /> Telegram signal xabarlari<br /><small className="muted">Yangi signal botga keladi</small></span>
-          <input type="checkbox" checked={notify ?? t.notify} onChange={(e) => void toggle(e.target.checked)} />
-        </label>
-      ) : (
+      {t?.linked ? null : (
         <div className="setting">
           <span><Ic name="bell" size={18} /> Telegramni ulash<br /><small className="muted">{wait ? 'Botda «Tasdiqlash» ni bosing…' : 'Signallar botga darhol keladi'}</small></span>
           <button type="button" className="btn btn-primary small" disabled={wait} onClick={() => void link()}>Ulash</button>

@@ -1,0 +1,25 @@
+/* ===== Ravonlik (egasi 2026-12-20: «barcha oynasi smooth bo'lsin, juda qotyapti») =====
+   Telefonda qotishning asosiy sababi — doim harakatlanib turgan katta fon qatlamlari va ko'p xira
+   (backdrop-filter) shishalar: GPU har kadrda butun ekranni qayta chizadi. Ular bu yerda to'xtatiladi.
+   Bosish, ochilish va bir martalik kirish effektlari qoladi. Kirish/PIN ekranlari bunga kirmaydi. */
+
+/* 1) Doimiy fon dog'lari, uchar samolyotlar, pufakchalar — harakatsiz */
+html body .page-fx i, html body .fx-aurora i, html body .wl2-fx i, html body .sd-bg i, html body .sd-bg b, html body .sd-bg svg g,
+html::after, html body::after, html body #root::after, html body .f60-bubbles i { animation: none !important; }
+html body .f60-bubbles { display: none !important; }
+html::after, html body::after, html body #root::after { display: none !important; }
+
+/* 2) Doimiy yaltirash, tebranish va to'lqinlar — faqat bir marta */
+html body .shell :is(.btn-primary, .wl2-pill.on)::after, html body .shell .sig-side::after { animation-iteration-count: 1 !important; }
+html body :is(.bn-logo, .wl2-pill-ic, .sig-upsell-ico) { animation: none !important; }
+html body nav.arail .arail-tab.on svg { animation: none !important; }
+html body .shell .ripple-host::before, html body .shell .ripple-host::after, html body .shell .ripple-host > .rp3 { animation-iteration-count: 2 !important; }
+
+/* 3) Xira shisha (backdrop-filter) faqat pastki menyu va oynalarda; kartalarda emas */
+html body .shell .content :is(.pf-chip, .sx-chip, .lgt-track, .btn, .panel, .pcard, .line, .wl2-pill, .mk-row, .sig-card, .stat) {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+
+/* 4) Uzun ro'yxatlar: ekrandan tashqaridagi qatorlar chizilmaydi */
+html body .mk-row, html body .sig-row, html body .wl2-tx { content-visibility: auto; contain-intrinsic-size: auto 64px; }
+html body .folder-item { filter: none !important; }

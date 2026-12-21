@@ -1,0 +1,53 @@
+/* Sahifa almashish pardasi — PageTransition.ts. Sahifalarning o'z animatsiyasi o'chiq: almashish parda ostida. */
+html body .tab-pane:not([hidden]) { animation: none !important; }
+html body .tab-pane.pane-out { display: none !important; }
+html body .tab-pane:not([hidden]) > .page > * { animation-name: none; }
+
+.pt-ov { position: fixed; inset: 0; z-index: 55; pointer-events: none; display: none; overflow: hidden; contain: strict; }
+.pt-ov.on { display: block; pointer-events: auto; }
+.pt-ov > div { position: absolute; inset: 0; opacity: 0; }
+.pt-ov.pt-wave-run .pt-wave, .pt-ov.pt-diag-run .pt-diag, .pt-ov.pt-logo-run .pt-logo { opacity: 1; }
+
+/* 1) Suyuq to'lqin: pastdan to'lqinli aurora ko'tariladi, ekranni yopadi va tepaga oqib ketadi */
+.pt-wave { will-change: transform; transform: translate3d(0, 110%, 0); }
+.pt-wave .pt-fill { position: absolute; left: 0; right: 0; top: 58px; bottom: 58px;
+  background: linear-gradient(160deg, #8B5CF6 0%, #4F7CF7 45%, #14B8C6 80%, #2BD9A0 100%); }
+.pt-wave svg { position: absolute; left: 0; width: 100%; height: 60px; display: block; }
+.pt-wave svg:first-child { top: 0; } .pt-wave svg:first-child path { fill: #8B5CF6; }
+.pt-wave .pt-bot { bottom: 0; } .pt-wave .pt-bot path { fill: #2BD9A0; }
+.pt-wave-run .pt-wave { animation: pt-wave .72s cubic-bezier(.65, 0, .35, 1) forwards; }
+@keyframes pt-wave {
+  0% { transform: translate3d(0, 105%, 0); }
+  46% { transform: translate3d(0, -58px, 0); }
+  54% { transform: translate3d(0, -58px, 0); }
+  100% { transform: translate3d(0, calc(-100% - 70px), 0); }
+}
+
+/* 2) Diagonal: qiya aurora tasma chapdan o'ngga yugurib, ekranni yopib-ochadi; old chetida yorug' chiziq */
+.pt-diag i { position: absolute; top: -20%; bottom: -20%; left: 0; width: 160vw; will-change: transform;
+  background: linear-gradient(100deg, #8B5CF6, #4F7CF7 50%, #14B8C6);
+  transform: translate3d(-170vw, 0, 0) skewX(-18deg); }
+.pt-diag i::after { content: ''; position: absolute; top: 0; bottom: 0; right: -26px; width: 26px; background: linear-gradient(90deg, #F5D547 0 40%, rgba(245, 213, 71, .35) 55%, transparent); }
+.pt-diag i::before { content: ''; position: absolute; top: 0; bottom: 0; left: -26px; width: 26px; background: linear-gradient(270deg, #2BD9A0 0 40%, rgba(43, 217, 160, .35) 55%, transparent); }
+.pt-diag-run .pt-diag i { animation: pt-diag .64s cubic-bezier(.7, 0, .3, 1) forwards; }
+@keyframes pt-diag {
+  0% { transform: translate3d(-170vw, 0, 0) skewX(-18deg); }
+  47%, 53% { transform: translate3d(-30vw, 0, 0) skewX(-18deg); }
+  100% { transform: translate3d(120vw, 0, 0) skewX(-18deg); }
+}
+
+/* 3) Logo splash: bosilgan joydan aurora doira kengayadi, o'rtada logo aylanadi, keyin doira yig'iladi */
+.pt-logo b { position: absolute; left: calc(var(--px, 50vw) - 50px); top: calc(var(--py, 50vh) - 50px); width: 100px; height: 100px;
+  border-radius: 50%; background: radial-gradient(circle at 35% 30%, #9D7BFF, #5B5BF0 55%, #3B47D8); will-change: transform;
+  transform: scale(0); }
+.pt-logo img { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .25); opacity: 0; will-change: transform, opacity; }
+.pt-logo-run .pt-logo b { animation: pt-logo-circ .82s cubic-bezier(.65, 0, .35, 1) forwards; }
+.pt-logo-run .pt-logo img { animation: pt-logo-mark .82s cubic-bezier(.34, 1.4, .5, 1) forwards; }
+@keyframes pt-logo-circ { 0% { transform: scale(0); } 44%, 60% { transform: scale(var(--pr, 30)); } 100% { transform: scale(0); } }
+@keyframes pt-logo-mark {
+  0%, 22% { opacity: 0; transform: scale(.4) rotate(-90deg); }
+  44% { opacity: 1; transform: scale(1) rotate(0deg); }
+  60% { opacity: 1; transform: scale(1.06) rotate(45deg); }
+  78%, 100% { opacity: 0; transform: scale(.5) rotate(90deg); }
+}

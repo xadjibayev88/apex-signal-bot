@@ -17,4 +17,4 @@ html:not([data-theme='light']) .page-fx i:nth-child(3) { background: radial-grad
 @keyframes pfx2 { to { transform: translate3d(-22vw, 18vh, 0) scale(.9); } }
 @keyframes pfx3 { to { transform: translate3d(16vw, -16vh, 0) scale(1.08); } }
 html.lite .page-fx i, html.sd-open .page-fx i, html.lock-on .page-fx i { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .page-fx i { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .page-fx i { animation: none; } }

@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 // Profil: hisob kartasi (kirish holati, Super, chiqish, hisobni o'chirish).
 import { useState } from 'react';
 import { Ic } from './Icons';
@@ -6,7 +7,7 @@ import { useAccount } from '../state/account';
 import { AuthScreen } from '../screens/Auth';
 
 export function AccountCard({ onManageAiConsent }: { onManageAiConsent?: () => void }) {
-  const { me, premium, signOut, deleteAccount } = useAccount();
+  const { me, signOut, deleteAccount } = useAccount();
   const [auth, setAuth] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const u = me.user;
@@ -38,11 +39,11 @@ export function AccountCard({ onManageAiConsent }: { onManageAiConsent?: () => v
         </div>
       )}
       {menu && u && (
-        <div className="modal-back" onClick={() => setMenu(false)}>
+        createPortal(<div className="modal-back" onClick={() => setMenu(false)}>
           <div className="sheet acc-sheet" onClick={(e) => e.stopPropagation()}>
             <div className="acc-avatar">{u.avatar ? <img src={u.avatar} alt="" referrerPolicy="no-referrer" /> : (u.name || u.email || '?').slice(0, 1).toUpperCase()}</div>
             <h3>
-              {u.name || 'Foydalanuvchi'} {premium && <span className="super-chip">PREMIUM</span>}
+              {u.name || 'Foydalanuvchi'}
             </h3>
             <p className="muted">{u.email}</p>
             <button type="button" className="btn btn-ghost btn-lg" onClick={() => { setMenu(false); void signOut(); }}>
@@ -57,14 +58,14 @@ export function AccountCard({ onManageAiConsent }: { onManageAiConsent?: () => v
               Yopish
             </button>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {auth && (
         <AuthScreen initial="register" onDone={() => setAuth(false)} onSkip={() => setAuth(false)} />
       )}
       {confirm && (
-        <div className="modal-back" onClick={() => setConfirm(false)}>
+        createPortal(<div className="modal-back" onClick={() => setConfirm(false)}>
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
             <div className="big-emoji"><Ic name="warning" size={48} /></div>
             <h3>Hisob butunlay o'chirilsinmi?</h3>
@@ -83,7 +84,7 @@ export function AccountCard({ onManageAiConsent }: { onManageAiConsent?: () => v
               Bekor qilish
             </button>
           </div>
-        </div>
+        </div>, document.body)
       )}
     </>
   );

@@ -9,6 +9,8 @@ Halollik qoidalari:
 """
 from __future__ import annotations
 
+import re
+
 import logging
 import os
 
@@ -18,7 +20,9 @@ from .db import ApiKey, Bot, Trade, User, WalletReceipt, WalletTx, now  # noqa: 
 
 log = logging.getLogger("apex.wallet")
 AUTO_NAME = "Avto-savdo"
-DEPOSIT_KINDS = ("card", "visa", "visauzs", "usdt_trc20", "usdt_bep20")
+DEPOSIT_KINDS = ("usdt_trc20", "usdt_bep20")
+# Yechish faqat kripto manzilga (egasi 2026-12-19): TRC20 «T…» 34 belgi yoki BEP20 «0x…» 42 belgi; oldida tarmoq nomi bo'lishi mumkin.
+CRYPTO_ADDR = re.compile(r"^(?:(?:TRC20|BEP20)\s*[:·-]?\s*)?(?:T[1-9A-HJ-NP-Za-km-z]{33}|0x[0-9a-fA-F]{40})$")
 
 
 def env_f(name: str, default: float) -> float:
@@ -131,8 +135,8 @@ def create_withdraw(s, user: User, amount: float, dest: str) -> WalletTx:
     dest = (dest or "").strip()[:200]
     if amount <= 0:
         raise WalletError("Summani kiriting")
-    if len(dest) < 8:
-        raise WalletError("Karta raqami yoki USDT manzilini kiriting")
+    if not CRYPTO_ADDR.match(dest):
+        raise WalletError("USDT manzilini kiriting: TRC20 (T bilan boshlanadi) yoki BEP20 (0x bilan boshlanadi)")
     free = balance(s, user.id) - pending_withdraw(s, user.id)
     if amount > free + 1e-6:
         raise WalletError(f"Yechish mumkin bo'lgan summa: ${free:.2f}")

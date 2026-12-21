@@ -180,7 +180,7 @@
 .ld-confetti i { position: absolute; top: -20px; border-radius: 2px; animation: ld-fall linear forwards; }
 @keyframes ld-fall { to { transform: translateY(110vh) rotate(720deg); opacity: 0.8; } }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   .ld *, .ld *::before, .ld *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
   .ld-tok { transition-duration: 0.05s; }
 }

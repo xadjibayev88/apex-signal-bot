@@ -95,7 +95,7 @@ body::after { animation: au-fly-b 26s linear -9s infinite; }
 @keyframes au-fly-b { 0% { transform: translate(calc(100vw + 40px), 14vh) rotate(232deg); opacity: 0; } 6%, 94% { opacity: .38; } 100% { transform: translate(-40px, 58vh) rotate(232deg); opacity: 0; } }
 @keyframes au-fly-c { 0% { transform: translate(-40px, 34vh) rotate(134deg); opacity: 0; } 6%, 94% { opacity: .34; } 100% { transform: translate(calc(100vw + 40px), 84vh) rotate(134deg); opacity: 0; } }
 html.lite::after, html.lite body::after, html.lite #root::after { display: none; }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   html::after, body::after, #root::after { animation: none !important; display: none; }
   .tab-pane:not([hidden]) { animation: none !important; }
 }
@@ -225,7 +225,7 @@ html body *:not(#_z), html body *:not(#_z)::before, html body *:not(#_z)::after 
 .lgt.is-dark .lgt-moon { display: block; }
 html[data-theme='dark'] .lgt.is-light .lgt-track { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.16); }
 .lgt:focus-visible .lgt-track { outline: 2.5px solid #5A63F0; outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .lgt-knob, .lgt-track { transition: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .lgt-knob, .lgt-track { transition: none; } }
 
 /* Signal kartasi: foyda — och yashil, zarar — qizil (egasi 2026-12-13), tungi va kunduzgi rejimda */
 html body .sig-row.live em.pos, html body .sig-row.live em.pos * { color: #4ADE80 !important; -webkit-text-fill-color: #4ADE80 !important; font-style: normal; font-weight: 800; }
@@ -245,4 +245,4 @@ html, html.clay, html.clay body {
 /* «Jonli» nuqta: box-shadow (har kadr qayta chizish) o'rniga transform halqa — GPU'da arzon. */
 .sig-live i { position: relative; animation: none !important; box-shadow: none !important; }
 .sig-live i::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: st-ping 1.8s ease-out infinite; }
-@media (prefers-reduced-motion: reduce) { .sig-live i::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) { .sig-live i::after { animation: none; } }

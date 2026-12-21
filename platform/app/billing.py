@@ -94,6 +94,9 @@ def per_month(plan: str) -> float:
     return round(price_usd(plan) / (PLANS[plan]["days"] / 30), 2)
 
 
+CRYPTO_PROVIDERS = ("usdt_trc20", "usdt_bep20")
+
+
 def providers() -> list[str]:
     out = []
     if env("PAYME_MERCHANT_ID") and env("PAYME_KEY"):
@@ -112,7 +115,11 @@ def providers() -> list[str]:
         out.append("usdt_trc20")
     if env("PAY_USDT_BEP20"):
         out.append("usdt_bep20")
-    return out
+    # Egasi (2026-12-19): ilovada faqat kripto to'lov (USDT va Binance orqali). Karta/Payme/Click o'chirilgan.
+    # PAY_CRYPTO_ONLY=0 bo'lsa eski usullar qaytadi (sinov va kelajak uchun).
+    if env("PAY_CRYPTO_ONLY") == "0":
+        return out
+    return [p for p in out if p in CRYPTO_PROVIDERS]
 
 
 RECEIPT_KINDS = ("card", "visa", "visauzs", "usdt_trc20", "usdt_bep20")   # chek/skrinshot bilan, admin tasdiqlaydi
@@ -156,7 +163,14 @@ def active_plan(s, user: User | None) -> dict:
     return {"plan": sub.plan, "expires_at": exp, "premium": True}
 
 
+def free_for_all() -> bool:
+    """Egasi (2026-12-19): Premium olib tashlandi — hamma imkoniyat bepul. APEX_FREE_ALL=0 eski tartibni qaytaradi."""
+    return env("APEX_FREE_ALL") != "0"
+
+
 def is_premium(s, user: User | None) -> bool:
+    if free_for_all():
+        return True
     if active_plan(s, user)["premium"]:
         return True
     from .wallet import wallet_premium   # balansni to'ldirganlar ham Premium
