@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "platform/app/main.py": {
-    "mtime": 1797870344.2062047,
-    "seen": 1797870496.5240555,
-    "ast_hash": "b679e578bd18cb5041cf00cc27bb97af",
+    "mtime": 1797870820.1014707,
+    "seen": 1797870860.6567965,
+    "ast_hash": "6c227d348624b99ffdea624b83c19ca1",
     "semantic_hash": ""
   },
   "platform/app/market.py": {
@@ -756,9 +756,9 @@
     "semantic_hash": ""
   },
   "platform/app/manual.py": {
-    "mtime": 1797869709.6222687,
-    "seen": 1797870496.5240571,
-    "ast_hash": "1e989693826bea64d7858f5ced6d6c42",
+    "mtime": 1797870820.1006064,
+    "seen": 1797870860.6567993,
+    "ast_hash": "85c9f67e35f34cd27039b085daa102b6",
     "semantic_hash": ""
   },
   "platform/app/ocr.py": {
@@ -786,9 +786,9 @@
     "semantic_hash": ""
   },
   "platform/tests/test_manual.py": {
-    "mtime": 1797869718.9559865,
-    "seen": 1797870496.5241253,
-    "ast_hash": "f730ffb6b4f17f3bc85f028476b97c99",
+    "mtime": 1797870836.8779354,
+    "seen": 1797870860.65685,
+    "ast_hash": "4df49980e187fe07faa74b4c2d222604",
     "semantic_hash": ""
   },
   "platform/tests/test_wallet.py": {
@@ -1950,9 +1950,9 @@
     "semantic_hash": ""
   },
   "platform/app/templates/premium.html": {
-    "mtime": 1797869710.0531669,
-    "seen": 1797870496.5245674,
-    "ast_hash": "c05c53c709d4a0535add25a03a1ee3ff",
+    "mtime": 1797870820.1019812,
+    "seen": 1797870860.6572452,
+    "ast_hash": "ee521085dc07e1c986e113456b469f44",
     "semantic_hash": ""
   },
   "platform/app/templates/signals.html": {
