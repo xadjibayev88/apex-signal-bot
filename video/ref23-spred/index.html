@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>ApexTrader — Spred nima? (ref-23)</title>
+<script type="application/json" id="om-beats">{"version":1,"src":"assets/forward-motion.mp3","name":"forward-motion","start":56.37,"bpm":120,"confidence":0.574,"usable":true,"looped":false,"duration":32.01,"beats":[0.499,0.999,1.499,1.999,2.499,2.999,3.498,3.998,4.498,4.998,5.498,5.998,6.498,6.998,7.498,7.998,8.498,8.998,9.498,9.998,10.498,10.998,11.498,11.998,12.498,12.998,13.498,13.998,14.498,14.998,15.498,15.998,16.498,16.998,17.498,17.998,18.498,18.998,19.498,19.998,20.498,20.998,21.498,21.998,22.498,22.998,23.498,23.998,24.498,24.998,25.498,25.998,26.498,26.998,27.498,27.998,28.498,28.998,29.498,29.998,30.498,30.998,31.498,31.998,32.498,32.998,33.498,33.998,34.498,34.998,35.498,35.998,36.498,36.998,37.498,37.998,38.498,38.998,39.498,39.998,40.498,40.998,41.498,41.998],"downbeats":[1.999,3.998,5.998,7.998,9.998,11.998,13.998,15.998,17.998,19.998,21.998,23.998,25.998,27.998,29.998,31.998,33.998,35.998,37.998,39.998,41.998],"sections":[{"start":0,"end":41.998,"energy":1},{"start":41.998,"end":47.998,"energy":0.553}],"drops":[]}</script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/om.js"></script>
+<link rel="stylesheet" href="assets/film.css">
+</head>
+<body>
+<div id="film" data-om-signature="off" data-composition-id="film" data-width="1080" data-height="1920">
+  <audio id="om-sound" src="assets/sound.wav" data-start="0" data-duration="32.01" data-track-index="8" data-volume="1"></audio>
+  <div id="bg"><i class="g1"></i><i class="g2"></i><i class="g3"></i></div>
+
+  <!-- 1 HOOK: minus urilib kiradi -->
+  <section id="s1" class="sc dark">
+    <div class="kick">Savdo ochildi —</div>
+    <div class="neg">−2 pips</div>
+    <div class="q">darrov <span class="ag">minus?</span></div>
+  </section>
+
+  <!-- 1b shisha 3D logo (ref-23) -->
+  <section id="s1b" class="sc purple">
+    <div class="stage"><img class="glogo" src="assets/app-icon-1024.png" alt=""><i class="shine"></i></div>
+    <div class="cap">Bu — <b>spred</b></div>
+  </section>
+
+  <!-- 2 INTRO: 2 ta narx (yorug') -->
+  <section id="s2" class="sc light">
+    <div class="t">Har savdoda</div>
+    <div class="cnt"><span class="n">0</span></div>
+    <div class="t2">ta narx bor</div>
+    <div class="chip c1">BID</div><div class="chip c2">ASK</div>
+  </section>
+
+  <!-- 2b shisha telefon -->
+  <section id="s2b" class="sc dark">
+    <div class="phone glass">
+      <div class="pt">EUR/USD <small>misol</small></div>
+      <div class="ob">
+        <div class="lv a"><span>1.0855</span><i style="width:38%"></i></div>
+        <div class="lv a"><span>1.0854</span><i style="width:52%"></i></div>
+        <div class="lv a best"><span>1.0852</span><i style="width:70%"></i></div>
+        <div class="mid">spred</div>
+        <div class="lv b best"><span>1.0850</span><i style="width:74%"></i></div>
+        <div class="lv b"><span>1.0849</span><i style="width:48%"></i></div>
+        <div class="lv b"><span>1.0848</span><i style="width:30%"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 MAIN 1: Bid va Ask -->
+  <section id="s3" class="sc purple">
+    <div class="num">1/3</div>
+    <div class="ttl">Bid va Ask</div>
+    <div class="duo">
+      <div class="pc glass bid"><em>BID</em><b>1.0850</b><small>sotish narxi</small></div>
+      <div class="pc glass ask"><em>ASK</em><b>1.0852</b><small>sotib olish narxi</small></div>
+    </div>
+    <div class="note">Sotib olsangiz — <b class="g">Ask</b>, sotsangiz — <b class="r">Bid</b></div>
+  </section>
+
+  <!-- 4 TEASER -->
+  <section id="s4" class="sc light tz">
+    <div class="a">Eng xavflisi</div>
+    <div class="b"><span>hali oldinda…</span></div>
+  </section>
+
+  <!-- 5 MAIN 2: Spred = Ask − Bid -->
+  <section id="s5" class="sc dark">
+    <div class="num">2/3</div>
+    <div class="ttl">Spred = <span class="ag">Ask − Bid</span></div>
+    <div class="eq">
+      <div class="ln ask"><em>ASK</em><span>1.0852</span></div>
+      <div class="gap"><i></i></div>
+      <div class="ln bid"><em>BID</em><span>1.0850</span></div>
+    </div>
+    <div class="big"><span class="n">0</span> pips</div>
+    <div class="note">kirishda darrov <b class="r">−2 pips</b> — bu kirish xarajati</div>
+  </section>
+
+  <!-- 6 TEASER -->
+  <section id="s6" class="sc purple tz">
+    <div class="a">Oxirgisi —</div>
+    <div class="b"><span>eng qimmati</span></div>
+  </section>
+
+  <!-- 7 MAIN 3: qachon kengayadi -->
+  <section id="s7" class="sc light">
+    <div class="num">3/3</div>
+    <div class="ttl">Qachon <span class="ag">kengayadi</span></div>
+    <div class="rows">
+      <div class="rw"><div class="rh"><em>1</em><b>Muhim yangiliklar</b></div><div class="sp"><i></i></div><small>stavka, ishsizlik ma'lumoti</small></div>
+      <div class="rw"><div class="rh"><em>2</em><b>Sessiya almashganda</b></div><div class="sp"><i></i></div><small>likvidlik kam paytda</small></div>
+      <div class="rw"><div class="rh"><em>3</em><b>Haftaning ochilishi</b></div><div class="sp"><i></i></div><small>narx sakrashi mumkin</small></div>
+    </div>
+  </section>
+
+  <!-- 8 yakun -->
+  <section id="s8" class="sc dark">
+    <div class="stage"><img class="glogo" src="assets/app-icon-1024.png" alt=""><i class="shine"></i></div>
+    <div class="name">ApexTrader</div>
+    <div class="eb sub">Obuna bo'ling</div>
+    <div class="eb like"><svg viewBox="0 0 24 24" width="40" height="40"><path d="M12 21s-7.5-4.6-10-9.2C.4 8.4 2.4 4 6.3 4c2.2 0 3.7 1.3 4.6 2.6l1.1 1.5 1.1-1.5C14 5.3 15.5 4 17.7 4c3.9 0 5.9 4.4 4.3 7.8C19.5 16.4 12 21 12 21z" fill="#FF5C6C"/></svg>Layk bosing</div>
+    <div class="tg">Telegramda ham bor: <b>@ApexTrade_Uz_bot</b></div>
+    <div class="eb save">Saqlab qo'ying</div>
+    <svg class="cur" viewBox="0 0 40 40" width="64" height="64"><path d="M6 3l26 15-11 3 6 13-5 2-6-13-8 8z" fill="#fff" stroke="#070A1E" stroke-width="2"/></svg>
+  </section>
+
+  <div id="bar"></div>
+  <div id="pill"></div>
+  <div id="risk">Futures savdosi yuqori xavfli · moliyaviy maslahat emas</div>
+</div>
+<script src="assets/film.js"></script>
+</body>
+</html>
