@@ -378,9 +378,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/App.tsx": {
-    "mtime": 1797871820.9299848,
-    "seen": 1797872236.8325832,
-    "ast_hash": "d7581f12b461ac408efe0de5952afaa3",
+    "mtime": 1797875470.1717956,
+    "seen": 1797875894.3121233,
+    "ast_hash": "a3aae622b14ee096ed6444acfc5a4925",
     "semantic_hash": ""
   },
   "platform/web/src/apex.css": {
@@ -582,9 +582,9 @@
     "semantic_hash": "d1c4213d3151d7607ccb8cb63d47ece8"
   },
   "platform/web/src/engine/theme.ts": {
-    "mtime": 1797871827.2693992,
-    "seen": 1797872236.8327048,
-    "ast_hash": "82242de39a906c8551fff539d89e4504",
+    "mtime": 1797875136.2931752,
+    "seen": 1797875894.312323,
+    "ast_hash": "8844ca541021e3d587468f83a98ed18d",
     "semantic_hash": ""
   },
   "platform/web/src/engine/time.ts": {
@@ -594,9 +594,9 @@
     "semantic_hash": "931d6705e6599c45e24473075cabbb62"
   },
   "platform/web/src/main.tsx": {
-    "mtime": 1797873413.704285,
-    "seen": 1797873670.4532735,
-    "ast_hash": "ae51ec14b6c71851f9d7bacdda1a315e",
+    "mtime": 1797875470.1738584,
+    "seen": 1797875894.3123376,
+    "ast_hash": "8e5b482201c85c348260e582a79527f6",
     "semantic_hash": ""
   },
   "platform/web/src/screens/Auth.tsx": {
@@ -606,9 +606,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/screens/Profile.tsx": {
-    "mtime": 1797873475.7600825,
-    "seen": 1797873670.453287,
-    "ast_hash": "b54abf94e848635fbdb18f2112ccff98",
+    "mtime": 1797875564.0213459,
+    "seen": 1797875894.3123586,
+    "ast_hash": "be9ac18873ec84a9372ec716343d684e",
     "semantic_hash": ""
   },
   "platform/web/src/screens/Signals.tsx": {
@@ -1974,9 +1974,9 @@
     "semantic_hash": ""
   },
   "platform/web/index.html": {
-    "mtime": 1797871833.762268,
-    "seen": 1797872236.8330154,
-    "ast_hash": "2bbc30e3de7d03d7e4177ea6ce95a652",
+    "mtime": 1797875136.2929163,
+    "seen": 1797875894.3126204,
+    "ast_hash": "695d96ad718cc15b1352aa47b0512341",
     "semantic_hash": ""
   },
   "platform/web/public/binance.html": {
@@ -4878,9 +4878,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/components/ApexAssistant.tsx": {
-    "mtime": 1797869719.9425678,
-    "seen": 1797870496.524165,
-    "ast_hash": "ae5ad054edb5a328e8fe8ad9352b342a",
+    "mtime": 1797875216.0174358,
+    "seen": 1797875894.3121526,
+    "ast_hash": "4770b8b4dfde13272b33e8bb9db3df05",
     "semantic_hash": ""
   },
   "platform/web/src/components/Celebrate.tsx": {
@@ -4896,9 +4896,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/components/Dashboard.tsx": {
-    "mtime": 1797873146.197808,
-    "seen": 1797873670.4531097,
-    "ast_hash": "826f659ae833203a173e3546b3ed10ac",
+    "mtime": 1797875723.2219558,
+    "seen": 1797875894.3121672,
+    "ast_hash": "e3eabc7d32d8e4c08f5f259a967511d3",
     "semantic_hash": ""
   },
   "platform/web/src/components/Intro.tsx": {
@@ -5829,6 +5829,42 @@
     "mtime": 1797873080.7636266,
     "seen": 1797873670.454227,
     "ast_hash": "a06e4a171df58914b7cd40210a16577b",
+    "semantic_hash": ""
+  },
+  "platform/web/src/nx/ApexAI.tsx": {
+    "mtime": 1797875258.298784,
+    "seen": 1797875894.3123395,
+    "ast_hash": "c48b44cd7e1c6bc6f001b898da5c500a",
+    "semantic_hash": ""
+  },
+  "platform/web/src/nx/Dock.tsx": {
+    "mtime": 1797875268.9406838,
+    "seen": 1797875894.3123412,
+    "ast_hash": "de03b31c59184d0343e013fb25b8d125",
+    "semantic_hash": ""
+  },
+  "platform/web/src/nx/Futures.tsx": {
+    "mtime": 1797875196.195179,
+    "seen": 1797875894.3123422,
+    "ast_hash": "7daa13749a538319f5e9ba194b105a17",
+    "semantic_hash": ""
+  },
+  "platform/web/src/nx/aiApi.ts": {
+    "mtime": 1797875216.0154884,
+    "seen": 1797875894.3123438,
+    "ast_hash": "ae4af646da2187180675bc6cc2367736",
+    "semantic_hash": ""
+  },
+  "platform/web/src/nx/nx.css": {
+    "mtime": 1797875852.1129766,
+    "seen": 1797875894.312345,
+    "ast_hash": "cd368a2dfa1fc0da6bce200102e3f073",
+    "semantic_hash": ""
+  },
+  "platform/web/REDESIGN-PLAN.md": {
+    "mtime": 1797875126.4507794,
+    "seen": 1797875894.3126192,
+    "ast_hash": "afeb34207e3aafaa48fa9c8415c7f8c0",
     "semantic_hash": ""
   },
   "platform/web/package-lock.json": {
