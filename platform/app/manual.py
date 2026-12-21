@@ -30,6 +30,7 @@ MAX_DRIFT = float(os.environ.get("MANUAL_MAX_DRIFT_PCT", "1.0"))   # kirishdan s
 # TP3 (2R) da +20$. 0 = o'chiq (muallifning stopi ishlatiladi).
 FIXED_LEV = int(os.environ.get("MANUAL_FIXED_LEVERAGE", "20"))
 STOP_MARGIN = float(os.environ.get("MANUAL_STOP_MARGIN", "0.5"))
+EXAMPLE_MARGIN = float(os.environ.get("MANUAL_EXAMPLE_MARGIN", "20"))   # egasi 2026-12-21: e'londagi misol — $20 marja
 
 
 class ManualError(ValueError):
@@ -277,6 +278,15 @@ def sizing_example(pl: Plan, balance: float = 100.0, risk_pct: float = RISK_PCT)
     return {"balance": balance, "margin": margin, "notional": notional, "loss": loss, "gains": gains}
 
 
+def _margin_lines(pl: Plan) -> list[str]:
+    """Misol: EXAMPLE_MARGIN $ marja bilan stopdagi zarar va har TP dagi foyda (to'liq hajm uchun)."""
+    notional = EXAMPLE_MARGIN * pl.leverage
+    loss = notional * pl.stop_pct / 100
+    gains = [notional * abs(t - pl.price) / pl.price for t in pl.targets]
+    return [f"   ${EXAMPLE_MARGIN:g} marja · {pl.leverage}x: pozitsiya ${notional:.2f}",
+            f"   stopda: −${loss:.2f} · TP larda: " + " / ".join(f"+${g:.2f}" for g in gains)]
+
+
 def preview_text(pl: Plan, bots: int, risk_pct: float = RISK_PCT) -> str:
     ex = sizing_example(pl, 100.0, risk_pct)
     icon = "🟢" if pl.side == "LONG" else "🔴"
@@ -287,8 +297,9 @@ def preview_text(pl: Plan, bots: int, risk_pct: float = RISK_PCT) -> str:
              "",
              (f"💰 Hajm: har savdoda balansning {risk_pct:g}% i xavf ostida." if risk_pct > 0
               else f"💰 Hajm: har savdoga balansning {SIZE_PCT:g}% i marja · {pl.leverage}x"),
-             f"   $100 balansda: marja ${ex['margin']:.2f}, pozitsiya ${ex['notional']:.2f}",
-             f"   stopda: −${ex['loss']:.2f} · TP larda: " + " / ".join(f"+${g:.2f}" for g in ex["gains"]),
+             *(_margin_lines(pl) if EXAMPLE_MARGIN > 0 and risk_pct <= 0 else
+               [f"   $100 balansda: marja ${ex['margin']:.2f}, pozitsiya ${ex['notional']:.2f}",
+                f"   stopda: −${ex['loss']:.2f} · TP larda: " + " / ".join(f"+${g:.2f}" for g in ex["gains"])]),
              f"🤖 Faol botlar: {bots} ta"]
     if pl.fixes:
         lines += ["", "🔧 Tuzatildi: " + "; ".join(pl.fixes)]

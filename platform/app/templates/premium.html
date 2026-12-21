@@ -8,7 +8,7 @@
  {% for k, st in P.items() %}<div class="card pst-card" data-pane="{{ k }}" {% if k != 'week' %}hidden{% endif %}>
   <div class="k">Signallar natijasi (PnL, marjaga nisbatan)</div>
   <div class="pst-big num {{ 'up' if st.sum >= 0 else 'down' }}">{{ '%+.1f'|format(st.sum) }}%</div>
-  <div class="muted small">Har signalga $30 bilan kirilganda: <b class="num {{ 'up' if st.usd >= 0 else 'down' }}">{{ '%+.2f'|format(st.usd) }} $</b></div>
+  <div class="muted small">Har signalga $20 marja bilan kirilganda: <b class="num {{ 'up' if st.usd >= 0 else 'down' }}">{{ '%+.2f'|format(st.usd) }} $</b></div>
   {% if k == 'all' and pstats.spark %}<svg class="pst-spark" viewBox="0 0 300 80" preserveAspectRatio="none"><polyline points="{{ pstats.spark }}" fill="none" stroke="{{ '#00FF87' if pstats.spark_up else '#F2995D' }}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>{% endif %}
   <div class="pst-grid">
    <div><div class="k">Signallar</div><b class="num">{{ st.n }}</b></div>

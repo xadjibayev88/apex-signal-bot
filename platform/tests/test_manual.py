@@ -171,3 +171,15 @@ def test_fixed_stop_20x_half_margin_and_tps_to_2r(monkeypatch):
     loss_on_20 = 20 * 20 * 0.025
     gain_tp3_on_20 = 20 * 20 * 0.05
     assert (loss_on_20, gain_tp3_on_20) == (10.0, 20.0) and ex["loss"] > 0
+
+
+def test_preview_shows_20_usd_margin_example(monkeypatch):
+    monkeypatch.setattr(mn, "FIXED_LEV", 20)
+    monkeypatch.setattr(mn, "STOP_MARGIN", 0.5)
+    monkeypatch.setattr(mn, "RISK_PCT", 0.0)
+    monkeypatch.setattr(mn, "EXAMPLE_MARGIN", 20.0)
+    monkeypatch.setattr(mn, "FIT_TP", True)
+    monkeypatch.setattr(mn, "TP_R", (1.0, 1.5, 2.0))
+    p = mn.Parsed("SOLUSDT", "SHORT", 100.0, [96.0, 92.0, 88.0], 105.0, 15)
+    txt = mn.preview_text(mn.plan(p, 100.0, None, 20), 1)
+    assert "$20 marja · 20x" in txt and "stopda: −$10.00" in txt and "+$10.00 / +$15.00 / +$20.00" in txt

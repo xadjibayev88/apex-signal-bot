@@ -1133,7 +1133,7 @@ def premium_stats(s, user: User) -> dict:
         lo = [g for g in rows if g.result_pct < -0.0001]
         tot = sum(g.result_pct for g in rows)
         return {"n": len(rows), "w": len(w), "l": len(lo), "wr": round(len(w) / len(rows) * 100) if rows else 0,
-                "sum": round(tot, 1), "usd": round(tot * 30 / 100, 2),   # har signalga $30 marja bilan
+                "sum": round(tot, 1), "usd": round(tot * 20 / 100, 2),   # har signalga $20 marja bilan (egasi 2026-12-21)
                 "best": round(max((g.result_pct for g in rows), default=0), 1),
                 "worst": round(min((g.result_pct for g in rows), default=0), 1)}
     eq, cur = [], 0.0
