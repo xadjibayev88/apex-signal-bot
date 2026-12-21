@@ -1,0 +1,85 @@
+@font-face { font-family:"PJS"; src:url("fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2"); font-weight:800; unicode-range:U+0000-00FF,U+0131,U+02BB-02BC,U+2000-206F,U+2212; }
+@font-face { font-family:"PJS"; src:url("fonts/plus-jakarta-sans-latin-ext-800-normal.woff2") format("woff2"); font-weight:800; unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF; }
+@font-face { font-family:"PJS"; src:url("fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2"); font-weight:700; unicode-range:U+0000-00FF,U+0131,U+02BB-02BC,U+2000-206F,U+2212; }
+@font-face { font-family:"PJS"; src:url("fonts/plus-jakarta-sans-latin-ext-700-normal.woff2") format("woff2"); font-weight:700; unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF; }
+@font-face { font-family:"PJS"; src:url("fonts/plus-jakarta-sans-latin-500-normal.woff2") format("woff2"); font-weight:500; unicode-range:U+0000-00FF,U+0131,U+02BB-02BC,U+2000-206F,U+2212; }
+@font-face { font-family:"PJS"; src:url("fonts/plus-jakarta-sans-latin-ext-500-normal.woff2") format("woff2"); font-weight:500; unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF; }
+@font-face { font-family:"JP"; src:url("fonts/jp800.woff2") format("woff2"); font-weight:800; }
+@font-face { font-family:"CY"; src:url("fonts/onest-cyr800.woff2") format("woff2"); font-weight:800; }
+:root { --bg:#070A1E; --text:#F3F4FF; --muted:#A3A9D6; --alt:#2DD4BF;
+        --grad:linear-gradient(100deg,#8B5CF6 0%,#4F7CF7 33%,#14B8C6 66%,#2BD9A0 100%); }
+*, *::before, *::after { box-sizing:border-box; }
+html, body { margin:0; width:100%; height:100%; overflow:hidden; background:var(--bg); }
+#film { position:relative; width:1080px; height:1920px; overflow:hidden; background:var(--bg); color:var(--text); font-family:"PJS","CY","JP",sans-serif; font-weight:700; }
+.disp { font-weight:800; letter-spacing:-.03em; line-height:1.06; }
+.ag { background:var(--grad); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; }
+.scene { position:absolute; inset:0; opacity:0; z-index:5; }
+.glass { background:rgba(255,255,255,.07); border:2px solid rgba(255,255,255,.16); border-radius:36px; box-shadow:0 30px 80px rgba(0,0,0,.4); }
+#bgx { position:absolute; inset:0; overflow:hidden; z-index:0; }
+.blob { position:absolute; width:1400px; height:1400px; border-radius:50%; opacity:.55; margin:-250px 0 0 -250px; }
+#dots { position:absolute; inset:-100px; background-image:radial-gradient(rgba(255,255,255,.13) 2px, transparent 2.5px); background-size:54px 54px; }
+#f8cut { position:absolute; inset:0; background:var(--grad); opacity:0; z-index:40; pointer-events:none; }
+
+/* tepada 8 segmentli progress */
+#f8bar { position:absolute; left:60px; right:60px; top:70px; height:14px; display:flex; gap:10px; z-index:30; }
+#f8bar i { flex:1; height:100%; border-radius:7px; background:rgba(255,255,255,.16); overflow:hidden; position:relative; }
+#f8bar i b { position:absolute; inset:0; transform-origin:0 50%; transform:scaleX(0); border-radius:7px; }
+/* pastda subtitr tabletkasi */
+#f8pill { position:absolute; left:50%; bottom:250px; transform:translateX(-50%); z-index:30; white-space:nowrap; opacity:0;
+  padding:22px 44px; border-radius:999px; background:rgba(7,10,30,.78); border:2px solid rgba(255,255,255,.18); font-size:54px; font-weight:800; }
+#f8pill .w { position:relative; display:inline-block; }
+#f8pill .w.cur::after { content:""; position:absolute; left:0; right:0; bottom:-8px; height:8px; border-radius:4px; background:var(--grad); }
+#f8risk { position:absolute; left:0; right:0; bottom:150px; text-align:center; font-size:30px; font-weight:600; color:#C9CFDA; z-index:31; }
+
+/* 1 hook */
+#b1 .kick { position:absolute; left:0; right:0; top:500px; text-align:center; font-size:46px; color:var(--alt); letter-spacing:.02em; }
+#b1 .q { position:absolute; left:70px; right:70px; top:620px; text-align:center; font-size:110px; }
+#b1 .chips { position:absolute; left:60px; right:60px; top:1200px; display:flex; flex-wrap:wrap; justify-content:center; gap:22px; }
+#b1 .chip { min-width:130px; height:110px; padding:0 30px; border-radius:55px; display:flex; align-items:center; justify-content:center; font-size:46px; font-weight:800; color:#fff; }
+/* 2 kirish */
+#b2 .t { position:absolute; left:70px; right:70px; top:300px; text-align:center; font-size:76px; }
+#b2 .ring { position:absolute; left:340px; top:620px; width:400px; height:400px; }
+#b2 .ring svg { width:100%; height:100%; transform:rotate(-90deg); }
+#b2 .ring circle { fill:none; stroke-width:22; } #b2 .ring .tr { stroke:rgba(255,255,255,.12); } #b2 .ring .pr { stroke:#2DD4BF; stroke-linecap:round; }
+#b2 .num { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:180px; font-weight:800; padding-bottom:40px; }
+#b2 .lab { position:absolute; left:0; right:0; top:255px; text-align:center; font-size:38px; color:var(--muted); }
+#b2 .locks { position:absolute; left:110px; right:110px; top:1100px; display:flex; flex-direction:column; gap:22px; }
+#b2 .lk { position:relative; height:120px; display:flex; align-items:center; gap:28px; padding:0 34px; font-size:50px; }
+.lk i, .row i, .mi i { font-style:normal; flex:none; width:80px; height:80px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:800; color:#fff; }
+/* asosiy */
+.scene .idx { position:absolute; left:0; right:0; top:250px; text-align:center; font-size:42px; color:var(--muted); }
+.scene .t { position:absolute; left:70px; right:70px; top:320px; text-align:center; font-size:84px; }
+.scene .big { position:absolute; left:0; right:0; top:640px; text-align:center; font-size:170px; }
+.rows { position:absolute; left:80px; right:80px; top:700px; display:flex; flex-direction:column; gap:22px; }
+.scene .big + .rows { top:880px; }
+.row { position:relative; min-height:136px; display:flex; align-items:center; gap:30px; padding:20px 34px; }
+.row i { width:96px; height:96px; font-size:34px; }
+.row b { display:block; font-size:52px; font-weight:800; line-height:1.15; }
+.row small { display:block; font-size:36px; color:var(--muted); font-weight:600; margin-top:6px; }
+.scene .note { position:absolute; left:80px; right:80px; top:1470px; text-align:center; font-size:44px; color:var(--text); }
+/* qiziqtirish */
+.card { position:absolute; left:80px; right:80px; top:660px; height:560px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:40px; padding:0 50px; }
+.card .qr { width:220px; height:220px; }
+.card .qr text { font-family:"PJS"; font-weight:800; font-size:110px; fill:#F3F4FF; }
+.card .tw { min-height:130px; text-align:center; font-size:66px; }
+/* 8 xarita + CTA */
+.map { position:absolute; left:80px; right:80px; top:480px; display:flex; flex-direction:column; gap:26px; }
+.map .mt { text-align:center; font-size:84px; margin-bottom:30px; }
+.mi { height:150px; display:flex; align-items:center; gap:30px; padding:0 36px; font-size:54px; }
+.cta { position:absolute; inset:0; opacity:0; }
+.cta .logo { position:absolute; left:400px; top:300px; width:280px; height:280px; border-radius:50%; overflow:hidden; box-shadow:0 0 0 6px rgba(255,255,255,.12), 0 40px 140px rgba(90,99,240,.55); }
+.cta .logo img { width:100%; height:100%; display:block; object-fit:cover; }
+.cta .name { position:absolute; left:0; right:0; top:620px; text-align:center; font-size:110px; }
+.cta .btn { position:absolute; left:170px; right:170px; height:130px; border-radius:65px; display:flex; align-items:center; justify-content:center; gap:20px; font-size:48px; font-weight:800; }
+.cta .sub { top:810px; background:var(--grad); color:#fff; }
+.cta .like { top:970px; background:rgba(255,255,255,.08); border:2px solid rgba(255,255,255,.2); }
+.cta .like svg { width:62px; height:62px; } .cta .like path { fill:none; stroke:#2DD4BF; stroke-width:16; }
+.cta .like.on path { fill:#FF5C8A; stroke:#FF5C8A; }
+.cta .tg { position:absolute; left:0; right:0; top:1135px; text-align:center; font-size:46px; color:var(--muted); }
+.cta .tg b { color:var(--alt); }
+.cta .save { top:1240px; background:#F3F4FF; color:#070A1E; }
+.cursor { position:absolute; left:640px; top:870px; width:70px; height:94px; z-index:20; opacity:0; filter:drop-shadow(0 10px 20px rgba(0,0,0,.5)); }
+.cursor svg { width:100%; height:100%; } .cursor path { fill:#fff; stroke:#070A1E; stroke-width:4; stroke-linejoin:round; }
+
+.card .qr .spin { transform-origin:110px 110px; }
+#b1 { opacity:1; }
