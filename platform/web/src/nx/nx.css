@@ -356,3 +356,9 @@ body .cs-detect.ok, body .mk-chart.up { color: var(--nx-mint) !important; }
 /* Aurora ustidagi belgilar o'qilishi uchun to'qroq fon */
 .nx-id .nx-badge { background-color: rgba(9, 11, 20, .62); }
 .nx-id .nx-mono { text-shadow: 0 1px 8px rgba(9, 11, 20, .9); color: rgba(244, 245, 252, .72); }
+
+/* ---------- Bosh sahifa v3 (2026-12-22): Market tugmasi va mehmon kartasi ---------- */
+.nx-top-mk { margin-left: auto; width: 44px; height: 44px; color: var(--nx-cyan); text-decoration: none; }
+.nx-guest h2 { margin: 10px 0 8px; font-family: var(--nx-disp); font-weight: 500; font-size: clamp(22px, 7vw, 28px); line-height: 1.15; letter-spacing: -.045em; color: var(--nx-text); }
+.nx-guest p { margin: 0; font-size: 13px; line-height: 1.5; color: rgba(244, 245, 252, .74); }
+a.nx-btn { text-decoration: none; }
