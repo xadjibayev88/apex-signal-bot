@@ -1095,6 +1095,29 @@ def admin_page(request: Request, user=Depends(require_admin), s=Depends(db)):
 
 
 # ------------------------------------------------------------------ Premium obuna va to'lovlar
+SIM_START_USD = 100.0
+SIM_SIZE_PCT = 5.0   # Avto-savdo botining standart sozlamasi: har signalga balansning 5% i marja
+
+
+def sim_start(s, closed: list) -> dict:
+    """«Ilova ishga tushgandan beri $100 bilan boshlanganda» taxminiy hisobi (egasi 2026-12-21).
+
+    Faqat bazadagi HAQIQIY yopilgan signallar natijasidan: har signalga o'sha paytdagi balansning SIM_SIZE_PCT % i
+    marja qilinadi, natija (result_pct — yelka bilan, marjaga nisbatan, komissiya ayirilgan) yopilish tartibida
+    qo'shilib boradi. Bir vaqtda ochiq pozitsiyalar va slippage hisobga olinmaydi — bu kafolat emas, ko'rsatkich."""
+    first = s.scalar(select(func.min(Signal.created)))
+    bal = SIM_START_USD
+    low = bal
+    for g in closed:
+        bal *= 1 + SIM_SIZE_PCT / 100 * (g.result_pct or 0.0) / 100
+        bal = max(bal, 0.0)
+        low = min(low, bal)
+    ms = lambda t: int((t.replace(tzinfo=_tz.utc) if t.tzinfo is None else t).timestamp() * 1000) if t else None  # noqa: E731
+    return {"start": SIM_START_USD, "since": ms(first), "value": round(bal, 2),
+            "pct": round((bal / SIM_START_USD - 1) * 100, 1), "low": round(low, 2),
+            "n": len(closed), "sizePct": SIM_SIZE_PCT}
+
+
 def premium_stats(s, user: User) -> dict:
     """Premium foydalanuvchi uchun: signallar natijasi (davrlar bo'yicha, PnL) va o'z savdolari."""
     from datetime import timedelta
@@ -1137,7 +1160,7 @@ def premium_stats(s, user: User) -> dict:
         else:
             dist["be"] += 1
     return {"periods": {"day": period(1), "week": period(7), "month": period(30), "all": period(None)},
-            "months": month_rows, "dist": dist,
+            "months": month_rows, "dist": dist, "sim": sim_start(s, closed),
             "recent": list(reversed(closed[-8:])), "spark": pts, "spark_up": (eq[-1] if eq else 0) >= 0,
             "open": s.scalar(select(func.count()).select_from(Signal).where(Signal.closed.is_(None))) or 0,
             "mine": user_summary(s, user)}

@@ -32,6 +32,8 @@ export interface Stats {
   spark: string;
   sparkUp: boolean;
   open: number;
+  /** «$100 bilan boshlanganda» taxminiy hisobi: haqiqiy yopilgan signallardan, har signalga balansning sizePct % i. */
+  sim?: { start: number; since: number | null; value: number; pct: number; low: number; n: number; sizePct: number };
   mine: { open: number; realized: number; unrealized: number; closed: number; winrate: number } | null;
 }
 export interface Balance {

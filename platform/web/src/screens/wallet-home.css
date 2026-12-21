@@ -147,3 +147,22 @@ html.lite .wl2 *:not(.wl2-fx i) { animation: none !important; }
 }
 .wl2-eye:active { transform: scale(.9); }
 .wl2-hero .lm-chip { margin: 10px 0 6px; color: #fff; background: rgba(255, 255, 255, .22); }
+
+/* «$100 bilan boshlanganda» kartasi (egasi 2026-12-21) — taxminiy hisob, ogohlantirish doim ko'rinadi */
+.wl-sim { margin: 14px 0; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.wl-sim-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.wl-sim-h b { font-size: 15.5px; font-weight: 800; }
+.wl-sim-tag { flex: none; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: var(--muted); border: 1px solid var(--line); }
+.wl-sim-now { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.wl-sim-now small { width: 100%; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+.wl-sim-now b { font-size: 30px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.wl-sim-pct { padding: 3px 9px; border-radius: 999px; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.wl-sim-pct.pos { color: var(--success-text); background: var(--success-bg); }
+.wl-sim-pct.neg { color: var(--danger-text); background: var(--danger-bg); }
+.wl-sim-now b.pos { color: var(--success-text); }
+.wl-sim-now b.neg { color: var(--danger-text); }
+.wl-sim-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.wl-sim-grid > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.wl-sim-grid small { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+.wl-sim-grid b { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.wl-sim-note { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted); }

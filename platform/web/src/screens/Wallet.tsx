@@ -11,7 +11,7 @@ import { Ic } from '../components/Icons';
 import { postWithProgress, ReceiptDrop, receiptProblem, type ReceiptStage } from '../components/ReceiptDrop';
 import { SendButton } from '../components/StripeFx';
 import { accountApi, useAccount } from '../state/account';
-import { ago } from '../state/data';
+import { ago, useStats } from '../state/data';
 import { AuthScreen } from './Auth';
 import { fileToDataUrl } from './Super';
 
@@ -65,6 +65,7 @@ export function WalletPage() {
     return (
       <div className="page wl-page">
         <Hero />
+        <Sim100 />
         <div className="panel sig-empty">
           <Ic name="lock" size={28} />
           <b>Balansdan foydalanish uchun kiring</b>
@@ -110,6 +111,8 @@ export function WalletPage() {
         </div>
       </section>
 
+      <Sim100 />
+
       <section className="wl2-sheet">
         <span className="wl2-grab" aria-hidden="true" />
         <div className="wl2-sheet-head">
@@ -136,6 +139,44 @@ export function WalletPage() {
       {sheet === 'deposit' && <DepositSheet w={w} onClose={() => setSheet(null)} onDone={() => { setSheet(null); void load(); }} />}
       {sheet === 'withdraw' && <WithdrawSheet w={w} onClose={() => setSheet(null)} onDone={() => { setSheet(null); void load(); }} />}
     </div>
+  );
+}
+
+const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+const usd = (v: number) => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** «Ilova ishga tushgandan beri $100 bilan boshlanganda» — haqiqiy yopilgan signallardan taxminiy hisob (egasi 2026-12-21). */
+function Sim100() {
+  const st = useStats();
+  const sim = st?.sim;
+  if (!sim || !sim.since || sim.n === 0) return null;
+  const d = new Date(sim.since);
+  const since = `${d.getDate()}-${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  const up = sim.value >= sim.start;
+  return (
+    <section className="panel wl-sim" aria-label="100 dollar bilan boshlanganda">
+      <div className="wl-sim-h">
+        <b>Agar {usd(sim.start).replace('.00', '')} bilan boshlaganingizda</b>
+        <span className="wl-sim-tag">taxminiy hisob</span>
+      </div>
+      <div className="wl-sim-now">
+        <small>Hozir bo'lardi</small>
+        <b className={up ? 'pos' : 'neg'}>{usd(sim.value)}</b>
+        <span className={`wl-sim-pct ${up ? 'pos' : 'neg'}`}>{up ? '+' : '-'}{Math.abs(sim.pct).toFixed(1)}%</span>
+      </div>
+      <div className="wl-sim-grid">
+        <div><small>Boshlang'ich balans</small><b>{usd(sim.start)}</b></div>
+        <div><small>Boshlangan sana</small><b>{since}</b></div>
+        <div><small>Yopilgan signallar</small><b>{sim.n}</b></div>
+        <div><small>Eng past nuqta</small><b>{usd(sim.low)}</b></div>
+      </div>
+      <p className="wl-sim-note">
+        Ilovadagi barcha yopilgan signallarning haqiqiy natijasidan hisoblangan: har signalga o'sha paytdagi balansning {sim.sizePct}% i
+        marja (Avto-savdo standart sozlamasi), natija keyingisiga qo'shilib boradi. Bu haqiqiy hisob emas: bir vaqtdagi pozitsiyalar
+        va narx sirpanishi hisobga olinmagan. O'tgan natija kelajakni kafolatlamaydi. Futures savdosi yuqori xavfli, mablag'ning
+        hammasini yo'qotish mumkin.
+      </p>
+    </section>
   );
 }
 

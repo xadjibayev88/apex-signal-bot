@@ -191,3 +191,23 @@ def test_price_alerts(c, monkeypatch):
     assert [a["fired"] is not None for a in lst] == [False, True]
     assert cl.delete(f"/api/alerts/{lst[0]['id']}").json()["ok"]
     assert len(cl.get("/api/alerts").json()["alerts"]) == 1
+
+
+def test_stats_sim_100(c):
+    """«$100 bilan boshlanganda»: har yopilgan signalga balansning 5% i marja, natija ketma-ket qo'shiladi."""
+    from datetime import datetime, timedelta, timezone
+    cl, main = c
+    t0 = datetime(2026, 11, 30, 8, 0, tzinfo=timezone.utc)
+    with main.Session() as s:
+        for i, r in enumerate([100.0, -50.0, 20.0]):
+            s.add(main.Signal(symbol="BTCUSDT", side="LONG", entry=100, targets=[104], stop=96, leverage=20, note="x",
+                              status="tp1" if r > 0 else "stopped", result_pct=r,
+                              created=t0 + timedelta(hours=i), closed=t0 + timedelta(hours=i, minutes=30)))
+        s.add(main.Signal(symbol="ETHUSDT", side="SHORT", entry=10, targets=[9], stop=11, leverage=20, note="ochiq"))
+        s.commit()
+    sim = cl.get("/api/stats").json()["sim"]
+    exp = 100 * 1.05 * 0.975 * 1.01
+    assert sim["start"] == 100 and sim["n"] == 3 and sim["sizePct"] == 5
+    assert abs(sim["value"] - round(exp, 2)) < 0.01
+    assert sim["since"] == int(t0.timestamp() * 1000)
+    assert sim["low"] == 100.0
