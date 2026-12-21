@@ -190,7 +190,7 @@ export function CalcSheet({ onClose, preset }: { onClose: () => void; preset?: {
       ) : (
         <div className="tool-out">
           <div className="tool-out-head">
-            <span className={`sig-side ${out.side === 'LONG' ? 'long' : 'short'}`}>{out.side === 'LONG' ? '🟢 LONG' : '🔴 SHORT'}</span>
+            <span className={`sig-side ${out.side === 'LONG' ? 'long' : 'short'}`}>{out.side === 'LONG' ? 'LONG' : 'SHORT'}</span>
             <span className="muted">stop {out.stopPct.toFixed(2)}%</span>
           </div>
           <div className="st-grid">
@@ -202,7 +202,7 @@ export function CalcSheet({ onClose, preset }: { onClose: () => void; preset?: {
           <div className="tool-tps">
             {out.tps.map((t, k) => (
               <div key={k} className="sig-row">
-                <span>✅ TP{k + 1} · {fmtPx(t.price)} <small className="muted">({t.r.toFixed(1)}R)</small></span>
+                <span><Ic name="target" size={14} /> TP{k + 1} · {fmtPx(t.price)} <small className="muted">({t.r.toFixed(1)}R)</small></span>
                 <b className="pos">+{usd(t.profit)}</b>
               </div>
             ))}

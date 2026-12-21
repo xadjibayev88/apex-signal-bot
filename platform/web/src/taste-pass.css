@@ -1,0 +1,29 @@
+/* taste-skill tekshiruvi (2026-12-17): o'qish va bosish qulayligi.
+   Aurora ranglari va tugmalar joylashuvi o'zgarmaydi: faqat mayda yozuv, kontrast va bosish maydoni.
+   Oxirgi yuklanadi (main.tsx). */
+
+/* Grafikdagi SL/TP belgilari 9,5px va xira edi (2,6–3,8:1); endi 11px va o'qiladigan */
+.sch-tag { font-size: 11px; }
+.sch-tag.sl { color: #C2321F; }
+.sch-tag.tp { color: #2E7A10; }
+html:not([data-theme='light']) .sch-tag.sl { color: #FF8A78; }
+html:not([data-theme='light']) .sch-tag.tp { color: #C3C7FF; }
+.pm-tp, .pm-sl { font-size: 11px; opacity: 1; }
+html body .sig-card .pm-tp, html body .sig-card .pm-sl { font-size: 10.5px; }
+html[data-theme='light'] .pm-sl { color: #C2321F; }
+
+/* «Ochiq / Yopilgan» almashtirgichi 29px edi: telefonda 40px, ko'rinishi o'sha-o'sha */
+.sig-seg button { min-height: 40px; }
+
+/* Tepadagi statistika tugmalari (30px): ko'rinadigan o'lcham o'zgarmaydi, bosish maydoni kengayadi */
+.topbar .stat { position: relative; }
+.topbar .stat::after { content: ""; position: absolute; inset: -7px -2px; }
+
+/* Impeccable (polish, 2026-12-21): brauzer standartlari o'rniga ilova ranglari, emoji o'rniga chizilgan belgi */
+.sig-side { display: inline-flex; align-items: center; gap: 6px; }
+.sig-side::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.sig-row > span:first-child { display: inline-flex; align-items: center; gap: 6px; }
+::selection { background: color-mix(in srgb, #4F7CF7 32%, transparent); }
+input, textarea { caret-color: #4F7CF7; }
+html { scrollbar-color: color-mix(in srgb, #8B5CF6 45%, transparent) transparent; }
+.stat b, .sig-tag, .sig-tps b, .pm-tp, .pm-sl, .sch-tag { font-variant-numeric: tabular-nums; }

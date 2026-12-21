@@ -119,7 +119,7 @@ function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => v
             #{g.id} · {g.auto ? '15M · ' : ''}{ago(g.created)}
           </small>
         </div>
-        <span className={`sig-side ${long ? 'long' : 'short'}`}>{long ? '🟢 LONG' : '🔴 SHORT'}</span>
+        <span className={`sig-side ${long ? 'long' : 'short'}`}>{long ? 'LONG' : 'SHORT'}</span>
       </div>
       <div className="sig-tags">
         <span className="sig-tag">{g.leverage}x</span>
@@ -142,11 +142,11 @@ function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => v
         ) : null}
         <div className="sig-levels">
           <div className="sig-row">
-            <span>❇️ Kirish nuqtasi</span>
+            <span><Ic name="arrow" size={14} /> Kirish nuqtasi</span>
             <b>{fmtPx(g.entry)}</b>
           </div>
           <div className="sig-row tps">
-            <span>✅ Take Profit</span>
+            <span><Ic name="target" size={14} /> Take Profit</span>
             <span className="sig-tps">
               {(g.targets ?? []).map((t, i) => (
                 <b key={i} className={i < g.tp ? 'hit' : ''}>{i < g.tp ? '✓ ' : ''}{fmtPx(t)}</b>
@@ -154,7 +154,7 @@ function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => v
             </span>
           </div>
           <div className="sig-row">
-            <span>🛑 Stop Loss</span>
+            <span><Ic name="shield" size={14} /> Stop Loss</span>
             <b className="neg">{fmtPx(g.stop)}</b>
           </div>
           {!g.closed && g.price != null && g.entry != null && g.stop != null && g.targets?.length ? (
