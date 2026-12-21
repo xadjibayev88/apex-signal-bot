@@ -172,7 +172,7 @@ function Sim100() {
       </div>
       <p className="wl-sim-note">
         Ilovadagi barcha yopilgan signallarning haqiqiy natijasidan hisoblangan: har signalga o'sha paytdagi balansning {sim.sizePct}% i
-        marja (Avto-savdo standart sozlamasi), natija keyingisiga qo'shilib boradi. Bu haqiqiy hisob emas: bir vaqtdagi pozitsiyalar
+        marja, natija keyingisiga qo'shilib boradi. Bu haqiqiy hisob emas: bir vaqtdagi pozitsiyalar
         va narx sirpanishi hisobga olinmagan. O'tgan natija kelajakni kafolatlamaydi. Futures savdosi yuqori xavfli, mablag'ning
         hammasini yo'qotish mumkin.
       </p>

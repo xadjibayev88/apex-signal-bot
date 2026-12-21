@@ -194,7 +194,7 @@ def test_price_alerts(c, monkeypatch):
 
 
 def test_stats_sim_100(c):
-    """«$100 bilan boshlanganda»: har yopilgan signalga balansning 5% i marja, natija ketma-ket qo'shiladi."""
+    """«$100 bilan boshlanganda»: har yopilgan signalga balansning 10% i marja, natija ketma-ket qo'shiladi."""
     from datetime import datetime, timedelta, timezone
     cl, main = c
     t0 = datetime(2026, 11, 30, 8, 0, tzinfo=timezone.utc)
@@ -206,8 +206,8 @@ def test_stats_sim_100(c):
         s.add(main.Signal(symbol="ETHUSDT", side="SHORT", entry=10, targets=[9], stop=11, leverage=20, note="ochiq"))
         s.commit()
     sim = cl.get("/api/stats").json()["sim"]
-    exp = 100 * 1.05 * 0.975 * 1.01
-    assert sim["start"] == 100 and sim["n"] == 3 and sim["sizePct"] == 5
+    exp = 100 * 1.10 * 0.95 * 1.02
+    assert sim["start"] == 100 and sim["n"] == 3 and sim["sizePct"] == 10
     assert abs(sim["value"] - round(exp, 2)) < 0.01
     assert sim["since"] == int(t0.timestamp() * 1000)
     assert sim["low"] == 100.0

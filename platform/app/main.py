@@ -1096,7 +1096,7 @@ def admin_page(request: Request, user=Depends(require_admin), s=Depends(db)):
 
 # ------------------------------------------------------------------ Premium obuna va to'lovlar
 SIM_START_USD = 100.0
-SIM_SIZE_PCT = 5.0   # Avto-savdo botining standart sozlamasi: har signalga balansning 5% i marja
+SIM_SIZE_PCT = 10.0  # egasi 2026-12-21: har signalga balansning 10% i marja
 
 
 def sim_start(s, closed: list) -> dict:
