@@ -1,7 +1,6 @@
 import { ResultDots } from '../components/fx/Watch';
-import { BorderBeam } from '../components/fx/Fx';
 import { RollNumber } from '../components/fx60/RollNumber';
-import { FlipBadges } from '../components/fx60/FlipBadges';
+import { AuroraLine, cumulative, fromSpark } from '../components/ao/AuroraLine';
 // Natijalar: davrlar bo'yicha PnL, win rate, egri chiziq, o'z savdolaringiz va so'nggi yopilgan signallar.
 import { useState } from 'react';
 import { Ic } from '../components/Icons';
@@ -9,6 +8,15 @@ import { ago, sign, useStats } from '../state/data';
 
 type P = 'day' | 'week' | 'month' | 'all';
 const LBL: Record<P, string> = { day: 'Kun', week: 'Hafta', month: 'Oy', all: 'Hammasi' };
+const SPAN: Record<P, number> = { day: 86400e3, week: 7 * 86400e3, month: 30 * 86400e3, all: Infinity };
+
+/** Egri chiziq: «Hammasi» — serverdagi to'liq egri; qolganlari — davrdagi so'nggi yopilgan signallar (eskisidan yangisiga). */
+function curveFor(p: P, st: ReturnType<typeof useStats>): number[] {
+  if (!st) return [];
+  if (p === 'all') { const v = fromSpark(st.spark); if (v.length > 1) return v; }
+  const since = Date.now() - SPAN[p];
+  return cumulative(st.recent.filter((g) => g.closed >= since).slice().reverse().map((g) => g.result));
+}
 
 export function StatsPage() {
   const st = useStats();
@@ -36,32 +44,21 @@ export function StatsPage() {
         ) : null;
       })()}
 
-      <section className="panel st-main" key={p}>
-        <BorderBeam duration={8} />
-        <small className="muted">Signallar natijasi</small>
+      <section className="panel st-main ao-stat-hero" key={p}>
+        <span className="ao-label">Signallar natijasi · {LBL[p].toLowerCase()}</span>
         <div className={`st-big ${d && d.sum < 0 ? 'neg' : 'pos'}`}>
           <RollNumber value={d?.sum ?? 0} decimals={1} prefix={(d?.sum ?? 0) >= 0 ? '+' : ''} suffix="%" />
         </div>
-        {p === 'all' && st?.spark && (
-          <svg className="st-spark" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="st-g" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stopColor={st.sparkUp ? '#34d399' : '#FF6B9A'} stopOpacity=".35" />
-                <stop offset="1" stopColor={st.sparkUp ? '#34d399' : '#FF6B9A'} stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <polygon points={`0,80 ${st.spark} 300,80`} fill="url(#st-g)" />
-            <polyline points={st.spark} fill="none" stroke={st.sparkUp ? '#34d399' : '#FF6B9A'} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-          </svg>
-        )}
-        <FlipBadges key={p} items={[
-          { top: 'Jami', big: String(d?.n ?? 0), bottom: 'signal' },
-          { top: 'Win rate', big: `${Math.round(d?.wr ?? 0)}%`, bottom: LBL[p].toLowerCase() },
-          { top: 'Foydali', big: String(d?.w ?? 0), bottom: 'signal', tone: 'pos' },
-          { top: 'Stop', big: String(d?.l ?? 0), bottom: 'signal', tone: 'neg' },
-          { top: 'Eng yaxshi', big: `${sign(d?.best ?? 0)}%`, bottom: 'bitta signal', tone: 'pos' },
-          { top: 'Eng yomon', big: `${sign(d?.worst ?? 0)}%`, bottom: 'bitta signal', tone: 'neg' },
-        ]} />
+        <small className="ao-sub">marjaga nisbatan, {d?.n ?? 0} ta yopilgan signal</small>
+        <AuroraLine values={curveFor(p, st)} height={86} />
+        <div className="ao-metrics">
+          <div><small className="ao-label">Foydali</small><b className="pos">{d?.w ?? 0}</b></div>
+          <div><small className="ao-label">Stop</small><b className="neg">{d?.l ?? 0}</b></div>
+          <div><small className="ao-label">Win rate</small><b>{Math.round(d?.wr ?? 0)}%</b></div>
+          <div><small className="ao-label">Eng yaxshi</small><b className="pos">{sign(d?.best ?? 0)}%</b></div>
+          <div><small className="ao-label">Eng yomon</small><b className="neg">{sign(d?.worst ?? 0)}%</b></div>
+          <div><small className="ao-label">Jami</small><b>{d?.n ?? 0}</b></div>
+        </div>
       </section>
 
       {st?.mine && (
@@ -80,7 +77,7 @@ export function StatsPage() {
       {st && st.recent.length > 0 && <ResultDots rows={st.recent} />}
       {st?.dist && <Dist d={st.dist} />}
 
-      <h2 className="section-title">So'nggi natijalar</h2>
+      <header className="ao-sec"><h3>So'nggi natijalar</h3><small className="ao-label">oxirgi {st?.recent.length ?? 0} ta</small></header>
       {st && st.recent.length === 0 && (
         <div className="panel sig-empty">
           <Ic name="calendar" size={28} />

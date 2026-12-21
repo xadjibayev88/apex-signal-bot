@@ -1,10 +1,10 @@
 // Balans (umumiy hisob): rozilik shartlari, balans (sekin "sizib chiqadigan" raqam), to'ldirish, yechib olish, tarix.
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import './wallet-home.css';
-import { RollNumber } from '../components/fx60/RollNumber';
 import { NetPick, type PickItem } from '../components/fx60/NetPick';
 import { LockMorph, useHidden } from '../components/fx60/LockMorph';
 import { CoinLogo } from '../components/CoinLogo';
+import { Money } from '../components/ao/Money';
 import { openBinance } from '../engine/binance';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
@@ -82,32 +82,34 @@ export function WalletPage() {
   const txSub = (x: Tx) => `${x.kind === 'deposit' ? LABEL[x.method as Method] ?? x.method : x.kind === 'withdraw' ? 'Hisobdan' : 'Avto-savdo'} · ${ago(x.created)}${x.status === 'review' ? ' · tekshirilmoqda' : x.status === 'rejected' ? ' · rad etildi' : ''}`;
   return (
     <div className={`page wl-page wl2${intro ? ' wl2-intro' : ''}`}>
-      <section className={`wl2-hero ${rise ? 'rise' : ''}`}>
-        <span className="f60-bubbles" aria-hidden="true">{Array.from({ length: 7 }, (_, k) => <i key={k} style={{ '--b': k } as CSSProperties} />)}</span>
-        <span className="wl2-fx" aria-hidden="true"><i /><i /><i /><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 92 L30 84 L55 88 L80 70 L110 76 L140 58 L165 64 L195 44 L225 52 L250 36 L280 42 L310 26 L340 32 L370 16 L400 20" /><path className="fill" d="M0 92 L30 84 L55 88 L80 70 L110 76 L140 58 L165 64 L195 44 L225 52 L250 36 L280 42 L310 26 L340 32 L370 16 L400 20 V120 H0Z" /></svg></span>
-        <button type="button" className="wl2-eye" onClick={() => setHidden(!hidden)} aria-label={hidden ? "Balansni ko'rsatish" : 'Balansni yashirish'}>
-          <Ic name={hidden ? 'lock' : 'eye'} size={18} />
-        </button>
-        <small className="wl2-label">Umumiy balans</small>
-        <LockMorph locked={hidden} onUnlock={() => setHidden(false)} label="Balans yashirilgan">
-          <div className="wl2-big"><RollNumber value={w.balance} prefix="$" group=" " /></div>
-        </LockMorph>
-        <div className="wl2-acts">
-          <button type="button" className="wl2-pill on ripple-host" onClick={() => setSheet('deposit')}><i className="rp3" aria-hidden="true" /><span className="wl2-pill-ic"><Ic name="arrow" size={14} /></span>To'ldirish</button>
-          <button type="button" className="wl2-pill" onClick={() => setSheet('withdraw')} disabled={w.balance <= 0}>Yechish</button>
+      <section className={`wl2-hero ao-wallet-hero ${rise ? 'rise' : ''}`}>
+        <div className="ao-wh-top">
+          <span className="ao-label">Umumiy balans · USDT</span>
+          <button type="button" className="ao-icon-btn" onClick={() => setHidden(!hidden)} aria-label={hidden ? "Balansni ko'rsatish" : 'Balansni yashirish'}>
+            <Ic name={hidden ? 'lock' : 'eye'} size={18} />
+          </button>
         </div>
-        <div className="wl2-row">
-          <div className="wl2-row-l">
-            <small>Avto-savdo</small>
-            <b>{w.balance > 0 ? 'Faol — signallar bo\'yicha savdo' : 'Balans to\'ldirilgach ishlaydi'}</b>
-          </div>
-          <div className="wl2-row-r">
-            {(w.pendingDeposit > 0 || w.pendingWithdraw > 0) ? (
-              <span className="wl2-chip"><Ic name="clock" size={14} /> {w.pendingDeposit > 0 ? `+$${w.pendingDeposit}` : `−$${w.pendingWithdraw}`}</span>
-            ) : (
-              <span className="wl2-badge on"><Ic name="bolt" size={18} /></span>
-            )}
-          </div>
+        <LockMorph locked={hidden} onUnlock={() => setHidden(false)} label="Balans yashirilgan">
+          <div className="ao-balance ao-balance-xl"><Money value={w.balance} /></div>
+        </LockMorph>
+        <div className="ao-chips">
+          <span className={`ao-chip ${w.balance > 0 ? 'on' : ''}`}><i className="ao-dot" aria-hidden="true" />{w.balance > 0 ? 'Avto-savdo faol' : "Balans to'ldirilgach ishlaydi"}</span>
+          {w.pendingDeposit > 0 && <span className="ao-chip"><Ic name="clock" size={13} /> +${w.pendingDeposit} tekshirilmoqda</span>}
+          {w.pendingWithdraw > 0 && <span className="ao-chip"><Ic name="clock" size={13} /> −${w.pendingWithdraw} so'rovda</span>}
+        </div>
+        <div className="ao-acts">
+          <button type="button" className="ao-act on" style={{ '--k': 0 } as CSSProperties} onClick={() => setSheet('deposit')}>
+            <span className="ao-act-ic"><Ic name="plus" size={20} /></span>
+            <small>To'ldirish</small>
+          </button>
+          <button type="button" className="ao-act" style={{ '--k': 1 } as CSSProperties} onClick={() => setSheet('withdraw')} disabled={w.balance <= 0}>
+            <span className="ao-act-ic"><Ic name="arrow" size={20} /></span>
+            <small>Yechish</small>
+          </button>
+          <button type="button" className="ao-act" style={{ '--k': 2 } as CSSProperties} onClick={() => document.querySelector('.wl2-sheet')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+            <span className="ao-act-ic"><Ic name="history" size={20} /></span>
+            <small>Tarix</small>
+          </button>
         </div>
       </section>
 
@@ -182,10 +184,10 @@ function Sim100() {
 
 function Hero() {
   return (
-    <header className="sig-hero">
-      <span className="sig-live"><i /> Umumiy hisob</span>
+    <header className="sig-hero ao-page-head">
+      <span className="ao-label">Umumiy hisob · avto-savdo</span>
       <h1 className="sig-title">Balans</h1>
-      <p className="muted">Balansni USDT bilan to'ldiring — avto-bot signallar bo'yicha savdo qiladi.</p>
+      <p className="muted">USDT bilan to'ldiring — bot ApexTrader signallari bo'yicha savdo qiladi.</p>
     </header>
   );
 }

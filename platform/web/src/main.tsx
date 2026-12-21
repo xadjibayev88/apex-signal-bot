@@ -6,6 +6,7 @@ import '@fontsource/plus-jakarta-sans/700.css';
 import '@fontsource/plus-jakarta-sans/800.css';
 // «Aurora Obscura» (2026-12-21): katta raqamlar va sarlavhalar uchun Unbounded.
 import '@fontsource/unbounded/600.css';
+import '@fontsource/unbounded/400.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';

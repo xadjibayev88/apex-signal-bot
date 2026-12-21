@@ -1,11 +1,13 @@
-// Bosh sahifa (Aurora Obscura, 2026-12-21): markazda katta balans, bugungi PnL, avto-savdo holati va bitta asosiy tugma.
-// Hamma raqam haqiqiy: balans va bugungi PnL — /api/wallet (tarixdagi «pnl» yozuvlari), qolgani — /api/stats.
-// Kirmagan foydalanuvchiga balans o'rniga kirish taklifi ko'rsatiladi (soxta raqam yo'q).
+// Bosh sahifa (Aurora, 2026-12-21): aurora kartasi markazida katta balans, bugungi PnL, avto-savdo holati,
+// signallarning haqiqiy egri chizig'i va bitta asosiy tugma. Hamma raqam haqiqiy: balans va bugungi PnL — /api/wallet,
+// qolgani — /api/stats. Kirmagan foydalanuvchiga balans o'rniga kirish taklifi ko'rsatiladi (soxta raqam yo'q).
 import { memo, useEffect, useState, type CSSProperties } from 'react';
 import { accountApi, useAccount } from '../state/account';
 import type { Stats } from '../state/data';
 import { RollNumber } from './fx60/RollNumber';
 import { Ic } from './Icons';
+import { Money } from './ao/Money';
+import { AuroraLine, fromSpark } from './ao/AuroraLine';
 import './dashboard.css';
 
 type Tx = { kind: 'deposit' | 'withdraw' | 'pnl'; amount: number; status: string; created: number };
@@ -41,36 +43,30 @@ export const Dashboard = memo(function Dashboard({ st }: { st: Stats | null }) {
   }, [user]);
   const wk = st?.periods.week;
   const all = st?.periods.all;
-  const months = (st?.months ?? []).slice(-7);
+  const months = (st?.months ?? []).slice(-6);
   const maxAbs = Math.max(1, ...months.map((m) => Math.abs(m.sum)));
   const cur = months.length - 1;
   const go = (h: string) => { location.hash = h; };
   const day = todayPnl(w?.history);
   const active = !!w && w.balance > 0;
+  const curve = fromSpark(st?.spark);
 
   return (
-    <section className={`db ao-home ${first ? 'db-first' : ''}`} aria-label="Umumiy ko'rinish">
+    <section className={`ao-home ${first ? 'ao-first' : ''}`} aria-label="Umumiy ko'rinish">
+      <header className="ao-top">
+        <img src="./apex-mark.svg?v=4" alt="" width={34} height={34} className="ao-top-mark" />
+        <span className="ao-top-name"><b>ApexTrader</b><small className="ao-label">Futures · avto-savdo</small></span>
+        <span className="ao-live" title="Signallar jonli yangilanadi"><i aria-hidden="true" />Live</span>
+      </header>
+
       <div className="ao-hero">
-        <span className="ao-hero-glow" aria-hidden="true" />
-        <svg className="ao-ribbon" viewBox="0 0 360 160" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="ao-rib" x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0" stopColor="#7557F6" stopOpacity="0" />
-              <stop offset=".35" stopColor="#7557F6" />
-              <stop offset=".7" stopColor="#35D9FF" />
-              <stop offset="1" stopColor="#16D6B0" />
-            </linearGradient>
-          </defs>
-          <path className="r1" d="M-10 128 C 70 118, 110 64, 180 70 S 290 30, 370 18" />
-          <path className="r2" d="M-10 148 C 80 140, 140 96, 200 98 S 300 66, 370 54" />
-        </svg>
-        <small className="ao-eyebrow">{user ? 'Umumiy balans' : 'ApexTrader · avto-savdo'}</small>
+        <span className="ao-label">{user ? 'Umumiy balans' : 'Signallar bo\'yicha avto-savdo'}</span>
         {user ? (
           <div className="ao-balance">
-            {w ? <RollNumber value={w.balance} prefix="$" group=" " /> : err ? <span className="ao-dim">—</span> : <span className="ao-skel" aria-busy="true" />}
+            {w ? <Money value={w.balance} /> : err ? <span className="ao-dim">—</span> : <span className="ao-skel" aria-busy="true" />}
           </div>
         ) : (
-          <h2 className="ao-title">Signallar bo'yicha<br />avtomatik savdo</h2>
+          <h2 className="ao-title">Signal chiqadi —<br />bot o'zi savdo qiladi</h2>
         )}
         {user && err && <p className="ao-err"><Ic name="warning" size={14} /> Balansni yuklab bo'lmadi. Internetni tekshiring.</p>}
         {user && w && (
@@ -84,38 +80,50 @@ export const Dashboard = memo(function Dashboard({ st }: { st: Stats | null }) {
             )}
           </div>
         )}
+        {curve.length > 1 && (
+          <figure className="ao-hero-chart">
+            <AuroraLine values={curve} height={64} />
+            <figcaption className="ao-label">Signallar egri chizig'i · boshidan</figcaption>
+          </figure>
+        )}
         <button type="button" className="ao-cta" onClick={() => go('#/wallet')}>
-          {user ? (active ? 'Balansni boshqarish' : "Balansni to'ldirish") : 'Boshlash'}
-          <Ic name="arrow" size={16} />
+          <span>{user ? (active ? 'Balansni boshqarish' : "Balansni to'ldirish") : 'Boshlash'}</span>
+          <span className="ao-cta-arrows" aria-hidden="true"><Ic name="arrow" size={16} /></span>
         </button>
       </div>
 
-      <div className="ao-stats">
-        <button type="button" className="ao-stat" style={{ '--k': 0 } as CSSProperties} onClick={() => go('#/stats')}>
-          <small>Haftalik natija</small>
+      <div className="ao-strip">
+        <button type="button" className="ao-cell" style={{ '--k': 0 } as CSSProperties} onClick={() => go('#/stats')}>
+          <small className="ao-label">Hafta</small>
           <b className={wk && wk.sum < 0 ? 'neg' : 'pos'}>{wk ? <RollNumber value={wk.sum} decimals={1} prefix={wk.sum >= 0 ? '+' : ''} suffix="%" /> : '—'}</b>
-          <em>{wk?.n ?? 0} ta signal</em>
+          <em>{wk?.n ?? 0} signal</em>
         </button>
-        <span className="ao-stat" style={{ '--k': 1 } as CSSProperties}>
-          <small>Ochiq signallar</small>
+        <span className="ao-cell" style={{ '--k': 1 } as CSSProperties}>
+          <small className="ao-label">Ochiq</small>
           <b><RollNumber value={st?.open ?? 0} decimals={0} /></b>
-          <em>jami {all?.n ?? 0} ta yopilgan</em>
+          <em>hozir</em>
         </span>
+        <button type="button" className="ao-cell" style={{ '--k': 2 } as CSSProperties} onClick={() => go('#/stats')}>
+          <small className="ao-label">Yopilgan</small>
+          <b><RollNumber value={all?.n ?? 0} decimals={0} /></b>
+          <em>jami</em>
+        </button>
       </div>
 
       {months.length > 1 && (
-        <div className="db-bars-card">
-          <div className="db-bars-h">
-            <span><b>Oylik natija</b><small>signallar foizi, marjaga nisbatan</small></span>
+        <div className="ao-months">
+          <div className="ao-months-h">
+            <b>Oylik natija</b>
+            <small className="ao-label">% marjaga nisbatan</small>
           </div>
-          <div className="db-bars">
+          <div className="ao-caps">
             {months.map((m, i) => {
-              const h = 18 + (Math.abs(m.sum) / maxAbs) * 82;
+              const h = 14 + (Math.abs(m.sum) / maxAbs) * 86;
               const mi = Number(m.m.slice(5, 7)) - 1;
               return (
-                <div key={m.m} className={`db-bar ${i === cur ? 'cur' : ''} ${m.sum < 0 ? 'neg' : ''}`} style={{ '--h': `${h}%`, '--k': i } as CSSProperties}>
-                  {i === cur && <em>{m.sum >= 0 ? '+' : ''}{m.sum.toFixed(0)}%</em>}
-                  <i />
+                <div key={m.m} className={`ao-cap ${i === cur ? 'cur' : ''} ${m.sum < 0 ? 'neg' : ''}`} style={{ '--h': `${h}%`, '--k': i } as CSSProperties}>
+                  <em>{m.sum >= 0 ? '+' : ''}{m.sum.toFixed(0)}%</em>
+                  <span className="ao-cap-track"><i /></span>
                   <small>{MONTHS[mi] ?? m.m}</small>
                 </div>
               );
@@ -123,7 +131,11 @@ export const Dashboard = memo(function Dashboard({ st }: { st: Stats | null }) {
           </div>
         </div>
       )}
-      <a className="ao-link" href="#/market"><Ic name="market" size={16} /> Kripto bozor narxlari <Ic name="arrow" size={14} /></a>
+      <a className="ao-link" href="#/market">
+        <span className="ao-link-ic"><Ic name="market" size={18} /></span>
+        <span><b>Kripto bozor</b><small>Top 100 tanga narxlari</small></span>
+        <Ic name="arrow" size={16} />
+      </a>
     </section>
   );
 });

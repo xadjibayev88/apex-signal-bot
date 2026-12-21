@@ -8,6 +8,7 @@ type Tg = {
   setHeaderColor?: (c: string) => void;
   setBackgroundColor?: (c: string) => void;
   BackButton?: { show: () => void; hide: () => void; onClick: (f: () => void) => void; offClick: (f: () => void) => void };
+  showConfirm?: (msg: string, cb: (ok: boolean) => void) => void;
   HapticFeedback?: { selectionChanged?: () => void; impactOccurred?: (s: 'light' | 'medium' | 'heavy' | 'rigid' | 'soft') => void };
 };
 
@@ -50,4 +51,13 @@ export function useTelegramChrome(canBack: boolean, onBack: () => void) {
     } catch { return; }
     return () => { try { bb.offClick(h); } catch { /* jim */ } };
   }, [canBack]);
+}
+
+/** Tasdiqlash oynasi: Telegram 6.2+ da o'zining oynasi, boshqa joyda brauzerniki. */
+export function confirmAction(message: string): Promise<boolean> {
+  const t = tg();
+  if (t && atLeast(t, '6.2') && t.showConfirm) {
+    return new Promise((res) => { try { t.showConfirm!(message, (ok) => res(!!ok)); } catch { res(window.confirm(message)); } });
+  }
+  return Promise.resolve(window.confirm(message));
 }

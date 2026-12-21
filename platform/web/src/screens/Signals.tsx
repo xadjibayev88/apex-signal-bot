@@ -21,7 +21,10 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
   return (
     <div className="page sig-page">
       <Dashboard st={st ?? null} />
-      <h3 className="db-sec">Signallar</h3>
+      <header className="ao-sec">
+        <h3>Signallar</h3>
+        <small className="ao-label">{src ? `${src.filter((g) => !g.closed).length} ochiq · ${src.filter((g) => !!g.closed).length} yopilgan` : 'yuklanmoqda'}</small>
+      </header>
 
       <div className="seg sig-seg" role="tablist">
         {(['open', 'closed'] as Filter[]).map((k) => (

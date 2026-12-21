@@ -17,6 +17,7 @@ import { AuthScreen } from './Auth';
 import { LANGUAGES, LANG_EVENT, currentLang, type Lang } from '../i18n';
 import { chooseLanguage } from '../i18n/choose';
 import { MotionSetting } from '../components/MotionSetting';
+import { confirmAction } from '../engine/tgui';
 
 /** t.me havolasi: Telegram ichida — Telegram'ning o'zida, brauzerda — yangi oynada. */
 function openTg(e: React.MouseEvent<HTMLAnchorElement>) {
@@ -141,6 +142,14 @@ function AutoTrade({ onDelete, busyDel }: { onDelete: () => void; busyDel: boole
   useEffect(() => {
     void accountApi<{ bot?: Bot | null }>('autotrade').then((r) => setBot(r.body.bot ?? null));
   }, [premium]);
+  // Avto-savdoni yoqish/o'chirish — har doim tasdiq bilan (egasi talabi, 2026-12-21).
+  const toggleActive = async (next: boolean) => {
+    const msg = next
+      ? "Avto-savdoni yoqasizmi? Bot har yangi signalda ulangan Binance hisobingizda pozitsiya ochadi. Futures savdosi yuqori xavfli, mablag'ni yo'qotish mumkin."
+      : "Avto-savdoni o'chirasizmi? Yangi pozitsiyalar ochilmaydi; ochiq pozitsiyalar o'z-o'zidan yopilmaydi.";
+    if (!(await confirmAction(msg))) return;
+    await save({ active: next });
+  };
   const save = async (patch: Partial<Bot>) => {
     setBusy(true);
     setBot((b) => (b ? { ...b, ...patch } : b));
@@ -179,7 +188,7 @@ function AutoTrade({ onDelete, busyDel }: { onDelete: () => void; busyDel: boole
           <br />
           <small className="muted">{on ? `Yoqilgan · signal chiqishi bilan pozitsiya ochiladi · ochiq: ${bot?.open ?? 0}` : 'O‘chiq — signallar faqat ko‘rsatiladi'}</small>
         </span>
-        <input type="checkbox" checked={on} disabled={busy} onChange={(e) => void save({ active: e.target.checked })} />
+        <input type="checkbox" checked={on} disabled={busy} onChange={(e) => void toggleActive(e.target.checked)} />
       </label>
       <Folder
         className="setting-folder at-folder"
