@@ -17,6 +17,7 @@ import { PullToRefresh } from './components/PullToRefresh';
 import { useTelegramChrome } from './engine/tgui';
 import { Dock, AI_EVENT } from './nx/Dock';
 import { CopyWizardHost } from './nx/CopyWizard';
+import { Scene3D } from './nx/Scene3D';
 import './components/page-fx.css';
 
 const loaders = {
@@ -230,6 +231,7 @@ export function App() {
         </aside>
       )}
 
+      <Scene3D tab={tab} />
       <FxLayer />
       <PageFx />
       <CopyWizardHost />

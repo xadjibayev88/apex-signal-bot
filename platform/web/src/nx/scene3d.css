@@ -1,0 +1,30 @@
+/* 3D orqa fon (Scene3D.tsx). Alohida qatlam: kontent ostida, aurora ustida. */
+.s3d { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; }
+.s3d-i { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); }
+.s3d-i img { display: block; width: 100%; height: 100%; object-fit: contain; will-change: transform; }
+.s3d-i.d2 { opacity: .85; } .s3d-i.d3 { opacity: .62; }
+html:not(.lite):not([data-motion='reduce']) .s3d-i img { animation: s3d-float calc(9s + var(--n) * 1.7s) calc(var(--n) * -2.3s) ease-in-out infinite alternate; }
+html:not(.lite):not([data-motion='reduce']) .s3d-i { animation: s3d-in .8s calc(var(--n) * .09s) cubic-bezier(.2, .8, .2, 1) backwards; }
+@keyframes s3d-float { from { transform: translate3d(-5px, 9px, 0) rotate(-4deg); } to { transform: translate3d(6px, -11px, 0) rotate(5deg); } }
+@keyframes s3d-in { from { opacity: 0; scale: .7; } }
+@supports (animation-timeline: scroll()) {
+  html:not(.lite):not([data-motion='reduce']) .s3d-i { animation: s3d-in .8s calc(var(--n) * .09s) cubic-bezier(.2, .8, .2, 1) backwards, s3d-scroll linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0 1400px; }
+  .s3d-i.d1 { --go: -320px; } .s3d-i.d2 { --go: -150px; } .s3d-i.d3 { --go: -70px; }
+  @keyframes s3d-scroll { to { translate: 0 var(--go); } }
+}
+/* Oyna ochiq bo'lsa fon to'xtab turadi */
+body:has(.modal-back, .px-wiz, .nx-ai) .shell > .s3d .s3d-i img { animation-play-state: paused !important; }
+
+/* Karta ichidagi 3D shakl: raqamning o'ng tomonidagi bo'sh joyda */
+.nx-hero-art { position: absolute; z-index: -1; right: 10px; top: 4px; object-fit: contain; pointer-events: none; }
+.nx-hero-art.low { right: 14px; top: 50px; }
+html:not(.lite):not([data-motion='reduce']) .nx-hero-art { animation: s3d-float 9s ease-in-out infinite alternate; }
+@media (max-width: 370px) { .nx-hero-art { width: 88px; height: 88px; } .nx-hero-art.low { width: 84px; height: 84px; } }
+
+/* Kirish oynasi butun ekranni egallaydi: dok «Kirish» tugmasini yopib qo'yardi */
+body:has(> .aur) .nx-dock { display: none; }
+/* Ko'z belgisi parol maydonining o'rtasida */
+html:is([data-theme]) body .aur .aur-pass .aur-eye.aur-eye { top: 50%; transform: translateY(-50%); display: grid; place-items: center; }
+/* Qulf ekrani: shakllar yozuvdan yuqorida; 6 nuqta o'rtada (16px doira, eski 50px katak siljishi qolib ketgan edi) */
+.lock-aur .s3d-i { top: 9svh; } .lock-aur .s3d-i:nth-child(3) { display: none; }
+html:is([data-theme]) body .lock-screen.lock-aur .pin-n6 .pin-box, html:is([data-theme]) body .lock-screen.lock-aur .pin-box { margin: -8px 0 0 -8px !important; }

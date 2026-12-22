@@ -1,6 +1,7 @@
 // «Apex AI» — savdo hamrohi (Aurora Obsidian, 2026-12-22). To'liq ekranli suhbat: aurora shar (yordamchi ramzi),
 // shisha va gradient pufaklar, tezkor savollar, kutish/xato holatlari. Faqat mavjud /api/assistant/ask ishlatiladi;
 // javob bo'lmasa soxta matn yozilmaydi — xato va «Qayta urinish» ko'rsatiladi. Suhbat qurilmada saqlanadi.
+import { Scene3D } from './Scene3D';
 import { lazy, memo, Suspense, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
@@ -120,6 +121,7 @@ export function ApexAI({ onClose, onGo }: { onClose: () => void; onGo: (t: Go) =
   return createPortal(
     <div className="nx-ai" role="dialog" aria-modal="true" aria-label="Apex AI yordamchisi">
       <div className="nx-ai-bg" aria-hidden="true" />
+      <Scene3D tab="ai" />
       <header className="nx-ai-h">
         <button type="button" className="nx-icon-btn" onClick={onClose} aria-label="Yopish"><Ic name="close" size={18} /></button>
         <span className="nx-ai-id">

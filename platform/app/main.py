@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import mimetypes
 import os
 import secrets
 import threading
@@ -88,6 +89,7 @@ async def lifespan(app: FastAPI):
             ev.set()
 
 
+mimetypes.add_type("image/avif", ".avif")   # Python 3.12 bu turni bilmaydi: 3D halqalar noto'g'ri turda ketardi
 app = FastAPI(title=APP_NAME, lifespan=lifespan, docs_url=None, redoc_url=None)
 app.add_middleware(applock.SessionGuard)   # SessionMiddleware'dan ichkarida: sessiya bekor qilinganmi, PIN qulfimi
 app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY, same_site="lax",
@@ -1419,6 +1421,8 @@ from .coins_market import icon_router as _icon_router  # noqa: E402  asl kripto 
 app.include_router(_icon_router)
 if (SPA_DIR / "assets").exists():
     app.mount("/assets", StaticFiles(directory=SPA_DIR / "assets"), name="spa-assets")
+if (SPA_DIR / "3d").exists():
+    app.mount("/3d", StaticFiles(directory=SPA_DIR / "3d"), name="spa-3d")   # orqa fondagi 3D halqalar (Scene3D.tsx)
 
 
 @app.get("/{name}.{ext}", include_in_schema=False)

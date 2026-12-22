@@ -36,6 +36,8 @@ import './obscura.css';
 import '@fontsource-variable/geist';
 import './nx/nx.css'; // «Aurora Obscura» — eng oxirida (egasi 2026-12-21)
 import './nx/premium.css'; // premium qatlam: tipografika, material, portfel, strategiya, sozlama ustasi (egasi 2026-12-22)
+import './nx/scene3d.css';
+import './nx/light.css'; // yorug' ko'rinish ranglari — eng oxirida (egasi 2026-12-22)
 import { installPress } from './engine/press';
 import { initTheme } from './engine/theme';
 import { initI18n } from './i18n';

@@ -1,4 +1,5 @@
 // Strategiyalar: ilovaning ikkita haqiqiy signal manbasi. Raqamlar — yopilgan signallardan (/api/strategies); soxta treyder yo'q.
+import { Art3D } from './Art3D';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
@@ -38,7 +39,7 @@ function Card({ s, onOpen }: { s: Strategy; onOpen: () => void }) {
   const m = STRAT[s.id];
   return (
     <button type="button" className={`px-strat ${s.id}`} onClick={onOpen}>
-      <img src={m.art} alt="" width={150} height={150} loading="lazy" />
+      <Art3D kind={m.art} size={150} />
       <span className="px-strat-t"><b>{m.name}</b><small>{m.line}</small></span>
       {s.n ? (
         <>
@@ -72,7 +73,7 @@ function Sheet({ s, d, onClose }: { s: Strategy; d: Data; onClose: () => void })
     <div className="modal-back nx-back" onClick={onClose}>
       <div className={`sheet nx-sheet px-ssheet ${s.id}`} onClick={(e) => e.stopPropagation()} role="dialog" aria-label={m.name}>
         <span className="nx-grab" aria-hidden="true" />
-        <header className="px-ssheet-h"><span><h3>{m.name}</h3><p>{s.since ? `${day(s.since)} dan beri kuzatiladi` : 'Yangi strategiya'}</p></span><img src={m.art} alt="" width={96} height={96} /></header>
+        <header className="px-ssheet-h"><span><h3>{m.name}</h3><p>{s.since ? `${day(s.since)} dan beri kuzatiladi` : 'Yangi strategiya'}</p></span><Art3D kind={m.art} size={96} /></header>
         {s.n > 0 && <Curve v={s.curve} h={110} />}
         {s.n > 0 && s.n < FEW && <p className="px-warn"><Ic name="warning" size={15} /> Atigi {s.n} ta yopilgan signal: bu raqamlar bo'yicha xulosa chiqarishga hali erta.</p>}
         <dl className="px-dl">{rows.map(([l, v, c]) => <div key={l}><dt>{l}</dt><dd className={v === '—' ? '' : c}>{v}</dd></div>)}</dl>

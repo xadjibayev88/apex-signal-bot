@@ -1,6 +1,7 @@
 // Telegram Mini App bezaklari (Aurora Obscura, 2026-12-21): sarlavha/fon rangi, «Orqaga» tugmasi va yengil tebranish.
 // Telegram bo'lmasa (oddiy brauzer) hech narsa qilmaydi.
 import { useEffect, useRef } from 'react';
+import { SKIN_BG, SKIN_EVENT, currentSkin } from './theme';
 
 type Tg = {
   version?: string;
@@ -35,11 +36,16 @@ export function useTelegramChrome(canBack: boolean, onBack: () => void) {
   useEffect(() => {
     const t = tg();
     if (!t || !atLeast(t, '6.1')) return;
-    const dark = document.documentElement.dataset.theme !== 'light';
-    try {
-      t.setHeaderColor?.(dark ? '#090B14' : '#F6F7FB');
-      t.setBackgroundColor?.(dark ? '#090B14' : '#F6F7FB');
-    } catch { /* eski versiya */ }
+    const paint = () => {
+      const c = SKIN_BG[currentSkin()];
+      try {
+        t.setHeaderColor?.(c);
+        t.setBackgroundColor?.(c);
+      } catch { /* eski versiya */ }
+    };
+    paint();
+    window.addEventListener(SKIN_EVENT, paint);
+    return () => window.removeEventListener(SKIN_EVENT, paint);
   }, []);
   useEffect(() => {
     const t = tg();

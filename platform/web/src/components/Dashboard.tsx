@@ -44,7 +44,6 @@ export const Dashboard = memo(function Dashboard() {
 
       {!user ? (
         <section className="nx-aurora nx-guest" aria-label="Binance Futures">
-          <img className="px-guest-art" src="./apex-3d-orbit.webp" alt="" width={190} height={190} />
           <h2>Signal chiqadi —<br />bot o'zi savdo qiladi</h2>
           <p>Kiring, Binance Futures kalitini ulang va avto-savdoni o'zingiz yoqing. Pul yechish ruxsati kerak emas.</p>
           <a className="nx-btn" href="#/profile">

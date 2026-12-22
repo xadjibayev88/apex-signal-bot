@@ -4,14 +4,14 @@ import { useEffect, useState } from 'react';
 import { setThemePref } from '../engine/theme';
 import './glass-theme-toggle.css';
 
-const isDark = () => document.documentElement.dataset.theme !== 'light';
+const isDark = () => document.documentElement.dataset.skin === 'dark';
 
 export function GlassThemeToggle({ onChange }: { onChange?: (dark: boolean) => void }) {
   const [dark, setDark] = useState(isDark);
   const [moved, setMoved] = useState(0);
   useEffect(() => {
     const mo = new MutationObserver(() => setDark(isDark()));
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-skin'] });
     return () => mo.disconnect();
   }, []);
   const toggle = () => {

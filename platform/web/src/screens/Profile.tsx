@@ -1,5 +1,5 @@
 // Profil (Aurora Obsidian, 2026-12-22): ixcham shaxs bloki, hisob holati plitalari, guruhlangan sozlamalar.
-// Binance futures bosh sahifada; avto-savdoni yoqish/o'chirish — Profil oxirida (egasi 2026-12-22). Ko'rinish almashtirgichi olib tashlandi — bitta mavzu.
+// Binance futures bosh sahifada; avto-savdoni yoqish/o'chirish — Profil oxirida (egasi 2026-12-22). Ko'rinish (yorug'/tungi) — «Ilova» guruhida.
 import { Folder } from '../components/Folder';
 import { Ic } from '../components/Icons';
 import { useEffect, useState } from 'react';
@@ -13,6 +13,7 @@ import { useBalance } from '../state/data';
 import { AuthScreen } from './Auth';
 import { LANGUAGES, LANG_EVENT, currentLang, type Lang } from '../i18n';
 import { chooseLanguage } from '../i18n/choose';
+import { ThemeSetting } from '../components/ThemeSetting';
 import { MotionSetting } from '../components/MotionSetting';
 import { AutoTradePanel } from '../nx/Futures';
 
@@ -104,6 +105,7 @@ export function Profile(_: { onPremium?: () => void }) {
       <h2 className="nx-group-t">Ilova</h2>
       <div className="nx-group settings">
         <LanguageSetting />
+        <ThemeSetting />
         <MotionSetting />
       </div>
 

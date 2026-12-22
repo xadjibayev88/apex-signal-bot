@@ -5,8 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#090B14" />
     <script>
-      // Aurora Obsidian (2026-12-22): ilovada bitta — tungi — mavzu; eski «oq» tanlov e'tiborga olinmaydi.
-      document.documentElement.dataset.theme = 'dark';
+      // Tuzilish mavzusi doim «dark»; ranglar — data-skin (engine/theme.ts). Birinchi chizishdan oldin qo'yiladi, lipillamaydi.
+      (function (h) {
+        h.dataset.theme = 'dark';
+        var p = null;
+        try { p = localStorage.getItem('apex.skin'); } catch (e) {}
+        h.dataset.skin = p === 'dark' || (p === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+        if (h.dataset.skin === 'light') document.querySelector('meta[name="theme-color"]').content = '#F4F5FC';
+      })(document.documentElement);
     </script>
     <meta name="description" content="ApexTrader — kripto futures signallari: kuniga 3–4 ta saralangan signal, Premium va Telegram bot." />
     <title>ApexTrader — kripto signallari</title>
@@ -87,6 +93,13 @@
       @keyframes bfade { to { opacity:1; } }
       @keyframes bload { from { transform:translateX(-100%); } to { transform:translateX(250%); } }
       @media (prefers-reduced-motion: reduce) { #boot * { animation-duration:.01s !important; animation-delay:0s !important; } }
+      [data-skin='light'] #boot { background:#F4F5FC; }
+      [data-skin='light'] #boot .bstars { display:none; }
+      [data-skin='light'] #boot .brim { background:radial-gradient(closest-side, #F4F5FC 96.2%, #7557F6 97.6%, #A99BFF 98.6%, rgba(117,87,246,.28) 99.4%, transparent); }
+      [data-skin='light'] #boot .bglow { background:radial-gradient(circle, rgba(117,87,246,.20), transparent 60%); }
+      [data-skin='light'] #boot .blogo [fill="#fff"] { fill:#151A38; }
+      [data-skin='light'] #boot .btag { fill:#6A5BD0; }
+      [data-skin='light'] #boot .bbar { background:rgba(21,26,56,.12); }
     </style>
     <script>
       // Ilova chizilgach (va animatsiya kamida 1.4 s ko'rsatilgach) kirish ekrani yo'qoladi.

@@ -1,6 +1,7 @@
 // Natijalar — Aurora Obsidian (egasi 2026-12-22, noldan qayta qurildi): davr tanlovi, signallar natijasi (egri chiziq,
 // foydali/stop nisbati), ko'rsatkichlar, o'z savdolaringiz, oylar, signallar qayerda yopilgani va so'nggi natijalar.
 // Hamma raqam /api/stats dan; hisob-kitob o'zgarmagan.
+import { Art3D } from '../nx/Art3D';
 import { useMemo, useState, type CSSProperties } from 'react';
 import { RollNumber } from '../components/fx60/RollNumber';
 import { AuroraLine, cumulative, fromSpark } from '../components/ao/AuroraLine';
@@ -57,6 +58,7 @@ export function StatsPage() {
       </div>
 
       <section className="nx-aurora ns-hero" key={p} aria-label="Signallar natijasi">
+        <Art3D kind="arrow" size={104} className="nx-hero-art" />
         <span className="nx-mono">Signallar natijasi · {LBL[p].toLowerCase()}</span>
         {st ? (
           <div className={`nx-big ns-big ${d && d.sum < 0 ? 'neg' : 'pos'}`}>

@@ -1,5 +1,7 @@
 // Nusxa sozlamalari ustasi: strategiya → hajm → himoya → juftliklar → tekshirish. Saqlash avto-savdoni YOQMAYDI:
 // yoqish alohida, tasdiq bilan (Profil oxiri). Qiymatlarni server qayta tekshiradi (copyset.py).
+import { Scene3D } from './Scene3D';
+import { Art3D } from './Art3D';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
@@ -80,6 +82,7 @@ function Wizard({ only, onClose }: { only?: StratId; onClose: () => void }) {
 
   return createPortal(
     <div className="px-wiz" role="dialog" aria-modal="true" aria-label="Nusxa sozlamalari">
+      <Scene3D tab="wizard" />
       <header className="px-wiz-h">
         <button type="button" className="nx-icon-btn" aria-label={step && !done ? 'Orqaga' : 'Yopish'} onClick={() => (step && !done ? setStep(step - 1) : void close())}><Ic name="back" size={18} /></button>
         <span className="px-wiz-p" role="progressbar" aria-valuemin={1} aria-valuemax={5} aria-valuenow={step + 1} aria-label={`${step + 1}-qadam, jami 5`}>{STEPS.map((s, i) => <i key={s} className={i <= step ? 'on' : ''} />)}</span>
@@ -117,7 +120,7 @@ function Sources({ c, set }: P) {
     const on = c.sources.includes(id);
     return (
       <button key={id} type="button" role="checkbox" aria-checked={on} className={`px-pick ${on ? 'on' : ''}`} onClick={() => { haptic(); set({ sources: on ? c.sources.filter((x) => x !== id) : [...c.sources, id] }); }}>
-        <img src={STRAT[id].art} alt="" width={76} height={76} /><span><b>{STRAT[id].name}</b><small>{STRAT[id].line}</small></span><i className="px-tick">{on && <Ic name="check" size={14} />}</i>
+        <Art3D kind={STRAT[id].art} size={76} /><span><b>{STRAT[id].name}</b><small>{STRAT[id].line}</small></span><i className="px-tick">{on && <Ic name="check" size={14} />}</i>
       </button>);
   })}</div>;
 }
@@ -192,9 +195,9 @@ function Estimate({ e, stop, n }: { e: NonNullable<ReturnType<typeof estimate>>;
 }
 
 function Done({ live, active }: { live: boolean; active: boolean }) {
-  return <div className="px-done"><img src="./apex-3d-shield.webp" alt="" width={190} height={190} /><h2>Sozlamalar saqlandi</h2><p>{!live ? "Real savdo serverda o'chirilgan: bot hozir buyurtma yubormaydi. Yoqilganda shu sozlamalar qo'llanadi." : active ? 'Avto-savdo yoqilgan, keyingi signaldan boshlab shu sozlamalar ishlaydi.' : "Avto-savdo pauzada. Uni Profil sahifasining oxirida o'zingiz yoqasiz."}</p></div>;
+  return <div className="px-done"><Art3D kind="dial" size={190} /><h2>Sozlamalar saqlandi</h2><p>{!live ? "Real savdo serverda o'chirilgan: bot hozir buyurtma yubormaydi. Yoqilganda shu sozlamalar qo'llanadi." : active ? 'Avto-savdo yoqilgan, keyingi signaldan boshlab shu sozlamalar ishlaydi.' : "Avto-savdo pauzada. Uni Profil sahifasining oxirida o'zingiz yoqasiz."}</p></div>;
 }
-const Blank = ({ title, text }: { title: string; text: string }) => <div className="px-done"><img src="./apex-3d-orbit.webp" alt="" width={190} height={190} /><h2>{title}</h2><p>{text}</p></div>;
+const Blank = ({ title, text }: { title: string; text: string }) => <div className="px-done"><Art3D kind="orbit" size={190} /><h2>{title}</h2><p>{text}</p></div>;
 
 // ---------- boshqaruvlar
 function Seg<T extends string>({ value, items, on, label }: { value: T; items: [T, string][]; on: (v: T) => void; label: string }) {

@@ -1,6 +1,7 @@
 // Balans — Aurora Obsidian (egasi 2026-12-22, noldan qayta qurildi): umumiy hisob balansi, to'ldirish va yechish,
 // kutilayotgan so'rovlar, bugungi savdo natijasi, filtrli tarix, «$100 bilan boshlanganda» taxminiy hisobi va shartlar.
 // API va pul mantiqi o'zgarmagan: wallet, wallet/terms, wallet/deposit (chek bilan), wallet/withdraw.
+import { Art3D } from '../nx/Art3D';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { CoinLogo } from '../components/CoinLogo';
@@ -103,6 +104,7 @@ export function WalletPage() {
       <Head hidden={hidden} onHide={() => setHidden(!hidden)} />
 
       <section className={`nx-aurora nw-hero ${rise ? 'rise' : ''}`} aria-label="Umumiy balans">
+        <Art3D kind="coin" size={112} className="nx-hero-art low" />
         <div className="nw-hero-top">
           <span className="nx-mono">Umumiy balans · USDT</span>
           <span className={`nx-state ${active ? 'on' : ''}`}><i />{off ? "Real savdo o'chiq" : active ? 'Avto-savdo faol' : 'Kutilmoqda'}</span>

@@ -1,10 +1,11 @@
 // Nusxa sozlamalari: turi, boshlang'ich qiymat va taxminiy hisob (sof funksiyalar). Yakuniy tekshiruv — serverda (copyset.py).
 import type { StratId } from '../state/data';
+import type { ArtKind } from './Art3D';
 
 /** Ikkita haqiqiy signal manbasining nomi va tasviri. */
-export const STRAT: Record<StratId, { name: string; line: string; art: string }> = {
-  manual: { name: 'Muallif signallari', line: "ApexTrader jamoasi bozorni o'zi tahlil qilib, qo'lda e'lon qiladi.", art: './apex-3d-manual.webp' },
-  auto: { name: '15M avto-signal', line: 'Bot trend va impulsni 15 daqiqalik grafikda kuzatib, shartlar mos kelsa signal beradi.', art: './apex-3d-auto.webp' },
+export const STRAT: Record<StratId, { name: string; line: string; art: ArtKind }> = {
+  manual: { name: 'Muallif signallari', line: "ApexTrader jamoasi bozorni o'zi tahlil qilib, qo'lda e'lon qiladi.", art: 'gem' },
+  auto: { name: '15M avto-signal', line: 'Bot trend va impulsni 15 daqiqalik grafikda kuzatib, shartlar mos kelsa signal beradi.', art: 'candles' },
 };
 
 export type CopySet = {
