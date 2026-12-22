@@ -3,6 +3,7 @@
 // Tanga bosilsa — to'liq sahifa: narx, sham grafigi (barmoq bilan yurgizish), o'zgarishlar, statistika, tavsif.
 // API o'zgarmagan: /api/market va /api/market/{id}?days=&sym= (server CoinGecko'dan oladi va keshlaydi).
 // Bu savdo maslahati emas.
+import '../nx/control.css';
 import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
@@ -229,6 +230,34 @@ const Row = memo(function Row({ c, i, fav, onOpen }: { c: Coin; i: number; fav: 
 const RANGES: [string, string][] = [['1', '24S'], ['7', '7K'], ['30', '30K'], ['365', '1Y']];
 const RANGE_LABEL: Record<string, string> = { '1': '24 soat', '7': '7 kun', '30': '30 kun', '365': '1 yil' };
 
+interface FutInfo { ok?: boolean; mark: number; funding: number; nextFunding: number; oiUsd: number; longPct: number | null }
+/** Binance futures bozori: funding, ochiq pozitsiyalar hajmi va akkauntlarning long/short nisbati. Futures'da yo'q tanga uchun chiqmaydi. */
+function FuturesInfo({ sym }: { sym: string }) {
+  const [f, setF] = useState<FutInfo | null>(null);
+  useEffect(() => {
+    let live = true;
+    setF(null);
+    fetch(`./api/futures-info/${encodeURIComponent(sym)}`, { credentials: 'include' }).then(async (r) => { const b = await r.json(); if (live && r.ok && b.ok) setF(b); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [sym]);
+  if (!f) return null;
+  return (
+    <section className="nx-card ct-fut" aria-label="Futures bozori">
+      <header className="nx-card-h"><b>Futures bozori</b></header>
+      <dl className="px-trio">
+        <div><dt>Funding</dt><dd>{`${f.funding > 0 ? '+' : ''}${f.funding.toFixed(4)}%`}</dd></div>
+        <div><dt>Keyingisi</dt><dd>{f.nextFunding ? new Date(f.nextFunding).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '—'}</dd></div>
+        <div><dt>Ochiq hajm</dt><dd>{fmtUsd(f.oiUsd, true)}</dd></div>
+      </dl>
+      {f.longPct != null && <>
+        <div className="px-ls" style={{ '--l': f.longPct / 100 } as CSSProperties} role="img" aria-label={`Long akkauntlar ${f.longPct}%`}><i className="l" /><i className="s" /></div>
+        <p className="px-ls-t"><span><i className="l" />Long {f.longPct}%</span><span><i className="s" />Short {(100 - f.longPct).toFixed(1)}%</span></p>
+      </>}
+      <p className="px-quiet">{f.funding >= 0 ? "Funding musbat: long'lar short'larga to'laydi." : "Funding manfiy: short'lar long'larga to'laydi."} Nisbat akkauntlar soni bo'yicha, oxirgi 1 soat.</p>
+    </section>
+  );
+}
+
 function CoinPage({ coin, fav, onFav, onClose }: { coin: Coin; fav: boolean; onFav: () => void; onClose: () => void }) {
   const [days, setDays] = useState('1');
   const [info, setInfo] = useState<Info | null>(null);
@@ -306,6 +335,8 @@ function CoinPage({ coin, fav, onFav, onClose }: { coin: Coin; fav: boolean; onF
             {stats.map(([l, v]) => <div key={l}><dt>{l}</dt><dd>{v}</dd></div>)}
           </dl>
         </section>
+
+        <FuturesInfo sym={coin.sym} />
 
         {info?.desc ? (
           <section className="nx-card nm-about">

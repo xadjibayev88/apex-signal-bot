@@ -26,6 +26,7 @@ from .autosig import routes as autosig_routes
 from .autosig import service as autosig
 from . import copyset
 from . import engine as eng
+from . import journal
 from .binance import Binance, ExchangeError
 from . import portfolio as pf
 from .db import ApiKey, Bot, EquitySnap, Order, Receipt, Session, Signal, Trade, User, init_db
@@ -83,8 +84,10 @@ async def lifespan(app: FastAPI):
     from . import hike as _hike
     hike_stop = _hike.start() if os.environ.get("ENGINE_DISABLED") != "1" else None
     equity_stop = pf.start(eng._client_for) if os.environ.get("ENGINE_DISABLED") != "1" else None
+    from . import control as _control
+    control_stop = _control.start() if os.environ.get("ENGINE_DISABLED") != "1" else None
     yield
-    for ev in (stop, tg, auto_stop, alert_stop, hike_stop, equity_stop):
+    for ev in (stop, tg, auto_stop, alert_stop, hike_stop, equity_stop, control_stop):
         if ev:
             ev.set()
 
@@ -711,6 +714,7 @@ def bot_toggle(request: Request, bid: int, user=Depends(require_user), s=Depends
     if not b or b.user_id != user.id:
         raise HTTPException(404)
     b.active = not b.active
+    journal.add(s, user.id, "resume" if b.active else "pause", "Avto-savdo yoqildi" if b.active else "Avto-savdo pauza qilindi")
     s.commit()
     return back(request, "/bots", "Bot yoqildi" if b.active else "Bot to'xtatildi")
 
@@ -826,7 +830,8 @@ def api_portfolio(user=Depends(require_user), s=Depends(db)):
         except IntegrityError:
             s.rollback()
         data = {"ok": True, "connected": True, "testnet": testnet, "at": now_ms,
-                **pf.summarize(rows, sm["wallet"], now_ms, complete=complete), "equity": pf.history(s, uid, kid)}
+                **pf.summarize(rows, sm["wallet"], now_ms, complete=complete), "equity": pf.history(s, uid, kid),
+                "trades": pf.analytics(rows, now_ms)}
         _pf_store(slot, data)
         return data
     finally:
@@ -1406,6 +1411,9 @@ async def forbidden(request: Request, exc):
 from .spa_api import router as _spa_router  # noqa: E402
 
 app.include_router(_spa_router)
+from .control import router as _control_router  # noqa: E402
+
+app.include_router(_control_router)
 from .ludo import router as _ludo_router  # noqa: E402
 
 app.include_router(_ludo_router)

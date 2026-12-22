@@ -18,6 +18,13 @@ from .sizing import SymbolRules, d
 LIVE_URL = "https://fapi.binance.com"
 TEST_URL = "https://testnet.binancefuture.com"
 SPOT_URL = "https://api.binance.com"
+WEIGHT_CAP = 2400               # Binance: bitta IP uchun daqiqasiga
+_weight = {"used": 0, "at": 0.0}
+
+
+def used_weight() -> int:
+    """Shu daqiqada server IP'si ishlatgan Binance limiti (javob sarlavhasidan)."""
+    return _weight["used"] if int(time.time() // 60) == int(_weight["at"] // 60) else 0
 
 
 class ExchangeError(RuntimeError):
@@ -49,6 +56,8 @@ class Binance:
             req.add_header("X-MBX-APIKEY", self._key)
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                if (base or self.base) == LIVE_URL and (r.headers.get("X-MBX-USED-WEIGHT-1M") or "").isdigit():
+                    _weight.update(used=int(r.headers["X-MBX-USED-WEIGHT-1M"]), at=time.time())
                 return json.loads(r.read().decode())
         except urllib.error.HTTPError as e:
             try:
@@ -84,6 +93,22 @@ class Binance:
         """Spot API orqali kalit ruxsatlarini tekshiradi (faqat haqiqiy Binance kalitlari uchun)."""
         r = self._request("GET", "/sapi/v1/account/apiRestrictions", signed=True, base=SPOT_URL)
         return bool(r.get("enableWithdrawals"))
+
+    def restrictions(self) -> dict:
+        """Kalit ruxsatlari (Binance Spot API): o'qish, futures, pul yechish, IP cheklovi, muddat."""
+        return self._request("GET", "/sapi/v1/account/apiRestrictions", signed=True, base=SPOT_URL)
+
+    def premium_index(self) -> list[dict]:
+        return self._request("GET", "/fapi/v1/premiumIndex")
+
+    def futures_info(self, symbol: str) -> dict:
+        """Ochiq futures ma'lumoti: funding, ochiq pozitsiyalar hajmi (OI) va akkauntlarning long/short nisbati."""
+        p = self._request("GET", "/fapi/v1/premiumIndex", {"symbol": symbol})
+        oi = self._request("GET", "/fapi/v1/openInterest", {"symbol": symbol})
+        ls = self._request("GET", "/futures/data/globalLongShortAccountRatio", {"symbol": symbol, "period": "1h", "limit": 1})
+        mark = float(p["markPrice"])
+        return {"mark": mark, "funding": float(p.get("lastFundingRate") or 0) * 100, "nextFunding": int(p.get("nextFundingTime") or 0),
+                "oiUsd": float(oi["openInterest"]) * mark, "longPct": round(float(ls[-1]["longAccount"]) * 100, 1) if ls else None}
 
     def mark_price(self, symbol: str) -> float:
         return float(self._request("GET", "/fapi/v1/premiumIndex", {"symbol": symbol})["markPrice"])
@@ -160,3 +185,34 @@ class Binance:
 
     def open_order_symbols(self) -> set[str]:
         return {o["symbol"] for o in self._request("GET", "/fapi/v1/openOrders", signed=True)}
+
+    def open_orders(self, symbol: str) -> list[dict]:
+        """Juftlikning ochiq buyurtmalari — oddiy va shartli (algo) ro'yxatlar birga. Ikkalasidan biri o'qilmasa xato:
+        chala ro'yxat bilan «stop yo'q» deb xulosa qilinmaydi."""
+        out = [{"id": o["orderId"], "algo": False, "type": o.get("origType") or o.get("type", ""), "side": o.get("side", ""),
+                "trigger": float(o.get("stopPrice") or 0), "price": float(o.get("price") or 0), "qty": float(o.get("origQty") or 0),
+                "all": str(o.get("closePosition")).lower() == "true"}
+               for o in self._request("GET", "/fapi/v1/openOrders", {"symbol": symbol}, signed=True)]
+        out += [{"id": o["algoId"], "algo": True, "type": o.get("orderType", ""), "side": o.get("side", ""),
+                 "trigger": float(o.get("triggerPrice") or 0), "price": float(o.get("price") or 0), "qty": float(o.get("quantity") or 0),
+                 "all": str(o.get("closePosition")).lower() == "true"}
+                for o in self._request("GET", "/fapi/v1/openAlgoOrders", {"symbol": symbol}, signed=True)]
+        return out
+
+    def fill_price(self, symbol: str, side: str, qty: float, since_ms: int) -> float | None:
+        """Oxirgi `qty` miqdor haqiqatda qaysi o'rtacha narxda bajarilgan (birja yozuvi); yetarli yozuv bo'lmasa — None."""
+        start = max(since_ms, int(time.time() * 1000) - 6 * 86_400_000)
+        rows = self._request("GET", "/fapi/v1/userTrades", {"symbol": symbol, "startTime": start, "limit": 1000}, signed=True)
+        need, cost = qty, 0.0
+        for r in sorted((r for r in rows if r["side"] == side), key=lambda r: -int(r["time"])):
+            part = min(need, float(r["qty"]))
+            cost, need = cost + part * float(r["price"]), need - part
+            if need <= qty * 1e-6:
+                return cost / qty
+        return None
+
+    def cancel_order(self, symbol: str, order_id: int, algo: bool) -> None:
+        if algo:
+            self._request("DELETE", "/fapi/v1/algoOrder", {"algoId": order_id}, signed=True)
+        else:
+            self._request("DELETE", "/fapi/v1/order", {"symbol": symbol, "orderId": order_id}, signed=True)

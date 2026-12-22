@@ -10,6 +10,8 @@ import { Ic } from '../components/Icons';
 import { ago, sign, useStats, type Stats } from '../state/data';
 import { AccountDays } from '../nx/Portfolio';
 import { StrategiesView } from '../nx/Strategies';
+import { ControlView } from '../nx/Control';
+import { TradeStats } from '../nx/TradeStats';
 import '../nx/stats.css';
 
 type P = 'day' | 'week' | 'month' | 'all';
@@ -18,6 +20,11 @@ const SPAN: Record<P, number> = { day: 86400e3, week: 7 * 86400e3, month: 30 * 8
 const MON = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'];
 const DOTS = 24;
 let shown = false;
+type View = 'res' | 'str' | 'ctl';
+const VIEWS: [View, string][] = [['res', 'Natijalar'], ['str', 'Strategiya'], ['ctl', 'Nazorat']];
+let goView: View = 'res';
+/** Boshqa sahifadan to'g'ridan-to'g'ri «Nazorat» bo'limiga. */
+export function openControl() { goView = 'ctl'; location.hash = '#/stats'; }
 
 /** Egri chiziq: «Hammasi» — serverdagi to'liq egri; qolganlari — davrdagi so'nggi yopilgan signallar (eskisidan yangisiga). */
 function curveFor(p: P, st: Stats | undefined): number[] {
@@ -31,7 +38,7 @@ const tone = (v: number) => (v > 0.0001 ? 'pos' : v < -0.0001 ? 'neg' : '');
 export function StatsPage() {
   const st = useStats();
   const [p, setP] = useState<P>('week');
-  const [view, setView] = useState<'res' | 'str'>('res');
+  const [view, setView] = useState<View>(() => { const v = goView; goView = 'res'; return v; });
   const [first] = useState(() => { const f = !shown; shown = true; return f; });
   const d = st?.periods[p];
   const streak = useMemo(() => { let n = 0; for (const g of st?.recent ?? []) { if (g.result > 0) n += 1; else break; } return n; }, [st]);
@@ -40,17 +47,16 @@ export function StatsPage() {
     <div className={`page ns ${first ? 'ns-first' : ''}`}>
       <header className="ns-top">
         <span className="ns-top-t">
-          <b>{view === 'res' ? 'Natijalar' : 'Strategiyalar'}</b>
+          <b>{view === 'res' ? 'Natijalar' : view === 'str' ? 'Strategiyalar' : 'Nazorat'}</b>
         </span>
-        {streak >= 2 && <span className="ns-streak" role="status"><Ic name="flame" size={14} />{streak} ketma-ket foyda</span>}
+        {view === 'res' && streak >= 2 && <span className="ns-streak" role="status"><Ic name="flame" size={14} />{streak} ketma-ket foyda</span>}
       </header>
 
       <div className="nx-seg px-view" role="tablist" aria-label="Bo'lim">
-        <button type="button" role="tab" aria-selected={view === 'res'} className={view === 'res' ? 'on' : ''} onClick={() => setView('res')}>Natijalar</button>
-        <button type="button" role="tab" aria-selected={view === 'str'} className={view === 'str' ? 'on' : ''} onClick={() => setView('str')}>Strategiyalar</button>
+        {VIEWS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={view === k} className={view === k ? 'on' : ''} onClick={() => setView(k)}>{l}</button>)}
       </div>
 
-      {view === 'str' ? <StrategiesView /> : <>
+      {view === 'str' ? <StrategiesView /> : view === 'ctl' ? <ControlView /> : <>
       <div className="px-tabs ns-seg" role="tablist" aria-label="Davr">
         {(Object.keys(LBL) as P[]).map((k) => (
           <button key={k} type="button" role="tab" aria-selected={p === k} className={p === k ? 'on' : ''} onClick={() => setP(k)}>{LBL[k]}</button>
@@ -85,6 +91,7 @@ export function StatsPage() {
       </section>
 
       <AccountDays />
+      <TradeStats />
       {st?.mine && <Mine m={st.mine} />}
       {st?.months && st.months.length > 0 && <Months rows={st.months} />}
       {st?.dist && <Dist d={st.dist} />}

@@ -16,6 +16,7 @@ import { chooseLanguage } from '../i18n/choose';
 import { ThemeSetting } from '../components/ThemeSetting';
 import { MotionSetting } from '../components/MotionSetting';
 import { AutoTradePanel } from '../nx/Futures';
+import { openControl } from './Stats';
 
 /** t.me havolasi: Telegram ichida — Telegram'ning o'zida, brauzerda — yangi oynada. */
 function openTg(e: React.MouseEvent<HTMLAnchorElement>) {
@@ -90,6 +91,13 @@ export function Profile(_: { onPremium?: () => void }) {
           <button type="button" className="nx-group-row" onClick={() => setAuth(true)}>
             <span className="nx-row-ic"><Ic name="user" size={18} /></span>
             <span className="nx-row-t"><b>Kirish yoki ro'yxatdan o'tish</b><small>Telegram, Google yoki email orqali</small></span>
+            <Ic name="arrow" size={16} />
+          </button>
+        )}
+        {u && (
+          <button type="button" className="nx-group-row" onClick={openControl}>
+            <span className="nx-row-ic"><Ic name="shield" size={18} /></span>
+            <span className="nx-row-t"><b>Nazorat</b><small>Limitlar, nusxa jurnali, kalit holati va xabarlar</small></span>
             <Ic name="arrow" size={16} />
           </button>
         )}

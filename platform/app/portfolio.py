@@ -126,6 +126,45 @@ def summarize(rows: list[dict], wallet: float, now_ms: int, days: int = DAYS, co
             "wallet": curve, "complete": complete, "otherFees": other_fees}
 
 
+def closes(rows: list[dict], gap_ms: int = 60_000) -> list[dict]:
+    """Yopilishlar: bir juftlikning bir daqiqa ichidagi PnL yozuvlari bitta yopilish (birja buyurtmani bo'lib bajaradi)."""
+    out: list[dict] = []
+    last: dict[str, dict] = {}
+    for r in rows:
+        if r.get("incomeType") != "REALIZED_PNL" or r.get("asset", "USDT") not in STABLE:
+            continue
+        sym, t, v = r.get("symbol", ""), int(r["time"]), float(r["income"])
+        c = last.get(sym)
+        if c and t - c["t"] <= gap_ms:
+            c["pnl"] += v
+            c["t"] = t
+        else:
+            c = last[sym] = {"s": sym, "t": t, "pnl": v}
+            out.append(c)
+    return [{**c, "pnl": round(c["pnl"], 2)} for c in out]
+
+
+def analytics(rows: list[dict], now_ms: int, days: int = DAYS) -> dict:
+    """Yopilgan savdolar tahlili. Komissiya va funding kirmaydi — Binance ularni alohida yozuvda beradi."""
+    cs = closes([r for r in rows if int(r["time"]) >= now_ms - days * 86_400_000])
+    win, loss = [c["pnl"] for c in cs if c["pnl"] > 0], [c["pnl"] for c in cs if c["pnl"] < 0]
+    by: dict[str, dict] = {}
+    for c in cs:
+        b = by.setdefault(c["s"], {"s": c["s"], "pnl": 0.0, "n": 0, "w": 0})
+        b["pnl"], b["n"], b["w"] = round(b["pnl"] + c["pnl"], 2), b["n"] + 1, b["w"] + (c["pnl"] > 0)
+    run = peak = dd = 0.0                      # sof natija cho'qqisidan eng chuqur pasayish, USDT
+    for r in rows:
+        if r.get("asset", "USDT") in STABLE and r.get("incomeType") in TRADING:
+            run += float(r["income"])
+            peak = max(peak, run)
+            dd = min(dd, run - peak)
+    ranked = sorted(by.values(), key=lambda b: -b["pnl"])
+    return {"n": len(cs), "w": len(win), "l": len(loss), "avgWin": round(sum(win) / len(win), 2) if win else None,
+            "avgLoss": round(sum(loss) / len(loss), 2) if loss else None,
+            "pf": round(sum(win) / -sum(loss), 2) if loss else None, "best": max(win, default=None), "worst": min(loss, default=None),
+            "dd": round(dd, 2), "symbols": ranked if len(ranked) <= 8 else ranked[:4] + ranked[-4:], "last": cs[-60:][::-1]}
+
+
 def exposure(positions: list[dict], equity: float) -> dict:
     """Ochiq pozitsiyalar hajmi va hisobga nisbati (haqiqiy yelka)."""
     long = sum(p["amt"] * p["mark"] for p in positions if p["side"] == "LONG")

@@ -14,7 +14,7 @@ from sqlalchemy import func, select
 from . import applock
 from . import auth as au
 from . import billing as bl
-from . import copyset, strategies
+from . import copyset, journal, strategies
 from . import main as M
 from .binance import Binance, ExchangeError
 from .db import ApiKey, Bot, Order, PriceAlert, Receipt, Signal, Trade, User
@@ -399,7 +399,7 @@ async def key_add(request: Request, s=Depends(M.db)):
         if not test and x.withdrawals_enabled():
             return _err("Bu kalitda PUL YECHISH ruxsati yoqilgan. Binance'da faqat «Futures» ruxsati bilan yangi kalit yarating.")
     except ExchangeError as e:
-        return _err(f"Kalit tekshiruvdan o'tmadi: {e}")
+        return _err(f"Kalit tekshiruvdan o'tmadi. {journal.explain(e)}")
     key = ApiKey(user_id=u.id, label=str(b.get("label") or "Binance")[:60], key_enc=encrypt(k), secret_enc=encrypt(sec),
                  key_hint=k[:4] + "…" + k[-4:], testnet=test)
     s.add(key)
@@ -472,11 +472,16 @@ async def autotrade_set(request: Request, s=Depends(M.db)):
     if b.get("active") and not bl.is_premium(s, u):
         return _err("Avto-savdo faqat Premium obunada ishlaydi", 402)
     if "copy" in b:                           # usta: to'liq to'plam, server tekshiradi
+        sent = b["copy"]
+        if isinstance(sent, dict) and bot.copy_set and "maxExposure" not in sent:      # eski ilova limitni jim o'chirmasin
+            sent = {**sent, "maxExposure": bot.copy_set.get("maxExposure", 0)}
         try:
-            copyset.apply(bot, copyset.clean(b["copy"], M.eng.MAX_LEVERAGE))
+            copyset.apply(bot, copyset.clean(sent, M.eng.MAX_LEVERAGE))
         except copyset.CopyError as e:
             return _err(str(e))
     if "active" in b:
+        if bot.active != bool(b["active"]):
+            journal.add(s, u.id, "resume" if b["active"] else "pause", "Avto-savdo yoqildi" if b["active"] else "Avto-savdo pauza qilindi")
         bot.active = bool(b["active"])
     if "sizePct" in b:
         bot.size_pct = max(1.0, min(25.0, float(b["sizePct"])))

@@ -143,7 +143,10 @@ function Guard({ c, set }: P) {
   return (
     <>
       <Slider label="Bir vaqtda ochiq savdolar" value={c.maxPositions} min={1} max={10} unit=" ta" on={(maxPositions) => set({ maxPositions })} />
-      <Slider label="Kunlik zarar limiti" value={c.dailyLossPct} min={1} max={50} unit="%" on={(dailyLossPct) => set({ dailyLossPct })} hint="Shu chegaraga yetsa, kun oxirigacha (UTC) yangi savdo ochilmaydi. Ochiq savdolar yopilmaydi." />
+      <Slider label="Kunlik zarar limiti" value={c.dailyLossPct} min={1} max={50} unit="%" on={(dailyLossPct) => set({ dailyLossPct })} hint="Shu chegaraga yetsa, kun oxirigacha (UTC) yangi savdo ochilmaydi. Ochiq savdolarning zarari ham hisobga kiradi, lekin ular yopilmaydi." />
+      <Row title="Umumiy hajm limiti" text="Barcha pozitsiyalar hajmi hisobingizdan shuncha barobardan oshsa, yangi savdo ochilmaydi.">
+        <Seg value={String(c.maxExposure)} items={[['0', "O'chiq"], ['3', '3x'], ['5', '5x'], ['10', '10x']]} on={(v) => set({ maxExposure: Number(v) })} label="Umumiy hajm limiti" />
+      </Row>
       <Row title="Kech kirmaslik" text="Narx signal kirishidan shuncha uzoqlashgan bo'lsa, savdo ochilmaydi.">
         <Seg value={String(c.slipPct)} items={[['0', "O'chiq"], ['0.3', '0.3%'], ['0.5', '0.5%'], ['1', '1%']]} on={(v) => set({ slipPct: Number(v) })} label="Narx farqi" />
       </Row>
@@ -173,7 +176,7 @@ function Review({ c, go, live }: { c: CopySet; go: (n: number) => void; live: bo
   const rows: [number, string, string][] = [
     [0, 'Strategiya', c.sources.map((s) => STRAT[s].name).join(', ')],
     [1, 'Har savdoga', `${c.mode === 'pct' ? `balansning ${c.sizePct}%` : `${c.fixedUsdt} USDT`}, ${c.leverage}x, ${c.margin === 'ISOLATED' ? 'Isolated' : 'Cross'}`],
-    [2, 'Himoya', `${c.maxPositions} tagacha savdo, kuniga −${c.dailyLossPct}%${c.slipPct ? `, kech kirish ${c.slipPct}%` : ''}`],
+    [2, 'Himoya', `${c.maxPositions} tagacha savdo, kuniga −${c.dailyLossPct}%${c.maxExposure ? `, umumiy hajm ${c.maxExposure}x` : ''}${c.slipPct ? `, kech kirish ${c.slipPct}%` : ''}`],
     [3, 'Juftliklar', c.symbolMode === 'all' ? 'Hammasi' : `${c.symbolMode === 'only' ? 'Faqat' : 'Bundan boshqa'}: ${c.symbols.map((s) => s.replace(/USDT$/, '')).join(', ')}`],
   ];
   return (

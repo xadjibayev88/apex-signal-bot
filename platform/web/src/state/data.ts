@@ -1,5 +1,6 @@
 // Signallar, natijalar va balans: serverdan olinadi, xotirada keshlanadi (sahifalar orasida qayta yuklanmaydi).
 import { useEffect, useState } from 'react';
+import type { Control } from '../nx/control';
 
 export interface Sig {
   id: number;
@@ -63,6 +64,9 @@ export interface Portfolio {
   equity?: { t: number; v: number }[];
   complete?: boolean;
   otherFees?: boolean;
+  /** 90 kunlik yopilgan savdolar tahlili (komissiya va funding'siz). */
+  trades?: { n: number; w: number; l: number; avgWin: number | null; avgLoss: number | null; pf: number | null; best: number | null; worst: number | null; dd: number;
+    symbols: { s: string; pnl: number; n: number; w: number }[]; last: { s: string; t: number; pnl: number }[] };
 }
 export type StratId = 'manual' | 'auto';
 export interface Strategy {
@@ -75,18 +79,18 @@ export interface Strategies {
   auto: { enabled: boolean; timeframe: string; dailyMax: number; stopPct: number | null; tpR: number[]; ema: number[] };
 }
 
-type Key = 'signals' | 'stats' | 'balance' | 'portfolio' | 'strategies';
+type Key = 'signals' | 'stats' | 'balance' | 'portfolio' | 'strategies' | 'control';
 const cache: Partial<Record<Key, unknown>> = {};
 const subs = new Set<() => void>();
 const inflight: Partial<Record<Key, Promise<void>>> = {};
-const URL: Record<Key, string> = { signals: './api/signals', stats: './api/stats', balance: './api/balance', portfolio: './api/portfolio', strategies: './api/strategies' };
+const URL: Record<Key, string> = { signals: './api/signals', stats: './api/stats', balance: './api/balance', portfolio: './api/portfolio', strategies: './api/strategies', control: './api/control' };
 
 let era = 0; // hisob almashganda yo'ldagi eski javoblar tashlab yuboriladi
 
 /** Hisob almashdi yoki chiqildi: shaxsiy ma'lumot xotirada va ekranda qolmaydi. */
 export function clearPrivate() {
   era += 1;
-  const had = (['balance', 'portfolio', 'stats', 'signals'] as Key[]).filter((k) => cache[k] !== undefined || inflight[k]);
+  const had = (['balance', 'portfolio', 'stats', 'signals', 'control'] as Key[]).filter((k) => cache[k] !== undefined || inflight[k]);
   for (const k of had) { delete cache[k]; delete inflight[k]; }
   subs.forEach((f) => f());
   for (const k of had) void load(k);
@@ -115,6 +119,7 @@ export function reloadAll() {
   if (cache.balance) void load('balance');
   if (cache.portfolio) void load('portfolio');
   if (cache.strategies) void load('strategies');
+  if (cache.control) void load('control');
 }
 
 function useKey<T>(k: Key, every: number): T | undefined {
@@ -136,6 +141,7 @@ export const useSignals = () => useKey<{ signals: Sig[]; premium: boolean }>('si
 export const useStats = () => useKey<Stats>('stats', 60_000);
 export const useBalance = () => useKey<Balance>('balance', 20_000);
 export const usePortfolio = () => useKey<Portfolio>('portfolio', 300_000);
+export const useControl = () => useKey<Control>('control', 30_000);
 export const useStrategies = () => useKey<Strategies>('strategies', 120_000);
 
 if (typeof window !== 'undefined') {

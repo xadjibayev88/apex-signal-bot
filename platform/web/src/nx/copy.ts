@@ -10,16 +10,16 @@ export const STRAT: Record<StratId, { name: string; line: string; art: ArtKind }
 
 export type CopySet = {
   mode: 'pct' | 'fixed'; sizePct: number; fixedUsdt: number; leverage: number; margin: 'ISOLATED' | 'CROSSED';
-  maxPositions: number; dailyLossPct: number; slipPct: number; breakeven: boolean; sources: StratId[];
+  maxPositions: number; dailyLossPct: number; maxExposure: number; slipPct: number; breakeven: boolean; sources: StratId[];
   symbolMode: 'all' | 'only' | 'except'; symbols: string[];
 };
 export type Bot = { active: boolean; sizePct: number; leverage: number; maxPositions: number; open: number; configured?: boolean; maxLeverage?: number; copy?: CopySet };
 
-const BASE: CopySet = { mode: 'pct', sizePct: 5, fixedUsdt: 20, leverage: 5, margin: 'ISOLATED', maxPositions: 3, dailyLossPct: 10, slipPct: 0, breakeven: true, sources: ['manual', 'auto'], symbolMode: 'all', symbols: [] };
+const BASE: CopySet = { mode: 'pct', sizePct: 5, fixedUsdt: 20, leverage: 5, margin: 'ISOLATED', maxPositions: 3, dailyLossPct: 10, maxExposure: 0, slipPct: 0, breakeven: true, sources: ['manual', 'auto'], symbolMode: 'all', symbols: [] };
 export const fromBot = (b: Bot | null | undefined): CopySet => ({ ...BASE, ...(b?.copy ?? {}) });
 export const payload = (c: CopySet): CopySet => ({
   mode: c.mode, sizePct: c.sizePct, fixedUsdt: c.fixedUsdt, leverage: c.leverage, margin: c.margin, maxPositions: c.maxPositions, dailyLossPct: c.dailyLossPct,
-  slipPct: c.slipPct, breakeven: c.breakeven, sources: c.sources, symbolMode: c.symbolMode, symbols: c.symbols,
+  maxExposure: c.maxExposure, slipPct: c.slipPct, breakeven: c.breakeven, sources: c.sources, symbolMode: c.symbolMode, symbols: c.symbols,
 });
 
 /** Bitta savdoga bo'sh balansning eng ko'p ulushi (server ham shu chegarani qo'llaydi). */

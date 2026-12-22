@@ -39,6 +39,6 @@ describe('nusxa hisobi', () => {
     expect(estimate(c, 1000, null)?.loss).toBeNull();
   });
   it('serverga faqat ma’lum maydonlar ketadi', () => {
-    expect(Object.keys(payload(c)).sort()).toEqual(['breakeven', 'dailyLossPct', 'fixedUsdt', 'leverage', 'margin', 'maxPositions', 'mode', 'sizePct', 'slipPct', 'sources', 'symbolMode', 'symbols']);
+    expect(Object.keys(payload(c)).sort()).toEqual(['breakeven', 'dailyLossPct', 'fixedUsdt', 'leverage', 'margin', 'maxExposure', 'maxPositions', 'mode', 'sizePct', 'slipPct', 'sources', 'symbolMode', 'symbols']);
   });
 });

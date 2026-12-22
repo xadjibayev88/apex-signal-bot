@@ -156,27 +156,27 @@
     "semantic_hash": ""
   },
   "platform/app/binance.py": {
-    "mtime": 1797918590.13084,
-    "seen": 1797919691.7838516,
-    "ast_hash": "175fc13c15ca366506070c645ce04877",
+    "mtime": 1797923538.4951286,
+    "seen": 1797923721.0495117,
+    "ast_hash": "b6dd8056649124d171a2d6aa3126001a",
     "semantic_hash": ""
   },
   "platform/app/db.py": {
-    "mtime": 1797918590.1305163,
-    "seen": 1797919691.7838657,
-    "ast_hash": "00f923a4821360f6274d17af9bd7e59e",
+    "mtime": 1797922988.7417226,
+    "seen": 1797923721.0495253,
+    "ast_hash": "b4a3d65a76b1a87ec533af6f9996ea6b",
     "semantic_hash": ""
   },
   "platform/app/engine.py": {
-    "mtime": 1797919467.624724,
-    "seen": 1797919691.783869,
-    "ast_hash": "003de7c17197033d14681ec0141346a6",
+    "mtime": 1797923538.4964836,
+    "seen": 1797923721.049527,
+    "ast_hash": "188d97a0b88bfae2ee0300d4163cae51",
     "semantic_hash": ""
   },
   "platform/app/main.py": {
-    "mtime": 1797922013.884887,
-    "seen": 1797922513.7966924,
-    "ast_hash": "cf83cab5df4eb0b3873221c6c9317ba3",
+    "mtime": 1797923171.989264,
+    "seen": 1797923721.0495367,
+    "ast_hash": "720cc2272797fe3c35ea0883ef15ddf7",
     "semantic_hash": ""
   },
   "platform/app/market.py": {
@@ -198,9 +198,9 @@
     "semantic_hash": "ce6a6a18feaea1a8e40e4e1ac115d55c"
   },
   "platform/app/spa_api.py": {
-    "mtime": 1797919495.0345275,
-    "seen": 1797919691.7838943,
-    "ast_hash": "7455ce85e651dfac6ed1f6627347fdc2",
+    "mtime": 1797923538.4970152,
+    "seen": 1797923721.0495486,
+    "ast_hash": "e1fb2fbc9eb52dc7f07c6733895e58fe",
     "semantic_hash": ""
   },
   "platform/app/static/app.js": {
@@ -606,9 +606,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/screens/Profile.tsx": {
-    "mtime": 1797921750.1207874,
-    "seen": 1797922513.7972007,
-    "ast_hash": "fb10f618dd108cbb4f4cba3a4ffbd8de",
+    "mtime": 1797923441.1328893,
+    "seen": 1797923721.0498288,
+    "ast_hash": "8887c68c50d4e472b65b21c85b887dcb",
     "semantic_hash": ""
   },
   "platform/web/src/screens/Signals.tsx": {
@@ -618,9 +618,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/screens/Stats.tsx": {
-    "mtime": 1797922013.8856726,
-    "seen": 1797922513.7972074,
-    "ast_hash": "1c4645687077c08ede8e11a23f3a576b",
+    "mtime": 1797923441.1326969,
+    "seen": 1797923721.0498333,
+    "ast_hash": "97cf86f6c354aea907a1b1144f613a1d",
     "semantic_hash": ""
   },
   "platform/web/src/screens/Super.tsx": {
@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/state/data.ts": {
-    "mtime": 1797919467.6315114,
-    "seen": 1797919691.7844436,
-    "ast_hash": "06a0c4574d1e93b41967a2baf3dd1d05",
+    "mtime": 1797923441.1317384,
+    "seen": 1797923721.0498617,
+    "ast_hash": "a8e78d1a8f60db7f68a93d30812e86d5",
     "semantic_hash": ""
   },
   "platform/web/src/state/store.tsx": {
@@ -5076,9 +5076,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/screens/Market.tsx": {
-    "mtime": 1797878049.2636433,
-    "seen": 1797878350.9878337,
-    "ast_hash": "1aef5fd56bc95018aecabdf7e74a9e68",
+    "mtime": 1797923585.6090152,
+    "seen": 1797923721.0498276,
+    "ast_hash": "2ba5bf1a0594a7c43d6332975c35623b",
     "semantic_hash": ""
   },
   "platform/web/src/screens/login-zap.css": {
@@ -5844,9 +5844,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/nx/Futures.tsx": {
-    "mtime": 1797919467.633686,
-    "seen": 1797919691.7843192,
-    "ast_hash": "c81ee935b4bfeb048ad027067a4bfc7a",
+    "mtime": 1797923441.1324842,
+    "seen": 1797923721.049786,
+    "ast_hash": "53087f64bb071553a7cdad895fae8b30",
     "semantic_hash": ""
   },
   "platform/web/src/nx/aiApi.ts": {
@@ -5892,9 +5892,9 @@
     "semantic_hash": ""
   },
   "platform/app/applock.py": {
-    "mtime": 1797919467.6303706,
-    "seen": 1797919691.7838209,
-    "ast_hash": "8b5bfbc8539b0854a4a273d437c83e28",
+    "mtime": 1797923171.986111,
+    "seen": 1797923721.0494688,
+    "ast_hash": "93d5685acf29f6aaefd68d1bd10c1849",
     "semantic_hash": ""
   },
   "platform/tests/test_applock.py": {
@@ -5934,21 +5934,21 @@
     "semantic_hash": ""
   },
   "platform/COPY-TRADING-AUDIT.md": {
-    "mtime": 1797919678.0510147,
-    "seen": 1797919691.7849736,
-    "ast_hash": "ba7a77d74643d2813faa0df530c74def",
+    "mtime": 1797923712.1437235,
+    "seen": 1797923721.050147,
+    "ast_hash": "dc311702b2fd7dafbd5ca77051bf7425",
     "semantic_hash": ""
   },
   "platform/app/copyset.py": {
-    "mtime": 1797919467.626723,
-    "seen": 1797919691.783859,
-    "ast_hash": "08334c5a131e6ad08d56b447bbbe5974",
+    "mtime": 1797923030.6810598,
+    "seen": 1797923721.0495214,
+    "ast_hash": "506becb3c18a68a285c266573d3b8cac",
     "semantic_hash": ""
   },
   "platform/app/portfolio.py": {
-    "mtime": 1797919467.627714,
-    "seen": 1797919691.7838871,
-    "ast_hash": "3f0acb25aadfb5e27466d2d59dd42f37",
+    "mtime": 1797923104.821374,
+    "seen": 1797923721.0495439,
+    "ast_hash": "1618f4da90b772e4e047ee1d97920cfa",
     "semantic_hash": ""
   },
   "platform/app/strategies.py": {
@@ -5970,9 +5970,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/nx/CopyWizard.tsx": {
-    "mtime": 1797921929.5500946,
-    "seen": 1797922513.7971306,
-    "ast_hash": "6b3978b563cd2d9d7269fe08dfcee1d8",
+    "mtime": 1797923441.1323233,
+    "seen": 1797923721.049783,
+    "ast_hash": "b18765d129a8f8fd2e1248a7ad2472a2",
     "semantic_hash": ""
   },
   "platform/web/src/nx/Portfolio.tsx": {
@@ -5988,9 +5988,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/nx/chart.test.ts": {
-    "mtime": 1797918871.48041,
-    "seen": 1797919691.7843292,
-    "ast_hash": "2d57ee73d7417008e14d7cc49c78e449",
+    "mtime": 1797923538.5372524,
+    "seen": 1797923721.049795,
+    "ast_hash": "4e60eb1d09d2dadc3ef8e2f4aaef57d0",
     "semantic_hash": ""
   },
   "platform/web/src/nx/chart.ts": {
@@ -6000,9 +6000,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/nx/copy.ts": {
-    "mtime": 1797921794.702884,
-    "seen": 1797922513.7971528,
-    "ast_hash": "e9acdf126f794678fdf368a7fb344338",
+    "mtime": 1797923441.1320288,
+    "seen": 1797923721.0498023,
+    "ast_hash": "e16bace09935cef79c6619ca115c2aaa",
     "semantic_hash": ""
   },
   "platform/web/src/nx/premium.css": {
@@ -6453,6 +6453,60 @@
     "mtime": 1797918742.38749,
     "seen": 1797922513.7984848,
     "ast_hash": "bd7c46baec94c1bce221aeba73c0dc7a",
+    "semantic_hash": ""
+  },
+  "platform/app/control.py": {
+    "mtime": 1797923585.5463867,
+    "seen": 1797923721.0495179,
+    "ast_hash": "968e633ab7224fe9c98aafbc3bfa9f13",
+    "semantic_hash": ""
+  },
+  "platform/app/guard.py": {
+    "mtime": 1797923538.4955626,
+    "seen": 1797923721.0495288,
+    "ast_hash": "c87c1a411565ecc9c945e1fc7e42c4df",
+    "semantic_hash": ""
+  },
+  "platform/app/journal.py": {
+    "mtime": 1797923538.4958642,
+    "seen": 1797923721.049533,
+    "ast_hash": "ee285af1c907cf6ed49f608fab111fa9",
+    "semantic_hash": ""
+  },
+  "platform/tests/test_control.py": {
+    "mtime": 1797923538.539215,
+    "seen": 1797923721.0495908,
+    "ast_hash": "4660fce595a98920edcaf0c7425b639c",
+    "semantic_hash": ""
+  },
+  "platform/web/src/nx/Control.tsx": {
+    "mtime": 1797923632.0061145,
+    "seen": 1797923721.049781,
+    "ast_hash": "b7b4ed71fc9ecad17bbcb2453aaa9b76",
+    "semantic_hash": ""
+  },
+  "platform/web/src/nx/TradeStats.tsx": {
+    "mtime": 1797923441.0992885,
+    "seen": 1797923721.049792,
+    "ast_hash": "8d39558bec7a7cbc7aa097a0cf765e5c",
+    "semantic_hash": ""
+  },
+  "platform/web/src/nx/control.css": {
+    "mtime": 1797923441.1008575,
+    "seen": 1797923721.0497975,
+    "ast_hash": "2e41f083f6201e63fb5cc741922de485",
+    "semantic_hash": ""
+  },
+  "platform/web/src/nx/control.test.ts": {
+    "mtime": 1797923298.6637175,
+    "seen": 1797923721.049799,
+    "ast_hash": "16334eb5e652693b67186890247e8b93",
+    "semantic_hash": ""
+  },
+  "platform/web/src/nx/control.ts": {
+    "mtime": 1797923298.6623373,
+    "seen": 1797923721.0498006,
+    "ast_hash": "b838f45c5b47a8b011a1e795d26c5506",
     "semantic_hash": ""
   },
   "platform/web/package-lock.json": {

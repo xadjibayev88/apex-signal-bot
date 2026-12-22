@@ -33,7 +33,7 @@ def base(symbol: str) -> str:
 def defaults(bot) -> dict:
     """Hozirgi (usta tugatilmagan) holat — ustaning boshlang'ich qiymatlari."""
     return {"mode": "pct", "sizePct": bot.size_pct, "fixedUsdt": 20.0, "leverage": bot.leverage, "margin": "ISOLATED",
-            "maxPositions": bot.max_positions, "dailyLossPct": bot.max_daily_loss_pct, "slipPct": 0.0,
+            "maxPositions": bot.max_positions, "dailyLossPct": bot.max_daily_loss_pct, "slipPct": 0.0, "maxExposure": 0.0,
             "breakeven": bot.breakeven_after_tp1, "sources": list(SOURCES), "symbolMode": "all", "symbols": []}
 
 
@@ -72,6 +72,7 @@ def clean(b: dict, max_leverage: int) -> dict:
         "maxPositions": _num(b, "maxPositions", 1, 10, "Pozitsiyalar soni", whole=True),
         "dailyLossPct": _num(b, "dailyLossPct", 1, 50, "Kunlik zarar limiti"),
         "slipPct": _num(b, "slipPct", 0, 5, "Narx farqi"),
+        "maxExposure": _num({"maxExposure": b.get("maxExposure", 0)}, "maxExposure", 0, 50, "Umumiy hajm limiti"),
         "breakeven": _one({"breakeven": b.get("breakeven", True)}, "breakeven", (True, False), "Zararsizga o'tkazish") is True,
         "symbolMode": _one(b, "symbolMode", SYMBOL_MODES, "Juftliklar"),
     }

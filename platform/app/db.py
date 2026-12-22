@@ -41,6 +41,7 @@ class User(Base):
     telegram_id: Mapped[int | None] = mapped_column(BigInteger, unique=True, nullable=True)
     avatar: Mapped[str] = mapped_column(String(500), default="")
     tg_notify: Mapped[bool] = mapped_column(Boolean, default=True)   # Telegramga signal xabarnomasi
+    notify_set: Mapped[dict | None] = mapped_column(JSON, nullable=True)   # hisob xabarlari (journal.prefs)
     wallet_terms_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)  # balans shartlariga rozilik
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False)
     paper_balance: Mapped[float] = mapped_column(Float, default=10000.0)
@@ -230,6 +231,17 @@ class PriceAlert(Base):
     fired_price: Mapped[float | None] = mapped_column(Float, nullable=True)
 
 
+class BotEvent(Base):
+    """Nusxa jurnali: signal olindi / o'tkazib yuborildi (sababi bilan), yopildi, xato, pauza va foydalanuvchi amallari."""
+    __tablename__ = "bot_events"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(12))          # journal.KINDS
+    symbol: Mapped[str] = mapped_column(String(30), default="")
+    text: Mapped[str] = mapped_column(String(300), default="")
+    at: Mapped[int] = mapped_column(BigInteger, index=True)   # unix soniya
+
+
 class WalletReceipt(Base):
     __tablename__ = "wallet_receipts"
     tx_id: Mapped[int] = mapped_column(ForeignKey("wallet_tx.id"), primary_key=True)
@@ -286,7 +298,7 @@ class UserPasskey(Base):
 
 
 _NEW_COLS = {"users": {"google_sub": "VARCHAR(64)", "telegram_id": "BIGINT", "avatar": "VARCHAR(500) DEFAULT ''",
-                       "tg_notify": "BOOLEAN DEFAULT TRUE", "wallet_terms_at": "TIMESTAMP"},
+                       "tg_notify": "BOOLEAN DEFAULT TRUE", "wallet_terms_at": "TIMESTAMP", "notify_set": "JSON"},
              "bots": {"copy_set": "JSON"}}
 
 

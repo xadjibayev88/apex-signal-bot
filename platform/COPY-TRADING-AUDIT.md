@@ -46,7 +46,7 @@ Sana: 2026-12-22 · Branch: `feature/copy-trading` · Hech narsa serverga chiqar
 - Barcha ijro testlari faqat Binance **testnet**da. Real buyurtma ishlab chiqish davomida yuborilmaydi.
 - Stop-loss volatil bozorda kafolatlanmasligi interfeysda yoziladi.
 
-## 3a. Holat (2026-12-22): 1-, 2- va 3-bosqich tayyor, serverga chiqarilmagan
+## 3a. Holat (2026-12-22): 1–4-bosqich tayyor
 
 - Railway'da `LIVE_TRADING_ENABLED` o'zgaruvchisi yo'qligi tekshirildi: real savdo o'chiq. Ilova endi buni ochiq yozadi.
 - `app/applock.py`: server PIN, sessiyalar, WebAuthn, tiklash, parol kirish limiti. Xavfsizlik tekshiruvidagi 7 ta topilma bo'yicha tuzatishlar kiritildi.
@@ -62,11 +62,18 @@ Sana: 2026-12-22 · Branch: `feature/copy-trading` · Hech narsa serverga chiqar
 - Ko'rinish: `nx/premium.css`, Geist shrifti, 4 ta o'zimiz render qilgan 3D tasvir.
 - Xavfsizlik tekshiruvi: 0 kritik, 3 jiddiy, 5 o'rta, 7 past. Tuzatildi: limit himoyasi, stop qo'yilmaganda yopish tartibi (3 urinish; yopilmasa savdo «ochiq» deb kuzatuvda qoladi), hisob almashganda kesh, aniq summa uchun 25% chegara, narxni qayta tekshirish, 1000-prefiksli tangalar, qat'iy turlar.
 
-**Real savdo yoqilishidan oldin hal qilinishi shart (4-bosqich):**
-1. Real savdoda TP1 dan keyin stop kirish narxiga ko'chmaydi (`apply_price` faqat virtual/hisobiy savdoda). Ustada bu tugma shuning uchun ko'rsatilmaydi.
-2. Kunlik zarar yopilish sezilgan paytdagi narxdan hisoblanadi va ochiq pozitsiyalar zararini qo'shmaydi; Binance daromad yozuvlariga o'tkazish kerak.
-3. Usta saqlanmagan real botda kunlik zarar limiti ishlamaydi (avvalgi xulq).
-4. Testnet'da uchidan-uchiga sinov o'tkazilmagan.
+### 4-bosqich (Nazorat, jurnal, analitika)
+
+- «Natijalar → Nazorat»: kunlik zarar yoyi va limiti, band marja, haqiqiy yelka, favqulodda to'xtatish; pozitsiyalar (likvidatsiya, stop, TP, funding); nusxa jurnali; Binance kaliti ruxsatlari; Telegram xabarlari (bot savdolari, likvidatsiya yaqinlashishi).
+- «Natijalar»: PnL taqvimi, yopilgan savdolar tahlili, CSV. Tanga sahifasi: funding, ochiq hajm, long/short nisbati.
+- Bot: kunlik limit Binance daromad yozuvidan va ochiq zarar bilan (cross va isolated), sozlanmagan botda ham; `maxExposure`; TP1 dan keyin stop kirish narxiga; qisman yopish birja yozuvidagi narx bilan. Bular faqat real savdo yoqilganda ishlaydi.
+- Pozitsiya yopish, TP/SL va hammasini yopish: `MANUAL_ORDERS_ENABLED` (standart o'chiq) + server PIN. O'chiq paytda tugmalar ko'rsatilmaydi. Favqulodda to'xtatish (pauza) har doim ishlaydi.
+- Xavfsizlik tekshiruvi: 0 kritik, 5 yuqori, 8 o'rta. Yuqori va o'rta topilmalar bo'yicha tuzatish kiritildi, testlar `tests/test_control.py`.
+
+**Real savdo yoki `MANUAL_ORDERS_ENABLED` yoqilishidan oldin shart:**
+1. Testnet'da uchidan-uchiga sinov o'tkazilmagan (hozirgacha faqat soxta birja bilan).
+2. BNB'da to'langan komissiya va USDC natijasi kunlik zararga kirmaydi.
+3. Himoya bitta server jarayoniga mo'ljallangan: bir nechta ishchi yoki replika qo'shilsa, ikki marta bosishdan himoya qayta qilinishi kerak.
 
 ## 4. Egasi qarori (2026-12-22: uchalasiga rozi)
 

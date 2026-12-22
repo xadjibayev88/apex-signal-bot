@@ -149,7 +149,7 @@ export function AutoTradePanel() {
         <div className="px-links">
           <button type="button" onClick={() => openCopyWizard()}>
             <Ic name="gear" size={18} />
-            <span><b>Nusxa sozlamalari</b><small>{bot.configured && bot.copy ? `${bot.copy.sources.map((x) => STRAT[x].name).join(', ')} · kuniga −${bot.copy.dailyLossPct}%` : 'Hali sozlanmagan: kunlik zarar limiti ishlamaydi'}</small></span>
+            <span><b>Nusxa sozlamalari</b><small>{bot.configured && bot.copy ? `${bot.copy.sources.map((x) => STRAT[x].name).join(', ')} · kuniga −${bot.copy.dailyLossPct}%` : 'Hali sozlanmagan: standart limitlar ishlaydi'}</small></span>
             <Ic name="arrow" size={16} />
           </button>
           <button type="button" className="neg" onClick={() => void deleteKeys()}><Ic name="trash" size={18} /><span><b>Binance kalitini o'chirish</b></span></button>
