@@ -396,9 +396,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/components/AppLockGate.tsx": {
-    "mtime": 1797925756.0103593,
-    "seen": 1797925860.2050178,
-    "ast_hash": "e7ff657a791a181151e3668b3b3e769b",
+    "mtime": 1797928262.0071702,
+    "seen": 1797928325.8534334,
+    "ast_hash": "7095c11e3316b0710d6535d1422453c8",
     "semantic_hash": ""
   },
   "platform/web/src/components/Avatar.tsx": {
@@ -594,9 +594,9 @@
     "semantic_hash": "931d6705e6599c45e24473075cabbb62"
   },
   "platform/web/src/main.tsx": {
-    "mtime": 1797925332.4766214,
-    "seen": 1797925860.2051554,
-    "ast_hash": "55cb57361a056b8bc1d43f62091e7228",
+    "mtime": 1797928262.0067718,
+    "seen": 1797928325.853605,
+    "ast_hash": "2aa4ba5a24b7fab0db3e3945f8a3ec0d",
     "semantic_hash": ""
   },
   "platform/web/src/screens/Auth.tsx": {
@@ -636,15 +636,15 @@
     "semantic_hash": "89005f3cec1ca345f156ab3dc5ab100d"
   },
   "platform/web/src/state/account.tsx": {
-    "mtime": 1797925332.4754107,
-    "seen": 1797925860.2052412,
-    "ast_hash": "1f2f9f97d2864dd2983fdcd6ab5d846a",
+    "mtime": 1797928262.006397,
+    "seen": 1797928325.853692,
+    "ast_hash": "c26fbe781361bbb330c8eb19cd672b67",
     "semantic_hash": ""
   },
   "platform/web/src/state/data.ts": {
-    "mtime": 1797923441.1317384,
-    "seen": 1797923721.0498617,
-    "ast_hash": "a8e78d1a8f60db7f68a93d30812e86d5",
+    "mtime": 1797928262.0034864,
+    "seen": 1797928325.8536975,
+    "ast_hash": "6494fab3bd57380d128e19c1754fdc9d",
     "semantic_hash": ""
   },
   "platform/web/src/state/store.tsx": {
@@ -1020,9 +1020,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/screens/Wallet.tsx": {
-    "mtime": 1797925422.3487134,
-    "seen": 1797925860.20522,
-    "ast_hash": "139c4d6ddafab9ec04d410b46446b498",
+    "mtime": 1797928262.0030723,
+    "seen": 1797928325.8536727,
+    "ast_hash": "f747323452035206e60cb0d89d62e47a",
     "semantic_hash": ""
   },
   "platform/web/src/screens/aurora-login.css": {
@@ -5802,9 +5802,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/engine/tgui.ts": {
-    "mtime": 1797921750.1194906,
-    "seen": 1797922513.7970808,
-    "ast_hash": "9faf0b879d917355adcebc71cf294971",
+    "mtime": 1797927928.894491,
+    "seen": 1797928028.2430332,
+    "ast_hash": "576cec38dd64b5000a0222cee8b7731e",
     "semantic_hash": ""
   },
   "platform/web/src/obscura.css": {
@@ -5892,15 +5892,15 @@
     "semantic_hash": ""
   },
   "platform/app/applock.py": {
-    "mtime": 1797925774.2493424,
-    "seen": 1797925860.2049103,
-    "ast_hash": "1c43fa703f4acf62e4ea95bd3b78b1ee",
+    "mtime": 1797927893.9939039,
+    "seen": 1797928028.2425897,
+    "ast_hash": "68cc7e3c5d76235d6f673fc4eb425e5e",
     "semantic_hash": ""
   },
   "platform/tests/test_applock.py": {
-    "mtime": 1797925774.2501118,
-    "seen": 1797925860.2049816,
-    "ast_hash": "5b236f8e0b56eb77e4840236f8d0e23d",
+    "mtime": 1797927999.304177,
+    "seen": 1797928028.2427216,
+    "ast_hash": "5928a7c32a1c81fdb152d95406afb686",
     "semantic_hash": ""
   },
   "platform/web/src/components/PinRecovery.tsx": {
@@ -5916,15 +5916,15 @@
     "semantic_hash": ""
   },
   "platform/web/src/engine/pin.test.ts": {
-    "mtime": 1797925756.0099099,
-    "seen": 1797925860.2051218,
-    "ast_hash": "44b6d55b8e4ed81d6ba60071c188dcce",
+    "mtime": 1797927893.9942656,
+    "seen": 1797928028.2430084,
+    "ast_hash": "b2fa5662ea396b13c4f2824323af1fdb",
     "semantic_hash": ""
   },
   "platform/web/src/engine/pin.ts": {
-    "mtime": 1797925756.0097833,
-    "seen": 1797925860.2051234,
-    "ast_hash": "eeacd12639173033d794622f21a06887",
+    "mtime": 1797927893.9941452,
+    "seen": 1797928028.2430108,
+    "ast_hash": "f26134dadbabf26029e712274d6fdf75",
     "semantic_hash": ""
   },
   "platform/web/src/nx/security.css": {
@@ -6516,9 +6516,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/nx/vault.css": {
-    "mtime": 1797925598.185316,
-    "seen": 1797925860.2051973,
-    "ast_hash": "1a43887f77f7ff21a3481f513cb52cc6",
+    "mtime": 1797927893.995003,
+    "seen": 1797928028.2432225,
+    "ast_hash": "ce4e33c178c6d772d16c42f80b94cf34",
     "semantic_hash": ""
   },
   "platform/web/package-lock.json": {

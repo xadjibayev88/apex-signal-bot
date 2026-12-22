@@ -143,18 +143,10 @@ def _pepper(value: str) -> str:
     return hmac.new(SECRET_KEY.encode(), b"pin:" + value.encode(), hashlib.sha256).hexdigest()
 
 
-EASY = {"2580", "0852", "1379", "7410", "1122", "2211"}          # eng ko'p tanlanadiganlar
-
-
-def weak(pin: str) -> bool:
-    steps = {int(b) - int(a) for a, b in zip(pin, pin[1:])}
-    return steps in ({0}, {1}, {-1}) or pin[:2] == pin[2:] or pin in EASY or 1940 <= int(pin) <= 2029   # tug'ilgan yil
-
-
 def _pin_problem(pin: str) -> str | None:
     if len(pin) != PIN_LEN or not (pin.isascii() and pin.isdigit()):
         return f"PIN {PIN_LEN} ta raqam bo'lishi kerak"
-    return "Juda oson PIN — boshqasini tanlang." if weak(pin) else None
+    return None   # oson kod ham mumkin (egasi 2026-12-22); taxmindan urinishlar chegarasi himoya qiladi
 
 
 def _cooldown(fails: int) -> int:

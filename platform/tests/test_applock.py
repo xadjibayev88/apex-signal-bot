@@ -58,7 +58,7 @@ def test_pin_rules_and_hash(env):
     c, _, applock, _, _ = env
     assert c.post("/api/pin", json={"pin": PIN}).status_code == 401
     _join(c)
-    for bad in ("482915", "123a", "1111", "1234", "4321", "1212", "1122", "2580", "", "４８２９"):
+    for bad in ("482915", "123a", "123", "", "４８２９"):
         assert c.post("/api/pin", json={"pin": bad}).status_code == 400, bad
     assert c.post("/api/pin", json={"pin": PIN}).status_code == 200
     assert c.get("/api/me").json()["pin"] == {"set": True, "len": 4, "locked": False, "recovery": "password"}
@@ -162,7 +162,7 @@ def test_telegram_reset(env):
     clock[0] += 3601
     assert c.post("/api/pin/reset").status_code == 200
     code = re.search(r"— (\d{6})", sent[-1]["text"]).group(1)
-    assert c.post("/api/pin/reset/confirm", json={"code": code, "pin": "1111"}).status_code == 400
+    assert c.post("/api/pin/reset/confirm", json={"code": code, "pin": "111"}).status_code == 400
     assert c.post("/api/pin/reset/confirm", json={"code": code, "pin": NEW}).status_code == 200
     assert c.get("/api/keys").status_code == 200
     c.post("/api/pin/lock")
@@ -379,11 +379,11 @@ def test_owner_unlock_does_not_forgive_foreign_guesses(env):
     assert "4 ta" in e.post("/api/pin/verify", json={"pin": "9000"}).json()["message"]
 
 
-def test_birth_year_rejected_and_revoke_drops_foreign_biometrics(env):
+def test_easy_pin_allowed_and_revoke_drops_foreign_biometrics(env):
     c, main, applock, _, _ = env
     _join(c)
-    assert c.post("/api/pin", json={"pin": "1990"}).status_code == 400
-    c.post("/api/pin", json={"pin": PIN})
+    assert c.post("/api/pin", json={"pin": "1111"}).status_code == 200
+    c.post("/api/pin", json={"pin": PIN, "current": "1111"})
     a, b = (c.post("/api/bio/tg", json={"current": PIN}).json()["id"] for _ in range(2))
     c.post("/api/sessions/revoke", json={"others": True, "keep": b})
     with main.Session() as s:

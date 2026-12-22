@@ -45,6 +45,8 @@ interface Me {
 interface AccountCtx {
   me: Me;
   loaded: boolean;
+  /** /me kamida bir marta haqiqatan javob berdi (oflayn ochilish emas). */
+  known: boolean;
   online: boolean;
   premium: boolean;
   refresh: () => Promise<void>;
@@ -79,12 +81,13 @@ async function api<T>(path: string, init?: RequestInit): Promise<{ ok: boolean; 
 export function AccountProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me>(EMPTY);
   const [loaded, setLoaded] = useState(false);
+  const [known, setKnown] = useState(false);
   const [online, setOnline] = useState(true);
 
   const refresh = useCallback(async () => {
     const r = await api<Me>('me');
     setOnline(r.status !== 0);
-    if (r.ok) setMe({ ...EMPTY, ...r.body });
+    if (r.ok) { setMe({ ...EMPTY, ...r.body }); setKnown(true); }
     setLoaded(true);
   }, []);
 
@@ -176,7 +179,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     window.dispatchEvent(new Event('apex:sync'));
   }, [refresh]);
 
-  return <Ctx.Provider value={{ me, loaded, online, premium, refresh, sync, signIn, signInGoogle, signInSocial, signOut, deleteAccount }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ me, loaded, known, online, premium, refresh, sync, signIn, signInGoogle, signInSocial, signOut, deleteAccount }}>{children}</Ctx.Provider>;
 }
 
 export function useAccount(): AccountCtx {

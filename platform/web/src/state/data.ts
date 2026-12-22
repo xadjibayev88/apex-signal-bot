@@ -101,7 +101,7 @@ export function load(k: Key): Promise<void> {
   const p: Promise<void> = (inflight[k] ??= fetch(URL[k], { credentials: 'include', headers: { accept: 'application/json' } })
     .then(async (r) => {
       const j = await r.json().catch(() => null);
-      if (mine !== era) return;
+      if (mine !== era || r.status === 423) return;   // qulf javobi keshga yozilmasin
       if (k === 'portfolio' && !r.ok) window.setTimeout(() => void load('portfolio'), 65_000);
       if (j && !r.redirected && (r.ok || k === 'balance' || (k === 'portfolio' && !cache.portfolio))) {
         cache[k] = j;

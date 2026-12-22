@@ -13,7 +13,7 @@ type Tg = {
   HapticFeedback?: { selectionChanged?: () => void; impactOccurred?: (s: 'light' | 'medium' | 'heavy' | 'rigid' | 'soft') => void };
 };
 
-const tg = (): Tg | null => {
+export const tg = (): Tg | null => {
   const w = (window as unknown as { Telegram?: { WebApp?: Tg & { initData?: string } } }).Telegram?.WebApp;
   return w && w.initData ? w : null;   // initData bo'sh — Telegram tashqarisida
 };

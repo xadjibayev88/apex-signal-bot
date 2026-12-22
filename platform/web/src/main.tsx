@@ -117,6 +117,10 @@ if (import.meta.env.PROD) {
         } else {
           const reg = await navigator.serviceWorker?.getRegistration();
           await reg?.update().catch(() => undefined);
+          const w = (window as Window & { Telegram?: { WebApp?: { isActive?: boolean } } }).Telegram?.WebApp;
+          // Kutish paytida chiqib ketgan yoki qulflangan bo'lsa — yangilash keyingi safarga (qulf chetlab o'tilmasin)
+          if (document.visibilityState !== 'visible' || w?.isActive === false || document.querySelector('.vault, .modal-back')) return;
+          try { sessionStorage.setItem('apex.reload', String(Date.now())); } catch { /* bloklangan */ }   // o'zimiz yangiladik — PIN ikkinchi marta so'ralmasin
           location.reload();
         }
       }

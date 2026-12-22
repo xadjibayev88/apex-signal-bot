@@ -4,6 +4,8 @@
   padding: calc(14px + env(safe-area-inset-top)) 20px calc(14px + env(safe-area-inset-bottom)); color: var(--v-ink); background: var(--v-img) center -190px / 170% auto no-repeat, var(--v-bg); animation: vault-in .32s ease-out both; }
 [data-skin='light'] .vault { --v-bg: #F4F5FC; --v-img: url('/aurora-light.webp'); background-position: center -90px; --v-key: rgba(255, 255, 255, .88); --v-key-e: #fff; --v-ink: #14183A; --v-mute: #50577A; }
 @keyframes vault-in { from { opacity: 0; } }
+/* Qulf: ilova o'chirilmaydi (to'ldirilgan forma saqlanadi), lekin butunlay yashirinadi */
+html.is-locked body > :not(.vault), html.is-locked body > :not(.vault) * { visibility: hidden !important; }
 .vault-glow { position: fixed; z-index: -1; width: 120vw; max-width: 620px; aspect-ratio: 1; border-radius: 50%; pointer-events: none; opacity: .5; }
 .vault-glow.a { top: 8%; left: -52%; background: radial-gradient(closest-side, rgba(34, 221, 184, .42), transparent); animation: vault-drift 11s ease-in-out infinite alternate; }
 .vault-glow.b { bottom: 0; right: -54%; background: radial-gradient(closest-side, rgba(122, 98, 255, .46), transparent); animation: vault-drift 14s ease-in-out -5s infinite alternate-reverse; }

@@ -63,7 +63,7 @@ export function WalletPage() {
     void load();
     const t = window.setInterval(() => document.visibilityState === 'visible' && void load(), REFRESH_MS);
     return () => clearInterval(t);
-  }, [me.user]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [me.user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!me.user) {
     return (
