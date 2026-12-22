@@ -1,4 +1,5 @@
 // Facebook, Apple va Telegram orqali kirish. Har bir tugma faqat server sozlangan bo'lsa ko'rinadi.
+import { T } from '../i18n/T';
 import { useEffect, useRef, useState } from 'react';
 import { useAccount } from '../state/account';
 import { tgInitData } from '../engine/telegram';
@@ -175,7 +176,7 @@ export function SocialLogin({ onDone, onError }: { onDone: () => void; onError: 
         <div className="tg-wait" role="status">
           <span className="tg-wait-dot" aria-hidden="true" />
           <p>
-            Telegram'da <b>Start</b> → <b>✅ Tasdiqlash</b> ni bosing va shu yerga qayting — avtomatik kirasiz.
+            <T s="Telegram'da **Start** → **✅ Tasdiqlash** ni bosing va shu yerga qayting — avtomatik kirasiz." />
           </p>
           <div className="tg-wait-row">
             <a href={tgLink(tgWait)} target="_blank" rel="noreferrer">

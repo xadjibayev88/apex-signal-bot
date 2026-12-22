@@ -2,7 +2,8 @@
 // sarlavha (tanga, yo'nalish, leverage), jonli narx va PnL, foyda yo'nalishidagi «narx zinapoyasi»
 // (TP…, kirish, hozirgi narx, SL — kirishdan masofa bilan), grafik, Premium qulf, admin yopishi, yopilgan natija.
 // Ma'lumot va API o'zgarmagan: /api/signals, signals/{id}/close.
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { T } from '../i18n/T';
 import { SignalChart } from '../components/SignalChart';
 import { RollNum, SwipeConfirm } from '../components/fx/Watch';
 import { Ic } from '../components/Icons';
@@ -106,7 +107,7 @@ function AdminClose({ id }: { id: number }) {
   );
 }
 
-type Step = { key: string; label: string; px: number; f: number; kind: 'tp' | 'en' | 'sl' | 'now'; hit?: boolean };
+type Step = { key: string; label: ReactNode; px: number; f: number; kind: 'tp' | 'en' | 'sl' | 'now'; hit?: boolean };
 
 /** Foyda yo'nalishidagi narx zinapoyasi: yuqorida eng uzoq TP, pastda SL; hozirgi narx o'z o'rniga qo'yiladi. */
 function Ladder({ g, long }: { g: Sig; long: boolean }) {
@@ -117,7 +118,7 @@ function Ladder({ g, long }: { g: Sig; long: boolean }) {
   const move = (v: number) => ((long ? v - entry : entry - v) / entry) * 100;
   const steps: Step[] = [
     ...targets.map((t, i) => ({ key: `tp${i}`, label: `TP${i + 1}`, px: t, f: f(t), kind: 'tp' as const, hit: i < g.tp })),
-    { key: 'en', label: 'Kirish', px: entry, f: f(entry), kind: 'en' },
+    { key: 'en', label: <T s="Kirish|narx" />, px: entry, f: f(entry), kind: 'en' },
     { key: 'sl', label: 'SL', px: stop, f: 0, kind: 'sl' },
   ];
   if (!g.closed && g.price != null) steps.push({ key: 'now', label: 'Hozir', px: g.price, f: f(g.price), kind: 'now' });
@@ -215,13 +216,13 @@ function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => v
             </div>
           )}
           {levels ? <Ladder g={g} long={long} /> : (
-            <p className="nx-note">Kirish: {fmtPx(g.entry)} · SL: {fmtPx(g.stop)}</p>
+            <p className="nx-note">{`Kirish: ${fmtPx(g.entry)} · SL: ${fmtPx(g.stop)}`}</p>
           )}
         </>
       )}
 
       {!g.closed && <AdminClose id={g.id} />}
-      {g.closed && <p className="px-quiet">#{g.id} · yopildi {ago(g.closed)}. Natija marjaga nisbatan hisoblangan.</p>}
+      {g.closed && <p className="px-quiet">{`#${g.id} · yopildi ${ago(g.closed)}. Natija marjaga nisbatan hisoblangan.`}</p>}
       </>}
     </article>
   );

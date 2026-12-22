@@ -1,6 +1,7 @@
 // Barmoq izi / Face ID bilan ochish. Telegram ichida — Telegram'ning o'z biometriyasi (7.2+): serverdan kelgan token telefonning
 // himoyalangan xotirasida turadi va faqat barmoq izi / yuz tasdiqlangach qaytadi. Brauzerda — WebAuthn: maxfiy kalit telefonning o'zida qoladi, serverda faqat ochiq kalit turadi.
 // Qulfni SERVER ochadi — bir martalik challenge imzosini tekshirib (app/applock.py). PIN har doim zaxira yo'l.
+import { tr } from '../i18n';
 import { accountApi } from '../state/account';
 
 const KEY = 'applock.bio.v2';
@@ -107,7 +108,7 @@ export async function enableBio(appName: string, pin: string): Promise<true | st
   if (m) {
     try {
       if (!m.isAccessGranted) {
-        const ok = await new Promise<boolean>((res) => m.requestAccess({ reason: `${appName} ilovasini tez va xavfsiz ochish uchun` }, res));
+        const ok = await new Promise<boolean>((res) => m.requestAccess({ reason: tr(`${appName} ilovasini tez va xavfsiz ochish uchun`) }, res));
         if (!ok) return "Ruxsat berilmadi. Telegram'da bot sozlamalaridan biometriyaga ruxsat berib, qayta urining.";
       }
       const r = await accountApi<{ message?: string; id?: string; token?: string }>('bio/tg', { method: 'POST', body: JSON.stringify({ current: pin }) });
@@ -160,7 +161,7 @@ export async function verifyBio(alive: () => boolean = () => true): Promise<true
       if (!alive()) return '';   // shu orada PIN bilan ochildi: ortiqcha barmoq izi oynasi chiqmasin
       if (!m) return 'Telegram barmoq izi bilan bog‘lanmadi. PIN bilan kiring yoki belgini qayta bosing.';
       if (!m.isAccessGranted) return 'Telegram bot sozlamalarida biometriyaga ruxsat bering.';
-      const token = await new Promise<string | null>((res) => m.authenticate({ reason: 'ApexTrader ilovasini ochish' }, (ok, t) => res(ok ? t ?? '' : null)));
+      const token = await new Promise<string | null>((res) => m.authenticate({ reason: tr('ApexTrader ilovasini ochish') }, (ok, t) => res(ok ? t ?? '' : null)));
       if (token === null) return 'Bekor qilindi. PIN bilan kiring yoki qayta urining.';
       if (!alive()) return '';
       const v = await post('bio/verify', { id: r.id, token });

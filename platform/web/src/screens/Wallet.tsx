@@ -1,6 +1,8 @@
 // Balans — Aurora Obsidian (egasi 2026-12-22, noldan qayta qurildi): umumiy hisob balansi, to'ldirish va yechish,
 // kutilayotgan so'rovlar, bugungi savdo natijasi, filtrli tarix, «$100 bilan boshlanganda» taxminiy hisobi va shartlar.
 // API va pul mantiqi o'zgarmagan: wallet, wallet/terms, wallet/deposit (chek bilan), wallet/withdraw.
+import { dateText, locale, tr } from '../i18n';
+import { T } from '../i18n/T';
 import { Art3D } from '../nx/Art3D';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
@@ -28,7 +30,6 @@ const NET: Record<Method, { short: string; long: string; sub: string; logo: stri
   usdt_bep20: { short: 'BEP20', long: 'BNB Smart Chain (BEP20)', sub: 'BNB Smart Chain', logo: 'bnb' },
 };
 const LABEL: Record<string, string> = { usdt_trc20: 'USDT · TRC20', usdt_bep20: 'USDT · BEP20', card: 'Karta', visa: 'Visa', visauzs: 'Visa' };
-const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
 const REFRESH_MS = 30_000;
 const DAY = 86_400_000;
 const usd = (v: number) => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -116,9 +117,9 @@ export function WalletPage() {
           ) : <Money value={w.balance} />}
         </div>
         <div className="nw-chips">
-          {day !== null && <span className={`nx-pill ${day > 0 ? 'pos' : day < 0 ? 'neg' : ''}`}>Bugun {day === 0 ? '$0.00' : signedUsd(day)}</span>}
-          {w.pendingDeposit > 0 && <span className="nx-pill"><Ic name="clock" size={12} />&nbsp;+{usd(w.pendingDeposit)} tekshirilmoqda</span>}
-          {w.pendingWithdraw > 0 && <span className="nx-pill"><Ic name="clock" size={12} />&nbsp;−{usd(w.pendingWithdraw)} so'rovda</span>}
+          {day !== null && <span className={`nx-pill ${day > 0 ? 'pos' : day < 0 ? 'neg' : ''}`}>{`Bugun ${day === 0 ? '$0.00' : signedUsd(day)}`}</span>}
+          {w.pendingDeposit > 0 && <span className="nx-pill"><Ic name="clock" size={12} />&nbsp;{`+${usd(w.pendingDeposit)} tekshirilmoqda`}</span>}
+          {w.pendingWithdraw > 0 && <span className="nx-pill"><Ic name="clock" size={12} />&nbsp;{`−${usd(w.pendingWithdraw)} so'rovda`}</span>}
         </div>
         {off && <p className="nw-hint">Hozir serverda real savdo o'chirilgan: umumiy hisobda yangi savdolar ochilmayapti.</p>}
         {!off && !active && <p className="nw-hint">Balans to'ldirilib, admin tasdiqlagach avto-savdo shu hisob bilan ishlaydi.</p>}
@@ -165,9 +166,9 @@ function dayLabel(t: number): string {
   const start = new Date(); start.setHours(0, 0, 0, 0);
   if (t >= start.getTime()) return 'Bugun';
   if (t >= start.getTime() - DAY) return 'Kecha';
-  return `${d.getDate()}-${MONTHS[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? ` ${d.getFullYear()}` : ''}`;
+  return dateText(d, d.getFullYear() !== new Date().getFullYear());
 }
-const timeOf = (t: number) => new Date(t).toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+const timeOf = (t: number) => new Date(t).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 
 function History({ rows }: { rows: Tx[] }) {
   const [f, setF] = useState<TxFilter>('all');
@@ -181,10 +182,10 @@ function History({ rows }: { rows: Tx[] }) {
     return out;
   }, [rows, f]);
   const name = (x: Tx) => (x.kind === 'deposit' ? "To'ldirish" : x.kind === 'withdraw' ? 'Yechib olish' : x.note || 'Savdo natijasi');
-  const sub = (x: Tx) => `${x.kind === 'deposit' ? LABEL[x.method] ?? x.method : x.kind === 'withdraw' ? 'Hisobdan' : 'Avto-savdo'} · ${timeOf(x.created)}`;
+  const sub = (x: Tx) => `${tr(x.kind === 'deposit' ? LABEL[x.method] ?? x.method : x.kind === 'withdraw' ? 'Hisobdan' : 'Avto-savdo')} · ${timeOf(x.created)}`;
   return (
     <section className="nx-card nw-hist" id="nw-history" aria-label="Tarix">
-      <header className="nx-card-h"><b>Tarix</b><span className="nx-mono">oxirgi {rows.length} ta</span></header>
+      <header className="nx-card-h"><b>Tarix</b><span className="nx-mono">{`oxirgi ${rows.length} ta`}</span></header>
       <div className="nx-seg nw-seg" role="tablist" aria-label="Tarix filtri">
         {TX_FILTERS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={f === k} className={f === k ? 'on' : ''} onClick={() => setF(k)}>{l}</button>)}
       </div>
@@ -229,12 +230,12 @@ function Sim100() {
   const sim = st?.sim;
   if (!sim || !sim.since || sim.n === 0) return null;
   const d = new Date(sim.since);
-  const since = `${d.getDate()}-${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  const since = dateText(d, true);
   const up = sim.value >= sim.start;
   return (
     <section className="nx-card nw-sim" aria-label="100 dollar bilan boshlanganda">
       <header className="nx-card-h">
-        <b>Agar {usd(sim.start).replace('.00', '')} bilan boshlaganingizda</b>
+        <b>{`Agar ${usd(sim.start).replace('.00', '')} bilan boshlaganingizda`}</b>
         <span className="nw-tag">taxminiy</span>
       </header>
       <div className="nw-sim-now">
@@ -249,10 +250,8 @@ function Sim100() {
         <div><dt>Eng past nuqta</dt><dd>{usd(sim.low)}</dd></div>
       </dl>
       <p className="nx-note">
-        Ilovadagi barcha yopilgan signallarning haqiqiy natijasidan hisoblangan: har signalga o'sha paytdagi balansning {sim.sizePct}% i
-        marja, natija keyingisiga qo'shilib boradi. Bu haqiqiy hisob emas: bir vaqtdagi pozitsiyalar va narx sirpanishi hisobga
-        olinmagan. O'tgan natija kelajakni kafolatlamaydi. Futures savdosi yuqori xavfli, mablag'ning hammasini yo'qotish mumkin.
-      </p>
+        {`Ilovadagi barcha yopilgan signallarning haqiqiy natijasidan hisoblangan: har signalga o'sha paytdagi balansning ${sim.sizePct}% i marja, natija keyingisiga qo'shilib boradi. Bu haqiqiy hisob emas: bir vaqtdagi pozitsiyalar va narx sirpanishi hisobga olinmagan. O'tgan natija kelajakni kafolatlamaydi. Futures savdosi yuqori xavfli, mablag'ning hammasini yo'qotish mumkin.`}
+</p>
     </section>
   );
 }
@@ -387,7 +386,7 @@ function DepositSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDon
     <Sheet title="Balansni to'ldirish" label="USDT · kripto" onClose={onClose}>
       <StepHead n={1} t="Summa va tarmoq" done={sum >= w.minDeposit} />
       <AmountField value={amount} onChange={setAmount} quick={[50, 100, 300, 500]} />
-      <small className="nw-min">Kamida ${w.minDeposit}</small>
+      <small className="nw-min">{`Kamida $${w.minDeposit}`}</small>
       <NetSeg items={methods} value={m} onChange={(x) => { setM(x); setCopied(false); }} />
       {!usdt && <p className="nx-err"><Ic name="warning" size={14} /> Kripto to'lov hali sozlanmagan. Admin bilan bog'laning.</p>}
       {usdt && (
@@ -404,9 +403,9 @@ function DepositSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDon
             <small>{copied ? <><Ic name="check" size={14} /> Manzil nusxalandi</> : 'Boshqa hamyondanmi? Bosing, manzil nusxalanadi. Faqat shu tarmoq!'}</small>
           </button>
           <details className="nw-help"><summary>Binance'da qanday yuboriladi?</summary><ol className="nx-steps">
-            <li>Binance'da <b>Hamyon → Chiqarish</b> (Withdraw) → <b>USDT</b> ni tanlang.</li>
-            <li>«Manzil» maydoniga bosib turing → <b>Qo'yish</b>.</li>
-            <li>Tarmoq: <b>{NET[m].long}</b> · Summa: <b>{sum} USDT</b>.</li>
+            <li><T s="Binance'da **Hamyon → Chiqarish** (Withdraw) → **USDT** ni tanlang." /></li>
+            <li><T s="«Manzil» maydoniga bosib turing → **Qo'yish**." /></li>
+            <li><T s="Tarmoq: **{0}** · Summa: **{1} USDT**." v={[NET[m].long, sum]} /></li>
           </ol></details>
         </>
       )}
@@ -454,7 +453,7 @@ function WithdrawSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDo
       <AmountField value={amount} onChange={setAmount} />
       <NetSeg items={['usdt_trc20', 'usdt_bep20']} value={net} onChange={(x) => { setNet(x); setErr(null); }} />
       <label className="nx-input">
-        <span className="nx-mono">USDT manzilingiz · {NET[net].short}</span>
+        <span className="nx-mono">{`USDT manzilingiz · ${NET[net].short}`}</span>
         <input value={dest} onChange={(e) => setDest(e.target.value)} placeholder={net === 'usdt_trc20' ? 'T…' : '0x…'} autoComplete="off" autoCapitalize="off" spellCheck={false} />
       </label>
       <p className="nx-note">Admin pulni o'tkazgach so'rov tasdiqlanadi (odatda 24 soat ichida). Tarmoqni to'g'ri tanlang.</p>

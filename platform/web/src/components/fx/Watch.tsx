@@ -120,7 +120,7 @@ export function ResultDots({ rows }: { rows: { id: number; result: number }[] })
   const w = list.filter((r) => r.result > 0.0001).length;
   return (
     <section className="panel rdots-panel">
-      <div className="panel-h"><b>Natijalar seriyasi</b><span className="muted">{w} / {list.length} foyda</span></div>
+      <div className="panel-h"><b>Natijalar seriyasi</b><span className="muted">{`${w} / ${list.length} foyda`}</span></div>
       <div ref={ref} className={`rdots ${inView ? 'in' : ''}`}>
         {list.map((r, i) => (
           <i key={r.id} className={r.result > 0.0001 ? 'w' : r.result < -0.0001 ? 'l' : ''} style={{ '--k': i } as CSSProperties} />

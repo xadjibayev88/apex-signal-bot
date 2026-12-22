@@ -1,6 +1,7 @@
 // Aurora Obsidian (2026-12-22): Binance futures hisobi va avto-savdo boshqaruvi — bosh sahifaning markazi.
 // Ma'lumot va chaqiruvlar o'zgarmagan: /api/balance, /api/keys, /api/autotrade. Faqat ko'rinish yangi.
 // Avto-savdoni yoqish/pauza qilish har doim tasdiq so'raydi; raqamlar faqat serverdan keladi.
+import { T } from '../i18n/T';
 import { memo, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
@@ -30,7 +31,7 @@ export const Positions = memo(function Positions({ b }: { b: Balance }) {
     <section className="nx-card nx-pos" aria-label="Ochiq pozitsiyalar">
       <header className="nx-card-h">
         <b>Ochiq pozitsiyalar</b>
-        <span className="nx-mono">{ps.length} ta</span>
+        <span className="nx-mono"><T s="{0} ta" v={[ps.length]} /></span>
       </header>
       {ps.length === 0 ? (
         <p className="nx-empty">Hozir ochiq pozitsiya yo'q. Avto-savdo yoqilgan bo'lsa, yangi signal chiqishi bilan shu yerda paydo bo'ladi.</p>

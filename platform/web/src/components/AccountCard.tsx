@@ -21,7 +21,7 @@ export function AccountCard({ onManageAiConsent }: { onManageAiConsent?: () => v
           <span className="acc-line-ico" aria-hidden="true"><Ic name="user" size={18} /></span>
           <span className="acc-line-text">
             <b>{u.email ?? u.name}</b>
-            <small>{u.provider === 'google' ? 'Google' : u.provider === 'telegram' ? 'Telegram' : 'Email'} · hisob bulutda saqlanadi</small>
+            <small>{u.provider === 'google' ? 'Google' : u.provider === 'telegram' ? 'Telegram' : 'Email'} · <span>hisob bulutda saqlanadi</span></small>
           </span>
           <button type="button" className="acc-more" aria-label="Hisob sozlamalari" onClick={() => setMenu(true)}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>

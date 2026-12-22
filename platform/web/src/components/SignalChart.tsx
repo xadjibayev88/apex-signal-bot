@@ -1,6 +1,7 @@
 // Signal kartasidagi mini-grafik: so'nggi 24 soat (15 daqiqalik shamlar) yopilish narxi,
 // kirish, TP va SL chiziqlari. Karta ekranga kirgandagina yuklanadi, 60 soniyada yangilanadi.
 import { useEffect, useRef, useState } from 'react';
+import { T } from '../i18n/T';
 import { fmtPx } from '../state/data';
 
 interface Spark { c: number[]; h: number; l: number }
@@ -78,8 +79,8 @@ export function SignalChart({ base, entry, stop, targets, hit, long }: { base: s
       <span className="sch-dot" style={{ top: `${(y(last) / H) * 100}%` }} />
       <span className="sch-tag sl" style={{ top: `${(y(stop) / H) * 100}%` }}>SL</span>
       {tp1 != null && inRange(tp1) && <span className="sch-tag tp" style={{ top: `${(y(tp1) / H) * 100}%` }}>TP1</span>}
-      <span className="sch-tag en" style={{ top: `${(y(entry) / H) * 100}%` }}>Kirish</span>
-      <span className="sch-cap">24 soat · {fmtPx(last)}</span>
+      <span className="sch-tag en" style={{ top: `${(y(entry) / H) * 100}%` }}><T s="Kirish|narx" /></span>
+      <span className="sch-cap"><span>24 soat</span> · {fmtPx(last)}</span>
     </div>
   );
 }

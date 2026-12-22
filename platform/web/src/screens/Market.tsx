@@ -3,6 +3,7 @@
 // Tanga bosilsa — to'liq sahifa: narx, sham grafigi (barmoq bilan yurgizish), o'zgarishlar, statistika, tavsif.
 // API o'zgarmagan: /api/market va /api/market/{id}?days=&sym= (server CoinGecko'dan oladi va keshlaydi).
 // Bu savdo maslahati emas.
+import { currentLang, locale, monthShort } from '../i18n';
 import '../nx/control.css';
 import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
@@ -246,14 +247,14 @@ function FuturesInfo({ sym }: { sym: string }) {
       <header className="nx-card-h"><b>Futures bozori</b></header>
       <dl className="px-trio">
         <div><dt>Funding</dt><dd>{`${f.funding > 0 ? '+' : ''}${f.funding.toFixed(4)}%`}</dd></div>
-        <div><dt>Keyingisi</dt><dd>{f.nextFunding ? new Date(f.nextFunding).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '—'}</dd></div>
+        <div><dt>Keyingisi</dt><dd>{f.nextFunding ? new Date(f.nextFunding).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }) : '—'}</dd></div>
         <div><dt>Ochiq hajm</dt><dd>{fmtUsd(f.oiUsd, true)}</dd></div>
       </dl>
       {f.longPct != null && <>
         <div className="px-ls" style={{ '--l': f.longPct / 100 } as CSSProperties} role="img" aria-label={`Long akkauntlar ${f.longPct}%`}><i className="l" /><i className="s" /></div>
         <p className="px-ls-t"><span><i className="l" />Long {f.longPct}%</span><span><i className="s" />Short {(100 - f.longPct).toFixed(1)}%</span></p>
       </>}
-      <p className="px-quiet">{f.funding >= 0 ? "Funding musbat: long'lar short'larga to'laydi." : "Funding manfiy: short'lar long'larga to'laydi."} Nisbat akkauntlar soni bo'yicha, oxirgi 1 soat.</p>
+      <p className="px-quiet">{f.funding >= 0 ? "Funding musbat: long'lar short'larga to'laydi." : "Funding manfiy: short'lar long'larga to'laydi."}{' '}<span>Nisbat akkauntlar soni bo'yicha, oxirgi 1 soat.</span></p>
     </section>
   );
 }
@@ -340,7 +341,7 @@ function CoinPage({ coin, fav, onFav, onClose }: { coin: Coin; fav: boolean; onF
 
         {info?.desc ? (
           <section className="nx-card nm-about">
-            <header className="nx-card-h"><b>{coin.name} haqida</b></header>
+            <header className="nx-card-h"><b>{`${coin.name} haqida`}</b></header>
             {info.cats.length > 0 && <div className="nm-cats">{info.cats.slice(0, 6).map((c) => <span key={c}>{c}</span>)}</div>}
             <p className={more ? 'open' : ''}>{info.desc}</p>
             {info.desc.length > 220 && <button type="button" className="nx-link" onClick={() => setMore(!more)}>{more ? "Yig'ish" : "To'liq o'qish"}</button>}
@@ -380,15 +381,20 @@ function Chart({ pts, days }: { pts: number[][] | null; days: string }) {
     setHover(Math.max(0, Math.min(pts.length - 1, Math.floor(((clientX - b.left) / b.width) * pts.length))));
   };
   const h = hover != null ? pts[hover] : null;
-  const when = (t: number) => new Date(t).toLocaleString('uz-UZ', days === '1' ? { hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short', ...(days === '365' ? { year: 'numeric' } : {}) });
+  const ohlc = currentLang() === 'uz' ? ['O', 'Y', 'P', 'Yo'] : ['O', 'H', 'L', 'C'];
+  const when = (t: number) => {
+    const d = new Date(t);
+    if (days === '1') return d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
+    return `${d.getDate()}${currentLang() === 'uz' ? '-' : ' '}${monthShort(d.getMonth())}${days === '365' ? ` ${d.getFullYear()}` : ''}`;
+  };
   return (
     <div className="nm-chart">
       <div className={`nm-tip ${h ? 'on' : ''}`} aria-live="polite">
         {h ? (
           <>
             <span className="nx-mono">{when(h[0])}</span>
-            <span>O <b>{fmtUsd(h[1])}</b></span><span>Y <b>{fmtUsd(h[2])}</b></span>
-            <span>P <b>{fmtUsd(h[3])}</b></span><span>Yo <b className={h[4] >= h[1] ? 'pos' : 'neg'}>{fmtUsd(h[4])}</b></span>
+            <span>{ohlc[0]} <b>{fmtUsd(h[1])}</b></span><span>{ohlc[1]} <b>{fmtUsd(h[2])}</b></span>
+            <span>{ohlc[2]} <b>{fmtUsd(h[3])}</b></span><span>{ohlc[3]} <b className={h[4] >= h[1] ? 'pos' : 'neg'}>{fmtUsd(h[4])}</b></span>
           </>
         ) : (
           <span className="nx-mono">Grafikni barmoq bilan suring</span>

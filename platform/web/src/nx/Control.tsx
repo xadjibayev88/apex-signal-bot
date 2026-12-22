@@ -1,5 +1,7 @@
 // Nazorat: avto-savdo holati va kunlik limit, ochiq pozitsiyalar xavfi (likvidatsiya, TP/SL), nusxa jurnali, kalit va xabarlar.
 // Buyurtma yuboradigan tugmalar faqat server ruxsat bergan bo'lsa (manual) chiqadi va har safar PIN so'raydi.
+import { locale, lookup, tr } from '../i18n';
+import { T } from '../i18n/T';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
@@ -100,7 +102,7 @@ function Positions({ d }: { d: Control }) {
     <section className="nx-card ct-pos" aria-label="Ochiq pozitsiyalar">
       <header className="px-sec-h"><b>Pozitsiyalar xavfi</b><span className={tone(a.upnl)}>{a.positions.length ? money(a.upnl, true) : ''}</span></header>
       {!a.positions.length && <p className="px-quiet">Ochiq pozitsiya yo'q. Ochilsa, likvidatsiya narxi, stop va Take Profit shu yerda ko'rinadi.</p>}
-      {a.risk.noStop.length > 0 && <p className="px-warn"><Ic name="warning" size={15} /> {a.risk.noStop.map(coin).join(', ')}: stop qo'yilmagan. Narx teskari ketsa, zarar likvidatsiyagacha o'sadi.</p>}
+      {a.risk.noStop.length > 0 && <p className="px-warn"><Ic name="warning" size={15} /> {`${a.risk.noStop.map(coin).join(', ')}: stop qo'yilmagan. Narx teskari ketsa, zarar likvidatsiyagacha o'sadi.`}</p>}
       <ul className="ct-list">
         {a.positions.map((p) => {
           const id = p.symbol + p.side, on = open === id;
@@ -112,7 +114,7 @@ function Positions({ d }: { d: Control }) {
                 <span className="ct-row-v"><b className={tone(p.pnl)}>{money(p.pnl, true)}</b><small className={tone(p.roe ?? 0)}>{p.roe == null ? '' : `${sign(p.roe)}%`}</small></span>
               </button>
               <Track p={p} />
-              {p.near && <p className="px-warn"><Ic name="warning" size={15} /> Likvidatsiyagacha {p.liqPct}% qoldi.</p>}
+              {p.near && <p className="px-warn"><Ic name="warning" size={15} /> {`Likvidatsiyagacha ${p.liqPct}% qoldi.`}</p>}
               {on && <Detail p={p} manual={d.manual} onAct={(mode) => setSheet({ mode, p })} />}
             </li>
           );
@@ -129,7 +131,7 @@ function Track({ p }: { p: Pos }) {
   const ts = track(p), x = (k: string) => ts.find((t) => t.k === k)?.x;
   const e = x('entry') ?? .5, m = x('mark') ?? .5;
   return (
-    <div className="ct-track" role="img" aria-label={ts.map((t) => `${NAMES[t.k]} ${fmtPx(t.v)}`).join(', ')}>
+    <div className="ct-track" role="img" aria-label={ts.map((t) => `${t.k === 'entry' ? lookup('Kirish|narx') : tr(NAMES[t.k])} ${fmtPx(t.v)}`).join(', ')}>
       <span className="ct-bar"><i className={m >= e ? 'up' : 'dn'} style={{ left: `${Math.min(e, m) * 100}%`, width: `${Math.abs(m - e) * 100}%` }} />{ts.filter((t) => t.k !== 'mark').map((t) => <s key={t.k} className={t.k} style={{ left: `${t.x * 100}%` }} />)}<b style={{ left: `${m * 100}%` }} /></span>
       <span className="ct-ends"><span>{p.liq ? `Likv. ${fmtPx(p.liq)}` : 'Likvidatsiya narxi yo\'q'}</span><b>{fmtPx(p.mark)}</b><span>{p.takes.length ? `TP ${fmtPx(p.takes[p.takes.length - 1])}` : ''}</span></span>
     </div>
@@ -148,7 +150,7 @@ function Detail({ p, manual, onAct }: { p: Pos; manual: boolean; onAct: (m: 'clo
   return (
     <div className="ct-more">
       <dl className="px-dl">{rows.map(([l, v, c]) => <div key={l}><dt>{l}</dt><dd className={c}>{v}</dd></div>)}</dl>
-      {p.funding != null && Math.abs(p.funding) > 0 && <p className="px-quiet">{(p.funding > 0) === (p.side === 'LONG') ? "Funding vaqtida siz to'laysiz" : 'Funding vaqtida siz olasiz'}: taxminan {money(Math.abs(p.size * p.funding / 100))}.</p>}
+      {p.funding != null && Math.abs(p.funding) > 0 && <p className="px-quiet">{(p.funding > 0) === (p.side === 'LONG') ? `Funding vaqtida siz to'laysiz: taxminan ${money(Math.abs(p.size * p.funding / 100))}.` : `Funding vaqtida siz olasiz: taxminan ${money(Math.abs(p.size * p.funding / 100))}.`}</p>}
       {manual && !p.hedge ? (
         <div className="ct-acts"><button type="button" className="nx-btn ghost" onClick={() => onAct('tpsl')}><span>TP / SL</span><span className="nx-btn-ic"><Ic name="target" size={16} /></span></button><button type="button" className="nx-btn danger" onClick={() => onAct('close')}><span>Yopish</span><span className="nx-btn-ic"><Ic name="close" size={16} /></span></button></div>
       ) : <p className="px-quiet">Pozitsiyani yopish va TP/SL'ni o'zgartirish hozir faqat Binance ilovasida.</p>}
@@ -187,14 +189,14 @@ function ActSheet({ mode, list, onClose }: { mode: 'close' | 'tpsl' | 'all'; lis
         <span className="nx-grab" aria-hidden="true" />
         <h3>{title}</h3>
         {done ? <p className="ct-ok"><Ic name="check" size={18} /> {done}</p> : <>
-          {mode === 'all' && <p className="px-quiet">{list.length} ta pozitsiya bozor narxida yopiladi: {list.map((q) => coin(q.symbol)).join(', ')}. Avto-savdo ham to'xtaydi.</p>}
+          {mode === 'all' && <p className="px-quiet">{`${list.length} ta pozitsiya bozor narxida yopiladi: ${list.map((q) => coin(q.symbol)).join(', ')}. Avto-savdo ham to'xtaydi.`}</p>}
           {mode === 'close' && <>
             <div className="nx-seg px-seg" role="radiogroup" aria-label="Ulush">{[25, 50, 75, 100].map((v) => <button key={v} type="button" role="radio" aria-checked={pct === v} className={pct === v ? 'on' : ''} onClick={() => setPct(v)}>{v}%</button>)}</div>
-            <p className="px-quiet">Bozor narxida yopiladi. Hozirgi narxda natija taxminan <b className={tone(p.pnl)}>{money(p.pnl * pct / 100, true)}</b>, komissiyasiz.</p></>}
+            <p className="px-quiet"><T s="Bozor narxida yopiladi. Hozirgi narxda natija taxminan {0}, komissiyasiz." v={[<b className={tone(p.pnl)}>{money(p.pnl * pct / 100, true)}</b>]} /></p></>}
           {mode === 'tpsl' && <>
             <Price id="ct-sl" label="Stop" ph={p.stop == null ? 'Narx' : fmtPx(p.stop)} v={sl} set={setSl} note={stop && !bad ? `Urilsa ${money(atPrice(p, stop), true)}` : ''} />
             <Price id="ct-tp" label="Take Profit" ph={p.takes.length ? fmtPx(p.takes[0]) : 'Narx'} v={tp} set={setTp} note={take && !bad ? `Yetsa ${money(atPrice(p, take), true)}` : ''} />
-            <p className="px-quiet">Hozirgi narx {fmtPx(p.mark)}. Bo'sh qoldirilgani o'zgarmaydi.{take != null && p.takes.length > 1 ? ` Oldingi ${p.takes.length} ta TP o'rniga bitta to'liq TP qo'yiladi.` : ''}</p></>}
+            <p className="px-quiet">{`Hozirgi narx ${fmtPx(p.mark)}. Bo'sh qoldirilgani o'zgarmaydi.`}{take != null && p.takes.length > 1 && <>{' '}<span>{`Oldingi ${p.takes.length} ta TP o'rniga bitta to'liq TP qo'yiladi.`}</span></>}</p></>}
           <label className="nx-input" htmlFor="ct-pin"><span className="ct-lb">Ilova PIN kodi</span><span className="nx-input-row"><input id="ct-pin" type="password" inputMode="numeric" maxLength={pinLen} autoComplete="off" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} placeholder={`${pinLen} ta raqam`} /></span></label>
           {(err || bad) && <p className="nx-err"><Ic name="warning" size={15} /> {err || bad}</p>}
           <button type="button" className={`nx-btn ${mode === 'tpsl' ? '' : 'danger'}`} disabled={busy || !ready} onClick={() => void run()}><span>{busy ? 'Yuborilmoqda…' : mode === 'tpsl' ? 'Saqlash' : mode === 'all' ? 'Hammasini yopish' : `${pct}% yopish`}</span><span className="nx-btn-ic"><Ic name="check" size={16} /></span></button>
@@ -273,7 +275,7 @@ function KeyHealth() {
       [!!k.ip, 'IP cheklovi', k.ip ? 'Bor' : "Yo'q: kalitni hech kimga bermang"],
     ] as [boolean, string, string][]),
     [!k.hedge, 'Pozitsiya rejimi', k.hedge ? "Hedge Mode: bot ishlamaydi, One-way Mode'ga o'tkazing" : 'One-way, mos'],
-    ...(k.expires ? [[k.expires - Date.now() > 14 * 864e5, 'Savdo ruxsati muddati', new Date(k.expires).toLocaleDateString('ru-RU')] as [boolean, string, string]] : []),
+    ...(k.expires ? [[k.expires - Date.now() > 14 * 864e5, 'Savdo ruxsati muddati', new Date(k.expires).toLocaleDateString(locale())] as [boolean, string, string]] : []),
   ];
   return (
     <section className="nx-card ct-key" aria-label="Binance kaliti">

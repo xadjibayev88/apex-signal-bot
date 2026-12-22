@@ -1,4 +1,5 @@
 // Strategiyalar: ilovaning ikkita haqiqiy signal manbasi. Raqamlar — yopilgan signallardan (/api/strategies); soxta treyder yo'q.
+import { dateText } from '../i18n';
 import { Art3D } from './Art3D';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -10,8 +11,7 @@ import { place, smooth } from './chart';
 import { openCopyWizard } from './CopyWizard';
 import { STRAT } from './copy';
 
-const MON = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
-const day = (ms: number) => { const d = new Date(ms); return `${d.getDate()}-${MON[d.getMonth()]} ${d.getFullYear()}`; };
+const day = (ms: number) => dateText(new Date(ms), true);
 const hours = (h: number) => (h < 1 ? `${Math.round(h * 60)} daqiqa` : h < 48 ? `${h.toFixed(h < 10 ? 1 : 0)} soat` : `${(h / 24).toFixed(1)} kun`);
 const FEW = 20; // shundan kam signalda statistika ishonchli emas — ochiq yoziladi
 
@@ -47,7 +47,7 @@ function Card({ s, onOpen }: { s: Strategy; onOpen: () => void }) {
           <span className="px-strat-n">
             <span><b className={s.ret >= 0 ? 'pos' : 'neg'}>{sign(s.ret)}%</b>hisobiy o'sish</span>
             <span><b>{s.dd.toFixed(1)}%</b>eng chuqur pasayish</span>
-            <span><b>{s.wr}%</b>{s.n} signaldan foydali</span>
+            <span><b>{s.wr}%</b>{`${s.n} signaldan foydali`}</span>
           </span>
         </>
       ) : <span className="px-strat-0">Hali yopilgan signal yo'q. Birinchisi yopilishi bilan statistika chiqadi.</span>}
@@ -75,7 +75,7 @@ function Sheet({ s, d, onClose }: { s: Strategy; d: Data; onClose: () => void })
         <span className="nx-grab" aria-hidden="true" />
         <header className="px-ssheet-h"><span><h3>{m.name}</h3><p>{s.since ? `${day(s.since)} dan beri kuzatiladi` : 'Yangi strategiya'}</p></span><Art3D kind={m.art} size={96} /></header>
         {s.n > 0 && <Curve v={s.curve} h={110} />}
-        {s.n > 0 && s.n < FEW && <p className="px-warn"><Ic name="warning" size={15} /> Atigi {s.n} ta yopilgan signal: bu raqamlar bo'yicha xulosa chiqarishga hali erta.</p>}
+        {s.n > 0 && s.n < FEW && <p className="px-warn"><Ic name="warning" size={15} /> {`Atigi ${s.n} ta yopilgan signal: bu raqamlar bo'yicha xulosa chiqarishga hali erta.`}</p>}
         <dl className="px-dl">{rows.map(([l, v, c]) => <div key={l}><dt>{l}</dt><dd className={v === '—' ? '' : c}>{v}</dd></div>)}</dl>
         {s.coins.length > 0 && <div className="px-coins"><span>Ko'p uchragan juftliklar</span>{s.coins.map((c) => <CoinLogo key={c} sym={c} src={`./api/coin-icon/${encodeURIComponent(c.toLowerCase())}`} className="px-coin" />)}</div>}
         <ul className="px-how">{how.map((x) => <li key={x}><Ic name="check" size={14} />{x}</li>)}</ul>

@@ -1,5 +1,6 @@
 // Telegram Mini App bezaklari (Aurora Obscura, 2026-12-21): sarlavha/fon rangi, «Orqaga» tugmasi va yengil tebranish.
 // Telegram bo'lmasa (oddiy brauzer) hech narsa qilmaydi.
+import { tr } from '../i18n';
 import { useEffect, useRef } from 'react';
 import { SKIN_BG, SKIN_EVENT, currentSkin } from './theme';
 
@@ -60,7 +61,8 @@ export function useTelegramChrome(canBack: boolean, onBack: () => void) {
 }
 
 /** Tasdiqlash oynasi: Telegram 6.2+ da o'zining oynasi, boshqa joyda brauzerniki. */
-export function confirmAction(message: string): Promise<boolean> {
+export function confirmAction(text: string): Promise<boolean> {
+  const message = tr(text);
   const t = tg();
   if (t && atLeast(t, '6.2') && t.showConfirm) {
     return new Promise((res) => { try { t.showConfirm!(message, (ok) => res(!!ok)); } catch { res(window.confirm(message)); } });
@@ -69,7 +71,8 @@ export function confirmAction(message: string): Promise<boolean> {
 }
 
 /** Muhim ogohlantirish: Telegram oynasi yoki brauzer alert'i. */
-export function alertUser(message: string): Promise<void> {
+export function alertUser(text: string): Promise<void> {
+  const message = tr(text);
   const t = tg() as (ReturnType<typeof tg> & { showAlert?: (m: string, cb?: () => void) => void }) | undefined;
   if (t && atLeast(t, '6.2') && t.showAlert) {
     return new Promise((res) => { try { t.showAlert!(message, () => res()); } catch { window.alert(message); res(); } });

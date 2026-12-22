@@ -1,5 +1,6 @@
 // Nusxa sozlamalari ustasi: strategiya → hajm → himoya → juftliklar → tekshirish. Saqlash avto-savdoni YOQMAYDI:
 // yoqish alohida, tasdiq bilan (Profil oxiri). Qiymatlarni server qayta tekshiradi (copyset.py).
+import { tr } from '../i18n';
 import { Scene3D } from './Scene3D';
 import { Art3D } from './Art3D';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -175,8 +176,8 @@ function Pairs({ c, set }: P) {
 function Review({ c, go, live }: { c: CopySet; go: (n: number) => void; live: boolean }) {
   const rows: [number, string, string][] = [
     [0, 'Strategiya', c.sources.map((s) => STRAT[s].name).join(', ')],
-    [1, 'Har savdoga', `${c.mode === 'pct' ? `balansning ${c.sizePct}%` : `${c.fixedUsdt} USDT`}, ${c.leverage}x, ${c.margin === 'ISOLATED' ? 'Isolated' : 'Cross'}`],
-    [2, 'Himoya', `${c.maxPositions} tagacha savdo, kuniga −${c.dailyLossPct}%${c.maxExposure ? `, umumiy hajm ${c.maxExposure}x` : ''}${c.slipPct ? `, kech kirish ${c.slipPct}%` : ''}`],
+    [1, 'Har savdoga', `${c.mode === 'pct' ? tr(`balansning ${c.sizePct}%`) : `${c.fixedUsdt} USDT`}, ${c.leverage}x, ${c.margin === 'ISOLATED' ? 'Isolated' : 'Cross'}`],
+    [2, 'Himoya', [tr(`${c.maxPositions} tagacha savdo`), tr(`kuniga −${c.dailyLossPct}%`), c.maxExposure ? tr(`umumiy hajm ${c.maxExposure}x`) : '', c.slipPct ? tr(`kech kirish ${c.slipPct}%`) : ''].filter(Boolean).join(', ')],
     [3, 'Juftliklar', c.symbolMode === 'all' ? 'Hammasi' : `${c.symbolMode === 'only' ? 'Faqat' : 'Bundan boshqa'}: ${c.symbols.map((s) => s.replace(/USDT$/, '')).join(', ')}`],
   ];
   return (
@@ -209,7 +210,7 @@ function Seg<T extends string>({ value, items, on, label }: { value: T; items: [
 function Slider({ label, value, min, max, unit, on, hint }: { label: string; value: number; min: number; max: number; unit: string; on: (v: number) => void; hint?: string }) {
   return (
     <label className="px-sl" style={{ '--v': (value - min) / (max - min || 1) } as CSSProperties}>
-      <span className="px-sl-h"><span>{label}</span><b>{value}{unit}</b></span>
+      <span className="px-sl-h"><span>{label}</span><b>{`${value}${unit}`}</b></span>
       <input type="range" min={min} max={max} step={1} value={value} aria-valuetext={`${value}${unit}`} onChange={(e) => on(Number(e.target.value))} />
       {hint && <small>{hint}</small>}
     </label>);

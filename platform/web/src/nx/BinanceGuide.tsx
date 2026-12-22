@@ -1,43 +1,41 @@
 // Binance qo'llanmasi (egasi 2026-12-22): Futures hisobini ochishdan kalitni ulashgacha, bitta tugma — bitta qadam.
 // Manba: Binance FAQ 360002502072 (API kalit), 360033772992 (Futures hisobi), 360033773532 (o'tkazma), 360041513552 (rejim).
 // Muhim qoida: IP cheklovi yo'q oddiy (HMAC) kalitga Binance faqat o'qish ruxsatini beradi — «Default Security Controls» shuning uchun alohida qadam.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { T } from '../i18n/T';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
 import { haptic } from '../engine/tgui';
 import { openBinance } from '../engine/binance';
 import { BnMark } from './BnMark';
 
-/** Binance ekranidagi tugma nomi (inglizcha, ilovadagi yozuvning o'zi). */
-const K = ({ children }: { children: ReactNode }) => <kbd className="bg-k" data-no-i18n="">{children}</kbd>;
-
-export const GUIDE: { t: string; why: string; do: ReactNode[]; warn?: ReactNode }[] = [
+export const GUIDE: { t: string; why: string; do: string[]; warn?: string }[] = [
   {
     t: 'Hisobni tayyorlang', why: 'Bu uchtasi bo\'lmasa, Binance kalit yaratishga ruxsat bermaydi.',
     do: ['Shaxsni tasdiqlang: Verification bo\'limi', 'Ikki bosqichli himoyani (2FA) yoqing', 'Spot hisobga istalgan summa kiritilgan bo\'lsin'],
   },
   {
     t: 'Futures hisobini oching', why: 'Kalitdan oldin qilinadi. Oldin yaratilgan kalitda Futures ruxsati yoqilmaydi.',
-    do: [<><K>Futures</K> bo'limiga kiring</>, <><K>Open Account</K> ni bosing</>, <>Tajribangizni tanlang, shartlarni o'qing va <K>Open Now</K> ni bosing</>],
+    do: ['[[Futures]] bo\'limiga kiring', '[[Open Account]] ni bosing', 'Tajribangizni tanlang, shartlarni o\'qing va [[Open Now]] ni bosing'],
   },
   {
     t: 'USDT ni Futures\'ga o\'tkazing', why: 'Savdo faqat Futures hisobidagi puldan ochiladi, Spot\'dagi pul ishlatilmaydi.',
-    do: [<>Futures sahifasida <K>Transfer</K> ni bosing</>, <><K>Spot</K> dan <K>USDⓈ-M Futures</K> ga, tanga <K>USDT</K></>, <>Summani yozing va <K>Confirm</K></>],
+    do: ['Futures sahifasida [[Transfer]] ni bosing', '[[Spot]] dan [[USDⓈ-M Futures]] ga, tanga [[USDT]]', 'Summani yozing va [[Confirm]]'],
   },
   {
     t: 'One-Way Mode ni tanlang', why: 'Hedge Mode\'da avto-savdo ishlamaydi.',
-    do: [<>Futures sozlamalarida <K>Position Mode</K> ni oching</>, <><K>One-Way Mode</K> ni tanlang</>],
+    do: ['Futures sozlamalarida [[Position Mode]] ni oching', '[[One-Way Mode]] ni tanlang'],
     warn: 'Ochiq pozitsiya yoki order turganda bu sozlama o\'zgarmaydi.',
   },
   {
     t: 'API kalit yarating', why: 'Kalit ilovaga parolsiz, cheklangan ruxsat beradi.',
-    do: [<>Qidiruvga «API» yozing va <K>API Management</K> ni oching</>, <><K>Create API</K>, keyin <K>System generated</K></>, <>Nom bering, masalan ApexTrader, va kod bilan tasdiqlang</>, <><K>API Key</K> va <K>Secret Key</K> ni nusxalang</>],
+    do: ['Qidiruvga «API» yozing va [[API Management]] ni oching', '[[Create API]], keyin [[System generated]]', 'Nom bering, masalan ApexTrader, va kod bilan tasdiqlang', '[[API Key]] va [[Secret Key]] ni nusxalang'],
     warn: 'Secret Key odatda faqat bir marta ko\'rsatiladi. Uni hech kimga, hatto bizga ham yubormang: faqat shu ilovadagi maydonga qo\'ying, eslatma yoki chatda saqlamang.',
   },
   {
     t: 'Futures ruxsatini yoqing', why: 'Shu qadamsiz ilova balansni ko\'radi, lekin savdo ocholmaydi.',
-    do: [<>Kalit yonidagi tahrirlashni bosing: <K>Edit restrictions</K></>, <><K>Enable Futures</K> ni belgilang</>, <>Boshqa ruxsatlarni yoqmang, ayniqsa <K>Enable Withdrawals</K> ni: u o'chiq qolsin</>, <><K>Save</K> ni bosing va tasdiqlang</>],
-    warn: <>Belgi bosilmasa: API Management sahifasida <K>Default Security Controls</K> yoqilgan. IP cheklovi yo'q kalitga u faqat o'qishga ruxsat beradi. Avval keraksiz eski kalitlarni o'chiring. Keyin belgini olib tashlab, xavf ogohlantirishini o'qib tasdiqlang. Bu butun hisobdagi kalitlarga ta'sir qiladi va himoyani kamaytiradi.</>,
+    do: ['Kalit yonidagi tahrirlashni bosing: [[Edit restrictions]]', '[[Enable Futures]] ni belgilang', 'Boshqa ruxsatlarni yoqmang, ayniqsa [[Enable Withdrawals]] ni: u o\'chiq qolsin', '[[Save]] ni bosing va tasdiqlang'],
+    warn: 'Belgi bosilmasa: API Management sahifasida [[Default Security Controls]] yoqilgan. IP cheklovi yo\'q kalitga u faqat o\'qishga ruxsat beradi. Avval keraksiz eski kalitlarni o\'chiring. Keyin belgini olib tashlab, xavf ogohlantirishini o\'qib tasdiqlang. Bu butun hisobdagi kalitlarga ta\'sir qiladi va himoyani kamaytiradi.',
   },
 ];
 
@@ -71,7 +69,7 @@ export function BinanceGuide({ onClose, onDone }: { onClose: () => void; onDone:
           <button type="button" onClick={onClose} aria-label="Yopish"><Ic name="close" size={20} /></button>
         </header>
         <nav className="bg-bar" aria-label="Qadamlar">
-          {[...GUIDE.map((g) => g.t), 'Muammo chiqsa'].map((t, n) => <button key={t} type="button" className={n <= i ? 'on' : ''} aria-label={`${n + 1}. ${t}`} aria-current={n === i ? 'step' : undefined} onClick={() => go(n)}><i /></button>)}
+          {[...GUIDE.map((g) => g.t), 'Muammo chiqsa'].map((t, n) => <button key={t} type="button" className={n <= i ? 'on' : ''} aria-label={t} aria-current={n === i ? 'step' : undefined} onClick={() => go(n)}><i /></button>)}
         </nav>
         <div key={i} className="bg-body">
           <h3 ref={head} tabIndex={-1}>{last ? 'Muammo chiqsa' : s.t}</h3>
@@ -80,8 +78,8 @@ export function BinanceGuide({ onClose, onDone }: { onClose: () => void; onDone:
           ) : (
             <>
               <p className="bg-why">{s.why}</p>
-              <ol className="bn-steps bg-do">{s.do.map((d, n) => <li key={n}><span>{d}</span></li>)}</ol>
-              {s.warn && <p className="bg-warn"><Ic name="warning" size={17} /><span>{s.warn}</span></p>}
+              <ol className="bn-steps bg-do">{s.do.map((d, n) => <li key={n}><T s={d} /></li>)}</ol>
+              {s.warn && <p className="bg-warn"><Ic name="warning" size={17} /><T s={s.warn} /></p>}
               <button type="button" className="nx-text-btn bg-open" onClick={() => openBinance()}>Binance ilovasini ochish</button>
             </>
           )}

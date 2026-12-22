@@ -12,7 +12,7 @@ describe("Binance qo'llanmasi", () => {
   });
   it("pul yechish o'chiq qolishi aytiladi va himoya haqida ogohlantiriladi", () => {
     const last = text(GUIDE.length - 1);
-    expect(last).toMatch(/Enable Withdrawals ni: u o.+chiq qolsin/);
+    expect(last).toMatch(/\[\[Enable Withdrawals\]\] ni: u o.+chiq qolsin/);
     expect(last).toContain('Default Security Controls');
     expect(last).toContain('himoyani kamaytiradi');
   });

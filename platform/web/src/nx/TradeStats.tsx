@@ -63,7 +63,7 @@ function Calendar({ days, pct, children }: { days: Day[]; pct: boolean; children
   const go = (k: number) => { setI(i + k); setAt(null); };
   const total = list.reduce((a, d) => a + d.n, 0), won = list.reduce((a, d) => a + (d.w ?? 0), 0);
   const line = pct
-    ? cur ? `${Number(cur.d.slice(8))}-kun: ${cur.n} ta signal${cur.n ? `, ${cur.w ?? 0} ta foydali` : ''}` : `${total} ta signal yopildi, ${won} ta foydali`
+    ? cur ? cur.n ? `${Number(cur.d.slice(8))}-kun: ${cur.n} ta signal, ${cur.w ?? 0} ta foydali` : `${Number(cur.d.slice(8))}-kun: signal yopilmagan` : `${total} ta signal yopildi, ${won} ta foydali`
     : cur ? `${Number(cur.d.slice(8))}-kun, ${cur.n} ta yopilish` : 'Kunlik sof natija, USDT';
   return (
     <section className="nx-card ct-cal" aria-label={pct ? 'Signallar taqvimi' : 'PnL taqvimi'}>
@@ -97,17 +97,17 @@ function Trades({ t, full }: { t: NonNullable<Portfolio['trades']>; full: boolea
   return (
     <section className="nx-card ct-an" aria-label="Savdolar tahlili">
       <header className="px-sec-h"><b>Savdolar tahlili, 90 kun</b></header>
-      {t.n < 20 && <p className="px-warn"><Ic name="warning" size={15} /> Atigi {t.n} ta savdo: xulosa chiqarishga hali erta.</p>}
+      {t.n < 20 && <p className="px-warn"><Ic name="warning" size={15} /> {`Atigi ${t.n} ta savdo: xulosa chiqarishga hali erta.`}</p>}
       <dl className="px-dl">{rows.map(([l, v, c]) => <div key={l}><dt>{l}</dt><dd className={v === '—' ? '' : c}>{v}</dd></div>)}</dl>
       <h4>Juftliklar bo'yicha</h4>
       <ul className="ct-sym">{t.symbols.map((s) => (
-        <li key={s.s}><CoinLogo sym={coin(s.s)} src={`./api/coin-icon/${encodeURIComponent(coin(s.s).toLowerCase())}`} className="px-coin" /><span className="ct-sym-t"><b>{coin(s.s)}</b><small>{s.n} ta savdo, {s.w} ta foydali</small></span><span className="ct-sym-v"><b className={tone(s.pnl)}>{money(s.pnl, true)}</b><i className={tone(s.pnl)} style={{ '--h': Math.abs(s.pnl) / max } as CSSProperties} /></span></li>
+        <li key={s.s}><CoinLogo sym={coin(s.s)} src={`./api/coin-icon/${encodeURIComponent(coin(s.s).toLowerCase())}`} className="px-coin" /><span className="ct-sym-t"><b>{coin(s.s)}</b><small>{`${s.n} ta savdo, ${s.w} ta foydali`}</small></span><span className="ct-sym-v"><b className={tone(s.pnl)}>{money(s.pnl, true)}</b><i className={tone(s.pnl)} style={{ '--h': Math.abs(s.pnl) / max } as CSSProperties} /></span></li>
       ))}</ul>
       <h4>So'nggi yopilganlar</h4>
       <ul className="ct-last">{t.last.slice(0, all ? 60 : 6).map((c, i) => <li key={`${c.s}${c.t}${i}`}><b>{coin(c.s)}</b><small>{ago(c.t)}</small><b className={tone(c.pnl)}>{money(c.pnl, true)}</b></li>)}</ul>
       {t.last.length > 6 && <button type="button" className="nx-text-btn" onClick={() => setAll(!all)}>{all ? "Yig'ish" : `Yana ${t.last.length - 6} ta`}</button>}
       <Export />
-      <p className="nx-note">PnL komissiya va funding'siz; ular «Hisobingiz, 30 kun» kartasida.{full ? '' : " Yozuvlar ko'p: tarixning bir qismi olindi."}</p>
+      <p className="nx-note">PnL komissiya va funding'siz; ular «Hisobingiz, 30 kun» kartasida.{!full && <>{' '}<span>Yozuvlar ko'p: tarixning bir qismi olindi.</span></>}</p>
     </section>
   );
 }

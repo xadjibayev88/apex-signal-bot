@@ -1,6 +1,7 @@
 // Natijalar — Aurora Obsidian (egasi 2026-12-22, noldan qayta qurildi): davr tanlovi, signallar natijasi (egri chiziq,
 // foydali/stop nisbati), ko'rsatkichlar, o'z savdolaringiz, oylar, signallar qayerda yopilgani va so'nggi natijalar.
 // Hamma raqam /api/stats dan; hisob-kitob o'zgarmagan.
+import { monthShort, tr } from '../i18n';
 import { Art3D } from '../nx/Art3D';
 import { useMemo, useState, type CSSProperties } from 'react';
 import { RollNumber } from '../components/fx60/RollNumber';
@@ -17,7 +18,6 @@ import '../nx/stats.css';
 type P = 'day' | 'week' | 'month' | 'all';
 const LBL: Record<P, string> = { day: 'Kun', week: 'Hafta', month: 'Oy', all: 'Hammasi' };
 const SPAN: Record<P, number> = { day: 86400e3, week: 7 * 86400e3, month: 30 * 86400e3, all: Infinity };
-const MON = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'];
 const DOTS = 24;
 let shown = false;
 type View = 'res' | 'str' | 'ctl';
@@ -49,7 +49,7 @@ export function StatsPage() {
         <span className="ns-top-t">
           <b>{view === 'res' ? 'Natijalar' : view === 'str' ? 'Strategiyalar' : 'Nazorat'}</b>
         </span>
-        {view === 'res' && streak >= 2 && <span className="ns-streak" role="status"><Ic name="flame" size={14} />{streak} ketma-ket foyda</span>}
+        {view === 'res' && streak >= 2 && <span className="ns-streak" role="status"><Ic name="flame" size={14} />{`${streak} ketma-ket foyda`}</span>}
       </header>
 
       <div className="nx-seg px-view" role="tablist" aria-label="Bo'lim">
@@ -65,18 +65,18 @@ export function StatsPage() {
 
       <section className="nx-aurora ns-hero" key={p} aria-label="Signallar natijasi">
         <Art3D kind="arrow" size={104} className="nx-hero-art" />
-        <span className="nx-mono">Signallar natijasi · {LBL[p].toLowerCase()}</span>
+        <span className="nx-mono"><span>Signallar natijasi</span> · {tr(LBL[p]).toLowerCase()}</span>
         {st ? (
           <div className={`nx-big ns-big ${d && d.sum < 0 ? 'neg' : 'pos'}`}>
             <RollNumber value={d?.sum ?? 0} decimals={1} prefix={(d?.sum ?? 0) >= 0 ? '+' : ''} suffix="%" />
           </div>
         ) : <span className="ao-skel ns-skel" aria-busy="true" />}
-        <span className="ns-sub">{d?.n ?? 0} ta yopilgan signal · marjaga nisbatan, yig'indi</span>
+        <span className="ns-sub">{`${d?.n ?? 0} ta yopilgan signal · marjaga nisbatan, yig'indi`}</span>
         <div className="ns-curve"><AuroraLine values={curveFor(p, st)} height={92} /></div>
         {d && d.n > 0 && (
           <div className="ns-wl" style={{ '--w': d.w / d.n, '--b': be / d.n } as CSSProperties} aria-label={`${d.w} foydali, ${be} zararsiz, ${d.l} stop`}>
             <span className="ns-wl-bar"><i className="w" /><i className="b" /><i className="l" /></span>
-            <span className="ns-wl-l"><span><i className="w" />{d.w} foydali</span>{be > 0 && <span><i className="b" />{be} zararsiz</span>}<span><i className="l" />{d.l} stop</span></span>
+            <span className="ns-wl-l"><span><i className="w" />{`${d.w} foydali`}</span>{be > 0 && <span><i className="b" />{`${be} zararsiz`}</span>}<span><i className="l" />{d.l} stop</span></span>
           </div>
         )}
       </section>
@@ -118,7 +118,7 @@ function Mine({ m }: { m: NonNullable<Stats['mine']> }) {
       <div className="ns-mine-grid">
         <div><span className="nx-mono">Yopilgan PnL</span><b className={m.realized < 0 ? 'neg' : 'pos'}>{sign(m.realized, 2)}</b></div>
         <div><span className="nx-mono">Ochiq PnL</span><b className={m.unrealized < 0 ? 'neg' : 'pos'}>{sign(m.unrealized, 2)}</b></div>
-        <div><span className="nx-mono">Savdolar</span><b>{m.closed}<small> · ochiq {m.open}</small></b></div>
+        <div><span className="nx-mono">Savdolar</span><b>{m.closed}<small> · <span>{`ochiq ${m.open}`}</span></small></b></div>
         <div><span className="nx-mono">Win rate</span><b>{Math.round(m.winrate)}%</b></div>
       </div>
     </section>
@@ -137,7 +137,7 @@ function Months({ rows }: { rows: NonNullable<Stats['months']> }) {
           <div key={r.m} className={`ns-bar ${r.sum < 0 ? 'neg' : 'pos'} ${i === last.length - 1 ? 'cur' : ''}`} style={{ '--h': Math.max(0.05, Math.abs(r.sum) / max), '--k': i } as CSSProperties}>
             <b>{sign(r.sum, 0)}%</b>
             <span className="ns-bar-tr"><i /></span>
-            <span className="nx-mono">{MON[Number(r.m.slice(5)) - 1]}</span>
+            <span className="nx-mono">{monthShort(Number(r.m.slice(5)) - 1)}</span>
             <small>{r.n} · {r.wr}%</small>
           </div>
         ))}
@@ -153,7 +153,7 @@ function Dist({ d }: { d: NonNullable<Stats['dist']> }) {
   if (!tot) return null;
   return (
     <section className="nx-card ns-dist" aria-label="Signallar qayerda yopildi">
-      <header className="nx-card-h"><b>Qayerda yopildi</b><span className="nx-mono">{tot} ta signal</span></header>
+      <header className="nx-card-h"><b>Qayerda yopildi</b><span className="nx-mono">{`${tot} ta signal`}</span></header>
       <div className="ns-stack" aria-hidden="true">
         {items.filter(([, n]) => n > 0).map(([l, n, c]) => <i key={l} className={c} style={{ flexGrow: n }} />)}
       </div>
@@ -171,7 +171,7 @@ function Recent({ st }: { st: Stats | undefined }) {
   const dots = rows.slice(0, DOTS).slice().reverse();
   return (
     <section className="nx-card ns-recent" aria-label="So'nggi natijalar">
-      <header className="nx-card-h"><b>So'nggi natijalar</b><span className="nx-mono">oxirgi {rows.length} ta</span></header>
+      <header className="nx-card-h"><b>So'nggi natijalar</b><span className="nx-mono">{`oxirgi ${rows.length} ta`}</span></header>
       {dots.length > 1 && (
         <div className="ns-dots" aria-label="Oxirgi natijalar ketma-ketligi">
           {dots.map((g) => <i key={g.id} className={tone(g.result)} />)}

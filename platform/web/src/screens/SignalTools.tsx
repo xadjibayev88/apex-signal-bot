@@ -88,12 +88,12 @@ export function AlertSheet({ onClose, symbol = '' }: { onClose: () => void; symb
       </button>
       {list && (
         <div className="tool-list">
-          <small className="muted">Faol: {active.length} / 20</small>
+          <small className="muted">{`Faol: ${active.length} / 20`}</small>
           {active.length === 0 && <small className="muted">Hali ogohlantirish yo‘q</small>}
           {active.map((a) => (
             <div key={a.id} className="tool-alert">
               <span className={`tool-arrow ${a.above ? 'pos' : 'neg'}`}>{a.above ? '▲' : '▼'}</span>
-              <span className="tool-alert-n"><b>${a.base}</b><small className="muted">{a.above ? 'oshsa' : 'tushsa'} · {ago(a.created)}</small></span>
+              <span className="tool-alert-n"><b>${a.base}</b><small className="muted"><span>{a.above ? 'oshsa' : 'tushsa'}</span> · {ago(a.created)}</small></span>
               <b>{fmtPx(a.price)}</b>
               <button type="button" className="tool-del" aria-label="O‘chirish" onClick={() => void del(a.id)}><Ic name="trash" size={16} /></button>
             </div>
@@ -209,7 +209,7 @@ export function CalcSheet({ onClose, preset }: { onClose: () => void; preset?: {
             <div className="sig-row"><span>Miqdor</span><b>{+out.qty.toPrecision(5)} {preset?.base ?? ''}</b></div>
             <div className="sig-row"><span>Taxminiy likvidatsiya</span><b>{fmtPx(out.liq)}</b></div>
           </div>
-          {out.capped && <p className="tool-warn"><Ic name="warning" size={16} /> Balans yetmaydi: marja butun balansga tenglashtirildi, xavf {usd(out.riskUsd)} ga tushdi.</p>}
+          {out.capped && <p className="tool-warn"><Ic name="warning" size={16} /> {`Balans yetmaydi: marja butun balansga tenglashtirildi, xavf ${usd(out.riskUsd)} ga tushdi.`}</p>}
           <small className="muted">Komissiya va funding hisobga olinmagan. Moliyaviy maslahat emas.</small>
         </div>
       )}

@@ -1,76 +1,111 @@
-// Interfeys matnlarini (o'zbekcha) koddan yig'adi → src/i18n/source.json
-// Ishlatish: node scripts/i18n-extract.mjs
-// Yig'iladi: JSX matnlari, title/aria-label/placeholder/alt atributlari, foydalanuvchiga ko'rinadigan satr
-// literallari va shablon satrlar (o'zgaruvchilar {0}, {1}… bilan). Kurs mazmuni (src/data) olinmaydi.
-import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
-import { join, relative } from 'node:path';
+// Interfeys matnlarini (o'zbekcha) yig'adi → src/i18n/source.json
+// Ishlatish: node scripts/i18n-extract.mjs          — yangilash
+//            node scripts/i18n-extract.mjs --check  — har tilda tarjimasiz qolgan matnlar (bo'lsa, xato kodi 1)
+// Manba: src/main.tsx dan import orqali yetib boriladigan hamma fayl va foydalanuvchiga boradigan server xabarlari (app/*.py).
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
 import ts from 'typescript';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const DIRS = ['src/App.tsx', 'src/screens', 'src/components', 'src/state', 'src/engine/applock.ts'];
-const files = [];
-const walk = (p) => {
-  const abs = join(ROOT, p);
-  if (statSync(abs).isDirectory()) for (const f of readdirSync(abs)) walk(join(p, f));
-  else if (/\.(tsx?|mts)$/.test(p) && !/\.test\.|\.d\.ts$/.test(p)) files.push(p);
+const SRC = join(ROOT, 'src');
+
+const resolve = (from, spec) => {
+  if (!spec.startsWith('.')) return null;
+  const base = join(dirname(from), spec);
+  return [base, `${base}.ts`, `${base}.tsx`, join(base, 'index.ts'), join(base, 'index.tsx')].find((p) => /\.tsx?$/.test(p) && existsSync(p) && statSync(p).isFile()) ?? null;
 };
-DIRS.forEach(walk);
+const parse = (f) => ts.createSourceFile(f, readFileSync(f, 'utf8'), ts.ScriptTarget.Latest, true, f.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
 
-const ATTRS = new Set(['title', 'aria-label', 'placeholder', 'alt', 'label', 'summary', 'subtitle', 'successTitle', 'successNote', 'doneLabel', 'busyLabel', 'note', 'text', 'message']);
-// Foydalanuvchiga ko'rinmaydigan identifikatorlar (CSS klass, kalit, URL, kod).
-const looksCode = (s) => /^[a-z0-9_.:/#?=&%-]+$/.test(s) || /^(https?:|data:|\.\/|\/)/.test(s) || /[{}<>;]|=>|\bvar\(|px\b|rgba?\(/.test(s) || /^[A-Z_0-9]+$/.test(s);
-const hasWords = (s) => /\p{L}{2,}/u.test(s);
+// Ishlatiladigan fayllar (eski, ulanmagan komponentlar tarjima qilinmaydi).
+const files = new Map();
+const visitFile = (f) => {
+  if (files.has(f) || f.startsWith(join(SRC, 'i18n'))) return;
+  const sf = parse(f);
+  files.set(f, sf);
+  const go = (n) => {
+    const spec = (ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) && n.moduleSpecifier ? n.moduleSpecifier
+      : ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword ? n.arguments[0] : null;
+    if (spec && ts.isStringLiteral(spec) && !(ts.isImportDeclaration(n) && n.importClause?.isTypeOnly)) { const p = resolve(f, spec.text); if (p) visitFile(p); }
+    ts.forEachChild(n, go);
+  };
+  go(sf);
+};
+visitFile(join(SRC, 'main.tsx'));
+
+const TEXT_ATTRS = new Set(['title', 'aria-label', 'placeholder', 'alt', 'label', 'summary', 'sub', 'subtitle', 'text', 'message', 'note', 'cancelText', 'holdingLabel', 'busyLabel', 'doneLabel', 's']);
+// Bu chaqiruvlarga berilgan satrlar ekranga chiqmaydi.
+const CODE_CALLS = new Set(['querySelector', 'querySelectorAll', 'closest', 'matches', 'matchMedia', 'getItem', 'setItem', 'removeItem', 'addEventListener', 'removeEventListener', 'getElementById', 'setProperty', 'getPropertyValue', 'toLocaleString', 'toLocaleTimeString', 'toLocaleDateString', 'createElement', 'createElementNS', 'setAttribute', 'getAttribute', 'removeAttribute', 'split', 'startsWith', 'endsWith', 'includes', 'indexOf', 'RegExp', 'Event', 'CustomEvent', 'fetch', 'accountApi', 'call', 'warn', 'info', 'debug', 'log', 'getContext', 'animate', 'test', 'replace']);
+const KEEP = new Set(['ApexTrader', 'Apex AI', 'Binance', 'Telegram', 'Google', 'USDT', 'Bitcoin', 'Ethereum', 'Apex Trade', 'noopener noreferrer']); // atoqli nomlar
+const CODE = new Set(['reduce', 'system', 'auto', 'dark', 'light', 'all', 'error', 'skip', 'trade', 'copy', 'liq', 'acc', 'sig', 'closed', 'open', 'close', 'order', 'tp']); // holat kalitlari
+// Satrlarga birikib keladigan yolg'iz so'zlar (yig'uvchi ularni kalitdan ajrata olmaydi).
+const EXTRA = ['bugun', 'stop', 'equity', 'umumiy hajm {0}x', '{0}% yopildi', 'hozirgina', '{0} daqiqa', '{0} soat', '{0} kun', '{0} soniya', '{0} oy', '{0}/oy', '{0} ta', 'Premium signallar — birinchi bo‘lib.', '{0} / {1} foyda',
+  'Hozircha savollarga to‘liq javob bera olmayman, lekin kerakli bo‘limni ochib beraman.'];
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
-
-// Turnir botlari ismlari — tarjima qilinmaydi (Zoé, Hugo…).
-const NAMES = new Set();
-const WORDS = new Set(['tanga', 'liga', 'XP']);
-const out = new Map(); // matn → birinchi joy
-const add = (s, where) => {
-  // {n}, {name} kabi nomli belgilar ham shablon: {0}, {1}… ga aylantiriladi (game.ts dagi vazifalar).
-  let k = 0;
-  const v = norm(s).replace(/\{[a-z]+\}/g, () => `{${k++}}`);
-  if (!v || v.length > 400 || NAMES.has(v)) return;
-  // Shablonlarda {0} belgilari bor — «kod»mi yo'qmi, faqat qolgan statik matnga qarab hal qilamiz.
-  const statics = v.replace(/\{\d+\}/g, ' ').trim();
-  if (/\{\d+\}/.test(v)) {
-    if (!/\p{L}{3,}/u.test(statics) || /[<>;=]|https?:|\/\/|\bpx\b|rgba?\(|var\(/.test(statics) || /^\.?\//.test(v) || /^[\s\p{P}\d]*[a-z]+[\s\p{P}\d]*$/u.test(statics) && !/[a-z]{4,}/.test(statics)) return;
-  } else if (!WORDS.has(v) && (!hasWords(v) || looksCode(v))) return;
+const looksCode = (s) => /^(https?:|data:|\.{0,2}\/|#[a-f0-9]|--|\.[a-z]|url\(|cubic-|translate3d|input, |nav\.)/.test(s) || /[{}<>=\\]|;(?!\s\p{L})|=>|\bvar\(|\d(px|vh|vw|em|ms)\b|rgba?\(|\b[a-z]+\([\d-]/u.test(s) || /^[A-Z_0-9]+$/.test(s) || /^[MmLlCcZz][\d\s.,-]/.test(s) || /^\S*[_./:]\S*[a-z]\S*$/i.test(s) && !/\s/.test(s) && !/[.…:]$/.test(s) || /^[\w-]+\/[\w-]+$/.test(s);
+const out = new Map();
+const add = (raw, where, visible) => {
+  const v = norm(raw), st = v.replace(/\{\d+\}/g, ' ').trim();
+  if (!v || v.length > 480 || KEEP.has(v) || CODE.has(v) || !/\p{L}{2,}/u.test(st) || looksCode(st)) return;
+  if (!visible && !/\s/.test(st) && !/^\p{Lu}/u.test(st) && !/['‘’ʻ]/.test(st)) return;   // yolg'iz kichik so'z: ko'pincha kalit
   if (!out.has(v)) out.set(v, where);
 };
 
-for (const f of files) {
-  const src = readFileSync(join(ROOT, f), 'utf8');
-  const sf = ts.createSourceFile(f, src, ts.ScriptTarget.Latest, true, f.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
-  const where = (n) => `${relative(ROOT, join(ROOT, f))}:${sf.getLineAndCharacterOfPosition(n.getStart()).line + 1}`;
-  const visit = (n) => {
-    if (ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) return;
-    if (ts.isJsxText(n)) add(n.text, where(n));
-    else if (ts.isJsxAttribute(n)) {
+for (const [f, sf] of files) {
+  const where = (n) => `${relative(ROOT, f)}:${sf.getLineAndCharacterOfPosition(n.getStart()).line + 1}`;
+  const visit = (n, vis) => {
+    if (ts.isImportDeclaration(n) || ts.isExportDeclaration(n) || ts.isTypeNode(n) || ts.isInterfaceDeclaration(n) || ts.isTypeAliasDeclaration(n) || ts.isCaseClause(n) && ts.isStringLiteral(n.expression) && n.statements.forEach((s) => visit(s, false)) !== undefined) return;
+    if (ts.isCaseClause(n)) return n.statements.forEach((s) => visit(s, false));
+    if (ts.isJsxText(n)) return add(n.text, where(n), true);
+    if (ts.isJsxAttribute(n)) {
       const name = n.name.getText();
-      if (name === 'className' || name === 'key' || name === 'id' || name === 'type' || name === 'role' || name === 'href' || name.startsWith('data-')) return;
-      if (n.initializer && ts.isStringLiteral(n.initializer) && ATTRS.has(name)) add(n.initializer.text, where(n));
-    } else if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
-      const p = n.parent;
-      // kalit, switch-case, taqqoslash, CSS klasslari va h.k. emas — faqat «gap»ga o'xshaganlari
-      const isProp = p && ts.isPropertyAssignment(p) && p.name === n;
-      const inClass = p && ts.isJsxAttribute(p);
-      const isCmp = p && ts.isBinaryExpression(p) && [ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken].includes(p.operatorToken.kind);
-      const isCase = p && ts.isCaseClause(p);
-      const isIndex = p && ts.isElementAccessExpression(p);
-      const t = n.text;
-      if (!isProp && !inClass && !isCmp && !isCase && !isIndex && (/[ ''‘ʻ]/.test(t) || /^[A-ZА-ЯЎҚҒҲ]/.test(t) || /[‘’ʻ]/.test(t))) add(t, where(n));
-    } else if (ts.isTemplateExpression(n)) {
-      let pat = n.head.text;
-      n.templateSpans.forEach((sp, i) => { pat += `{${i}}` + sp.literal.text; });
-      add(pat, where(n));
+      if (TEXT_ATTRS.has(name) && n.initializer) return visit(n.initializer, true);
+      if (/^(className|style|key|id|type|role|href|src|name|d|kind|viewBox|transform|inputMode|autoComplete|accept|data-.*|aria-.*)$/.test(name)) return;
+      if (n.initializer && ts.isStringLiteral(n.initializer) && !/\s/.test(n.initializer.text)) return;
     }
-    ts.forEachChild(n, visit);
+    if (ts.isCallExpression(n) || ts.isNewExpression(n)) {
+      const nm = ts.isPropertyAccessExpression(n.expression) ? n.expression.name.text : n.expression.getText();
+      if (CODE_CALLS.has(nm)) { ts.forEachChild(n.expression, (c) => visit(c, false)); n.arguments?.forEach((a) => { if (!ts.isStringLiteralLike(a) && !ts.isTemplateExpression(a)) visit(a, false); }); return; }
+    }
+    if (ts.isJsxExpression(n) && !ts.isJsxAttribute(n.parent)) vis = true;
+    else if (ts.isArrowFunction(n) || ts.isFunctionExpression(n) || ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) vis = false;
+    if (ts.isConditionalExpression(n)) { visit(n.condition, false); visit(n.whenTrue, vis); visit(n.whenFalse, vis); return; }
+    if (ts.isBinaryExpression(n) && /^[=!<>]/.test(n.operatorToken.getText()) && n.operatorToken.kind !== ts.SyntaxKind.EqualsToken) { if (!ts.isStringLiteralLike(n.left)) visit(n.left, false); if (!ts.isStringLiteralLike(n.right)) visit(n.right, false); return; }
+    if (ts.isElementAccessExpression(n)) return visit(n.expression, false);
+    if (ts.isStringLiteralLike(n)) { if (!(ts.isPropertyAssignment(n.parent) && n.parent.name === n)) add(n.text, where(n), vis); return; }
+    if (ts.isTemplateExpression(n)) {
+      const whole = n.head.text + n.templateSpans.map((sp, i) => `{${i}}${sp.literal.text}`).join('');
+      add(whole, where(n), vis);
+      if (process.argv.includes('--doubt') && !out.has(norm(whole)) && /\p{Ll}{2,}/u.test(whole.replace(/\{\d+\}/g, ''))) console.log('?', where(n), whole);
+      n.templateSpans.forEach((sp) => visit(sp.expression, true));
+      return;
+    }
+    ts.forEachChild(n, (c) => visit(c, vis));
   };
-  visit(sf);
+  visit(sf, false);
 }
+for (const s of EXTRA) add(s, 'extra', true);
+for (const s of ['24S', '7K', '30K', '1Y', 'JUFTLIK', 'NATIJA', 'YELKA', 'KARTA EGASI', 'ISM FAMILIYA', 'TAYYOR', 'YUBORILDI']) out.set(s, 'extra'); // bosh harfli yozuvlar
+const ui = out.size;
 
-mkdirSync(join(ROOT, 'src/i18n'), { recursive: true });
+// Server xabarlari: xato javoblari va jurnal yozuvlari ekranda o'zgarishsiz ko'rsatiladi.
+const py = JSON.parse(execFileSync('python3', [join(ROOT, 'scripts/i18n_server.py')], { encoding: 'utf8' }));
+for (const s of py) add(s, 'server', true);
+
 const list = [...out.keys()].sort((a, b) => a.localeCompare(b));
-writeFileSync(join(ROOT, 'src/i18n/source.json'), JSON.stringify(list, null, 1) + '\n');
-console.log(`${list.length} ta matn → src/i18n/source.json (${files.length} fayl)`);
+if (process.argv.includes('--check')) {
+  let bad = 0;
+  for (const f of readdirSync(join(SRC, 'i18n/locales'))) {
+    const d = JSON.parse(readFileSync(join(SRC, 'i18n/locales', f), 'utf8'));
+    const miss = list.filter((k) => !d[k]);
+    const holes = Object.entries(d).filter(([k, v]) => (k.match(/\{\d+\}/g) ?? []).sort().join() !== (v.match(/\{\d+\}/g) ?? []).sort().join()).map(([k]) => k);
+    console.log(`${f}: ${miss.length} ta tarjimasiz, ${holes.length} ta o'zgaruvchisi mos emas`, [...miss, ...holes].slice(0, 5));
+    bad += miss.length + holes.length;
+  }
+  process.exit(bad ? 1 : 0);
+}
+if (process.argv.includes('--where')) for (const k of list) console.log(`${out.get(k)}\t${k}`);
+else {
+  writeFileSync(join(SRC, 'i18n/source.json'), JSON.stringify(list, null, 1) + '\n');
+  console.log(`${list.length} ta matn (ilova ${ui}, server ${list.length - ui}), ${files.size} fayl`);
+}

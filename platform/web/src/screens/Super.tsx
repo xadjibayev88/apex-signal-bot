@@ -1,3 +1,5 @@
+import { dateText, locale, tr } from '../i18n';
+import { T } from '../i18n/T';
 import { DaysRing, useSeq } from '../components/fx/Watch';
 import { BorderBeam } from '../components/fx/Fx';
 import { Ic } from '../components/Icons';
@@ -124,7 +126,7 @@ function CardPay({ plan, amount, usd, kind = 'card', onDone, onClose }: { plan: 
         <ol className="card-steps">
           {isUsdt(kind) ? (
             <li>
-              Quyidagi manzilga <b>{usd} USDT</b> yuboring — faqat <b>{net === 'trc20' ? 'TRC20 (Tron)' : 'BEP20 (BNB Smart Chain)'}</b> tarmog'i:
+              <T s="Quyidagi manzilga **{0}** yuboring — faqat **{1}** tarmog'i:" v={[`${usd} USDT`, net === 'trc20' ? 'TRC20 (Tron)' : 'BEP20 (BNB Smart Chain)']} />
               <button type="button" className={`usdt-addr ${copied ? 'ok' : ''}`} onClick={() => { void navigator.clipboard?.writeText(addr).then(() => setCopied(true)); }}>
                 <span className="usdt-net">{net === 'trc20' ? 'TRON · TRC20' : 'BNB CHAIN · BEP20'}</span>
                 <code>{addr}</code>
@@ -136,15 +138,15 @@ function CardPay({ plan, amount, usd, kind = 'card', onDone, onClose }: { plan: 
           <li>
               {kind === 'visa' ? (
                 <>
-                  Quyidagi Visa kartaga <b>${usd}</b> o'tkazing:
+                  <T s="Quyidagi Visa kartaga **{0}** o'tkazing:" v={[`$${usd}`]} />
                 </>
               ) : kind === 'visauzs' ? (
                 <>
-                  Quyidagi Visa (so'm) kartaga <b>{fmt(amount)} so'm</b> o'tkazing:
+                  <T s="Quyidagi Visa (so'm) kartaga **{0} so'm** o'tkazing:" v={[fmt(amount)]} />
                 </>
               ) : (
                 <>
-                  Quyidagi kartaga <b>{fmt(amount)} so'm</b> o'tkazing:
+                  <T s="Quyidagi kartaga **{0} so'm** o'tkazing:" v={[fmt(amount)]} />
                 </>
               )}
               <GlassPayCard
@@ -286,7 +288,7 @@ export function SuperPage({ onClose, onStats }: { onClose?: () => void; onStats?
         {celebrate ? <BurstCheck label="Tabriklaymiz! Premium yoqildi" /> : <h2>Siz Premium'dasiz</h2>}
         <p className="muted">
           {me.admin ? 'Admin hisobi' : `${plans.find((p) => p.id === me.plan)?.label ?? 'Premium'} obuna`}
-          {me.expiresAt && !me.admin ? ` · ${new Date(me.expiresAt).toLocaleDateString('uz-UZ')} gacha` : ''}
+          {me.expiresAt && !me.admin ? ` · ${tr(`${new Date(me.expiresAt).toLocaleDateString(locale())} gacha`)}` : ''}
         </p>
         <ul ref={perksRef} className="super-perks wseq">
           {PERKS.map(([i, t]) => (
@@ -330,10 +332,10 @@ export function SuperPage({ onClose, onStats }: { onClose?: () => void; onStats?
       {anchor && sel && (
         <div className="price-anchor">
           <span>
-            <Ic name="sparkle" size={16} /> {anchor.label}: <s>{fmt(anchor.uzs)} so'm</s>
+            <Ic name="sparkle" size={16} /> {anchor.label}: <s>{`${fmt(anchor.uzs)} so'm`}</s>
           </span>
           <b>
-            Bizda atigi <RollNumber value={sel.uzs} format={fmt} /> so'm!
+            <T s="Bizda atigi {0} so'm!" v={[<RollNumber value={sel.uzs} format={fmt} />]} />
           </b>
         </div>
       )}
@@ -352,7 +354,7 @@ export function SuperPage({ onClose, onStats }: { onClose?: () => void; onStats?
                 <span className="plan-price">
                   <RollNumber value={p.usd} format={(n) => `$${n}`} />
                 </span>
-                <small className="muted">≈ {fmt(p.uzs)} so'm{p.id !== 'month' ? ` · $${p.perMonth}/oy` : ''}</small>
+                <small className="muted">≈ {`${fmt(p.uzs)} so'm`}{p.id !== 'month' ? <> · <span>{`$${p.perMonth}/oy`}</span></> : ''}</small>
               </button>
             );
           })}
@@ -465,11 +467,11 @@ function HikeTimer({ at, factor }: { at: number; factor: number }) {
   const m = Math.floor((left % 36e5) / 6e4);
   const s = Math.floor((left % 6e4) / 1e3);
   const pad = (n: number) => String(n).padStart(2, '0');
-  const date = new Date(at).toLocaleDateString('uz-UZ', { day: 'numeric', month: 'long', timeZone: 'Asia/Tashkent' });
+  const date = dateText(new Date(new Date(at).toLocaleString('en-US', { timeZone: 'Asia/Tashkent' })));
   return (
     <div className="price-anchor hike-timer" role="timer">
       <span>
-        <Ic name="sparkle" size={16} /> {date}dan narxlar {factor} barobar oshadi — ulgurib qoling!
+        <Ic name="sparkle" size={16} /> {`${date}dan narxlar ${factor} barobar oshadi — ulgurib qoling!`}
       </span>
       <b style={{ fontVariantNumeric: 'tabular-nums' }}>
         {d > 0 ? `${d} kun ` : ''}

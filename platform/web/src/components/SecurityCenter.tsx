@@ -1,4 +1,5 @@
 // Profil → Xavfsizlik: server PIN, barmoq izi / Face ID, faol kirishlar, hisobdan chiqish.
+import { locale } from '../i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { clearPin as clearOldPin, hasPin as hasOldPin } from '../engine/applock';
@@ -114,7 +115,7 @@ function BioSetting({ len }: { len?: number }) {
   return (
     <div className="setting pin-setting sx-row">
       <span>
-        {bioFace() ? <FaceIcon size={18} /> : <FingerIcon size={18} />} {bioLabel()} bilan ochish
+        {bioFace() ? <FaceIcon size={18} /> : <FingerIcon size={18} />} {`${bioLabel()} bilan ochish`}
         <br /><small className="muted">{msg || (bio ? 'Yoqilgan. PIN zaxira usul bo‘lib qoladi.' : 'PIN o‘rniga barmoq izi yoki yuz bilan oching.')}</small>
       </span>
       <button type="button" className={`sx-chip ${bio ? 'danger' : ''}`} onClick={toggle}>{bio ? "O'chirish" : 'Yoqish'}</button>
@@ -174,7 +175,7 @@ function SessionsSheet({ onClose }: { onClose: () => void }) {
           <ul className="sc-list">
             {rows.map((r) => (
               <li key={r.id}>
-                <span className="nx-row-t"><b>{r.device}</b><small>{r.current ? 'Shu qurilma' : seenText(r.seen)} · kirilgan: {new Date(r.created).toLocaleDateString('ru-RU')}</small></span>
+                <span className="nx-row-t"><b>{r.device}</b><small>{r.current ? 'Shu qurilma' : seenText(r.seen)} · <span>{`kirilgan: ${new Date(r.created).toLocaleDateString(locale())}`}</span></small></span>
                 {r.current ? <span className="nx-state on"><i />Shu yer</span> : (
                   <button type="button" className="sc-kick" disabled={busy} onClick={() => void revoke({ id: r.id }, `«${r.device}» hisobdan chiqarilsinmi?`)}>Chiqarish</button>
                 )}

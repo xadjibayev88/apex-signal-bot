@@ -1,5 +1,7 @@
 // Bosh sahifa: Binance Futures hisobi. Equity, tanlangan davr natijasi (Binance daromad tarixi), hisob grafigi va risk ekspozitsiyasi.
 // Hamma raqam foydalanuvchining Binance hisobidan (/api/balance, /api/portfolio); tarix bo'lmasa — grafik o'rniga sababi yoziladi.
+import { dateText, tr } from '../i18n';
+import { T } from '../i18n/T';
 import { memo, useState, type CSSProperties } from 'react';
 import { Ic } from '../components/Icons';
 import { BnMark } from './BnMark';
@@ -12,11 +14,10 @@ import { series, type PfSpan, type Pt } from './chart';
 const SPANS: [PfSpan, string, string][] = [['day', 'Kun', 'bugun'], ['week', 'Hafta', '7 kunda'], ['month', 'Oy', '30 kunda'], ['all', '90 kun', '90 kunda']];
 export const money = (v: number, plus = false) => `${v < 0 ? '−' : plus && v > 0 ? '+' : ''}$${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const tone = (v: number) => (v > 0.004 ? 'pos' : v < -0.004 ? 'neg' : '');
-const MON = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
 
 function when(p: Pt, span: PfSpan): string {
   const d = new Date(p.t);
-  return span === 'day' ? `${String(d.getHours()).padStart(2, '0')}:00` : `${d.getDate()}-${MON[d.getMonth()]}`;
+  return span === 'day' ? `${String(d.getHours()).padStart(2, '0')}:00` : dateText(d);
 }
 
 export const FuturesHero = memo(function FuturesHero({ b }: { b: Balance }) {
@@ -38,15 +39,15 @@ export const FuturesHero = memo(function FuturesHero({ b }: { b: Balance }) {
         <span className={`px-dot ${b.ok ? 'on' : 'warn'}`}>{b.ok ? (b.testnet ? 'Testnet' : 'Ulangan') : 'Xato'}</span>
       </header>
       {!b.ok ? (
-        <p className="nx-err"><Ic name="warning" size={16} /> Binance javob bermadi{b.error ? `: ${b.error}` : ''}. Keyinroq yangilanadi.</p>
+        <p className="nx-err"><Ic name="warning" size={16} /> <span>Binance javob bermadi. Keyinroq yangilanadi. {b.error && <span>{b.error}</span>}</span></p>
       ) : (
         <>
           <div className="px-eq" aria-live="off">{hit ? <span className="ao-money"><span className="ao-money-int">{money(hit.v).split('.')[0]}</span><span className="ao-money-dec">.{money(hit.v).split('.')[1]}</span></span> : <Money value={eq} />}</div>
           <p className="px-eq-s">
-            {hit ? <>{when(hit, span)} · {source}</> : p ? <><b className={tone(p.net)}>{money(p.net, true)}</b> {words}, sof natija</> : pf && !pf.ok ? "Natija tarixi hozir o'qilmadi" : 'Natija hisoblanmoqda…'}
+            {hit ? <>{when(hit, span)} · <span>{source}</span></> : p ? <T s="{0} {1}, sof natija" v={[<b className={tone(p.net)}>{money(p.net, true)}</b>, tr(words)]} /> : pf && !pf.ok ? "Natija tarixi hozir o'qilmadi" : 'Natija hisoblanmoqda…'}
           </p>
 
-          {other.length > 0 && <p className="px-quiet">Hisobda yana {other.slice(0, 4).map(([a, v]) => `${+v.toFixed(4)} ${a}`).join(', ')} bor. Avto-savdo faqat USDT bilan ishlaydi.</p>}
+          {other.length > 0 && <p className="px-quiet">{`Hisobda yana ${other.slice(0, 4).map(([a, v]) => `${+v.toFixed(4)} ${a}`).join(', ')} bor. Avto-savdo faqat USDT bilan ishlaydi.`}</p>}
 
           {none ? (
             <div className="px-chart-none">Futures hamyonida USDT yo'q. Pul o'tkazilgach, grafik shu yerda chiqadi.</div>
@@ -85,7 +86,7 @@ function Risk({ b }: { b: Balance }) {
         <>
           <div className="px-ls" style={{ '--l': e.gross ? e.long / e.gross : 0 } as CSSProperties} role="img" aria-label={`Long ${money(e.long)}, short ${money(e.short)}`}><i className="l" /><i className="s" /></div>
           <p className="px-ls-t"><span><i className="l" />Long {money(e.long)}</span><span><i className="s" />Short {money(e.short)}</span></p>
-          {mood === 'hot' && <p className="px-warn"><Ic name="warning" size={15} /> Pozitsiyalar hajmi hisobingizdan {lev.toFixed(0)} barobar katta: narx {(100 / lev).toFixed(0)}% teskari ketsa, hisob katta qismini yo'qotadi.</p>}
+          {mood === 'hot' && <p className="px-warn"><Ic name="warning" size={15} /> {`Pozitsiyalar hajmi hisobingizdan ${lev.toFixed(0)} barobar katta: narx ${(100 / lev).toFixed(0)}% teskari ketsa, hisob katta qismini yo'qotadi.`}</p>}
         </>
       ) : <p className="px-quiet">Ochiq pozitsiya yo'q, hisob bozor ta'siridan tashqarida.</p>}
     </div>
@@ -119,7 +120,7 @@ function Days() {
         <b>Hisobingiz, 30 kun</b>
         <span className={tone(cur ? cur.net : p.net)}>{money(cur ? cur.net : p.net, true)}</span>
       </header>
-      <p className="px-days-s">{cur && d ? `${d.getDate()}-${MON[d.getMonth()]}, ${cur.n} ta yopilish` : `${p.green} kun foydada, ${p.red} kun zararda`}</p>
+      <p className="px-days-s">{cur && d ? `${dateText(d)}, ${cur.n} ta yopilish` : `${p.green} kun foydada, ${p.red} kun zararda`}</p>
       <div className="px-dbars">
         {rows.map((r, i) => (
           <button key={r.d} type="button" className={`${tone(r.net)} ${at === i ? 'on' : ''}`} aria-label={`${r.d}: ${money(r.net, true)}`} onClick={() => setAt(at === i ? null : i)}>

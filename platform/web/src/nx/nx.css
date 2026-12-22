@@ -190,6 +190,7 @@ button.nx-card:active, a.nx-card:active { transform: scale(.985); }
 button.nx-tile { cursor: pointer; transition: transform .15s var(--nx-ease); } button.nx-tile:active { transform: scale(.96); }
 .nx-tile b { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .nx-tile .nx-mono { font-size: 9px; }
+html:is([lang='ru'], [lang='kk'], [lang='ky'], [lang='tr']) .nx-tile b { font-size: 12px; letter-spacing: -.02em; white-space: normal; } /* so'zlar uzunroq */
 .nx-tile-ic { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 11px; margin-bottom: 4px; font-size: 14px; font-weight: 900; }
 .nx-tile-ic.mint { color: var(--nx-mint); background: rgba(var(--c-mint), .12); }
 .nx-tile-ic.cyan { color: var(--nx-cyan); background: rgba(var(--c-cyan), .12); }
