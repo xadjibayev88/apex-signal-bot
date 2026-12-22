@@ -42,7 +42,7 @@ const CODE = new Set(['reduce', 'system', 'auto', 'dark', 'light', 'all', 'error
 const EXTRA = ['bugun', 'stop', 'equity', 'umumiy hajm {0}x', '{0}% yopildi', 'hozirgina', '{0} daqiqa', '{0} soat', '{0} kun', '{0} soniya', '{0} oy', '{0}/oy', '{0} ta', 'Premium signallar — birinchi bo‘lib.', '{0} / {1} foyda',
   'Hozircha savollarga to‘liq javob bera olmayman, lekin kerakli bo‘limni ochib beraman.'];
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
-const looksCode = (s) => /^(https?:|data:|\.{0,2}\/|#[a-f0-9]|--|\.[a-z]|url\(|cubic-|translate3d|input, |nav\.)/.test(s) || /[{}<>=\\]|;(?!\s\p{L})|=>|\bvar\(|\d(px|vh|vw|em|ms)\b|rgba?\(|\b[a-z]+\([\d-]/u.test(s) || /^[A-Z_0-9]+$/.test(s) || /^[MmLlCcZz][\d\s.,-]/.test(s) || /^\S*[_./:]\S*[a-z]\S*$/i.test(s) && !/\s/.test(s) && !/[.…:]$/.test(s) || /^[\w-]+\/[\w-]+$/.test(s);
+const looksCode = (s) => /^(https?:|data:|\.{0,2}\/|#[a-f0-9]|--|\.[a-z]|url\(|cubic-|translate3d|input, |nav\.)/.test(s) || /[{}<>=\\]|;(?!\s\p{L})|=>|\bvar\(|\d(px|vh|vw|em|ms)\b|rgba?\(|\b[a-z]+\([\d-]/u.test(s) || /^[A-Z_0-9]+$/.test(s) || /^[MmLlCcZz][\d\s.,-]/.test(s) || /^\S*[_./:]\S*[a-z]\S*$/i.test(s) && !/\s/.test(s) && !/[.…:]$/.test(s) || /^[a-z][\w-]*(\/([\w-]+| ))+$/.test(s);
 const out = new Map();
 const add = (raw, where, visible) => {
   const v = norm(raw), st = v.replace(/\{\d+\}/g, ' ').trim();

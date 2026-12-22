@@ -50,7 +50,7 @@ OPEN_EXACT = {"/", "/health", "/health/binance", "/health/market", "/logout", "/
               "/api/markets", "/api/chart", "/api/pin/verify", "/api/pin/lock", "/api/pin/reset", "/api/pin/reset/confirm",
               "/api/bio/challenge", "/api/bio/verify"}
 OPEN_PREFIX = ("/assets/", "/static/", "/3d/", "/api/price/", "/api/spark/")
-QUIET = {"/api/me", "/api/ping", "/api/portfolio", "/api/strategies", "/api/control"}                # fon so'rovlari: qulf muddatini uzaytirmaydi
+QUIET = {"/api/me", "/api/ping", "/api/portfolio", "/api/strategies", "/api/control", "/api/chat/feed", "/api/chat/unread"}                # fon so'rovlari: qulf muddatini uzaytirmaydi
 
 
 def _err(msg: str, code: int = 400, **extra):

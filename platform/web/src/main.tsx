@@ -39,6 +39,7 @@ import './nx/premium.css'; // premium qatlam: tipografika, material, portfel, st
 import './nx/scene3d.css';
 import './nx/vault.css'; // PIN «Seyf» va biometriya
 import './nx/light.css'; // yorug' ko'rinish ranglari — eng oxirida (egasi 2026-12-22)
+import './nx/page.css'; // sahifa o'tishi
 import './nx/refresh.css'; // tortib yangilash kapsulasi
 import { installPress } from './engine/press';
 import { initTheme } from './engine/theme';
@@ -114,7 +115,7 @@ if (import.meta.env.PROD) {
       if (v.build && v.build !== __BUILD__) {
         // Dars yoki suhbat o'rtasida bo'lmasa — darhol yangilaymiz.
         // PIN ekrani ochiq bo'lsa ham kutamiz — aks holda qulf ekrani ikki marta chiqadi.
-        const busy = document.querySelector('.vault, .modal-back');
+        const busy = document.querySelector('.vault, .modal-back, .nx-ai');
         if (busy) {
           // PIN yoki oyna yopilishi bilan darhol yangilanadi (avval 5 daqiqagacha eski versiya qolardi).
           setTimeout(() => { checking = false; void check(); }, 2500);
@@ -123,7 +124,7 @@ if (import.meta.env.PROD) {
           await reg?.update().catch(() => undefined);
           const w = (window as Window & { Telegram?: { WebApp?: { isActive?: boolean } } }).Telegram?.WebApp;
           // Kutish paytida chiqib ketgan yoki qulflangan bo'lsa — yangilash keyingi safarga (qulf chetlab o'tilmasin)
-          if (document.visibilityState !== 'visible' || w?.isActive === false || document.querySelector('.vault, .modal-back')) return;
+          if (document.visibilityState !== 'visible' || w?.isActive === false || document.querySelector('.vault, .modal-back, .nx-ai')) return;
           try { sessionStorage.setItem('apex.reload', String(Date.now())); } catch { /* bloklangan */ }   // o'zimiz yangiladik — PIN ikkinchi marta so'ralmasin
           location.reload();
         }

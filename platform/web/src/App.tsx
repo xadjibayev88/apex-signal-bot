@@ -1,7 +1,6 @@
 // ApexTrader — Voila ilovasining qobig'i (yuqori panel, sahifalar, pastki menyu, PIN, Liquid Glass) 1:1,
 // ichi signal botga moslangan: Signallar · Natijalar · Premium · Profil.
 import { GlassRefraction, useLiquidGlassOn } from './components/LiquidGlass';
-import { motionAllowed } from './engine/motion';
 import { BoltIcon } from './components/TopBarIcons';
 import { Ic } from './components/Icons';
 import { lazy, memo, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -18,6 +17,7 @@ import { useTelegramChrome } from './engine/tgui';
 import { Dock, AI_EVENT } from './nx/Dock';
 import { CopyWizardHost } from './nx/CopyWizard';
 import { Scene3D } from './nx/Scene3D';
+import { Chat, ChatButton, CHAT_EVENT } from './nx/Chat';
 import './components/page-fx.css';
 
 const loaders = {
@@ -52,6 +52,7 @@ function useMedia(q: string): boolean {
 
 const Loading = () => <div className="page-loading" aria-busy="true" />;
 
+type Dir = '' | 'fwd' | 'back';
 type Tab = 'signals' | 'market' | 'stats' | 'wallet' | 'premium' | 'profile';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'signals', label: 'Signallar' },
@@ -86,53 +87,33 @@ const PaneBody = memo(function PaneBody({ id, go }: { id: Tab; go: (t: Tab) => v
   );
 });
 
-/** Tab almashganda ko'rinayotgan bloklar navbatma-navbat prujinadek o'z joyiga tushadi (Voila). */
-function morphPaneIn(): (() => void) | undefined {
-  if (!motionAllowed() || document.documentElement.classList.contains('lite')) return;
-  // Telefonda sahifa butunicha yon tomondan sirpanadi; bloklarning alohida «tushishi» bilan birga qaltirardi.
-  if (window.matchMedia('(max-width: 899px)').matches) return;
-  const pane = document.querySelector<HTMLElement>('.content > .tab-pane:not([hidden]):not(.pane-out)');
-  const root = pane?.firstElementChild as HTMLElement | null;
-  if (!pane || !root) return;
-  const vh = window.innerHeight;
-  let blocks = Array.from(root.children) as HTMLElement[];
-  if (blocks.length === 1) blocks = Array.from(blocks[0].children) as HTMLElement[];
-  const shown: HTMLElement[] = [];
-  for (const el of blocks) {
-    const r = el.getBoundingClientRect();
-    if (el.matches('[data-no-morph], .modal-back')) continue;
-    if (r.height === 0 || r.bottom < 0) continue;
-    if (r.top > vh) break;
-    shown.push(el);
-    if (shown.length >= 5) break;
-  }
-  shown.forEach((el, i) => {
-    el.style.setProperty('--mi', String(i));
-    el.classList.add('pane-morph');
-  });
-  const t = window.setTimeout(() => shown.forEach((el) => el.classList.remove('pane-morph')), 900);
-  return () => {
-    clearTimeout(t);
-    shown.forEach((el) => el.classList.remove('pane-morph'));
-  };
-}
-
-const Pane = memo(function Pane({ id, on, go }: { id: Tab; on: boolean; dir: 'fwd' | 'back'; go: (t: Tab) => void }) {
+/** Yashirin sahifa o'chirilmaydi. Yangi sahifa menyu yo'nalishi bo'yicha sirpanib kiradi (nx/page.css); birinchi ochilishda — harakatsiz. */
+const Pane = memo(function Pane({ id, on, dir, go }: { id: Tab; on: boolean; dir: Dir; go: (t: Tab) => void }) {
   return (
-    <div className="tab-pane" hidden={!on} aria-hidden={!on}>
+    <div className={`tab-pane ${dir ? `go ${dir}` : ''}`} hidden={!on} aria-hidden={!on}>
       <PaneBody id={id} go={go} />
     </div>
   );
-}, (a, b) => a.on === b.on && a.id === b.id);
+}, (a, b) => a.on === b.on && a.id === b.id && (!b.on || a.dir === b.dir));
+
+/** 3D fon sahifa joyiga tushgach almashadi: og'ir rasmlar o'tish paytida chizilmaydi. */
+function useSettled<T>(v: T, ms: number): T {
+  const [s, setS] = useState(v);
+  useEffect(() => {
+    const t = window.setTimeout(() => setS(v), ms);
+    return () => clearTimeout(t);
+  }, [v, ms]);
+  return s;
+}
 
 export function App() {
   const { sync } = useAccount();
   const syncRef = useRef(sync);
   syncRef.current = sync;
   const [refreshAll] = useState(() => () => { void syncRef.current(); return reloadAll(); });
+  const openRef = useRef<(t: Tab) => void>(() => {});
   const [tab, setTab] = useState<Tab>(readTab);
   const [visited, setVisited] = useState<Tab[]>(() => [readTab()]);
-  const scrolls = useRef<Partial<Record<Tab, number>>>({});
   useEffect(() => setVisited((v) => (v.includes(tab) ? v : [...v, tab])), [tab]);
   // Boshqa sahifalarni ham fonda (yashirin) oldindan tayyorlab qo'yamiz: birinchi o'tishda bo'sh ekran lipillamaydi.
   useEffect(() => {
@@ -157,41 +138,47 @@ export function App() {
     timer = window.setTimeout(step, 1800);
     return () => clearTimeout(timer);
   }, []);
-  const firstPane = useRef(true);
-  useLayoutEffect(() => {
-    window.scrollTo(0, 0);   // har bo'lim tepadan ochiladi
-    if (firstPane.current) {
-      firstPane.current = false;
-      return;
-    }
-    return morphPaneIn();
-  }, [tab]);
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, [tab]);   // har bo'lim tepadan ochiladi
   useEffect(() => {
-    const on = () => setTab(readTab());
+    const on = () => openRef.current(readTab());
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
   const wide = useMedia('(min-width: 1180px)');
-  const [dir, setDir] = useState<'fwd' | 'back'>('fwd');
+  const [dir, setDir] = useState<Dir>('');
   const [navTab, setNavTab] = useState<Tab>(tab);
   useEffect(() => setNavTab(tab), [tab]);
   useClayScroll();
+  const pending = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(pending.current), []);
   const go = useRef((t: Tab) => void t);
   go.current = (t: Tab) => {
+    cancelAnimationFrame(pending.current);
     if (t === tab) {
+      setNavTab(t);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    scrolls.current[tab] = window.scrollY;
+    // Avval menyu yonadi, keyin sahifa almashadi: og'ir sahifa chizilayotganda ham tugma darhol javob beradi.
+    // Ketma-ket bosilsa — faqat oxirgi tanlov ochiladi.
+    setNavTab(t);
+    pending.current = requestAnimationFrame(() => {
+      pending.current = requestAnimationFrame(() => {
+        history.replaceState(null, '', `#/${t}`);
+        window.dispatchEvent(new Event('tab:change'));
+        openRef.current(t);
+      });
+    });
+  };
+  const open = (t: Tab) => {
     const from = TABS.findIndex((x) => x.id === tab);
     const to = TABS.findIndex((x) => x.id === t);
-    // Sahifa darhol almashadi, o'tish animatsiyasisiz (egasi 2026-12-20: «olib tashla, qotmasin»).
-    setNavTab(t);
     setDir(to >= from ? 'fwd' : 'back');
-    history.replaceState(null, '', `#/${t}`);
     setVisited((v) => (v.includes(t) ? v : [...v, t]));
+    setNavTab(t);
     setTab(t);
   };
+  openRef.current = open;
   const [goStable] = useState(() => (t: Tab) => go.current(t));
   const [ai, setAi] = useState(false);
   useEffect(() => {
@@ -200,7 +187,15 @@ export function App() {
     return () => window.removeEventListener(AI_EVENT, on);
   }, []);
   const [closeAi] = useState(() => () => setAi(false));
-  useTelegramChrome(ai || tab !== 'signals', () => (!window.dispatchEvent(new Event('apex:back', { cancelable: true })) ? undefined : ai ? setAi(false) : goStable('signals')));
+  const [chat, setChat] = useState(false);
+  const [openChat] = useState(() => () => setChat(true));
+  const [closeChat] = useState(() => () => setChat(false));
+  useEffect(() => {
+    window.addEventListener(CHAT_EVENT, openChat);
+    return () => window.removeEventListener(CHAT_EVENT, openChat);
+  }, [openChat]);
+  const scene = useSettled(tab, 340);
+  useTelegramChrome(ai || chat || tab !== 'signals', () => (!window.dispatchEvent(new Event('apex:back', { cancelable: true })) ? undefined : ai ? setAi(false) : chat ? setChat(false) : goStable('signals')));
 
   return (
     <div className="shell">
@@ -231,7 +226,7 @@ export function App() {
         </aside>
       )}
 
-      <Scene3D tab={tab} />
+      <Scene3D tab={scene} />
       <FxLayer />
       <PageFx />
       <CopyWizardHost />
@@ -241,6 +236,8 @@ export function App() {
           <ApexAI onClose={closeAi} onGo={(t) => goStable(t as Tab)} />
         </Suspense>
       )}
+      <ChatButton onOpen={openChat} open={chat} />
+      {chat && <Chat onClose={closeChat} />}
       <PullToRefresh onRefresh={refreshAll} />
       <ClayBubbles />
     </div>

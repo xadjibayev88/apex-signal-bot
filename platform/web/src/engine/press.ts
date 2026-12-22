@@ -6,8 +6,13 @@
 
 const TARGET = 'button, a[href], [role="button"], [role="tab"], summary';
 const SKIP = 'input, textarea, select, [data-no-press], .hold-btn, .hold-btn *';
-const NO_INK = 'nav.bottombar, .bottombar, .tabbar, nav.arail, .pin-pad, [data-no-ink]';
+const NO_INK = '.nx-dock, nav.bottombar, .bottombar, .tabbar, nav.arail, .pin-pad, [data-no-ink]';
 const EASE = 'cubic-bezier(.2, 0, 0, 1)';
+
+/** Bosish effektining o'zi tugmani bir necha piksel suradi — shundan ko'pi haqiqiy siljish. */
+const MOVED_PX = 14;
+/** Qo'yib yuborish hodisasi kelmasa ham (WebView, tizim oynasi) tugma shu vaqtdan keyin o'z holiga qaytadi. */
+const MAX_HOLD_MS = 1500;
 
 let ownPress: string[] = [];
 
@@ -65,6 +70,15 @@ function inkColor(el: HTMLElement): string {
   return brand ? `rgba(${brand.join(', ')}, .14)` : `rgba(${r}, ${g}, ${b}, .08)`;
 }
 
+/** Tugma ekrandan ketdimi yoki bosilgan joyidan siljidimi. */
+function goneFrom(el: HTMLElement, was: DOMRect): boolean {
+  if (!el.isConnected || el.closest('[hidden]')) return true;
+  const r = el.getBoundingClientRect();
+  const dx = Math.abs(r.left + r.width / 2 - (was.left + was.width / 2));
+  const dy = Math.abs(r.top + r.height / 2 - (was.top + was.height / 2));
+  return r.width === 0 || dx > MOVED_PX || dy > MOVED_PX;
+}
+
 function ink(el: HTMLElement, x: number, y: number): { fade: () => void; box: HTMLElement | null } {
   const rect = el.getBoundingClientRect();
   if (rect.width < 8 || rect.height < 8) return { fade: () => {}, box: null };
@@ -78,9 +92,11 @@ function ink(el: HTMLElement, x: number, y: number): { fade: () => void; box: HT
   dot.style.cssText = `left:${x - rect.left - r}px;top:${y - rect.top - r}px;width:${r * 2}px;height:${r * 2}px;background:${inkColor(el)};`;
   box.appendChild(dot);
   document.body.appendChild(box);
-  // elementning o'z bosish effekti (CSS :active) bo'lsa, qatlam uning shaklini kadrma-kadr kuzatadi
+  // elementning o'z bosish effekti (CSS :active) bo'lsa, qatlam uning shaklini kadrma-kadr kuzatadi;
+  // tugma yo'qolsa yoki surilsa (sahifa almashdi, aylantirildi) — to'lqin eski joyda osilib qolmaydi
   const follow = () => {
     if (!box.isConnected) return;
+    if (goneFrom(el, rect)) return box.remove();
     const now = getComputedStyle(el);
     box.style.transformOrigin = now.transformOrigin;
     box.style.transform = now.transform === 'none' ? '' : now.transform;
@@ -149,6 +165,9 @@ export function installPress(): void {
         window.removeEventListener('pointerup', up, true);
         window.removeEventListener('pointercancel', up, true);
         window.removeEventListener('pointermove', move, true);
+        window.removeEventListener('blur', up);
+        window.removeEventListener('tab:change', up);
+        clearTimeout(hold);
         fade();
         if (down) {
           const back = el.animate([pressed, rest], { duration: calm ? 120 : 160, easing: EASE });
@@ -164,6 +183,9 @@ export function installPress(): void {
       window.addEventListener('pointerup', up, true);
       window.addEventListener('pointercancel', up, true);
       window.addEventListener('pointermove', move, true);
+      window.addEventListener('blur', up);
+      window.addEventListener('tab:change', up);
+      const hold = window.setTimeout(up, MAX_HOLD_MS);
     },
     { capture: true, passive: true },
   );

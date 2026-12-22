@@ -618,9 +618,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/screens/Stats.tsx": {
-    "mtime": 1797931386.9744446,
-    "seen": 1797940631.5456972,
-    "ast_hash": "e830bead46dc43ef10609ae89bc8e938",
+    "mtime": 1797946600.0815125,
+    "seen": 1797946912.8616567,
+    "ast_hash": "7345d44543f697b39978fd601ca0118f",
     "semantic_hash": ""
   },
   "platform/web/src/screens/Super.tsx": {
@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/state/data.ts": {
-    "mtime": 1797945940.0332887,
-    "seen": 1797946197.3926823,
-    "ast_hash": "6afba7d166a5f68cd943f4fc83e801d3",
+    "mtime": 1797946721.3154356,
+    "seen": 1797946912.8616898,
+    "ast_hash": "deff949fa301b1c46b859a5b460be14f",
     "semantic_hash": ""
   },
   "platform/web/src/state/store.tsx": {
@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/components/fx/Watch.tsx": {
-    "mtime": 1797931386.976204,
-    "seen": 1797940631.5454552,
-    "ast_hash": "665a1b18256039befda231e6af4e2565",
+    "mtime": 1797946600.077255,
+    "seen": 1797946912.8614416,
+    "ast_hash": "62a7518470851397f5f5fa15055be96f",
     "semantic_hash": ""
   },
   "platform/web/src/components/fx/bottom-nav.css": {
@@ -996,8 +996,8 @@
     "semantic_hash": ""
   },
   "platform/web/src/i18n/source.json": {
-    "mtime": 1797946165.0969028,
-    "seen": 1797946197.392541,
+    "mtime": 1797946871.9729447,
+    "seen": 1797946912.861554,
     "ast_hash": "2cc7da86152a17a333852ecd0a386d58",
     "semantic_hash": ""
   },
@@ -4854,9 +4854,9 @@
     "semantic_hash": ""
   },
   "platform/app/coins_market.py": {
-    "mtime": 1797869709.6212938,
-    "seen": 1797870496.5240438,
-    "ast_hash": "832e65ac30544cbc80dfd2a90379874a",
+    "mtime": 1797946569.3342,
+    "seen": 1797946912.861223,
+    "ast_hash": "e8ae1a0d1e34dd50e4f4c78748ac8ef3",
     "semantic_hash": ""
   },
   "platform/tests/test_assistant.py": {
@@ -4890,9 +4890,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/components/CoinLogo.tsx": {
-    "mtime": 1797869719.9430325,
-    "seen": 1797870496.5241745,
-    "ast_hash": "ca708fb9a855503891979e5c6b65f2cb",
+    "mtime": 1797946569.334448,
+    "seen": 1797946912.8613694,
+    "ast_hash": "6878b8a1801ea650d9c32ace10434cb9",
     "semantic_hash": ""
   },
   "platform/web/src/components/Dashboard.tsx": {
@@ -5076,9 +5076,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/screens/Market.tsx": {
-    "mtime": 1797940517.7282608,
-    "seen": 1797940631.5456893,
-    "ast_hash": "937e3f118e95432325fbb3a990b43eb4",
+    "mtime": 1797946815.7477722,
+    "seen": 1797946912.8616498,
+    "ast_hash": "1b398133879c91337743a94bbf365c08",
     "semantic_hash": ""
   },
   "platform/web/src/screens/login-zap.css": {
@@ -5856,9 +5856,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/nx/nx.css": {
-    "mtime": 1797940271.645036,
-    "seen": 1797940631.5456576,
-    "ast_hash": "77034a8df2de7d53a9a742e05a1258e4",
+    "mtime": 1797946600.0791075,
+    "seen": 1797946912.8616107,
+    "ast_hash": "a0ef5fb10174d0ee5b9282eed2746f33",
     "semantic_hash": ""
   },
   "platform/web/REDESIGN-PLAN.md": {
@@ -5892,9 +5892,9 @@
     "semantic_hash": ""
   },
   "platform/app/applock.py": {
-    "mtime": 1797927893.9939039,
-    "seen": 1797928028.2425897,
-    "ast_hash": "68cc7e3c5d76235d6f673fc4eb425e5e",
+    "mtime": 1797946569.3337533,
+    "seen": 1797946912.8611953,
+    "ast_hash": "aaf19e53a3e519e07534063ead53d849",
     "semantic_hash": ""
   },
   "platform/tests/test_applock.py": {
@@ -6603,6 +6603,18 @@
     "mtime": 1797945940.0568893,
     "seen": 1797946197.3925867,
     "ast_hash": "573942b5733bf0d61ef5b873c0f7fb4d",
+    "semantic_hash": ""
+  },
+  "platform/tests/test_app_audit.py": {
+    "mtime": 1797946866.8889444,
+    "seen": 1797946912.861306,
+    "ast_hash": "baabe2048cff97f0141c49031deb7198",
+    "semantic_hash": ""
+  },
+  "platform/web/src/state/data.test.ts": {
+    "mtime": 1797946866.892768,
+    "seen": 1797946912.861688,
+    "ast_hash": "c14d3a4023136827ec1ab843715e136f",
     "semantic_hash": ""
   },
   "platform/web/package-lock.json": {

@@ -343,6 +343,34 @@ class VirtualTrade(Base):
     pnl_pct = Trade.pnl_pct
 
 
+class ChatMember(Base):
+    """Umumiy chat a'zosi: taxallus foydalanuvchi o'zi tanlagan (email yoki Telegram ismi avtomatik chiqmaydi)."""
+    __tablename__ = "chat_members"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    nick: Mapped[str] = mapped_column(String(24))
+    nick_key: Mapped[str] = mapped_column(String(40), unique=True)      # taqqoslash uchun: bir xil ko'rinadigan taxallus ikkita bo'lmasin
+    joined: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)   # qoidalarga rozilik vaqti
+    muted_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class ChatMessage(Base):
+    __tablename__ = "chat_messages"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("chat_members.user_id"), index=True)
+    text: Mapped[str] = mapped_column(String(600))
+    reply_to: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    created: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+    hidden_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
+    hidden_by: Mapped[str] = mapped_column(String(10), default="")      # self | admin | reports
+
+
+class ChatReport(Base):
+    __tablename__ = "chat_reports"
+    message_id: Mapped[int] = mapped_column(ForeignKey("chat_messages.id"), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    created: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
 _NEW_COLS = {"users": {"google_sub": "VARCHAR(64)", "telegram_id": "BIGINT", "avatar": "VARCHAR(500) DEFAULT ''",
                        "tg_notify": "BOOLEAN DEFAULT TRUE", "wallet_terms_at": "TIMESTAMP", "notify_set": "JSON"},
              "bots": {"copy_set": "JSON"}, "user_security": {"pin_len": "INTEGER DEFAULT 6", "fail_at": "BIGINT DEFAULT 0"},

@@ -1,0 +1,19 @@
+/* Sahifa almashishi (egasi 2026-12-22): eski sahifa darhol ketadi, yangisi yon tomondan yumshoq kiradi — ikki sahifa
+   ustma-ust ko'rinmaydi. Yashirin sahifa chizilgan holatini saqlaydi: har qaytishda noldan hisoblanmaydi (qotish shundan edi). */
+/* clip: yon tomondan kirayotgan sahifa ekranni kengaytirib yubormasin (telefon shunda butun ekranni kichraytirib, menyuni siljitardi) */
+.shell { overflow-x: clip; }
+.main .content { position: relative; }
+@supports (content-visibility: hidden) {
+  .main .content > .tab-pane[hidden] { display: block !important; position: absolute; inset: 0 16px auto; height: 0; overflow: hidden; content-visibility: hidden; pointer-events: none; }
+}
+.tab-pane.fwd { --from: 26px; } .tab-pane.back { --from: -26px; }
+html:not([data-motion='reduce']) .main .content > .tab-pane.go:not([hidden]) { animation: nx-page .32s cubic-bezier(.2, .8, .2, 1) backwards !important; }
+/* 0 dan emas: birinchi kadr bo'sh ekran bo'lib «yalt» etmasin */
+@keyframes nx-page { from { opacity: .35; transform: translate3d(var(--from), 0, 0); } 45% { opacity: 1; } }
+html.lite:not([data-motion='reduce']) .main .content > .tab-pane.go:not([hidden]) { --from: 0px; animation-duration: .16s !important; }
+@media (prefers-reduced-motion: reduce) { .main .content > .tab-pane.go:not([hidden]) { animation: none !important; } }
+/* Menyu chizig'i sahifa bilan bir vaqtda yetib boradi, chetidan oshib tebranmaydi */
+.nx-dock .nx-dock-ind { transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .2s; }
+.nx-dock .nx-dock-ic { transition: color .14s, transform .2s cubic-bezier(.2, .8, .2, 1); } .nx-dock .nx-dock-l { transition: color .14s; }
+/* Sahifa ichidagi eski kirish animatsiyasi (ao-page) endi ikkinchi marta so'ndirmaydi: u 0 dan boshlab bo'sh kadr berardi. */
+html:root .main .content > .tab-pane > :is(.page, .nx-page), html:root .main .content > .tab-pane .page { animation: none !important; }

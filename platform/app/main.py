@@ -1420,6 +1420,8 @@ from .control import router as _control_router  # noqa: E402
 app.include_router(_control_router)
 from .virtual import router as _virtual_router  # noqa: E402
 app.include_router(_virtual_router)
+from .chat import router as _chat_router  # noqa: E402
+app.include_router(_chat_router)
 from .ludo import router as _ludo_router  # noqa: E402
 
 app.include_router(_ludo_router)
