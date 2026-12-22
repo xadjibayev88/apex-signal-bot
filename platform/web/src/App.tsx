@@ -129,7 +129,7 @@ export function App() {
   const { sync } = useAccount();
   const syncRef = useRef(sync);
   syncRef.current = sync;
-  const [refreshAll] = useState(() => () => { reloadAll(); return syncRef.current(); });
+  const [refreshAll] = useState(() => () => { void syncRef.current(); return reloadAll(); });
   const [tab, setTab] = useState<Tab>(readTab);
   const [visited, setVisited] = useState<Tab[]>(() => [readTab()]);
   const scrolls = useRef<Partial<Record<Tab, number>>>({});

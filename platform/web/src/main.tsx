@@ -39,12 +39,16 @@ import './nx/premium.css'; // premium qatlam: tipografika, material, portfel, st
 import './nx/scene3d.css';
 import './nx/vault.css'; // PIN «Seyf» va biometriya
 import './nx/light.css'; // yorug' ko'rinish ranglari — eng oxirida (egasi 2026-12-22)
+import './nx/refresh.css'; // tortib yangilash kapsulasi
 import { installPress } from './engine/press';
 import { initTheme } from './engine/theme';
 import { initI18n } from './i18n';
 import { installPromptCapture } from './components/Install';
 import { installPresence } from './engine/presence';
 import { initMotionPref } from './engine/reduce-motion';
+
+// Har bo'lim tepadan ochiladi: brauzer eski skroll joyini tiklasa, sahifa sal pastda qolib «tortib yangilash» ishlamasdi.
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 installPress();
 

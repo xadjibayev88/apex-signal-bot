@@ -1448,5 +1448,8 @@
  "Virtual mablag' yetarli emas: summa va komissiya bo'sh qoldiqdan oshmasin": "Not enough virtual funds: the amount plus fee must not exceed the free balance",
  "Virtual savdolar": "Virtual trades",
  "Virtual savdoni ochish": "Open virtual trade",
- "Zararli": "Losing"
+ "Zararli": "Losing",
+ "Yangilash uchun torting": "Pull to refresh",
+ "Yangilanmoqda": "Refreshing",
+ "Yangilandi": "Updated"
 }

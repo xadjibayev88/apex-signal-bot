@@ -96,7 +96,7 @@ export interface Virtual {
 type Key = 'virtual' | 'signals' | 'stats' | 'balance' | 'portfolio' | 'strategies' | 'control';
 const cache: Partial<Record<Key, unknown>> = {};
 const subs = new Set<() => void>();
-const inflight: Partial<Record<Key, Promise<void>>> = {};
+const inflight: Partial<Record<Key, Promise<boolean>>> = {};
 const URL: Record<Key, string> = { signals: './api/signals', stats: './api/stats', balance: './api/balance', portfolio: './api/portfolio', strategies: './api/strategies', control: './api/control', virtual: './api/virtual' };
 
 let era = 0; // hisob almashganda yo'ldagi eski javoblar tashlab yuboriladi
@@ -110,31 +110,35 @@ export function clearPrivate() {
   for (const k of had) void load(k);
 }
 
-export function load(k: Key): Promise<void> {
+/** true — server javob berdi; false — aloqa yo'q yoki server xatosi. */
+export function load(k: Key): Promise<boolean> {
   const mine = era;
-  const p: Promise<void> = (inflight[k] ??= fetch(URL[k], { credentials: 'include', headers: { accept: 'application/json' } })
+  const p: Promise<boolean> = (inflight[k] ??= fetch(URL[k], { credentials: 'include', headers: { accept: 'application/json' } })
     .then(async (r) => {
       const j = await r.json().catch(() => null);
-      if (mine !== era || r.status === 423) return;   // qulf javobi keshga yozilmasin
+      if (mine !== era || r.status === 423) return true;   // qulf javobi keshga yozilmasin
       if (k === 'portfolio' && !r.ok) window.setTimeout(() => void load('portfolio'), 65_000);
       if (j && !r.redirected && (r.ok || k === 'balance' || (k === 'portfolio' && !cache.portfolio))) {
         cache[k] = j;
         subs.forEach((f) => f());
       }
+      return r.status < 500;
     })
-    .catch(() => undefined)
+    .catch(() => false)
     .finally(() => { if (mine === era) delete inflight[k]; }));
   return p;
 }
 
-export function reloadAll() {
-  void load('signals');
-  void load('stats');
-  if (cache.balance) void load('balance');
-  if (cache.portfolio) void load('portfolio');
-  if (cache.strategies) void load('strategies');
-  if (cache.control) void load('control');
-  if (cache.virtual) void load('virtual');
+/** Hammasini qayta so'raydi. Natija — signallar serverdan keldimi (birja sekin javob bersa 6 soniyadan ortiq kutilmaydi). */
+export function reloadAll(): Promise<boolean> {
+  const main = load('signals');
+  const all: Promise<unknown>[] = [main, load('stats')];
+  if (cache.balance) all.push(load('balance'));
+  if (cache.portfolio) all.push(load('portfolio'));
+  if (cache.strategies) all.push(load('strategies'));
+  if (cache.control) all.push(load('control'));
+  if (cache.virtual) all.push(load('virtual'));
+  return Promise.race([Promise.all(all), new Promise((r) => window.setTimeout(r, 6000))]).then(() => Promise.race([main, Promise.resolve(false)]));
 }
 
 /** Server amal javobida qaytargan yangi holat: qayta so'rov kutilmaydi. */
@@ -179,8 +183,8 @@ export const useVirtualPeek = () => usePeek<Virtual>('virtual');
 export const useStrategies = () => useKey<Strategies>('strategies', 120_000);
 
 if (typeof window !== 'undefined') {
-  window.addEventListener('apex:sync', reloadAll);
-  window.addEventListener('apex:premium', reloadAll);
+  window.addEventListener('apex:sync', () => void reloadAll());
+  window.addEventListener('apex:premium', () => void reloadAll());
 }
 
 export const fmtPx = (v?: number | null) =>
