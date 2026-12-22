@@ -11,7 +11,8 @@ import { Ic } from './Icons';
 import '../nx/vault.css';
 
 type Stage = 'input' | 'checking' | 'error' | 'ok';
-export type BioKey = { label: string; face?: boolean; run: () => Promise<true | string> };
+/** alive — hali kerakmi (PIN bilan ochilib ketgan bo'lsa barmoq izi so'ralmaydi). */
+export type BioKey = { label: string; face?: boolean; run: (alive?: () => boolean) => Promise<true | string> };
 
 /** To'liq ekranli fon va joylashuv: qulf, PIN qo'yish, tiklash — hammasi shu qobiqda. */
 export function VaultScreen({ label, children, top, onCancel, cancelText = 'Bekor qilish' }: { label: string; children?: ReactNode; top?: ReactNode; onCancel?: () => void; cancelText?: string }) {
@@ -80,6 +81,7 @@ export function PinPad({
   const [bioBusy, setBioBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const timers = useRef<number[]>([]);
+  const bioOk = useRef(false);
   const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   useEffect(() => { setPin(''); setStage('input'); setMessage(''); input.current?.focus(); }, [resetKey]);
@@ -92,6 +94,7 @@ export function PinPad({
   const submit = async (value: string) => {
     setStage('checking');
     const res = await onSubmit(value);
+    if (res !== true && bioOk.current) return open();   // shu orada barmoq izi o'tgan: server allaqachon ochiq
     if (res !== true) {
       setMessage(res);
       setStage('error');
@@ -109,13 +112,21 @@ export function PinPad({
     if (v.length === length) void submit(v);
   };
   const press = (k: string) => { haptic('light'); type(k === 'del' ? pin.slice(0, -1) : pin + k); };
+  const now = useRef<Stage | 'gone'>(stage);
+  if (now.current !== 'gone') now.current = stage;
+  useEffect(() => { now.current = stage; return () => { now.current = 'gone'; }; }, [stage]);
   const runBio = async () => {
     if (!bio || bioBusy || stage !== 'input') return;
     setBioBusy(true);
     setMessage('');
-    const r = await bio.run();
+    const r = await bio.run(() => now.current === 'input');
+    const st = now.current as Stage | 'gone';
+    if (st === 'gone' || st === 'ok') return;
     setBioBusy(false);
-    if (r === true) open(); else setMessage(r);
+    if (r !== true) { if (st === 'input') setMessage(r); return; }
+    if (st === 'checking') { bioOk.current = true; return; }   // PIN javobi kelgach ochiladi
+    timers.current.forEach(clearTimeout);
+    open();
   };
   const asked = useRef(false);
   useEffect(() => {

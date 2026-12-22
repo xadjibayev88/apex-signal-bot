@@ -12,6 +12,7 @@ import { money } from './Portfolio';
 import { COPY_SAVED, openCopyWizard } from './CopyWizard';
 import { ConnectCard, FuturesSteps, KeySheet } from './Futures';
 import { BnMark } from './BnMark';
+import { GuideLink } from './BinanceGuide';
 import { openBinance } from '../engine/binance';
 import { act, atPrice, coin, left, levelError, newRid, track, type Control, type Ev, type EvKind, type KeyInfo, type Pos } from './control';
 import './control.css';
@@ -284,6 +285,7 @@ function KeyHealth() {
           <b>Futures ruxsatini yoqish</b>
           <p>Bu ruxsatni faqat siz, Binance ilovasida yoqa olasiz. Kalit Futures hisobidan oldin yaratilgan bo'lsa, unda ruxsat yoqilmaydi: yangi kalit yarating.</p>
           <FuturesSteps />
+          <GuideLink onDone={() => setSheet(true)} />
           <button type="button" className="nx-btn bn-btn" onClick={() => { away.current = true; openBinance(); }}><span>Binance'da yoqish</span><span className="nx-btn-ic"><Ic name="arrow" size={16} /></span></button>
           <button type="button" className="nx-btn ghost" onClick={() => setSheet(true)}><span>Yangi kalitni ulash</span><span className="nx-btn-ic"><Ic name="plus" size={16} /></span></button>
         </div>

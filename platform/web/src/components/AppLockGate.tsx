@@ -186,7 +186,7 @@ export function AppLockGate({ children }: { children: ReactNode }) {
         onUnlock={() => void opened(me.pin?.len)}
         onForgot={() => setRecover(true)}
         onSignOut={async () => { if (await confirmAction('Shu qurilmada hisobdan chiqasizmi?')) await signOut(); }}
-        bio={bioEnabled() ? { label: bioLabel(), face: bioFace(), run: async () => { await locking.current; return verifyBio(); } } : undefined}
+        bio={bioEnabled() ? { label: bioLabel(), face: bioFace(), run: async (alive) => { await locking.current; return verifyBio(alive); } } : undefined}
       />
     ), document.body);
   if (closed && !mounted.current) return wall;

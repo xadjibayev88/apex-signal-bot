@@ -388,5 +388,14 @@
  "✓ Nusxalandi": "✓ Көчүрүлдү",
  "✨ Yangilandi — progressingiz sinxron": "✨ Жаңыртылды — прогрессиңиз синхрондоштурулду",
  "❇️ Kirish nuqtasi": "❇️ Кирүү чекити",
- "📷 Galereyadan rasm": "📷 Галереядан сүрөт"
+ "📷 Galereyadan rasm": "📷 Галереядан сүрөт",
+ "PINni unutdim": "PIN'ди унуттум",
+ "Yoki {0} bilan oching": "Же {0} менен ачыңыз",
+ "Barmoq izi": "Манжа изи",
+ "Hisobingiz shu kod bilan himoyalangan": "Аккаунтуңуз ушул код менен корголгон",
+ "Xush kelibsiz": "Кош келиңиз",
+ "Ilova ochilmoqda": "Колдонмо ачылууда",
+ "Telegram barmoq izi bilan bog‘lanmadi. PIN bilan kiring yoki belgini qayta bosing.": "Telegram манжа изине туташкан жок. PIN киргизиңиз же белгини кайра басыңыз.",
+ "Telegram bot sozlamalarida biometriyaga ruxsat bering.": "Telegram бот жөндөөлөрүндө биометрияга уруксат бериңиз.",
+ "Bekor qilindi. PIN bilan kiring yoki qayta urining.": "Жокко чыгарылды. PIN киргизиңиз же кайра аракет кылыңыз."
 }

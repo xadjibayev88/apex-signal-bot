@@ -5,6 +5,7 @@ import { memo, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
 import { BnMark } from './BnMark';
+import { GuideLink } from './BinanceGuide';
 import { openBinance as openBinanceApp } from '../engine/binance';
 import { CoinLogo } from '../components/CoinLogo';
 import { accountApi, useAccount } from '../state/account';
@@ -170,6 +171,7 @@ export function ConnectCard() {
         <div className="bn-card-h"><BnMark size={54} /><span><b>Binance'ni ulang</b><small>Balans, pozitsiyalar va avto-savdo shu ilovada</small></span></div>
         <ul><li><Ic name="check" size={15} /> Kalit shifrlab saqlanadi</li><li><Ic name="check" size={15} /> Pul yechish ruxsati so'ralmaydi</li></ul>
         <button type="button" className="nx-btn bn-btn" onClick={() => setSheet(true)}><span>Hisobni ulash</span><span className="nx-btn-ic"><Ic name="arrow" size={18} /></span></button>
+        <GuideLink onDone={() => setSheet(true)} />
       </section>
       {sheet && <KeySheet onClose={() => setSheet(false)} />}
     </>
@@ -182,7 +184,7 @@ export function FuturesSteps() {
     <ol className="bn-steps">
       <li><b>Futures hisobini oching</b><small>Binance → Futures → Open. Bu kalitdan oldin qilinadi, aks holda ruxsat yoqilmaydi.</small></li>
       <li><b>Yangi kalit yarating</b><small>Qidiruvga «API» yozing → API Management → Create API.</small></li>
-      <li><b>Enable Futures ni belgilang</b><small>Edit restrictions → Enable Futures → Save. Withdrawals yoqilmasin. So'ng ikkala kalitni shu yerga qo'ying.</small></li>
+      <li><b>Enable Futures ni belgilang</b><small>Edit restrictions → Enable Futures → Save. Withdrawals yoqilmasin. Belgi bosilmasa, qo'llanmaning 6-qadamini oching.</small></li>
     </ol>
   );
 }
@@ -227,6 +229,7 @@ export function KeySheet({ onClose }: { onClose: () => void }) {
         <span className="nx-grab" aria-hidden="true" />
         <div className="bn-card-h"><BnMark size={46} /><span><h3>Binance hisobini ulash</h3><small>3 qadam, taxminan 2 daqiqa</small></span></div>
         <FuturesSteps />
+        <GuideLink />
         <button type="button" className="nx-btn bn-btn" onClick={() => openBinanceApp()}>
           <span>Binance ilovasini ochish</span><span className="nx-btn-ic"><Ic name="arrow" size={16} /></span>
         </button>

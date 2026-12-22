@@ -5,6 +5,8 @@ import { accountApi } from '../state/account';
 
 const KEY = 'applock.bio.v2';
 
+const BIO_WAIT_MS = 12_000;
+
 interface BioRecord { id: string; tg?: boolean; kind?: string }
 
 interface TgBio {
@@ -19,8 +21,8 @@ let kind = '';   // Telegram aytgan tur: 'face' | 'finger' | 'unknown'
 
 /** Telegram biometriyasi tayyor bo'lsa — o'zi, aks holda null (brauzer, eski Telegram yoki datchik yo'q). */
 async function tgBio(): Promise<TgBio | null> {
-  const w = (window as unknown as { Telegram?: { WebApp?: { initData?: string; isVersionAtLeast?: (v: string) => boolean; BiometricManager?: TgBio } } }).Telegram?.WebApp;
-  const m = w?.initData && w.isVersionAtLeast?.('7.2') ? w.BiometricManager : undefined;
+  const w = (window as unknown as { Telegram?: { WebApp?: { initData?: string; platform?: string; isVersionAtLeast?: (v: string) => boolean; BiometricManager?: TgBio } } }).Telegram?.WebApp;
+  const m = w && (w.initData || (w.platform && w.platform !== 'unknown')) && w.isVersionAtLeast?.('7.2') ? w.BiometricManager : undefined;
   if (!m) return null;
   if (!m.isInited) await new Promise<void>((ok) => { const t = window.setTimeout(ok, 2500); try { m.init(() => { clearTimeout(t); ok(); }); } catch { ok(); } });
   kind = m.biometricType || '';
@@ -146,23 +148,30 @@ export async function enableBio(appName: string, pin: string): Promise<true | st
 }
 
 /** Qulfni ochish: true — tekshiruv o'tdi; aks holda sabab matni. */
-export async function verifyBio(): Promise<true | string> {
+export async function verifyBio(alive: () => boolean = () => true): Promise<true | string> {
   const r = read();
   if (!r) return 'Barmoq izi yoqilmagan.';
   try {
     if (r.tg) {
+      // Sekin internetda telegram.org skripti ekrandan ancha keyin yuklanadi: datchik javob berguncha kutamiz (PIN shu payt ham ishlaydi).
+      const until = Date.now() + BIO_WAIT_MS;
       let m = await tgBio();
-      for (let i = 0; !m && i < 6; i++) { await new Promise((ok) => setTimeout(ok, 400)); m = await tgBio(); }   // Telegram skripti kech yuklanishi mumkin
-      if (!m) return 'Biometriya hozir ishlamayapti. PIN bilan kiring.';
+      while (!m && alive() && Date.now() < until) { await new Promise((ok) => setTimeout(ok, 400)); m = await tgBio(); }
+      if (!alive()) return '';   // shu orada PIN bilan ochildi: ortiqcha barmoq izi oynasi chiqmasin
+      if (!m) return 'Telegram barmoq izi bilan bog‘lanmadi. PIN bilan kiring yoki belgini qayta bosing.';
+      if (!m.isAccessGranted) return 'Telegram bot sozlamalarida biometriyaga ruxsat bering.';
       const token = await new Promise<string | null>((res) => m.authenticate({ reason: 'ApexTrader ilovasini ochish' }, (ok, t) => res(ok ? t ?? '' : null)));
       if (token === null) return 'Bekor qilindi. PIN bilan kiring yoki qayta urining.';
+      if (!alive()) return '';
       const v = await post('bio/verify', { id: r.id, token });
       if (v.status === 403) forgetBio();   // serverda kalit almashgan: PIN bilan ochilgach qayta yoqiladi
       return v.ok ? true : v.body.message ?? 'Tekshirib bo‘lmadi. PIN bilan kiring.';
     }
+    const ch = await challenge();
+    if (!alive()) return '';
     const got = (await navigator.credentials.get({
       publicKey: {
-        challenge: await challenge(),
+        challenge: ch,
         rpId: location.hostname,
         allowCredentials: [{ type: 'public-key', id: unb64u(r.id), transports: ['internal'] }],
         userVerification: 'required',
@@ -170,6 +179,7 @@ export async function verifyBio(): Promise<true | string> {
       },
     })) as PublicKeyCredential | null;
     if (!got) return 'Bekor qilindi.';
+    if (!alive()) return '';
     const a = got.response as AuthenticatorAssertionResponse;
     const v = await post('bio/verify', { id: r.id, client: b64u(a.clientDataJSON), data: b64u(a.authenticatorData), sig: b64u(a.signature) });
     return v.ok ? true : v.body.message ?? 'Tekshirib bo‘lmadi — PIN bilan kiring.';

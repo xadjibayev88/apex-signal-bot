@@ -388,5 +388,14 @@
  "✓ Nusxalandi": "✓ Copied",
  "✨ Yangilandi — progressingiz sinxron": "✨ Updated — progress synced",
  "❇️ Kirish nuqtasi": "❇️ Entry",
- "📷 Galereyadan rasm": "📷 Photo from gallery"
+ "📷 Galereyadan rasm": "📷 Photo from gallery",
+ "PINni unutdim": "Forgot PIN",
+ "Yoki {0} bilan oching": "Or open with {0}",
+ "Barmoq izi": "Fingerprint",
+ "Hisobingiz shu kod bilan himoyalangan": "Your account is protected by this code",
+ "Xush kelibsiz": "Welcome",
+ "Ilova ochilmoqda": "Opening the app",
+ "Telegram barmoq izi bilan bog‘lanmadi. PIN bilan kiring yoki belgini qayta bosing.": "Telegram did not reach the fingerprint sensor. Enter your PIN or tap the icon again.",
+ "Telegram bot sozlamalarida biometriyaga ruxsat bering.": "Allow biometrics in the Telegram bot settings.",
+ "Bekor qilindi. PIN bilan kiring yoki qayta urining.": "Cancelled. Enter your PIN or try again."
 }
