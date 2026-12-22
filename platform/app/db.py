@@ -235,6 +235,45 @@ class Review(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
+class UserSecurity(Base):
+    """Ilova PIN'i (faqat xesh), urinish limiti va tiklash kodi. Vaqtlar — unix soniya."""
+    __tablename__ = "user_security"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    pin_hash: Mapped[str] = mapped_column(String(255), default="")
+    fails: Mapped[int] = mapped_column(Integer, default=0)
+    locked_until: Mapped[int] = mapped_column(BigInteger, default=0)
+    reset_hash: Mapped[str] = mapped_column(String(255), default="")
+    reset_at: Mapped[int] = mapped_column(BigInteger, default=0)      # kod yuborilgan vaqt
+    reset_tries: Mapped[int] = mapped_column(Integer, default=0)
+    reset_rounds: Mapped[int] = mapped_column(Integer, default=0)     # 5 xato bilan tugagan bosqichlar
+    reset_sid: Mapped[str] = mapped_column(String(64), default="")    # kodni so'ragan sessiya
+
+
+class UserSession(Base):
+    """Faol kirishlar: cookie'dagi sid shu qatorga bog'langan, qator bekor qilinsa cookie ishlamaydi."""
+    __tablename__ = "user_sessions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    sid: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    device: Mapped[str] = mapped_column(String(80), default="")
+    created: Mapped[int] = mapped_column(BigInteger, default=0)
+    last_seen: Mapped[int] = mapped_column(BigInteger, default=0)
+    unlocked_at: Mapped[int] = mapped_column(BigInteger, default=0)   # PIN oxirgi tasdiqlangan / faol bo'lgan vaqt
+    revoked: Mapped[bool] = mapped_column(Boolean, default=False)
+    challenge: Mapped[str] = mapped_column(String(64), default="")    # WebAuthn: bir martalik
+    challenge_at: Mapped[int] = mapped_column(BigInteger, default=0)
+
+
+class UserPasskey(Base):
+    """Barmoq izi / Face ID: qurilmada yaratilgan kalitning OCHIQ qismi. Imzo serverda tekshiriladi."""
+    __tablename__ = "user_passkeys"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    cred_id: Mapped[str] = mapped_column(String(400), unique=True)
+    public_key: Mapped[str] = mapped_column(Text)
+    created: Mapped[int] = mapped_column(BigInteger, default=0)
+
+
 _NEW_COLS = {"users": {"google_sub": "VARCHAR(64)", "telegram_id": "BIGINT", "avatar": "VARCHAR(500) DEFAULT ''",
                        "tg_notify": "BOOLEAN DEFAULT TRUE", "wallet_terms_at": "TIMESTAMP"}}
 

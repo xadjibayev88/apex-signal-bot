@@ -46,7 +46,15 @@ Sana: 2026-12-22 · Branch: `feature/copy-trading` · Hech narsa serverga chiqar
 - Barcha ijro testlari faqat Binance **testnet**da. Real buyurtma ishlab chiqish davomida yuborilmaydi.
 - Stop-loss volatil bozorda kafolatlanmasligi interfeysda yoziladi.
 
-## 4. Egasidan qaror kerak
+## 3a. Holat (2026-12-22): 1- va 2-bosqich tayyor, serverga chiqarilmagan
+
+- Railway'da `LIVE_TRADING_ENABLED` o'zgaruvchisi yo'qligi tekshirildi: real savdo o'chiq. Ilova endi buni ochiq yozadi.
+- `app/applock.py`: server PIN, sessiyalar, WebAuthn, tiklash, parol kirish limiti. Xavfsizlik tekshiruvidagi 7 ta topilma bo'yicha tuzatishlar kiritildi.
+- Deploy'da hamma foydalanuvchi bir marta qayta kiradi (eski cookie'ni bekor qilib bo'lmasdi).
+- Ma'lum cheklov: hisob parolini bilgan odam xato PIN bilan egasini vaqtincha kutishga majburlashi mumkin; tiklash uni chiqarib tashlaydi.
+- Google hisobi Telegram'siz bo'lsa, PIN tiklash faqat yordam orqali.
+
+## 4. Egasi qarori (2026-12-22: uchalasiga rozi)
 
 1. **Marketplace**: ilovada lead traderlar yo'q. Taklif: «Strategiyalar» bo'limi — mavjud haqiqiy manbalar
    (ApexTrader qo'lda signallari, 15M avto-signallar) o'z haqiqiy statistikasi bilan. Soxta trader qo'shilmaydi.

@@ -18,7 +18,8 @@ def c(tmp_path, monkeypatch):
         del sys.modules[m]
     from fastapi.testclient import TestClient
 
-    from app import assistant, main
+    from app import main  # avval main: assistant uni import qiladi
+    from app import assistant  # isort: skip
     with TestClient(main.app) as cl:
         yield cl, assistant
 

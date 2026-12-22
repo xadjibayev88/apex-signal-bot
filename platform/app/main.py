@@ -24,6 +24,7 @@ from .autosig import service as autosig
 from . import engine as eng
 from .binance import Binance, ExchangeError
 from .db import ApiKey, Bot, Order, Receipt, Session, Signal, Trade, User, init_db
+from . import applock
 from .security import SECRET_KEY, check_password, decrypt, encrypt, hash_password
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -83,6 +84,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title=APP_NAME, lifespan=lifespan, docs_url=None, redoc_url=None)
+app.add_middleware(applock.SessionGuard)   # SessionMiddleware'dan ichkarida: sessiya bekor qilinganmi, PIN qulfimi
 app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY, same_site="lax",
                    https_only=os.environ.get("RAILWAY_ENVIRONMENT") is not None, max_age=14 * 24 * 3600)
 app.add_middleware(GZipMiddleware, minimum_size=1000)
@@ -356,7 +358,7 @@ def _auth_fail(request: Request, url: str, msg: str):
 
 
 def _auth_ok(request: Request, u: User, url: str, msg: str = ""):
-    request.session["uid"] = u.id
+    applock.start_session(request, u.id)
     if _wants_json(request):
         return JSONResponse({"ok": True, "redirect": url, "name": (u.name or u.email.split("@")[0])[:40],
                              "avatar": u.avatar or "", "initial": (u.name or u.email)[:1].upper()})
@@ -396,9 +398,12 @@ def login_page(request: Request, user=Depends(current_user)):
 
 @app.post("/login")
 def login(request: Request, email: str = Form(...), password: str = Form(...), s=Depends(db)):
+    if not applock.login_attempt(request, email):
+        return _auth_fail(request, "/login", "Juda ko'p urinish. 15 daqiqadan keyin qayta urining.")
     u = s.scalar(select(User).where(User.email == email.strip().lower()))
     if not u or not u.password_hash or not check_password(password, u.password_hash):
         return _auth_fail(request, "/login", "Email yoki parol noto'g'ri")
+    applock.login_ok(request, email)
     return _auth_ok(request, u, "/dashboard")
 
 
@@ -513,14 +518,14 @@ def auth_tg_check(request: Request, code: str = "", s=Depends(db)):
                 _receipt_to_admins(o.id)
         return {"status": "ok", "linked": True, "redirect": "/dashboard", "name": me.name, "initial": (me.name or me.email)[:1].upper()}
     u = _social_user(s, tg=tg)
-    request.session["uid"] = u.id
+    applock.start_session(request, u.id)
     return {"status": "ok", "redirect": "/dashboard", "name": (u.name or "Treyder")[:40], "avatar": u.avatar or "",
             "initial": (u.name or "T")[:1].upper()}
 
 
 @app.post("/logout")
 def logout(request: Request):
-    request.session.clear()
+    applock.end_session(request)
     return RedirectResponse("/", status_code=303)
 
 
@@ -1308,6 +1313,7 @@ app.include_router(_ludo_router)
 from .assistant import router as _assistant_router  # noqa: E402  «Apex» maskotining aqli
 
 app.include_router(_assistant_router)
+app.include_router(applock.router)
 from .coins_market import router as _market_router  # noqa: E402  Market: top 100 kripto
 
 app.include_router(_market_router)

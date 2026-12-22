@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import func, select
 
+from . import applock
 from . import auth as au
 from . import billing as bl
 from . import main as M
@@ -72,6 +73,9 @@ def admin_dashboard(request: Request, s=Depends(M.db)):
     if not ok:  # Telegram bot ichidagi Mini App: initData imzosi + admin Telegram ID
         tg = au.verify_telegram_webapp(request.headers.get("x-tg-init", ""))
         ok = bool(tg and au.is_admin_tg(int(tg["id"])))
+        owner = s.scalar(select(User).where(User.telegram_id == int(tg["id"]))) if ok else None
+        if owner and applock.status(s, request, owner)["locked"]:   # cookie'siz so'rov PIN'ni chetlab o'tmasin
+            return _err("Ilova qulflangan — PIN kiriting", 423)
     if not ok:
         return JSONResponse({"message": "Faqat admin uchun"}, status_code=403)
     if request.query_params.get("only") == "apex":
@@ -96,21 +100,26 @@ def me(request: Request, s=Depends(M.db)):
             out["plan"] = "month"      # balansni to'ldirgan foydalanuvchi — Premium (muddatsiz, balans turguncha)
         out["admin"] = bool(u.is_admin)
         out["expiresAt"] = _ms(plan["expires_at"])
+        out["pin"] = applock.status(s, request, u)
         out["telegram"] = {"linked": bool(u.telegram_id), "notify": bool(u.tg_notify)}
     return out
 
 
 def _login(request: Request, u: User):
-    request.session["uid"] = u.id
+    applock.start_session(request, u.id)
     return {"ok": True}
 
 
 @router.post("/auth/login")
 async def login(request: Request, s=Depends(M.db)):
     b = await _body(request)
-    u = s.scalar(select(User).where(User.email == str(b.get("email", "")).strip().lower()))
+    email = str(b.get("email", "")).strip().lower()
+    if not applock.login_attempt(request, email):
+        return _err("Juda ko'p urinish. 15 daqiqadan keyin qayta urining.", 429)
+    u = s.scalar(select(User).where(User.email == email))
     if not u or not u.password_hash or not check_password(str(b.get("password", "")), u.password_hash):
         return _err("Email yoki parol noto'g'ri", 401)
+    applock.login_ok(request, email)
     return _login(request, u)
 
 
@@ -170,7 +179,7 @@ def tg_check(code: str = ""):
 
 @router.post("/auth/logout")
 def logout(request: Request):
-    request.session.clear()
+    applock.end_session(request)
     return {"ok": True}
 
 
@@ -408,10 +417,11 @@ def _auto_bot(s, u: User, key: ApiKey | None = None) -> Bot | None:
 
 
 def _bot_json(s, bot: Bot | None) -> dict:
+    live = M.eng.live_enabled()   # o'chiq bo'lsa bot Binance'ga real buyurtma yubormaydi — ilova buni aytadi
     if not bot:
-        return {"bot": None}
+        return {"bot": None, "live": live}
     opened = s.scalar(select(M.func.count()).select_from(Trade).where(Trade.bot_id == bot.id, Trade.status == "open")) or 0
-    return {"bot": {"active": bot.active and bot.api_key_id is not None and bl.is_premium(s, bot.user),
+    return {"live": live, "bot": {"active": bot.active and bot.api_key_id is not None and bl.is_premium(s, bot.user),
                     "sizePct": bot.size_pct, "leverage": bot.leverage,
                     "maxPositions": bot.max_positions, "open": opened}}
 
@@ -494,7 +504,7 @@ def wallet_get(request: Request, s=Depends(M.db)):
         return _err("Avval kiring", 401)
     pend = s.scalars(select(wl.WalletTx).where(wl.WalletTx.user_id == u.id, wl.WalletTx.status == "review"))
     pdep = sum(x.amount for x in pend if x.kind == "deposit")
-    return {"terms": u.wallet_terms_at is not None, "balance": round(wl.balance(s, u.id), 2),
+    return {"live": M.eng.live_enabled(), "terms": u.wallet_terms_at is not None, "balance": round(wl.balance(s, u.id), 2),
             "pendingDeposit": round(pdep, 2), "pendingWithdraw": round(wl.pending_withdraw(s, u.id), 2),
             "premiumMin": wl.PREMIUM_MIN(), "minDeposit": wl.MIN_DEPOSIT(), "premium": bl.is_premium(s, u),
             "history": wl.history(s, u.id)}

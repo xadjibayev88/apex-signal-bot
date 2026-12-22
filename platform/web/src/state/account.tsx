@@ -37,6 +37,8 @@ interface Me {
   auth?: { appleClientId: string | null; facebookAppId: string | null; telegramBot: string | null; telegramBotId?: number | null };
   billing: BillingInfo;
   telegram?: { linked: boolean; notify: boolean };
+  /** Serverdagi ilova qulfi. */
+  pin?: { set: boolean; locked: boolean; recovery: 'telegram' | 'password' | null };
 }
 
 interface AccountCtx {
@@ -66,6 +68,7 @@ async function api<T>(path: string, init?: RequestInit): Promise<{ ok: boolean; 
       headers: { ...(init?.body ? { 'content-type': 'application/json' } : {}), ...init?.headers },
     });
     const body = (await res.json().catch(() => ({}))) as T;
+    if (res.status === 423) window.dispatchEvent(new Event('apex:locked')); // server qulfladi — PIN ekrani
     return { ok: res.ok, status: res.status, body };
   } catch {
     return { ok: false, status: 0, body: {} as T };

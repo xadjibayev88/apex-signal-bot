@@ -1,0 +1,23 @@
+/* Xavfsizlik markazi va 6 raqamli PIN */
+.lock-screen:not(.lock-aur) .pin-n6 .pin-box { width: 42px; height: 52px; margin: -26px 0 0 -21px; border-radius: 14px; }
+.lock-screen .pin-n6 .pin-stage { height: 120px; }
+.sc-out .nx-row-t b { color: var(--nx-coral); }
+.sc-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; max-height: 46dvh; overflow-y: auto; }
+.sc-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--nx-hair); border-radius: 16px; background: rgba(244, 245, 252, .03); }
+.sc-list li > :last-child { flex: none; }
+.sc-kick { min-height: 40px; padding: 0 14px; border-radius: 14px; border: 1px solid rgba(255, 122, 147, .3); background: rgba(255, 122, 147, .08); color: var(--nx-coral); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.sc-kick:disabled { opacity: .5; }
+.sc-skel { height: 120px; }
+.sc-form { display: grid; gap: 12px; width: 100%; max-width: 360px; padding: 24px 20px; border: 1px solid var(--nx-hair2); border-radius: 28px; background: #111627; color: var(--nx-text); }
+.sc-form h2 { margin: 0; font-size: 20px; }
+.sc-form p { margin: 0; }
+:root body .sc-form input { width: 100%; box-sizing: border-box; height: 50px; padding: 0 14px; border: 1px solid var(--nx-hair2) !important; border-radius: 16px !important; background: rgba(9, 11, 20, .6) !important; color: #F4F5FC !important; font: inherit; font-size: 16px; }
+.nx-at-live { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; padding: 12px 14px; border: 1px solid rgba(255, 200, 87, .28); border-radius: 16px; background: rgba(255, 200, 87, .07); color: var(--nx-text); font-size: 13px; line-height: 1.5; }
+.nx-at-live .ic { flex: none; margin-top: 2px; color: var(--nx-gold); }
+/* Matn o'z qatorida, tugmalar uning ostida: 360px'da ham hech narsa ekrandan chiqmaydi */
+.nx-group.settings .setting.pin-setting { display: flex !important; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; height: auto !important; }
+.nx-group.settings .setting.pin-setting > span:first-child { display: block !important; flex: 1 1 200px; min-width: 0; white-space: normal !important; }
+.nx-group.settings .setting.pin-setting > span:first-child .ic, .nx-group.settings .setting.pin-setting > span:first-child svg { vertical-align: -3px; margin-right: 6px; }
+.nx-group.settings .setting.pin-setting > span:first-child br { display: none; }
+.nx-group.settings .setting.pin-setting small { display: block !important; margin-top: 3px; white-space: normal !important; font-size: 12px; line-height: 1.45; }
+.nx-group.settings .pin-setting .sx-chip { min-height: 40px; }

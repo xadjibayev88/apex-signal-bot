@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { uiMotionAllowed as motionAllowed } from '../engine/motion';
-import { PIN_LENGTH } from '../engine/applock';
+import { PIN_LEN, pinProblem } from '../engine/pin';
 import { AuroraSky, type SkyPhase } from './AuroraSky';
 import '../screens/aurora-login.css';
 
@@ -23,7 +23,10 @@ export function PinPad({
   instant = false,
   onResult,
   badge,
+  length: PIN_LENGTH = PIN_LEN,
 }: {
+  /** Raqamlar soni (eski, faqat qurilmadagi PIN — 4). */
+  length?: number;
   badge?: React.ReactNode;
   title: string;
   subtitle: string;
@@ -114,7 +117,7 @@ export function PinPad({
   const done = stage === 'burst';
   const busy = stage !== 'input' && stage !== 'error';
   return (
-    <div className={`pin-card pin-st-${stage}`} onClick={() => !busy && input.current?.focus()}>
+    <div className={`pin-card pin-st-${stage} pin-n${PIN_LENGTH}`} onClick={() => !busy && input.current?.focus()}>
       <span className="pin-grabber" aria-hidden="true" />
       {badge}
       <h2 className="pin-title">{done ? successTitle : title}</h2>
@@ -143,13 +146,14 @@ export function PinPad({
         {Array.from({ length: PIN_LENGTH }, (_, i) => {
           const active = stage === 'input' && i === Math.min(pin.length, PIN_LENGTH - 1) && pin.length < PIN_LENGTH;
           // To'r tartibi: 0 1 / 3 2 — chiziqlar kvadrat bo'ylab aylanib chiziladi.
-          const gx = i === 0 || i === 3 ? -40 : 40;
-          const gy = i < 2 ? -40 : 40;
+          const c = i % 4;
+          const gx = c === 0 || c === 3 ? -40 : 40;
+          const gy = c < 2 ? -40 : 40;
           return (
             <span
               key={i}
               className={`pin-box ${pin[i] ? 'filled' : ''} ${active ? 'active' : ''}`}
-              style={{ '--rx': `${(i - (PIN_LENGTH - 1) / 2) * 58}px`, '--gx': `${gx}px`, '--gy': `${gy}px`, '--i': i } as CSSProperties}
+              style={{ '--rx': `${(i - (PIN_LENGTH - 1) / 2) * (PIN_LENGTH > 4 ? 48 : 58)}px`, '--gx': `${gx}px`, '--gy': `${gy}px`, '--i': i } as CSSProperties}
             >
               {/* PIN hech qachon ochiq ko'rsatilmaydi (yonidagilar ko'rmasin) — faqat nuqta. */}
               {pin[i] ? <b>•</b> : active ? <i className="pin-caret" /> : null}
@@ -235,8 +239,12 @@ export function LockScreen({
   onUnlock,
   verify,
   onForgot,
+  onSignOut,
   bio,
+  length,
 }: {
+  onSignOut?: () => void;
+  length?: number;
   onUnlock: () => void;
   verify: (pin: string) => Promise<true | string>;
   onForgot: () => void;
@@ -281,6 +289,7 @@ export function LockScreen({
             <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.8" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" /><circle cx="12" cy="15.5" r="1.3" fill="currentColor" /></svg>
           </span>
         }
+        length={length}
         title="Xush kelibsiz"
         subtitle="Signallar osmonini ochish uchun PIN kodingizni kiriting."
         successTitle="Osmonga xush kelibsiz"
@@ -304,6 +313,7 @@ export function LockScreen({
             <button type="button" className="pin-forgot" onClick={onForgot}>
               PINni unutdingizmi?
             </button>
+            {onSignOut && <button type="button" className="pin-forgot" onClick={onSignOut}>Hisobdan chiqish</button>}
           </>
         }
       />
@@ -332,13 +342,18 @@ export function PinSetupSheet({
   onClose,
   verifyCurrent,
   save,
-  remove,
+  currentLength,
+  currentText,
+  cancelText = 'Bekor qilish',
 }: {
   mode: 'set' | 'change' | 'off';
+  currentText?: string;
+  cancelText?: string;
+  currentLength?: number;
   onClose: (changed: boolean) => void;
+  /** Joriy PIN'ni tekshiradi; mode='off' da shu chaqiruvning o'zi PIN'ni o'chiradi. */
   verifyCurrent: (pin: string) => Promise<true | string>;
-  save: (pin: string) => Promise<void>;
-  remove: () => void;
+  save: (pin: string) => Promise<true | string>;
 }) {
   const [step, setStep] = useState<SetupStep>(mode === 'set' ? 'new' : 'current');
   const [first, setFirst] = useState('');
@@ -352,26 +367,24 @@ export function PinSetupSheet({
     step === 'current' ? (
       <PinPad
         key="current"
+        length={currentLength}
         title="Joriy PIN kod"
-        subtitle={mode === 'off' ? "PINni o'chirish uchun joriy kodni kiriting." : 'Avval joriy PIN kodni kiriting.'}
+        subtitle={currentText ?? (mode === 'off' ? "PINni o'chirish uchun joriy kodni kiriting." : 'Avval joriy PIN kodni kiriting.')}
         successTitle={mode === 'off' ? "PIN o'chirildi" : 'Tasdiqlandi'}
         successNote={mode === 'off' ? 'Ilova endi PIN so‘ramaydi' : 'Himoyalangan'}
         instant={mode !== 'off'}
-        onSubmit={async (pin) => {
-          const r = await verifyCurrent(pin);
-          if (r === true && mode === 'off') remove();
-          return r;
-        }}
+        onSubmit={verifyCurrent}
         onSuccess={() => (mode === 'off' ? onClose(true) : go('new'))}
       />
     ) : step === 'new' ? (
       <PinPad
         key={`new-${round}`}
         title="Yangi PIN o'ylab toping"
-        subtitle="4 ta raqam. Uni faqat siz bilasiz — ilova ochilganda so'raladi."
+        subtitle="6 ta raqam. Ilova ochilganda va 5 daqiqa ishlatilmaganda so'raladi."
         instant
         onSubmit={async (pin) => {
-          if (/^(\d)\1{3}$/.test(pin) || pin === '1234' || pin === '4321') return "Juda oson PIN — boshqasini tanlang.";
+          const bad = pinProblem(pin);
+          if (bad) return bad;
           setFirst(pin);
           return true;
         }}
@@ -389,8 +402,9 @@ export function PinSetupSheet({
             window.setTimeout(() => go('new'), 900);
             return "PINlar mos kelmadi — qaytadan boshlaymiz.";
           }
-          await save(pin);
-          return true;
+          const r = await save(pin);
+          if (r !== true) window.setTimeout(() => go('new'), 1600);
+          return r;
         }}
         onSuccess={() => onClose(true)}
       />
@@ -402,7 +416,7 @@ export function PinSetupSheet({
     <div className="lock-screen sheet-mode" role="dialog" aria-modal="true" aria-label="PIN sozlamasi">
       {pad}
       <button type="button" className="pin-close" onClick={() => onClose(false)}>
-        Bekor qilish
+        {cancelText}
       </button>
     </div>,
     document.body,

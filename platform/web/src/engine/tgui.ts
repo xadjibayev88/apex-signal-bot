@@ -61,3 +61,13 @@ export function confirmAction(message: string): Promise<boolean> {
   }
   return Promise.resolve(window.confirm(message));
 }
+
+/** Muhim ogohlantirish: Telegram oynasi yoki brauzer alert'i. */
+export function alertUser(message: string): Promise<void> {
+  const t = tg() as (ReturnType<typeof tg> & { showAlert?: (m: string, cb?: () => void) => void }) | undefined;
+  if (t && atLeast(t, '6.2') && t.showAlert) {
+    return new Promise((res) => { try { t.showAlert!(message, () => res()); } catch { window.alert(message); res(); } });
+  }
+  window.alert(message);
+  return Promise.resolve();
+}

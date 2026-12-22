@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useState } from 'react';
 import { Ic } from './Icons';
 import { HoldButton } from './Micro';
+import { confirmAction } from '../engine/tgui';
 import { useAccount } from '../state/account';
 import { AuthScreen } from '../screens/Auth';
 
@@ -46,7 +47,7 @@ export function AccountCard({ onManageAiConsent }: { onManageAiConsent?: () => v
               {u.name || 'Foydalanuvchi'}
             </h3>
             <p className="muted">{u.email}</p>
-            <button type="button" className="btn btn-ghost btn-lg" onClick={() => { setMenu(false); void signOut(); }}>
+            <button type="button" className="btn btn-ghost btn-lg" onClick={async () => { if (await confirmAction('Hisobdan chiqasizmi?')) { setMenu(false); await signOut(); } }}>
               Hisobdan chiqish
             </button>
             {onManageAiConsent && (

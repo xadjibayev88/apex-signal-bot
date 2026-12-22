@@ -78,7 +78,7 @@ def test_key_connect_enables_autotrade(c, monkeypatch):
         def balance(self): return 250.0
         def withdrawals_enabled(self): return False
     monkeypatch.setattr(main, "Binance", FakeX)
-    assert cl.get("/api/autotrade").json() == {"bot": None}
+    assert cl.get("/api/autotrade").json() == {"bot": None, "live": False}
     r = cl.post("/api/keys", json={"apiKey": "k" * 30, "apiSecret": "s" * 30})
     assert r.json()["balance"] == 250.0
     bot = cl.get("/api/autotrade").json()["bot"]

@@ -100,13 +100,18 @@ export const Positions = memo(function Positions({ b }: { b: Balance }) {
 export function AutoTradePanel() {
   const { premium } = useAccount();
   const [bot, setBot] = useState<Bot | null | undefined>(undefined);
+  const [live, setLive] = useState(true); // serverda real savdo yoqilganmi
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    let live = true;
-    void accountApi<{ bot?: Bot | null }>('autotrade').then((r) => live && setBot(r.ok ? r.body.bot ?? null : null));
-    return () => { live = false; };
+    let on = true;
+    void accountApi<{ bot?: Bot | null; live?: boolean }>('autotrade').then((r) => {
+      if (!on) return;
+      setLive(r.body.live !== false);
+      setBot(r.ok ? r.body.bot ?? null : null);
+    });
+    return () => { on = false; };
   }, [premium]);
 
   const save = async (patch: Partial<Bot>) => {
@@ -122,7 +127,9 @@ export function AutoTradePanel() {
     }
   };
   const toggle = async (next: boolean) => {
-    const msg = next
+    const msg = next && !live
+      ? "Avto-savdoni yoqasizmi? Hozir serverda real savdo o'chirilgan, shuning uchun pozitsiya ochilmaydi. Real savdo keyin yoqilsa, bot ulangan Binance hisobingizda o'zi savdo qila boshlaydi. Futures savdosi yuqori xavfli, mablag'ni yo'qotish mumkin."
+      : next
       ? "Avto-savdoni ishga tushirasizmi? Bot har yangi signalda ulangan Binance hisobingizda pozitsiya ochadi. Futures savdosi yuqori xavfli, mablag'ni yo'qotish mumkin."
       : "Avto-savdoni pauza qilasizmi? Yangi pozitsiyalar ochilmaydi; ochiq pozitsiyalar o'z-o'zidan yopilmaydi.";
     if (!(await confirmAction(msg))) return;
@@ -151,17 +158,22 @@ export function AutoTradePanel() {
   }
 
   const on = !!bot?.active;
+  const works = on && live;
   return (
-    <section className={`nx-card nx-at ${on ? 'on' : ''}`} aria-label="Avto-savdo boshqaruvi">
+    <section className={`nx-card nx-at ${works ? 'on' : ''}`} aria-label="Avto-savdo boshqaruvi">
       <div className="nx-at-top">
-        <span className={`nx-orb ${on ? 'on' : 'off'}`} aria-hidden="true"><Ic name="bolt" size={22} /></span>
+        <span className={`nx-orb ${works ? 'on' : 'off'}`} aria-hidden="true"><Ic name="bolt" size={22} /></span>
         <span className="nx-at-t">
           <span className="nx-mono">Avto-savdo</span>
-          <b>{on ? 'Faol' : 'Pauzada'}</b>
-          <small>{on ? `Signallar bo'yicha ishlayapti · ochiq: ${bot?.open ?? 0}` : 'Signallar faqat ko‘rsatiladi, savdo ochilmaydi'}</small>
+          <b>{works ? 'Faol' : on ? 'Yoqilgan, savdo yo‘q' : 'Pauzada'}</b>
+          <small>{on && !live ? 'Real savdo serverda o‘chirilgan' : on ? `Signallar bo'yicha ishlayapti · ochiq: ${bot?.open ?? 0}` : 'Signallar faqat ko‘rsatiladi, savdo ochilmaydi'}</small>
         </span>
-        <span className={`nx-state ${on ? 'on' : ''}`}><i />{on ? 'FAOL' : 'PAUZA'}</span>
+        <span className={`nx-state ${works ? 'on' : ''}`}><i />{works ? 'FAOL' : on ? 'KUTADI' : 'PAUZA'}</span>
       </div>
+
+      {!live && (
+        <p className="nx-at-live"><Ic name="warning" size={15} /> Hozir bot Binance'ga buyurtma yubormaydi va yangi pozitsiya ochmaydi. Signallar odatdagidek chiqadi.</p>
+      )}
 
       {bot && (
         <div className="nx-at-stats">

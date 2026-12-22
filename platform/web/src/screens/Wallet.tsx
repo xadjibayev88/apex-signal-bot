@@ -17,7 +17,7 @@ import { fileToDataUrl } from './Super';
 import '../nx/wallet.css';
 
 type Tx = { id: number; kind: 'deposit' | 'withdraw' | 'pnl'; method: string; amount: number; status: string; note: string; created: number };
-type W = { terms: boolean; balance: number; pendingDeposit: number; pendingWithdraw: number; premiumMin: number; minDeposit: number; premium: boolean; history: Tx[] };
+type W = { live?: boolean; terms: boolean; balance: number; pendingDeposit: number; pendingWithdraw: number; premiumMin: number; minDeposit: number; premium: boolean; history: Tx[] };
 // Egasi (2026-12-19): faqat kripto — USDT (TRC20 / BEP20) va Binance orqali.
 type Method = 'usdt_trc20' | 'usdt_bep20';
 type TxFilter = 'all' | 'deposit' | 'withdraw' | 'pnl';
@@ -96,7 +96,8 @@ export function WalletPage() {
   if (!w.terms) return <Terms onOk={load} />;
 
   const day = todayPnl(w.history);
-  const active = w.balance > 0;
+  const off = w.live === false; // serverda real savdo o'chiq — «faol» deb ko'rsatilmaydi
+  const active = w.balance > 0 && !off;
   return (
     <div className={`page nw ${first ? 'nw-first' : ''}`}>
       <Head hidden={hidden} onHide={() => setHidden(!hidden)} />
@@ -104,7 +105,7 @@ export function WalletPage() {
       <section className={`nx-aurora nw-hero ${rise ? 'rise' : ''}`} aria-label="Umumiy balans">
         <div className="nw-hero-top">
           <span className="nx-mono">Umumiy balans · USDT</span>
-          <span className={`nx-state ${active ? 'on' : ''}`}><i />{active ? 'Avto-savdo faol' : 'Kutilmoqda'}</span>
+          <span className={`nx-state ${active ? 'on' : ''}`}><i />{off ? "Real savdo o'chiq" : active ? 'Avto-savdo faol' : 'Kutilmoqda'}</span>
         </div>
         <div className="nx-big nw-bal">
           {hidden ? (
@@ -116,7 +117,8 @@ export function WalletPage() {
           {w.pendingDeposit > 0 && <span className="nx-pill"><Ic name="clock" size={12} />&nbsp;+{usd(w.pendingDeposit)} tekshirilmoqda</span>}
           {w.pendingWithdraw > 0 && <span className="nx-pill"><Ic name="clock" size={12} />&nbsp;−{usd(w.pendingWithdraw)} so'rovda</span>}
         </div>
-        {!active && <p className="nw-hint">Balans to'ldirilib, admin tasdiqlagach avto-savdo shu hisob bilan ishlaydi.</p>}
+        {off && <p className="nw-hint">Hozir serverda real savdo o'chirilgan: umumiy hisobda yangi savdolar ochilmayapti.</p>}
+        {!off && !active && <p className="nw-hint">Balans to'ldirilib, admin tasdiqlagach avto-savdo shu hisob bilan ishlaydi.</p>}
         <div className="nw-acts">
           <button type="button" className="nx-btn" onClick={() => setSheet('deposit')}>
             <span>To'ldirish</span><span className="nx-btn-ic"><Ic name="plus" size={18} /></span>

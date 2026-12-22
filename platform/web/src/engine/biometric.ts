@@ -1,9 +1,8 @@
-// Barmoq izi / Face ID bilan ochish (egasi buyrug'i, 2026-12-06). WebAuthn platforma autentifikatori:
-// telefonning o'z biometrik tekshiruvi (Touch ID, Face ID, Android barmoq izi yoki Windows Hello).
-// Bu PIN qulfi kabi qurilma darajasidagi maxfiylik qulfi: biometrik ma'lumot hech qachon ilovaga kelmaydi,
-// localStorage'da faqat shu qurilmada yaratilgan kalitning identifikatori turadi. PIN har doim zaxira yo'l.
+// Barmoq izi / Face ID bilan ochish. WebAuthn: maxfiy kalit telefonning o'zida qoladi, serverda faqat ochiq kalit turadi.
+// Qulfni SERVER ochadi — bir martalik challenge imzosini tekshirib (app/applock.py). PIN har doim zaxira yo'l.
+import { accountApi } from '../state/account';
 
-const KEY = 'applock.bio.v1';
+const KEY = 'applock.bio.v2';
 
 interface BioRecord { id: string }
 
@@ -24,6 +23,13 @@ export function bioEnabled(): boolean {
 }
 
 export function disableBio(): void {
+  const r = read();
+  if (r) void post('bio/off', { id: r.id });
+  forgetBio();
+}
+
+/** Faqat shu qurilmadagi belgini o'chiradi. */
+export function forgetBio(): void {
   try {
     localStorage.removeItem(KEY);
   } catch {
@@ -51,15 +57,22 @@ export function bioLabel(): string {
   return 'Barmoq izi / Face ID';
 }
 
-const challenge = () => crypto.getRandomValues(new Uint8Array(32));
+async function challenge(): Promise<Uint8Array> {
+  const r = await accountApi<{ challenge?: string }>('bio/challenge', { method: 'POST', body: '{}' });
+  if (!r.body.challenge) throw new Error('challenge');
+  return unb64u(r.body.challenge);
+}
+
+const post = (path: string, body: Record<string, string>) =>
+  accountApi<{ message?: string }>(path, { method: 'POST', body: JSON.stringify(body) });
 
 /** Yoqish: telefon barmoq izi yoki yuzni so'raydi va shu qurilmaga kalit yaratadi. */
-export async function enableBio(appName: string): Promise<true | string> {
+export async function enableBio(appName: string, pin: string): Promise<true | string> {
   if (!(await bioAvailable())) return 'Bu qurilma yoki brauzer barmoq izi / Face ID ni qo‘llamaydi.';
   try {
     const cred = (await navigator.credentials.create({
       publicKey: {
-        challenge: challenge(),
+        challenge: await challenge(),
         rp: { name: appName, id: location.hostname },
         user: { id: crypto.getRandomValues(new Uint8Array(16)), name: `${appName} qulfi`, displayName: `${appName} qulfi` },
         pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
@@ -69,7 +82,13 @@ export async function enableBio(appName: string): Promise<true | string> {
       },
     })) as PublicKeyCredential | null;
     if (!cred) return 'Bekor qilindi.';
-    localStorage.setItem(KEY, JSON.stringify({ id: b64u(cred.rawId) } satisfies BioRecord));
+    const res = cred.response as AuthenticatorAttestationResponse;
+    const key = res.getPublicKey?.();
+    if (!key) return 'Bu brauzer barmoq izi kalitini bera olmaydi.';
+    const id = b64u(cred.rawId);
+    const r = await post('bio', { current: pin, id, key: b64u(key), client: b64u(res.clientDataJSON) });
+    if (!r.ok) return r.body.message ?? 'Yoqib bo‘lmadi.';
+    localStorage.setItem(KEY, JSON.stringify({ id } satisfies BioRecord));
     return true;
   } catch (e) {
     return errText(e);
@@ -81,16 +100,19 @@ export async function verifyBio(): Promise<true | string> {
   const r = read();
   if (!r) return 'Barmoq izi yoqilmagan.';
   try {
-    const got = await navigator.credentials.get({
+    const got = (await navigator.credentials.get({
       publicKey: {
-        challenge: challenge(),
+        challenge: await challenge(),
         rpId: location.hostname,
         allowCredentials: [{ type: 'public-key', id: unb64u(r.id), transports: ['internal'] }],
         userVerification: 'required',
         timeout: 60_000,
       },
-    });
-    return got ? true : 'Bekor qilindi.';
+    })) as PublicKeyCredential | null;
+    if (!got) return 'Bekor qilindi.';
+    const a = got.response as AuthenticatorAssertionResponse;
+    const v = await post('bio/verify', { id: r.id, client: b64u(a.clientDataJSON), data: b64u(a.authenticatorData), sig: b64u(a.signature) });
+    return v.ok ? true : v.body.message ?? 'Tekshirib bo‘lmadi — PIN bilan kiring.';
   } catch (e) {
     return errText(e);
   }
