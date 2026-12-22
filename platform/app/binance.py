@@ -122,11 +122,13 @@ class Binance:
 
     def summary(self) -> dict:
         """Futures hisobi: USDT balans, bo'sh mablag', ochiq pozitsiyalar foydasi/zarari."""
-        out = {"wallet": 0.0, "available": 0.0, "upnl": 0.0}
+        out = {"wallet": 0.0, "available": 0.0, "upnl": 0.0, "other": {}}
         for a in self._request("GET", "/fapi/v2/balance", signed=True):
             if a["asset"] == "USDT":
-                out = {"wallet": float(a["balance"]), "available": float(a["availableBalance"]),
-                       "upnl": float(a.get("crossUnPnl", 0) or 0)}
+                out.update(wallet=float(a["balance"]), available=float(a["availableBalance"]),
+                           upnl=float(a.get("crossUnPnl", 0) or 0))
+            elif float(a.get("balance") or 0) > 0:      # faqat ko'rsatish uchun: savdo hajmi USDT'dan hisoblanadi
+                out["other"][a["asset"]] = float(a["balance"])
         return out
 
     def income(self, start: int, end: int, limit: int = 1000) -> list[dict]:

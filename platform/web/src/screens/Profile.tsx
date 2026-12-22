@@ -1,8 +1,8 @@
-// Profil (Aurora Obsidian, 2026-12-22): ixcham shaxs bloki, hisob holati plitalari, guruhlangan sozlamalar.
-// Binance futures bosh sahifada; avto-savdoni yoqish/o'chirish — Profil oxirida (egasi 2026-12-22). Ko'rinish (yorug'/tungi) — «Ilova» guruhida.
+// Profil (Aurora Obsidian, 2026-12-22): ixcham shaxs bloki, hisob holati plitalari, menyu.
+// Hisob, Xavfsizlik, Ilova, Fikr va Avto-savdo — har biri alohida ochiladigan oynada (egasi 2026-12-22). Avto-savdo oxirgi qatorda.
 import { Folder } from '../components/Folder';
 import { Ic } from '../components/Icons';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ComponentProps } from 'react';
 import { useStore } from '../state/store';
 import { AccountCard } from '../components/AccountCard';
 import { SecurityCenter } from '../components/SecurityCenter';
@@ -18,6 +18,17 @@ import { MotionSetting } from '../components/MotionSetting';
 import { AutoTradePanel } from '../nx/Futures';
 import { openControl } from './Stats';
 import { BnMark } from '../nx/BnMark';
+import { ProfileSheet } from '../nx/ProfileSheet';
+import { haptic } from '../engine/tgui';
+
+type Section = 'account' | 'security' | 'app' | 'review' | 'auto';
+const MENU: [Section, ComponentProps<typeof Ic>['name'], string, string][] = [
+  ['account', 'user', 'Hisob', 'Kirish, Telegram va nazorat'],
+  ['security', 'lock', 'Xavfsizlik', 'PIN kod, barmoq izi, faol kirishlar'],
+  ['app', 'globe', 'Ilova', "Til, ko'rinish va harakat"],
+  ['review', 'pencil', 'Fikr qoldirish', 'Ilovaga baho va izoh'],
+  ['auto', 'bolt', 'Avto-savdo', "Yoqish, o'chirish va savdo sozlamalari"],
+];
 
 /** t.me havolasi: Telegram ichida — Telegram'ning o'zida, brauzerda — yangi oynada. */
 function openTg(e: React.MouseEvent<HTMLAnchorElement>) {
@@ -34,6 +45,8 @@ export function Profile(_: { onPremium?: () => void }) {
   const bal = useBalance();
   const [picking, setPicking] = useState(false);
   const [auth, setAuth] = useState(false);
+  const [open, setOpen] = useState<Section | null>(null);
+  const close = useCallback(() => setOpen(null), []);
   const u = me.user;
   const via = u ? (u.provider === 'telegram' ? 'Telegram' : u.provider === 'google' ? 'Google' : 'Email') : null;
   const toFutures = () => {
@@ -77,62 +90,68 @@ export function Profile(_: { onPremium?: () => void }) {
         </button>
       </div>
 
-      <h2 className="nx-group-t">Hisob</h2>
-      <div className="nx-group">
-        <AccountCard />
-        {u && <TelegramSetting />}
-        {u && !bal?.connected && (
-          <button type="button" className="nx-group-row" onClick={toFutures}>
-            <span className="nx-row-ic"><BnMark size={26} /></span>
-            <span className="nx-row-t"><b>Binance Futures'ni ulash</b><small>Balans — Asosiy sahifada, avto-savdo — shu sahifa oxirida</small></span>
+      <div className="nx-group pf-menu">
+        {MENU.map(([k, icon, title, sub]) => (k === 'auto' && !u ? null : (
+          <button key={k} type="button" className="nx-group-row" aria-haspopup="dialog" onClick={() => { haptic(); setOpen(k); }}>
+            <span className="nx-row-ic"><Ic name={icon} size={18} /></span>
+            <span className="nx-row-t"><b>{title}</b><small>{sub}</small></span>
             <Ic name="arrow" size={16} />
           </button>
-        )}
-        {!u && (
-          <button type="button" className="nx-group-row" onClick={() => setAuth(true)}>
-            <span className="nx-row-ic"><Ic name="user" size={18} /></span>
-            <span className="nx-row-t"><b>Kirish yoki ro'yxatdan o'tish</b><small>Telegram, Google yoki email orqali</small></span>
-            <Ic name="arrow" size={16} />
-          </button>
-        )}
-        {u && (
-          <button type="button" className="nx-group-row" onClick={openControl}>
-            <span className="nx-row-ic"><Ic name="shield" size={18} /></span>
-            <span className="nx-row-t"><b>Nazorat</b><small>Limitlar, nusxa jurnali, kalit holati va xabarlar</small></span>
-            <Ic name="arrow" size={16} />
-          </button>
-        )}
-        {me.admin && (
-          <a className="nx-group-row" href="/admin/dashboard">
-            <span className="nx-row-ic"><Ic name="shield" size={18} /></span>
-            <span className="nx-row-t"><b>Admin paneli</b><small>Foydalanuvchilar va statistika</small></span>
-            <Ic name="arrow" size={16} />
-          </a>
-        )}
+        )))}
       </div>
 
-      <h2 className="nx-group-t">Ilova</h2>
-      <div className="nx-group settings">
-        <LanguageSetting />
-        <ThemeSetting />
-        <MotionSetting />
-      </div>
-
-      <h2 className="nx-group-t">Xavfsizlik</h2>
-      <div className="nx-group settings">
-        <SecurityCenter />
-      </div>
-
-      <h2 className="nx-group-t">Fikringiz</h2>
-      <div className="nx-group nx-review">
-        <ReviewForm loggedIn={!!u} placeholder="ApexTrader haqida fikringiz…" />
-      </div>
-
-      {u && bal?.connected && (
-        <>
-          <h2 className="nx-group-t">Avto-savdo</h2>
-          <div className="nx-profile-at"><AutoTradePanel /></div>
-        </>
+      {open === 'account' && (
+        <ProfileSheet title="Hisob" onClose={close}>
+          <div className="nx-group">
+            <AccountCard />
+            {u && <TelegramSetting />}
+            {!u && (
+              <button type="button" className="nx-group-row" onClick={() => { close(); setAuth(true); }}>
+                <span className="nx-row-ic"><Ic name="user" size={18} /></span>
+                <span className="nx-row-t"><b>Kirish yoki ro'yxatdan o'tish</b><small>Telegram, Google yoki email orqali</small></span>
+                <Ic name="arrow" size={16} />
+              </button>
+            )}
+            {u && (
+              <button type="button" className="nx-group-row" onClick={() => { close(); openControl(); }}>
+                <span className="nx-row-ic"><Ic name="shield" size={18} /></span>
+                <span className="nx-row-t"><b>Nazorat</b><small>Limitlar, nusxa jurnali, kalit holati va xabarlar</small></span>
+                <Ic name="arrow" size={16} />
+              </button>
+            )}
+            {me.admin && (
+              <a className="nx-group-row" href="/admin/dashboard">
+                <span className="nx-row-ic"><Ic name="shield" size={18} /></span>
+                <span className="nx-row-t"><b>Admin paneli</b><small>Foydalanuvchilar va statistika</small></span>
+                <Ic name="arrow" size={16} />
+              </a>
+            )}
+          </div>
+        </ProfileSheet>
+      )}
+      {open === 'security' && <ProfileSheet title="Xavfsizlik" onClose={close}><div className="nx-group settings"><SecurityCenter /></div></ProfileSheet>}
+      {open === 'app' && (
+        <ProfileSheet title="Ilova" onClose={close}>
+          <div className="nx-group settings"><LanguageSetting /><ThemeSetting /><MotionSetting /></div>
+        </ProfileSheet>
+      )}
+      {open === 'review' && (
+        <ProfileSheet title="Fikr qoldirish" onClose={close}>
+          <div className="nx-group nx-review"><ReviewForm loggedIn={!!u} placeholder="ApexTrader haqida fikringiz…" /></div>
+        </ProfileSheet>
+      )}
+      {open === 'auto' && u && (
+        <ProfileSheet title="Avto-savdo" onClose={close}>
+          {bal?.connected ? <div className="nx-profile-at"><AutoTradePanel /></div> : (
+            <div className="nx-group">
+              <button type="button" className="nx-group-row" onClick={() => { close(); toFutures(); }}>
+                <span className="nx-row-ic"><BnMark size={26} /></span>
+                <span className="nx-row-t"><b>Binance Futures'ni ulash</b><small>Avto-savdo uchun avval hisobni ulang</small></span>
+                <Ic name="arrow" size={16} />
+              </button>
+            </div>
+          )}
+        </ProfileSheet>
       )}
       <p className="nx-foot">
         Aloqa: <a href="https://t.me/ApexTrade_Uz_bot?start=aloqa" target="_blank" rel="noreferrer" onClick={openTg}>@ApexTrade_Uz_bot</a>

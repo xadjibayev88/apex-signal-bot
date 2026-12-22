@@ -259,7 +259,7 @@ def stats(request: Request, s=Depends(M.db)):
     rec = [{"id": g.id, "base": M.coin_base(g.symbol), "side": g.side, "leverage": g.leverage, "result": round(g.result_pct, 2),
             "premium": g.premium, "closed": _ms(g.closed),
             "tp": int(g.status[2:]) if g.status.startswith("tp") and g.status[2:].isdigit() else 0} for g in st["recent"]]
-    return {"periods": st["periods"], "months": st["months"], "dist": st["dist"], "recent": rec, "spark": st["spark"], "sparkUp": st["spark_up"], "open": st["open"], "sim": st["sim"],
+    return {"periods": st["periods"], "months": st["months"], "days": st["days"], "dist": st["dist"], "recent": rec, "spark": st["spark"], "sparkUp": st["spark_up"], "open": st["open"], "sim": st["sim"],
             "mine": st["mine"] if u else None}
 
 

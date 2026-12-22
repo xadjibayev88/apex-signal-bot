@@ -366,3 +366,32 @@ def test_key_delete_drops_cached_account(c, monkeypatch):
     assert not main._pf_cache
     with main.Session() as s:
         assert s.query(main.EquitySnap).count() == 0
+
+
+# ------------------------------------------------------------------ USDT'dan boshqa aktivlar va signallar taqvimi
+def test_usdc_income_counts_but_not_in_usdt_wallet(c):
+    from app import portfolio as pf
+    now = int(time.time() * 1000)
+    rows = [inc("REALIZED_PNL", 10, 1, now), inc("REALIZED_PNL", 7, 1, now, asset="USDC"), inc("COMMISSION", -1, 1, now, asset="BNB")]
+    d = pf.summarize(rows, 100.0, now)
+    assert d["periods"]["week"]["pnl"] == 17 and d["otherFees"] is True
+    assert d["wallet"][0]["v"] == 90 and d["wallet"][-1]["v"] == 100      # USDC foydasi USDT hamyoniga qo'shilmaydi
+
+
+def test_summary_keeps_usdt_and_lists_other_assets(c, monkeypatch):
+    from app.binance import Binance
+    x = Binance("k" * 20, "s" * 20)
+    monkeypatch.setattr(x, "_request", lambda *a, **k: [
+        {"asset": "USDC", "balance": "25.5", "availableBalance": "25.5"}, {"asset": "BNB", "balance": "0", "availableBalance": "0"},
+        {"asset": "USDT", "balance": "3", "availableBalance": "2", "crossUnPnl": "1"}])
+    assert x.summary() == {"wallet": 3.0, "available": 2.0, "upnl": 1.0, "other": {"USDC": 25.5}}
+
+
+def test_stats_days_by_tashkent_date(c):
+    from datetime import datetime, timezone
+    cl, main = c
+    with main.Session() as s:
+        for h, r in ((datetime(2026, 12, 1, 20, tzinfo=timezone.utc), 30.0), (datetime(2026, 12, 2, 3, tzinfo=timezone.utc), -10.0)):
+            s.add(main.Signal(symbol="BTCUSDT", side="LONG", entry=100, stop=98, targets=[102], leverage=10, status="closed", result_pct=r, closed=h))
+        s.commit()
+    assert cl.get("/api/stats").json()["days"] == [{"d": "2026-12-02", "n": 2, "w": 1, "net": 20.0}]

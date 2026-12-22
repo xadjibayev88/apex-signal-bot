@@ -200,7 +200,7 @@ export function App() {
     return () => window.removeEventListener(AI_EVENT, on);
   }, []);
   const [closeAi] = useState(() => () => setAi(false));
-  useTelegramChrome(ai || tab !== 'signals', () => (ai ? setAi(false) : goStable('signals')));
+  useTelegramChrome(ai || tab !== 'signals', () => (!window.dispatchEvent(new Event('apex:back', { cancelable: true })) ? undefined : ai ? setAi(false) : goStable('signals')));
 
   return (
     <div className="shell">

@@ -82,3 +82,11 @@ html[data-motion='reduce'] .bg-body { animation: none; }
 .bg-foot { position: sticky; bottom: 0; display: flex; gap: 10px; margin: 0 -18px; padding: 10px 18px calc(18px + var(--nx-safe-b)); background: linear-gradient(180deg, transparent, var(--bg-sheet, Canvas) 26%); } .bg-foot .nx-btn { flex: 1; margin: 0; } .bg-foot .nx-btn.ghost { flex: 0 0 auto; width: auto; padding-inline: 20px; }
 .bg-link { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin: 10px 0 0; padding: 10px 14px; border: 1px solid rgba(var(--edge), .18); border-radius: 16px; background: none; color: var(--nx-text); font: inherit; text-align: left; cursor: pointer; } .bg-link span { flex: 1; display: grid; gap: 2px; } .bg-link b { font-size: 15px; font-weight: 600; } .bg-link small { font-size: 13px; color: var(--nx-muted); }
 html[data-skin='light'] .bg-sheet { --bg-sheet: #F9FAFF; } html[data-skin='dark'] .bg-sheet { --bg-sheet: #0B0E1C; }
+/* Profil bo'limlari oynasi */
+.pf-menu { margin-top: 20px; } .pf-menu .nx-group-row { min-height: 66px; }
+.sheet.nx-sheet.pf-sheet { gap: 12px; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; }
+.pf-h { display: flex; align-items: center; justify-content: space-between; } .nx-sheet .pf-h h3 { margin: 0; font-size: 24px; outline: none; }
+.pf-h button { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; border: 0; border-radius: 50%; background: none; color: var(--nx-muted); cursor: pointer; }
+.pf-sheet .nx-profile-at .nx-card { margin: 0; }
+.ct-src { margin: 0 0 14px; }
+.modal-back.pf-back ~ .modal-back { z-index: 360; }

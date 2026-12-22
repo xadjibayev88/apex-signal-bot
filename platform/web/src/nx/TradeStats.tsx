@@ -1,9 +1,9 @@
-// O'z Binance hisobi tahlili: oy taqvimi, yopilgan savdolar statistikasi, juftliklar va CSV. Manba — /api/portfolio (Binance daromad tarixi).
-import { useState, type CSSProperties } from 'react';
+// Oy taqvimi (signallar natijasi — /api/stats, o'z hisobi — /api/portfolio), yopilgan savdolar tahlili, juftliklar va CSV.
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { Ic } from '../components/Icons';
 import { CoinLogo } from '../components/CoinLogo';
 import { accountApi, useAccount } from '../state/account';
-import { ago, usePortfolio, type Portfolio } from '../state/data';
+import { ago, traded, usePortfolio, useStats, type Portfolio, type Stats } from '../state/data';
 import { money } from './Portfolio';
 import { coin, inTelegram } from './control';
 import './control.css';
@@ -15,12 +15,41 @@ const short = (v: number) => { const a = Math.abs(v); return `${v < 0 ? '−' : 
 export function TradeStats() {
   const { me } = useAccount();
   const pf = usePortfolio();
-  if (!me.user || !pf?.ok || !pf.days) return null;
-  return <><Calendar days={pf.days} />{pf.trades && <Trades t={pf.trades} full={pf.complete !== false} />}</>;
+  const sig = useStats()?.days ?? [];
+  const mine = me.user && traded(pf) ? pf!.days! : null;     // savdosiz hisob nollar bilan to'ldirilmaydi
+  const [src, setSrc] = useState<'sig' | 'acc' | null>(null);
+  const cur = src ?? (mine ? 'acc' : 'sig');
+  const acc = cur === 'acc' && mine;
+  if (!mine && !sig.length) return null;
+  return (
+    <>
+      <Calendar key={acc ? 'a' : 's'} days={acc || span(sig)} pct={!acc}>
+        {mine && sig.length > 0 && (
+          <div className="px-tabs ct-src" role="tablist" aria-label="Taqvim manbasi">
+            {([['acc', 'Hisobim'], ['sig', 'Signallar']] as const).map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={cur === k} className={cur === k ? 'on' : ''} onClick={() => setSrc(k)}>{l}</button>)}
+          </div>
+        )}
+      </Calendar>
+      {mine && pf!.trades && <Trades t={pf!.trades} full={pf!.complete !== false} />}
+    </>
+  );
 }
 
-/** Kunlik sof natija taqvimi (dushanbadan), 90 kun ichida oylar almashtiriladi. */
-function Calendar({ days }: { days: NonNullable<Portfolio['days']> }) {
+type Day = { d: string; net: number; n: number; w?: number };
+/** Signal kunlari orasidagi bo'sh oylar ham taqvimda bo'lsin (birinchi signaldan bugungacha). */
+export function span(rows: NonNullable<Stats['days']>, now = new Date()): Day[] {
+  if (!rows.length) return [];
+  const by = new Map(rows.map((r) => [r.d, r])), out: Day[] = [];
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const end = [iso(now), rows[rows.length - 1].d].sort()[1];
+  for (const d = new Date(`${rows[0].d}T12:00:00`); iso(d) <= end; d.setDate(d.getDate() + 1)) out.push(by.get(iso(d)) ?? { d: iso(d), net: 0, n: 0 });
+  return out;
+}
+const pc = (v: number) => `${v < 0 ? '−' : v > 0 ? '+' : ''}${Math.abs(v).toFixed(1)}%`;
+
+/** Kunlik natija taqvimi (dushanbadan), oylar almashtiriladi. pct — signallar (marjaga nisbatan %), aks holda USDT. */
+function Calendar({ days, pct, children }: { days: Day[]; pct: boolean; children?: ReactNode }) {
+  const show = (v: number) => (pct ? pc(v) : money(v, true));
   const months = [...new Set(days.map((d) => d.d.slice(0, 7)))];
   const [i, setI] = useState(months.length - 1);
   const [at, setAt] = useState<string | null>(null);
@@ -32,26 +61,32 @@ function Calendar({ days }: { days: NonNullable<Portfolio['days']> }) {
   const sum = list.reduce((a, d) => a + d.net, 0), max = Math.max(0.01, ...list.map((d) => Math.abs(d.net)));
   const cur = at ? by.get(at) : null;
   const go = (k: number) => { setI(i + k); setAt(null); };
+  const total = list.reduce((a, d) => a + d.n, 0), won = list.reduce((a, d) => a + (d.w ?? 0), 0);
+  const line = pct
+    ? cur ? `${Number(cur.d.slice(8))}-kun: ${cur.n} ta signal${cur.n ? `, ${cur.w ?? 0} ta foydali` : ''}` : `${total} ta signal yopildi, ${won} ta foydali`
+    : cur ? `${Number(cur.d.slice(8))}-kun, ${cur.n} ta yopilish` : 'Kunlik sof natija, USDT';
   return (
-    <section className="nx-card ct-cal" aria-label="PnL taqvimi">
-      <header className="px-sec-h"><b>{MON[mo - 1]} {y}</b><span className={tone(cur ? cur.net : sum)}>{money(cur ? cur.net : sum, true)}</span></header>
-      <div className="ct-cal-n"><p className="px-days-s">{cur ? `${Number(cur.d.slice(8))}-kun, ${cur.n} ta yopilish` : 'Kunlik sof natija, USDT'}</p>
+    <section className="nx-card ct-cal" aria-label={pct ? 'Signallar taqvimi' : 'PnL taqvimi'}>
+      {children}
+      <header className="px-sec-h"><b>{MON[mo - 1]} {y}</b><span className={tone(cur ? cur.net : sum)}>{show(cur ? cur.net : sum)}</span></header>
+      <div className="ct-cal-n"><p className="px-days-s">{line}</p>
         <span><button type="button" aria-label="Oldingi oy" disabled={i <= 0} onClick={() => go(-1)}><Ic name="back" size={16} /></button><button type="button" aria-label="Keyingi oy" disabled={i >= months.length - 1} onClick={() => go(1)}><Ic name="arrow" size={16} /></button></span></div>
       <div className="ct-grid" role="grid">
         {['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'].map((w) => <small key={w}>{w}</small>)}
         {Array.from({ length: pad }, (_, k) => <span key={`p${k}`} />)}
         {Array.from({ length: n }, (_, k) => {
           const id = `${m}-${String(k + 1).padStart(2, '0')}`, d = by.get(id), t = d ? tone(d.net) : '';
-          return <button key={id} type="button" disabled={!d} className={`${t} ${at === id ? 'on' : ''}`} style={{ '--a': d && t ? .14 + .42 * Math.abs(d.net) / max : 0 } as CSSProperties} aria-label={d ? `${id}: ${money(d.net, true)}` : id} onClick={() => setAt(at === id ? null : id)}><i>{k + 1}</i>{t && <b>{short(d!.net)}</b>}</button>;
+          return <button key={id} type="button" disabled={!d} className={`${t} ${at === id ? 'on' : ''}`} style={{ '--a': d && t ? .14 + .42 * Math.abs(d.net) / max : 0 } as CSSProperties} aria-label={d ? `${id}: ${show(d.net)}` : id} onClick={() => setAt(at === id ? null : id)}><i>{k + 1}</i>{t && <b>{short(d!.net)}</b>}</button>;
         })}
       </div>
+      {pct && <p className="nx-note">Signallar natijasi, marjaga nisbatan foiz yig'indisi. Bu shaxsiy hisobingiz foydasi emas.</p>}
     </section>
   );
 }
 
 function Trades({ t, full }: { t: NonNullable<Portfolio['trades']>; full: boolean }) {
   const [all, setAll] = useState(false);
-  if (!t.n) return <section className="nx-card ct-an"><header className="px-sec-h"><b>Savdolar tahlili, 90 kun</b></header><p className="px-quiet">Bu davrda yopilgan savdo yo'q. Birinchisi yopilgach, statistika shu yerda chiqadi.</p></section>;
+  if (!t.n) return null;
   const max = Math.max(0.01, ...t.symbols.map((s) => Math.abs(s.pnl)));
   const rows: [string, string, string?][] = [
     ['Yopilgan savdolar', `${t.n} ta`], ['Foydali / zararli', `${t.w} / ${t.l}`],

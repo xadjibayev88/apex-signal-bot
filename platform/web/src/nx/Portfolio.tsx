@@ -5,7 +5,7 @@ import { Ic } from '../components/Icons';
 import { BnMark } from './BnMark';
 import { Money } from '../components/ao/Money';
 import { useAccount } from '../state/account';
-import { usePortfolio, type Balance } from '../state/data';
+import { traded, usePortfolio, type Balance } from '../state/data';
 import { AreaChart } from './AreaChart';
 import { series, type PfSpan, type Pt } from './chart';
 
@@ -26,6 +26,8 @@ export const FuturesHero = memo(function FuturesHero({ b }: { b: Balance }) {
   const eq = b.equity ?? 0;
   const pts = series(pf, span);
   const p = pf?.periods?.[span];
+  const none = pts.length > 1 && pts.every((x) => Math.abs(x.v) < 0.005);   // bo'sh hamyon: nol chiziq chizilmaydi
+  const other = Object.entries(b.other ?? {});
   const words = SPANS.find(([k]) => k === span)![2];
   const source = span === 'day' || !pf?.wallet?.length ? 'equity' : 'hamyon balansi';
   return (
@@ -44,7 +46,11 @@ export const FuturesHero = memo(function FuturesHero({ b }: { b: Balance }) {
             {hit ? <>{when(hit, span)} · {source}</> : p ? <><b className={tone(p.net)}>{money(p.net, true)}</b> {words}, sof natija</> : pf && !pf.ok ? "Natija tarixi hozir o'qilmadi" : 'Natija hisoblanmoqda…'}
           </p>
 
-          {pts.length > 1 ? (
+          {other.length > 0 && <p className="px-quiet">Hisobda yana {other.slice(0, 4).map(([a, v]) => `${+v.toFixed(4)} ${a}`).join(', ')} bor. Avto-savdo faqat USDT bilan ishlaydi.</p>}
+
+          {none ? (
+            <div className="px-chart-none">Futures hamyonida USDT yo'q. Pul o'tkazilgach, grafik shu yerda chiqadi.</div>
+          ) : pts.length > 1 ? (
             <AreaChart key={span} pts={pts} up={(p?.net ?? pts[pts.length - 1].v - pts[0].v) >= 0} onPick={setHit} label={`Hisob grafigi, ${words}`} />
           ) : (
             <div className={`px-chart-none ${pf ? '' : 'wait'}`}>
@@ -96,6 +102,12 @@ function Days() {
   const pf = usePortfolio();
   const [at, setAt] = useState<number | null>(null);
   if (!pf?.ok || !pf.days || !pf.periods) return null;
+  if (!traded(pf)) return (
+    <section className="nx-card px-days" aria-label="Hisobingiz natijasi">
+      <header className="px-sec-h"><b>Binance hisobingiz</b></header>
+      <p className="px-quiet">So'nggi 90 kunda yopilgan futures savdosi topilmadi. Savdolaringiz boshqa Binance hisobida bo'lsa, o'sha hisobning kalitini ulang.</p>
+    </section>
+  );
   const rows = pf.days.slice(-30);
   const p = pf.periods.month;
   const max = Math.max(0.01, ...rows.map((r) => Math.abs(r.net)));

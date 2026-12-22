@@ -2,9 +2,11 @@
 
 /* 1. Raqam g'altagi */
 .rn { display: inline-flex; align-items: baseline; font-variant-numeric: tabular-nums; line-height: 1; }
+/* yon bo'shliq: manfiy letter-spacing katakni toraytiradi, raqam cheti kesilmasin (egasi 2026-12-22) */
 .rn-c { position: relative; display: inline-block; height: 1em; overflow: hidden; }
+.rn > .rn-c:has(> .rn-col) { padding-inline: .12em; margin-inline: -.12em; }
 .rn-ghost { visibility: hidden; }
-.rn-col { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; transition: transform .85s cubic-bezier(.2, .85, .25, 1); }
+.rn-col { position: absolute; left: .12em; top: 0; display: flex; flex-direction: column; transition: transform .85s cubic-bezier(.2, .85, .25, 1); }
 .rn-col > span { height: 1em; line-height: 1; text-align: center; }
 .rn.spin .rn-col { animation: rn-blur .85s ease-out; }
 @keyframes rn-blur { 0% { filter: blur(0); } 25% { filter: blur(2.4px); } 100% { filter: blur(0); } }

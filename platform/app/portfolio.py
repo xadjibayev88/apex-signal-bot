@@ -28,7 +28,8 @@ KEEP_DAYS = 400
 SNAP_SECONDS = 3600
 TZ = timezone(timedelta(hours=float(os.environ.get("AUTOSIG_TZ_HOURS", "5"))))   # Toshkent
 TRADING = {"REALIZED_PNL": "pnl", "COMMISSION": "fees", "FUNDING_FEE": "funding"}
-STABLE = ("USDT", "")
+STABLE = ("USDT", "", "USDC", "BNFCR", "FDUSD", "USD1", "BUSD")      # 1 ≈ 1 USDT: natijaga qo'shiladi
+WALLET = ("USDT", "")                                                # hamyon tarixi faqat USDT balansidan tiklanadi
 
 
 class Limiter:
@@ -84,7 +85,7 @@ def _day(ms: int) -> str:
 
 
 def summarize(rows: list[dict], wallet: float, now_ms: int, days: int = DAYS, complete: bool = True) -> dict:
-    """Kunlik natija, davrlar va hamyon tarixi. Faqat USDT yozuvlari; boshqa aktivdagi (BNB) komissiya alohida belgilanadi."""
+    """Kunlik natija, davrlar va hamyon tarixi. USDT va dollar steyblkoinlari; boshqa aktivdagi (BNB) komissiya alohida belgilanadi."""
     today = datetime.fromtimestamp(now_ms / 1000, TZ).date()
     names = [(today - timedelta(days=i)).isoformat() for i in range(days - 1, -1, -1)]
     zero = {"pnl": 0.0, "fees": 0.0, "funding": 0.0, "n": 0}
@@ -98,7 +99,8 @@ def summarize(rows: list[dict], wallet: float, now_ms: int, days: int = DAYS, co
         day, v = _day(int(r["time"])), float(r["income"])
         if day not in by:
             continue
-        flow[day] += v
+        if r.get("asset", "USDT") in WALLET:
+            flow[day] += v
         kind = TRADING.get(r.get("incomeType", ""))
         if kind:
             by[day][kind] += v

@@ -29,6 +29,8 @@ export interface Stats {
   periods: Record<'day' | 'week' | 'month' | 'all', Period>;
   recent: { id: number; base: string; side: string; leverage: number; result: number; premium: boolean; closed: number; tp?: number }[];
   months?: { m: string; n: number; w: number; sum: number; wr: number }[];
+  /** Signallar yopilgan kunlar (Toshkent), marjaga nisbatan % yig'indi. */
+  days?: { d: string; n: number; w: number; net: number }[];
   dist?: { tp1: number; tp2: number; tp3: number; stop: number; be: number };
   spark: string;
   sparkUp: boolean;
@@ -46,6 +48,8 @@ export interface Balance {
   available?: number;
   upnl?: number;
   equity?: number;
+  /** USDT'dan boshqa aktivlar (faqat ko'rsatish uchun). */
+  other?: Record<string, number>;
   exposure?: { long: number; short: number; gross: number; net: number; lev: number; n: number; top: { symbol: string; share: number } | null };
   positions?: { symbol: string; side: string; amt: number; entry: number; mark: number; pnl: number; lev: number }[];
 }
@@ -78,6 +82,9 @@ export interface Strategies {
   strategies: Strategy[];
   auto: { enabled: boolean; timeframe: string; dailyMax: number; stopPct: number | null; tpR: number[]; ema: number[] };
 }
+
+/** Hisobda so'nggi 90 kunda birorta savdo natijasi bormi. */
+export const traded = (p: Portfolio | undefined) => !!p?.ok && !!p.days?.some((d) => d.n > 0 || Math.abs(d.net) > 0.004);
 
 type Key = 'signals' | 'stats' | 'balance' | 'portfolio' | 'strategies' | 'control';
 const cache: Partial<Record<Key, unknown>> = {};

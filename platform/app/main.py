@@ -1256,9 +1256,13 @@ def premium_stats(s, user: User) -> dict:
         pts = " ".join(f"{i / (len(eq) - 1) * 300:.1f},{80 - (v - lo_) / span * 76 - 2:.1f}" for i, v in enumerate(eq))
     months: dict[str, list] = {}
     for g in closed:
-        months.setdefault(aware(g.closed).strftime("%Y-%m"), []).append(g.result_pct)
+        months.setdefault(aware(g.closed).astimezone(pf.TZ).strftime("%Y-%m"), []).append(g.result_pct)
     month_rows = [{"m": k, "n": len(v), "w": sum(1 for x in v if x > 0.0001), "sum": round(sum(v), 1),
                    "wr": round(sum(1 for x in v if x > 0.0001) / len(v) * 100)} for k, v in sorted(months.items())[-6:]]
+    days: dict[str, list] = {}                  # yopilgan kuni (Toshkent) → natijalar: taqvim uchun
+    for g in closed:
+        days.setdefault(aware(g.closed).astimezone(pf.TZ).strftime("%Y-%m-%d"), []).append(g.result_pct)
+    day_rows = [{"d": k, "n": len(v), "w": sum(1 for x in v if x > 0.0001), "net": round(sum(v), 1)} for k, v in sorted(days.items())[-400:]]
     dist = {"tp1": 0, "tp2": 0, "tp3": 0, "stop": 0, "be": 0}
     for g in closed:
         tp = int(g.status[2:]) if g.status.startswith("tp") and g.status[2:].isdigit() else 0
@@ -1269,7 +1273,7 @@ def premium_stats(s, user: User) -> dict:
         else:
             dist["be"] += 1
     return {"periods": {"day": period(1), "week": period(7), "month": period(30), "all": period(None)},
-            "months": month_rows, "dist": dist, "sim": sim_start(s, closed),
+            "months": month_rows, "days": day_rows, "dist": dist, "sim": sim_start(s, closed),
             "recent": list(reversed(closed[-8:])), "spark": pts, "spark_up": (eq[-1] if eq else 0) >= 0,
             "open": s.scalar(select(func.count()).select_from(Signal).where(Signal.closed.is_(None))) or 0,
             "mine": user_summary(s, user)}
