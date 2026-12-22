@@ -184,7 +184,7 @@ def icon_url(sym: str) -> str | None:
 
 @icon_router.get("/{sym}")
 def api_icon(sym: str):
-    sym = sym.lower()
+    sym = re.sub(r"^1000+(?=[a-z])", "", sym.lower())      # Binance: 1000PEPE, 1000000MOG — belgisi asl tanganiki
     if not SYM_RE.match(sym):
         return Response(status_code=400)
     try:

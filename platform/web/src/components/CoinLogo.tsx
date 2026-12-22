@@ -11,7 +11,7 @@ const USDT = (
 );
 
 export function CoinLogo({ sym, src, size, className = '', remoteFirst = false }: { sym: string; src?: string; size?: number; className?: string; remoteFirst?: boolean }) {
-  const s = sym.toLowerCase();
+  const s = sym.toLowerCase().replace(/^1000+(?=[a-z])/, ''); // Binance: 1000PEPE — belgisi PEPE'niki
   const [stage, setStage] = useState(remoteFirst && src ? 1 : 0); // 0 — mahalliy, 1 — tashqi, 2 — harf
   const st = size ? { width: size, height: size } : undefined;
   if (s === 'usdt') return <span className={`coin-logo ${className}`} style={st}>{USDT}</span>;

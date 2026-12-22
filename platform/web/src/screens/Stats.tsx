@@ -84,7 +84,7 @@ export function StatsPage() {
       <section className="ns-tiles" aria-label="Ko'rsatkichlar">
         <Tile k={0} label="Win rate" value={`${Math.round(d?.wr ?? 0)}%`} />
         <Tile k={1} label="Eng yaxshi" value={`${sign(d?.best ?? 0)}%`} cls="pos" />
-        <Tile k={2} label="Eng yomon" value={`${sign(d?.worst ?? 0)}%`} cls="neg" />
+        <Tile k={2} label="Eng yomon" value={`${sign(d?.worst ?? 0)}%`} cls={(d?.worst ?? 0) < 0 ? 'neg' : (d?.worst ?? 0) > 0 ? 'pos' : ''} />
         <Tile k={3} label="Foydali" value={String(d?.w ?? 0)} cls="pos" />
         <Tile k={4} label="Stop" value={String(d?.l ?? 0)} cls="neg" />
         <Tile k={5} label="Ochiq hozir" value={String(st?.open ?? 0)} />
@@ -92,7 +92,7 @@ export function StatsPage() {
 
       <AccountDays />
       <TradeStats />
-      {st?.mine && <Mine m={st.mine} />}
+      {st?.mine && st.mine.closed + st.mine.open > 0 && <Mine m={st.mine} />}
       {st?.months && st.months.length > 0 && <Months rows={st.months} />}
       {st?.dist && <Dist d={st.dist} />}
       <Recent st={st} />

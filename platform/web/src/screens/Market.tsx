@@ -73,7 +73,9 @@ function useTop100() {
     };
     if (tick > 0 || !memo100 || Date.now() - memo100.at > REFRESH_MS) void load();
     const t = window.setInterval(() => document.visibilityState === 'visible' && void load(), REFRESH_MS);
-    return () => { live = false; clearInterval(t); };
+    const sync = () => { if (!memo100) void load(); }; // qulf paytida 423 olgan bo'lsa, ochilgach darhol qayta so'raydi
+    window.addEventListener('apex:sync', sync);
+    return () => { live = false; clearInterval(t); window.removeEventListener('apex:sync', sync); };
   }, [tick]);
   return { coins, err, retry: () => { setErr(null); setTick((n) => n + 1); } };
 }

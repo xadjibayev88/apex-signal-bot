@@ -99,6 +99,9 @@ const subs = new Set<() => void>();
 const inflight: Partial<Record<Key, Promise<boolean>>> = {};
 const URL: Record<Key, string> = { signals: './api/signals', stats: './api/stats', balance: './api/balance', portfolio: './api/portfolio', strategies: './api/strategies', control: './api/control', virtual: './api/virtual' };
 
+/** Shu ochilishda kerak bo'lgan bo'limlar. Qulf paytida 423 olgani keshda yo'q, lekin ochilgach baribir so'ralishi kerak. */
+const wanted = new Set<Key>(['signals', 'stats']);
+
 let era = 0; // hisob almashganda yo'ldagi eski javoblar tashlab yuboriladi
 
 /** Hisob almashdi yoki chiqildi: shaxsiy ma'lumot xotirada va ekranda qolmaydi. */
@@ -112,6 +115,7 @@ export function clearPrivate() {
 
 /** true — server javob berdi; false — aloqa yo'q yoki server xatosi. */
 export function load(k: Key): Promise<boolean> {
+  wanted.add(k);
   const mine = era;
   const p: Promise<boolean> = (inflight[k] ??= fetch(URL[k], { credentials: 'include', headers: { accept: 'application/json' } })
     .then(async (r) => {
@@ -132,12 +136,7 @@ export function load(k: Key): Promise<boolean> {
 /** Hammasini qayta so'raydi. Natija — signallar serverdan keldimi (birja sekin javob bersa 6 soniyadan ortiq kutilmaydi). */
 export function reloadAll(): Promise<boolean> {
   const main = load('signals');
-  const all: Promise<unknown>[] = [main, load('stats')];
-  if (cache.balance) all.push(load('balance'));
-  if (cache.portfolio) all.push(load('portfolio'));
-  if (cache.strategies) all.push(load('strategies'));
-  if (cache.control) all.push(load('control'));
-  if (cache.virtual) all.push(load('virtual'));
+  const all = [...wanted].map(load);
   return Promise.race([Promise.all(all), new Promise((r) => window.setTimeout(r, 6000))]).then(() => Promise.race([main, Promise.resolve(false)]));
 }
 
