@@ -1,0 +1,49 @@
+@font-face { font-family:"PJS"; src:url("fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2"); font-weight:800; unicode-range:U+0000-00FF,U+0131,U+02BB-02BC,U+2000-206F,U+2212; }
+@font-face { font-family:"PJS"; src:url("fonts/plus-jakarta-sans-latin-ext-800-normal.woff2") format("woff2"); font-weight:800; unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF; }
+@font-face { font-family:"PJS"; src:url("fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2"); font-weight:700; unicode-range:U+0000-00FF,U+0131,U+02BB-02BC,U+2000-206F,U+2212; }
+@font-face { font-family:"PJS"; src:url("fonts/plus-jakarta-sans-latin-ext-700-normal.woff2") format("woff2"); font-weight:700; unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF; }
+@font-face { font-family:"PJS"; src:url("fonts/plus-jakarta-sans-latin-500-normal.woff2") format("woff2"); font-weight:500; unicode-range:U+0000-00FF,U+0131,U+02BB-02BC,U+2000-206F,U+2212; }
+@font-face { font-family:"PJS"; src:url("fonts/plus-jakarta-sans-latin-ext-500-normal.woff2") format("woff2"); font-weight:500; unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF; }
+@font-face { font-family:"JP"; src:url("fonts/jp800.woff2") format("woff2"); font-weight:800; }
+@font-face { font-family:"CY"; src:url("fonts/onest-cyr800.woff2") format("woff2"); font-weight:800; }
+:root { --bg:#070A1E; --text:#F3F4FF; --ink:#0E1233; --muted:#A3A9D6; --alt:#2DD4BF; --red:#FF5C6C; --green:#2BD9A0;
+  --grad:linear-gradient(100deg,#8B5CF6 0%,#4F7CF7 33%,#14B8C6 66%,#2BD9A0 100%); }
+*,*::before,*::after { box-sizing:border-box; }
+html,body { margin:0; width:100%; height:100%; overflow:hidden; background:var(--bg); }
+#film { position:relative; width:1080px; height:1920px; overflow:hidden; background:var(--bg); color:var(--text); font-family:"PJS","CY","JP",sans-serif; font-weight:700; }
+.ag { background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.g { color:var(--green); } .r { color:var(--red); }
+.glass { background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.05)); border:2px solid rgba(255,255,255,.2); box-shadow:0 40px 90px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.3); }
+#bg { position:absolute; inset:0; } #bg i { position:absolute; width:1300px; height:1300px; border-radius:50%; }
+#bg .g1 { left:-600px; top:-500px; background:radial-gradient(circle,#8B5CF699 0%,#8B5CF600 65%); }
+#bg .g2 { left:500px; top:1000px; background:radial-gradient(circle,#14B8C677 0%,#14B8C600 65%); }
+#bg .g3 { left:-100px; top:500px; background:radial-gradient(circle,#4F7CF755 0%,#4F7CF700 65%); }
+.sc { position:absolute; inset:0; opacity:0; z-index:2; }
+.sc.purple::before,.sc.light::before { content:""; position:absolute; left:-200px; right:-200px; top:-300px; bottom:-300px; z-index:-1; }
+.sc.purple::before { background:radial-gradient(110% 70% at 30% 20%,#8B5CF6 0%,#4F3BC9 45%,#1A1660 100%); }
+.sc.light { color:var(--ink); } .sc.light::before { background:radial-gradient(120% 80% at 50% 30%,#FFF 0%,#EEF1FF 55%,#DCE3FF 100%); }
+.sc.light .ag { background-image:linear-gradient(100deg,#7C3AED,#2F62E8 50%,#0B8A95); }
+.ab { position:absolute; left:60px; right:60px; text-align:center; }
+.h { font-weight:800; letter-spacing:-.03em; line-height:1.05; }
+#bar { position:absolute; left:60px; right:60px; top:70px; display:flex; gap:12px; z-index:60; }
+#bar i { flex:1; height:12px; border-radius:6px; background:rgba(163,169,214,.4); overflow:hidden; } #bar b { display:block; height:100%; transform-origin:0 50%; transform:scaleX(0); }
+#pill { position:absolute; left:50%; bottom:260px; z-index:50; white-space:nowrap; padding:20px 42px; border-radius:999px; background:rgba(7,10,30,.86); border:2px solid rgba(255,255,255,.16); color:#fff; font-size:46px; font-weight:800; }
+#pill u { text-decoration:none; background:linear-gradient(100deg,#8B5CF6,#4F7CF7,#14B8C6,#2BD9A0) 0 100%/100% 8px no-repeat; padding-bottom:12px; }
+#risk { position:absolute; left:50%; bottom:120px; transform:translateX(-50%); white-space:nowrap; z-index:55; font-size:30px; font-weight:700; color:#E6E8FF; background:rgba(7,10,30,.8); padding:12px 30px; border-radius:999px; }
+.num { position:absolute; left:0; right:0; top:210px; text-align:center; font-size:44px; color:var(--muted); } .light .num { color:#5A63A0; } .purple .num { color:#E0DBFF; }
+.ttl { position:absolute; left:50px; right:50px; top:280px; text-align:center; font-size:100px; }
+.kick { font-size:60px; color:#C9CEF5; } .light .kick { color:#4A5290; } .purple .kick { color:#EEEAFF; }
+/* qiziqtirish */
+.tcard { position:absolute; left:80px; right:80px; top:600px; height:600px; border-radius:64px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:44px; padding:0 50px; }
+.light .tcard { background:#fff; border-color:#DDE3FF; box-shadow:0 40px 90px rgba(40,40,120,.18); }
+.tcard svg { width:230px; height:230px; overflow:visible; } .tcard text { font-family:PJS; font-weight:800; font-size:110px; fill:currentColor; }
+.tw { height:170px; font-size:72px; text-align:center; }
+#s1 { opacity:1; }
+/* xarita */
+.mi { position:absolute; left:80px; right:80px; height:180px; border-radius:48px; display:flex; align-items:center; gap:32px; padding:0 40px; font-size:52px; font-weight:800; line-height:1.12; }
+.mi i { flex:none; font-style:normal; width:96px; height:96px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:46px; }
+/* CTA */
+.elogo { position:absolute; left:390px; top:300px; width:300px; height:300px; border-radius:68px; box-shadow:0 50px 130px rgba(79,124,247,.6); }
+.eb { position:absolute; left:190px; right:190px; height:128px; border-radius:64px; display:flex; align-items:center; justify-content:center; gap:18px; font-size:48px; font-weight:800; }
+.sub { top:840px; background:linear-gradient(100deg,#7C4DF0,#3F6BE8 50%,#0F8F9C); color:#fff; } .like { top:1000px; background:rgba(255,255,255,.1); border:2px solid rgba(255,255,255,.2); } .save { top:1350px; font-size:40px; background:#fff; color:var(--ink); }
+.cur { position:absolute; left:680px; width:80px; height:80px; z-index:9; filter:drop-shadow(0 8px 14px rgba(0,0,0,.45)); }
