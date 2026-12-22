@@ -1,6 +1,7 @@
 // Hisob holati: foydalanuvchi, obuna (Super), Google sozlamasi va progressni server bilan sinxronlash.
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { tgInitData, tgWebApp } from '../engine/telegram';
+import { clearPrivate } from './data';
 
 export interface AccountUser {
   id: string;
@@ -112,6 +113,13 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       }
     })();
   }, [refresh]);
+
+  const uid = me.user?.id ?? null;
+  const lastUid = useRef<string | null>(null);
+  useEffect(() => {
+    if (lastUid.current && lastUid.current !== uid) clearPrivate();
+    lastUid.current = uid;
+  }, [uid]);
 
   const afterAuth = async (r: { ok: boolean; status: number; body: { message?: string } }) => {
     if (!r.ok) return r.body.message ?? (r.status === 0 ? "Internetga ulanib bo'lmadi" : 'Xatolik yuz berdi');

@@ -14,6 +14,7 @@ from decimal import Decimal
 
 from sqlalchemy import func, select
 
+from . import copyset
 from .binance import Binance, ExchangeError
 from .db import ApiKey, Bot, Session, Signal, Trade, User, now
 from .security import decrypt
@@ -22,6 +23,7 @@ from .sizing import SizeError, d, floor_step, round_tick, split_targets
 log = logging.getLogger("apex.engine")
 
 FEE = 0.0004            # Binance Futures taker komissiyasi (taxminan)
+NO_STOP = "XAVF"
 LIQ_BUFFER = 0.9        # marjaning 90% yo'qolsa paper pozitsiya likvidatsiya qilinadi
 TICK_SECONDS = int(os.environ.get("ENGINE_TICK_SECONDS", "5"))
 MAX_LEVERAGE = int(os.environ.get("MAX_LEVERAGE", "20"))
@@ -134,6 +136,25 @@ def risk_margin(balance: float, risk_pct: float, price: float, stop: float, leve
     return min(balance * risk_pct / 100 / (frac * leverage), balance * 0.25)
 
 
+def _flatten(x, symbol: str, close_side: str, qty: Decimal, tries: int = 3) -> bool:
+    """Stopsiz qolgan pozitsiyani yopish: avval reduce-only yopish, buyurtmalarni bekor qilish — keyin (xatosi to'siq emas)."""
+    done = False
+    for i in range(tries):
+        try:
+            x.market(symbol, close_side, qty, reduce_only=True)
+            done = True
+            break
+        except ExchangeError as e:
+            log.warning("yopish urinishi %s/%s: %s %s", i + 1, tries, symbol, e.code)
+            if i + 1 < tries:
+                time.sleep(0.5 * (i + 1))
+    try:
+        x.cancel_all(symbol)
+    except ExchangeError:
+        pass
+    return done
+
+
 def _open_live(s, user, bot, common, size_pct, margin, price, risk_pct=None) -> Trade:
     if not live_enabled():
         raise TradeError("real savdo serverda o'chirilgan (LIVE_TRADING_ENABLED=0)")
@@ -155,6 +176,18 @@ def _open_live(s, user, bot, common, size_pct, margin, price, risk_pct=None) -> 
         if any(p["symbol"] == symbol for p in x.positions()):
             raise TradeError(f"{symbol} bo'yicha pozitsiya allaqachon ochiq")
         bal = x.balance()
+        cs = bot.copy_set if bot else None
+        if cs:
+            lost = daily_loss(s, bot)
+            base = bal + sum(o.margin for o in s.scalars(select(Trade).where(Trade.bot_id == bot.id, Trade.status == "open")))
+            if base > 0 and lost < 0 and -lost / (base - lost) * 100 >= cs["dailyLossPct"]:
+                raise TradeError(f"kunlik zarar limiti ({cs['dailyLossPct']:g}%)")
+            if margin is not None and margin > bal * copyset.MAX_PCT / 100:
+                raise TradeError(f"summa bo'sh balansning {copyset.MAX_PCT}% idan katta ({bal:.2f} USDT)")
+            sig = s.get(Signal, common["signal_id"]) if common["signal_id"] else None
+            late = copyset.late_reason(cs, sig, price) if sig else ""      # shu foydalanuvchi navbati kelgandagi yangi narx
+            if late:
+                raise TradeError(late)
         m = margin if margin is not None else (risk_margin(bal, risk_pct, price, common["stop"], lev) if risk_pct
                                                else bal * (size_pct or 5) / 100)
         if m <= 0 or m > bal:
@@ -162,7 +195,7 @@ def _open_live(s, user, bot, common, size_pct, margin, price, risk_pct=None) -> 
         qty = floor_step(d(m * lev / price), rules.step)
         if qty < rules.min_qty or qty * d(price) < rules.min_notional:
             raise TradeError(f"hajm juda kichik: {qty}")
-        x.set_margin_type(symbol, "ISOLATED")
+        x.set_margin_type(symbol, cs["margin"] if cs else "ISOLATED")
         x.set_leverage(symbol, lev)
         open_side, close_side = ("BUY", "SELL") if side == "LONG" else ("SELL", "BUY")
         res = x.market(symbol, open_side, qty)
@@ -170,9 +203,14 @@ def _open_live(s, user, bot, common, size_pct, margin, price, risk_pct=None) -> 
         try:
             x.conditional(symbol, close_side, "STOP_MARKET", round_tick(d(common["stop"]), rules.tick), close_position=True)
         except ExchangeError as e:  # stopsiz pozitsiya qoldirilmaydi
-            x.cancel_all(symbol)
-            x.market(symbol, close_side, qty, reduce_only=True)
-            raise TradeError(f"stop qo'yilmadi, pozitsiya darhol yopildi: {e}") from None
+            if _flatten(x, symbol, close_side, qty):
+                raise TradeError(f"stop qo'yilmadi, pozitsiya darhol yopildi: {e}") from None
+            # yopib ham bo'lmadi: savdo «ochiq» deb yoziladi — limitlarga kiradi va kuzatuvdan tushib qolmaydi
+            t.entry_price, t.qty, t.qty_open, t.margin = fill, float(qty), float(qty), float(qty) * fill / lev
+            t.fees, t.status = float(qty) * fill * FEE, "open"
+            t.note = f"{NO_STOP}: stop qo'yilmadi va pozitsiyani yopib bo'lmadi, Binance'da qo'lda yoping ({e})"
+            log.error("stopsiz pozitsiya: %s, foydalanuvchi %s", symbol, common["user_id"])
+            return t
         parts = split_targets(qty, len(common["targets"]), [w for _, w in common["targets"]], rules, fill)
         tp_errors = []
         for (tp, _), part in zip(common["targets"], parts):
@@ -234,17 +272,24 @@ def broadcast_signal(s, sig: Signal, risk_pct: float | None = None, cap_leverage
         if bot.mode == "paper" and not paper_enabled():
             out["skipped"].append(f"{bot.user.email}/{bot.name}: virtual savdo o'chirilgan")
             continue
-        reason = bot_block_reason(s, bot)
+        cs = bot.copy_set
+        reason = bot_block_reason(s, bot) or copyset.skip_reason(cs, sig, price)
         if reason:
             out["skipped"].append(f"{bot.user.email}/{bot.name}: {reason}")
             continue
-        lev = min(bot.leverage, MAX_LEVERAGE, sig.leverage) if (risk_pct or cap_leverage) else min(bot.leverage, MAX_LEVERAGE)
+        lev = min(bot.leverage, MAX_LEVERAGE, sig.leverage) if (risk_pct or cap_leverage or cs) else min(bot.leverage, MAX_LEVERAGE)
+        if cs:   # foydalanuvchi o'zi sozlagan: hajm faqat uning tanlovi bo'yicha
+            size = {"margin": cs["fixedUsdt"]} if cs["mode"] == "fixed" else {"size_pct": cs["sizePct"]}
+        else:
+            size = {"size_pct": size_pct or bot.size_pct, "risk_pct": risk_pct}
         try:
             t = open_trade(s, user=bot.user, bot=bot, signal=sig, symbol=sig.symbol, side=sig.side, leverage=lev,
-                           stop=sig.stop, targets=list(sig.targets), mode=bot.mode, size_pct=size_pct or bot.size_pct,
-                           price=price if bot.mode == "paper" else None, risk_pct=risk_pct)
+                           stop=sig.stop, targets=list(sig.targets), mode=bot.mode,
+                           price=price if bot.mode == "paper" else None, **size)
             if t.status == "open":
                 out["opened"] += 1
+                if t.note.startswith(NO_STOP):
+                    out["skipped"].append(f"{bot.user.email}/{bot.name}: {t.note}")
             else:
                 out["skipped"].append(f"{bot.user.email}/{bot.name}: {t.note}")
         except TradeError as e:
@@ -252,13 +297,18 @@ def broadcast_signal(s, sig: Signal, risk_pct: float | None = None, cap_leverage
     return out
 
 
+def daily_loss(s, bot: Bot) -> float:
+    """Bugun (UTC) yopilgan savdolar natijasi, komissiya bilan (manfiy — zarar)."""
+    start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    return s.scalar(select(func.coalesce(func.sum(Trade.realized_pnl - Trade.fees), 0.0))
+                    .where(Trade.bot_id == bot.id, Trade.closed >= start)) or 0.0
+
+
 def bot_block_reason(s, bot: Bot) -> str:
     n_open = s.scalar(select(func.count()).select_from(Trade).where(Trade.bot_id == bot.id, Trade.status == "open"))
     if n_open >= bot.max_positions:
         return f"ochiq pozitsiyalar limiti ({bot.max_positions})"
-    start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
-    lost = s.scalar(select(func.coalesce(func.sum(Trade.realized_pnl - Trade.fees), 0.0))
-                    .where(Trade.bot_id == bot.id, Trade.closed >= start)) or 0.0
+    lost = daily_loss(s, bot)
     base = bot.user.paper_balance if bot.mode == "paper" else 0
     if base and lost < 0 and -lost / base * 100 >= bot.max_daily_loss_pct:
         return f"kunlik zarar limiti ({bot.max_daily_loss_pct}%)"

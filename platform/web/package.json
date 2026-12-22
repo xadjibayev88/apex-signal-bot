@@ -17,6 +17,7 @@
     "ai:status": "node --env-file-if-exists=.env server/ai-switch.ts status"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "5.2.5",
     "@fontsource/inter-tight": "^5.3.1",
     "@fontsource/nunito": "^5.3.1",
     "@fontsource/onest": "^5.3.2",

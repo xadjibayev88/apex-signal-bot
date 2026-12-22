@@ -4,6 +4,7 @@ from __future__ import annotations
 import logging
 import os
 import secrets
+import threading
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -12,7 +13,8 @@ from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Upload
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
+from sqlalchemy.exc import IntegrityError
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
@@ -21,9 +23,11 @@ from . import auth as au
 from . import billing as bl
 from .autosig import routes as autosig_routes
 from .autosig import service as autosig
+from . import copyset
 from . import engine as eng
 from .binance import Binance, ExchangeError
-from .db import ApiKey, Bot, Order, Receipt, Session, Signal, Trade, User, init_db
+from . import portfolio as pf
+from .db import ApiKey, Bot, EquitySnap, Order, Receipt, Session, Signal, Trade, User, init_db
 from . import applock
 from .security import SECRET_KEY, check_password, decrypt, encrypt, hash_password
 
@@ -77,8 +81,9 @@ async def lifespan(app: FastAPI):
     alert_stop = _alerts.start() if os.environ.get("ENGINE_DISABLED") != "1" else None
     from . import hike as _hike
     hike_stop = _hike.start() if os.environ.get("ENGINE_DISABLED") != "1" else None
+    equity_stop = pf.start(eng._client_for) if os.environ.get("ENGINE_DISABLED") != "1" else None
     yield
-    for ev in (stop, tg, auto_stop, alert_stop, hike_stop):
+    for ev in (stop, tg, auto_stop, alert_stop, hike_stop, equity_stop):
         if ev:
             ev.set()
 
@@ -681,9 +686,18 @@ def bot_save(request: Request, bot_id: int = Form(0), name: str = Form("Signal b
     b = s.get(Bot, bot_id) if bot_id else Bot(user_id=user.id)
     if b.user_id != user.id:
         raise HTTPException(404)
+    merged = None
+    if b.copy_set:                             # ilovadagi usta bilan bir xil raqam va bir xil chegaralar qolsin
+        try:
+            merged = copyset.clean({**b.copy_set, "sizePct": size_pct, "leverage": leverage, "maxPositions": max_positions,
+                                    "dailyLossPct": max_daily_loss_pct, "breakeven": bool(breakeven_after_tp1)}, eng.MAX_LEVERAGE)
+        except copyset.CopyError as e:
+            return back(request, "/bots", str(e), "err")
     b.name, b.mode, b.api_key_id = name.strip()[:60] or "Signal bot", mode, key.id if key else None
     b.size_pct, b.leverage, b.max_positions, b.max_daily_loss_pct = size_pct, leverage, max_positions, max_daily_loss_pct
     b.breakeven_after_tp1 = bool(breakeven_after_tp1)
+    if merged:
+        b.copy_set = merged
     s.add(b)
     s.commit()
     return back(request, "/bots", "Bot saqlandi")
@@ -720,6 +734,17 @@ def keys_page(request: Request, user=Depends(require_user), s=Depends(db)):
 
 
 _bal_cache: dict[int, tuple[float, dict]] = {}
+_pf_cache: dict[tuple[int, int], tuple[float, dict]] = {}
+
+
+def _own_key(s, user) -> ApiKey | None:
+    return s.scalar(select(ApiKey).where(ApiKey.user_id == user.id).order_by(ApiKey.testnet, ApiKey.id.desc()))
+
+
+def _key_client(k: ApiKey) -> Binance:
+    x = Binance(decrypt(k.key_enc), decrypt(k.secret_enc), testnet=k.testnet)
+    x.sync_time()
+    return x
 
 
 @app.get("/api/balance")
@@ -727,22 +752,93 @@ def api_balance(user=Depends(require_user), s=Depends(db)):
     hit = _bal_cache.get(user.id)
     if hit and time.time() - hit[0] < 15:
         return hit[1]
-    k = s.scalar(select(ApiKey).where(ApiKey.user_id == user.id).order_by(ApiKey.testnet, ApiKey.id.desc()))
+    k = _own_key(s, user)
     if not k:
         return {"ok": False, "connected": False}
     try:
-        x = Binance(decrypt(k.key_enc), decrypt(k.secret_enc), testnet=k.testnet)
-        x.sync_time()
+        x = _key_client(k)
         sm = x.summary()
         pos = [{"symbol": p["symbol"], "side": "LONG" if float(p["positionAmt"]) > 0 else "SHORT",
                 "amt": abs(float(p["positionAmt"])), "entry": float(p["entryPrice"]), "mark": float(p["markPrice"]),
                 "pnl": float(p["unRealizedProfit"]), "lev": int(float(p.get("leverage", 1) or 1))} for p in x.positions()]
     except (ExchangeError, ValueError) as e:
         return JSONResponse({"ok": False, "connected": True, "error": str(e)[:200]}, status_code=502)
+    equity = sm["wallet"] + sm["upnl"]
     data = {"ok": True, "connected": True, "testnet": k.testnet, "label": k.label, **sm,
-            "equity": sm["wallet"] + sm["upnl"], "positions": pos}
+            "equity": equity, "positions": pos, "exposure": pf.exposure(pos, equity)}
     _bal_cache[user.id] = (time.time(), data)
     return data
+
+
+PF_TTL, PF_FAIL_TTL, PF_CACHE = 300, 60, 200
+_pf_busy: set[tuple[int, int]] = set()
+_pf_lock = threading.Lock()
+
+
+def _pf_error(msg: str) -> JSONResponse:
+    return JSONResponse({"ok": False, "connected": True, "error": msg[:200]}, status_code=502)
+
+
+def forget_key(s, user_id: int, key_id: int) -> None:
+    """Kalit o'chirilganda eski hisobning keshi va o'lchovlari ham ketadi."""
+    _bal_cache.pop(user_id, None)
+    _pf_cache.pop((user_id, key_id), None)
+    s.execute(delete(EquitySnap).where(EquitySnap.user_id == user_id, EquitySnap.key_id == key_id))
+
+
+@app.get("/api/portfolio")
+def api_portfolio(user=Depends(require_user), s=Depends(db)):
+    """Realized PnL (davrlar, kunlar) va hisob tarixi. Binance'dan 5 daqiqada bir marta, bitta so'rov bilan o'qiladi."""
+    k = _own_key(s, user)
+    if not k:
+        return {"ok": False, "connected": False}
+    uid, kid = user.id, k.id
+    slot = (uid, kid)
+    hit = _pf_cache.get(slot)
+    if hit and time.time() - hit[0] < (PF_TTL if hit[1]["ok"] else PF_FAIL_TTL):
+        return hit[1] if hit[1]["ok"] else _pf_error(hit[1]["error"])
+    with _pf_lock:
+        busy = slot in _pf_busy
+        _pf_busy.add(slot)
+    if busy:                                   # shu hisob uchun so'rov allaqachon ketgan
+        return hit[1] if hit and hit[1]["ok"] else _pf_error("yangilanmoqda")
+    try:
+        testnet = k.testnet
+        s.expunge(k)
+        s.rollback()                           # Binance javobini kutayotganda DB ulanishi band turmaydi
+        now_ms = int(time.time() * 1000)
+        try:
+            if pf.limiter.paused():
+                raise ExchangeError("BUSY", "birozdan keyin yangilanadi")
+            x = _key_client(k)
+            sm = x.summary()
+            rows, complete = pf.fetch_income(x, now_ms)
+        except (ExchangeError, ValueError) as e:
+            if isinstance(e, ExchangeError):
+                pf.limiter.seen(e)
+            _pf_store(slot, {"ok": False, "error": str(e)[:200]})
+            return _pf_error(str(e))
+        try:                                   # bir soatda ikki o'lchov to'qnashsa — ikkinchisi shunchaki yozilmaydi
+            pf.record(s, uid, kid, sm)
+            s.commit()
+        except IntegrityError:
+            s.rollback()
+        data = {"ok": True, "connected": True, "testnet": testnet, "at": now_ms,
+                **pf.summarize(rows, sm["wallet"], now_ms, complete=complete), "equity": pf.history(s, uid, kid)}
+        _pf_store(slot, data)
+        return data
+    finally:
+        with _pf_lock:
+            _pf_busy.discard(slot)
+
+
+def _pf_store(slot: tuple[int, int], data: dict) -> None:
+    t = time.time()
+    for old in [k for k, (at, _) in list(_pf_cache.items()) if t - at > PF_TTL]:
+        _pf_cache.pop(old, None)
+    if len(_pf_cache) >= PF_CACHE:
+        _pf_cache.pop(min(_pf_cache, key=lambda k: _pf_cache[k][0]), None)
+    _pf_cache[slot] = (t, data)
 
 
 @app.post("/keys")
@@ -775,6 +871,7 @@ def key_delete(request: Request, kid: int, user=Depends(require_user), s=Depends
         return back(request, "/keys", "Bu kalit faol botda ishlatilmoqda — avval botni to'xtating", "err")
     for b in s.scalars(select(Bot).where(Bot.api_key_id == kid)):
         b.api_key_id = None
+    forget_key(s, user.id, k.id)
     s.delete(k)  # foydalanuvchi o'z kalitini olib tashlashi kerak bo'ladi (xavfsizlik)
     s.commit()
     return back(request, "/keys", "Kalit olib tashlandi. Binance'da ham uni o'chirib qo'ying.")

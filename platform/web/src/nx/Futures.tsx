@@ -1,16 +1,15 @@
 // Aurora Obsidian (2026-12-22): Binance futures hisobi va avto-savdo boshqaruvi — bosh sahifaning markazi.
 // Ma'lumot va chaqiruvlar o'zgarmagan: /api/balance, /api/keys, /api/autotrade. Faqat ko'rinish yangi.
 // Avto-savdoni yoqish/pauza qilish har doim tasdiq so'raydi; raqamlar faqat serverdan keladi.
-import { memo, useEffect, useState, type CSSProperties } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
-import { Money } from '../components/ao/Money';
 import { CoinLogo } from '../components/CoinLogo';
 import { accountApi, useAccount } from '../state/account';
 import { fmtPx, load, sign, type Balance } from '../state/data';
 import { confirmAction, haptic } from '../engine/tgui';
-
-type Bot = { active: boolean; sizePct: number; leverage: number; maxPositions: number; open: number };
+import { COPY_SAVED, openCopyWizard } from './CopyWizard';
+import { STRAT, type Bot } from './copy';
 
 /** Binance kalitini o'chirish (tasdiq bilan). */
 export async function deleteKeys(): Promise<boolean> {
@@ -20,48 +19,6 @@ export async function deleteKeys(): Promise<boolean> {
   await load('balance');
   return true;
 }
-
-/** Futures hisobi: equity, bo'sh mablag', ochiq PnL va marja bandligi. */
-export const FuturesHero = memo(function FuturesHero({ b }: { b: Balance }) {
-  const eq = b.equity ?? 0;
-  const avail = b.available ?? 0;
-  const upnl = b.upnl ?? 0;
-  const used = eq > 0 ? Math.min(100, Math.max(0, ((eq - avail) / eq) * 100)) : 0;
-  return (
-    <section className="nx-fut nx-aurora" id="nx-futures" aria-label="Binance futures hisobi">
-      <header className="nx-fut-h">
-        <span className="nx-bn" aria-hidden="true">◆</span>
-        <span className="nx-fut-t">
-          <b>Binance Futures</b>
-          <small className="nx-mono">USDT-M · {b.testnet ? 'testnet' : 'real hisob'}</small>
-        </span>
-        <span className={`nx-state ${b.ok ? 'on' : 'warn'}`}><i />{b.ok ? 'Ulangan' : 'Xato'}</span>
-      </header>
-      {!b.ok ? (
-        <p className="nx-err"><Ic name="warning" size={16} /> Binance javob bermadi{b.error ? `: ${b.error}` : ''}. Keyinroq yangilanadi.</p>
-      ) : (
-        <>
-          <span className="nx-mono nx-cap">Equity</span>
-          <div className="nx-big"><Money value={eq} /></div>
-          <div className="nx-fut-grid">
-            <div>
-              <span className="nx-mono">Bo'sh mablag'</span>
-              <b>${fmtPx(avail)}</b>
-            </div>
-            <div>
-              <span className="nx-mono">Ochiq PnL</span>
-              <b className={upnl > 0 ? 'pos' : upnl < 0 ? 'neg' : ''}>{upnl === 0 ? '$0.00' : `${upnl > 0 ? '+' : '−'}$${Math.abs(upnl).toFixed(2)}`}</b>
-            </div>
-          </div>
-          <div className="nx-meter" role="img" aria-label={`Marja band: ${used.toFixed(0)}%`}>
-            <span className="nx-meter-track"><i style={{ '--w': `${used}%` } as CSSProperties} /></span>
-            <span className="nx-mono">marja band {used.toFixed(0)}% · bo'sh {(100 - used).toFixed(0)}%</span>
-          </div>
-        </>
-      )}
-    </section>
-  );
-});
 
 /** Ochiq pozitsiyalar ro'yxati. */
 export const Positions = memo(function Positions({ b }: { b: Balance }) {
@@ -103,15 +60,16 @@ export function AutoTradePanel() {
   const [live, setLive] = useState(true); // serverda real savdo yoqilganmi
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const [open, setOpen] = useState(false);
   useEffect(() => {
     let on = true;
-    void accountApi<{ bot?: Bot | null; live?: boolean }>('autotrade').then((r) => {
+    const read = () => void accountApi<{ bot?: Bot | null; live?: boolean }>('autotrade').then((r) => {
       if (!on) return;
       setLive(r.body.live !== false);
       setBot(r.ok ? r.body.bot ?? null : null);
     });
-    return () => { on = false; };
+    read();
+    window.addEventListener(COPY_SAVED, read);
+    return () => { on = false; window.removeEventListener(COPY_SAVED, read); };
   }, [premium]);
 
   const save = async (patch: Partial<Bot>) => {
@@ -164,11 +122,9 @@ export function AutoTradePanel() {
       <div className="nx-at-top">
         <span className={`nx-orb ${works ? 'on' : 'off'}`} aria-hidden="true"><Ic name="bolt" size={22} /></span>
         <span className="nx-at-t">
-          <span className="nx-mono">Avto-savdo</span>
-          <b>{works ? 'Faol' : on ? 'Yoqilgan, savdo yo‘q' : 'Pauzada'}</b>
-          <small>{on && !live ? 'Real savdo serverda o‘chirilgan' : on ? `Signallar bo'yicha ishlayapti · ochiq: ${bot?.open ?? 0}` : 'Signallar faqat ko‘rsatiladi, savdo ochilmaydi'}</small>
+          <b>{works ? 'Faol' : on ? 'Yoqilgan, kutmoqda' : 'Pauzada'}</b>
+          <small>{on && !live ? "Real savdo serverda o'chirilgan" : on ? `Signallar bo'yicha ishlayapti · ochiq: ${bot?.open ?? 0}` : "Signallar faqat ko'rsatiladi, savdo ochilmaydi"}</small>
         </span>
-        <span className={`nx-state ${works ? 'on' : ''}`}><i />{works ? 'FAOL' : on ? 'KUTADI' : 'PAUZA'}</span>
       </div>
 
       {!live && (
@@ -177,8 +133,8 @@ export function AutoTradePanel() {
 
       {bot && (
         <div className="nx-at-stats">
-          <div><span className="nx-mono">Har savdo</span><b>{bot.sizePct}%</b></div>
-          <div><span className="nx-mono">Yelka</span><b>{bot.leverage}x</b></div>
+          <div><span className="nx-mono">Har savdo</span><b>{bot.configured && bot.copy?.mode === 'fixed' ? `$${bot.copy.fixedUsdt}` : `${bot.sizePct}%`}</b></div>
+          <div><span className="nx-mono">Yelka</span><b>{bot.configured && bot.copy ? bot.copy.leverage : bot.leverage}x</b></div>
           <div><span className="nx-mono">Limit</span><b>{bot.open}/{bot.maxPositions}</b></div>
         </div>
       )}
@@ -189,34 +145,14 @@ export function AutoTradePanel() {
       </button>
       {err && <p className="nx-err"><Ic name="warning" size={14} /> {err}</p>}
 
-      <button type="button" className="nx-disclose" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        <Ic name="gear" size={16} /> Sozlamalar <Ic name="arrow" size={14} className={open ? 'nx-rot' : ''} />
-      </button>
-      {open && bot && (
-        <div className="nx-at-set">
-          <div className="nx-field">
-            <span>Har savdoga <small>bo'sh balansning foizi</small></span>
-            <div className="nx-seg">
-              {[2, 5, 10, 20].map((v) => (
-                <button key={v} type="button" className={bot.sizePct === v ? 'on' : ''} disabled={busy} onClick={() => void save({ sizePct: v })}>{v}%</button>
-              ))}
-            </div>
-          </div>
-          <div className="nx-field">
-            <span>Bir vaqtda <small>ko'pi bilan ochiq pozitsiya</small></span>
-            <div className="nx-seg">
-              {[1, 2, 3, 5].map((v) => (
-                <button key={v} type="button" className={bot.maxPositions === v ? 'on' : ''} disabled={busy} onClick={() => void save({ maxPositions: v })}>{v}</button>
-              ))}
-            </div>
-          </div>
-          <p className="nx-note">
-            Yelka {bot.leverage}x · 3 ta Take Profit · TP1 dan keyin stop kirish narxiga ko'chadi. {bot.sizePct}% bilan stop urilsa
-            balansning taxminan {(bot.sizePct * 0.88).toFixed(1)}% i yo'qoladi.
-          </p>
-          <button type="button" className="nx-btn danger" onClick={() => void deleteKeys()}>
-            <span>Binance kalitini o'chirish</span><span className="nx-btn-ic"><Ic name="trash" size={16} /></span>
+      {bot && (
+        <div className="px-links">
+          <button type="button" onClick={() => openCopyWizard()}>
+            <Ic name="gear" size={18} />
+            <span><b>Nusxa sozlamalari</b><small>{bot.configured && bot.copy ? `${bot.copy.sources.map((x) => STRAT[x].name).join(', ')} · kuniga −${bot.copy.dailyLossPct}%` : 'Hali sozlanmagan: kunlik zarar limiti ishlamaydi'}</small></span>
+            <Ic name="arrow" size={16} />
           </button>
+          <button type="button" className="neg" onClick={() => void deleteKeys()}><Ic name="trash" size={18} /><span><b>Binance kalitini o'chirish</b></span></button>
         </div>
       )}
     </section>

@@ -5,6 +5,8 @@ deyarli o'zgarishsiz ishlaydi. Mantiq (signal, to'lov, Binance) mavjud servernik
 """
 from __future__ import annotations
 
+import time
+
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import func, select
@@ -12,6 +14,7 @@ from sqlalchemy import func, select
 from . import applock
 from . import auth as au
 from . import billing as bl
+from . import copyset, strategies
 from . import main as M
 from .binance import Binance, ExchangeError
 from .db import ApiKey, Bot, Order, PriceAlert, Receipt, Signal, Trade, User
@@ -260,6 +263,28 @@ def stats(request: Request, s=Depends(M.db)):
             "mine": st["mine"] if u else None}
 
 
+_STRAT: dict[str, tuple[float, dict]] = {}
+
+
+@router.get("/strategies")
+def strategies_list(s=Depends(M.db)):
+    """Ikki haqiqiy signal manbasi va yopilgan signallardan hisoblangan statistikasi (60 s kesh)."""
+    hit = _STRAT.get("v")
+    if hit and time.time() - hit[0] < 60:
+        return hit[1]
+    data = _strategies(s)
+    _STRAT["v"] = (time.time(), data)
+    return data
+
+
+def _strategies(s) -> dict:
+    cfg = M.autosig.config()
+    return {"strategies": strategies.build(list(s.scalars(select(Signal).order_by(Signal.id))), M.coin_base),
+            "auto": {"enabled": cfg["enabled"], "timeframe": cfg["timeframe"], "dailyMax": cfg["daily_max"],
+                     "stopPct": round(cfg["stop_margin"] / max(1, cfg["leverage"]) * 100, 2) if cfg["stop_margin"] else None,
+                     "tpR": cfg["tp_r"], "ema": [cfg["ema_fast"], cfg["ema_slow"]]}}
+
+
 # ------------------------------------------------------------------ signal kartasi uchun mini-grafik
 _SPARK: dict[tuple[str, str], tuple[float, dict]] = {}
 _SPARK_TF = {"15m": 96, "1h": 72, "4h": 60}
@@ -393,9 +418,9 @@ def key_del(kid: int, request: Request, s=Depends(M.db)):
         return _err("Topilmadi", 404)
     for bot in s.scalars(select(Bot).where(Bot.api_key_id == k.id)):
         bot.api_key_id, bot.active = None, False
+    M.forget_key(s, u.id, k.id)
     s.delete(k)
     s.commit()
-    M._bal_cache.pop(u.id, None)
     return {"ok": True}
 
 
@@ -423,7 +448,8 @@ def _bot_json(s, bot: Bot | None) -> dict:
     opened = s.scalar(select(M.func.count()).select_from(Trade).where(Trade.bot_id == bot.id, Trade.status == "open")) or 0
     return {"live": live, "bot": {"active": bot.active and bot.api_key_id is not None and bl.is_premium(s, bot.user),
                     "sizePct": bot.size_pct, "leverage": bot.leverage,
-                    "maxPositions": bot.max_positions, "open": opened}}
+                    "maxPositions": bot.max_positions, "open": opened,
+                    "configured": bot.copy_set is not None, "maxLeverage": M.eng.MAX_LEVERAGE, "copy": copyset.current(bot)}}
 
 
 @router.get("/autotrade")
@@ -445,12 +471,19 @@ async def autotrade_set(request: Request, s=Depends(M.db)):
         return _err("Avval Binance kalitini ulang")
     if b.get("active") and not bl.is_premium(s, u):
         return _err("Avto-savdo faqat Premium obunada ishlaydi", 402)
+    if "copy" in b:                           # usta: to'liq to'plam, server tekshiradi
+        try:
+            copyset.apply(bot, copyset.clean(b["copy"], M.eng.MAX_LEVERAGE))
+        except copyset.CopyError as e:
+            return _err(str(e))
     if "active" in b:
         bot.active = bool(b["active"])
     if "sizePct" in b:
         bot.size_pct = max(1.0, min(25.0, float(b["sizePct"])))
     if "maxPositions" in b:
         bot.max_positions = max(1, min(10, int(b["maxPositions"])))
+    if bot.copy_set and "copy" not in b:      # eski ekran tugmalari ham sozlangan to'plam bilan mos qolsin
+        bot.copy_set = {**bot.copy_set, "sizePct": bot.size_pct, "maxPositions": bot.max_positions}
     s.commit()
     return _bot_json(s, bot)
 

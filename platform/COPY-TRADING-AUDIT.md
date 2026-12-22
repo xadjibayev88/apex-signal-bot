@@ -46,13 +46,27 @@ Sana: 2026-12-22 · Branch: `feature/copy-trading` · Hech narsa serverga chiqar
 - Barcha ijro testlari faqat Binance **testnet**da. Real buyurtma ishlab chiqish davomida yuborilmaydi.
 - Stop-loss volatil bozorda kafolatlanmasligi interfeysda yoziladi.
 
-## 3a. Holat (2026-12-22): 1- va 2-bosqich tayyor, serverga chiqarilmagan
+## 3a. Holat (2026-12-22): 1-, 2- va 3-bosqich tayyor, serverga chiqarilmagan
 
 - Railway'da `LIVE_TRADING_ENABLED` o'zgaruvchisi yo'qligi tekshirildi: real savdo o'chiq. Ilova endi buni ochiq yozadi.
 - `app/applock.py`: server PIN, sessiyalar, WebAuthn, tiklash, parol kirish limiti. Xavfsizlik tekshiruvidagi 7 ta topilma bo'yicha tuzatishlar kiritildi.
 - Deploy'da hamma foydalanuvchi bir marta qayta kiradi (eski cookie'ni bekor qilib bo'lmasdi).
 - Ma'lum cheklov: hisob parolini bilgan odam xato PIN bilan egasini vaqtincha kutishga majburlashi mumkin; tiklash uni chiqarib tashlaydi.
 - Google hisobi Telegram'siz bo'lsa, PIN tiklash faqat yordam orqali.
+
+### 3-bosqich (portfel, strategiyalar, nusxa sozlamalari, premium ko'rinish)
+
+- Portfel: `portfolio.py`, `/api/portfolio` — Binance daromad tarixidan sof natija (kun/hafta/oy/90 kun), hamyon va equity grafigi, long/short va haqiqiy yelka. Faqat o'qish; tarix o'qish daqiqasiga 24 sahifa bilan cheklangan, Binance limit xatosida 3 daqiqa pauza.
+- Strategiyalar: `strategies.py`, `/api/strategies` — ikki haqiqiy manba (muallif signallari, 15M avto-signal). O'sish/pasayish hisobiy: har signalga balansning 10% marja, sirpanish va bir vaqtdagi pozitsiyalar kirmagan.
+- Sozlamalar ustasi: `copyset.py`, `nx/CopyWizard.tsx`. Saqlash avto-savdoni yoqmaydi. Usta saqlanmagan bot avvalgidek ishlaydi.
+- Ko'rinish: `nx/premium.css`, Geist shrifti, 4 ta o'zimiz render qilgan 3D tasvir.
+- Xavfsizlik tekshiruvi: 0 kritik, 3 jiddiy, 5 o'rta, 7 past. Tuzatildi: limit himoyasi, stop qo'yilmaganda yopish tartibi (3 urinish; yopilmasa savdo «ochiq» deb kuzatuvda qoladi), hisob almashganda kesh, aniq summa uchun 25% chegara, narxni qayta tekshirish, 1000-prefiksli tangalar, qat'iy turlar.
+
+**Real savdo yoqilishidan oldin hal qilinishi shart (4-bosqich):**
+1. Real savdoda TP1 dan keyin stop kirish narxiga ko'chmaydi (`apply_price` faqat virtual/hisobiy savdoda). Ustada bu tugma shuning uchun ko'rsatilmaydi.
+2. Kunlik zarar yopilish sezilgan paytdagi narxdan hisoblanadi va ochiq pozitsiyalar zararini qo'shmaydi; Binance daromad yozuvlariga o'tkazish kerak.
+3. Usta saqlanmagan real botda kunlik zarar limiti ishlamaydi (avvalgi xulq).
+4. Testnet'da uchidan-uchiga sinov o'tkazilmagan.
 
 ## 4. Egasi qarori (2026-12-22: uchalasiga rozi)
 

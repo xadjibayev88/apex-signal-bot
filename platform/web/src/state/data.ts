@@ -45,33 +45,76 @@ export interface Balance {
   available?: number;
   upnl?: number;
   equity?: number;
+  exposure?: { long: number; short: number; gross: number; net: number; lev: number; n: number; top: { symbol: string; share: number } | null };
   positions?: { symbol: string; side: string; amt: number; entry: number; mark: number; pnl: number; lev: number }[];
 }
 
-type Key = 'signals' | 'stats' | 'balance';
+export interface PfPeriod { net: number; pnl: number; fees: number; funding: number; fills: number; green: number; red: number }
+/** Binance daromad tarixi: sof natija (PnL + komissiya + funding), kunlar va hisob tarixi. */
+export interface Portfolio {
+  ok: boolean;
+  connected: boolean;
+  error?: string;
+  periods?: Record<'day' | 'week' | 'month' | 'all', PfPeriod>;
+  days?: { d: string; net: number; n: number }[];
+  /** Kun oxiridagi hamyon balansi (to'liq tarix bo'lmasa bo'sh). */
+  wallet?: { d: string; v: number }[];
+  /** Soatlik equity o'lchovlari. */
+  equity?: { t: number; v: number }[];
+  complete?: boolean;
+  otherFees?: boolean;
+}
+export type StratId = 'manual' | 'auto';
+export interface Strategy {
+  id: StratId; open: number; since: number | null; leverage: number | null; coins: string[];
+  n: number; w: number; l: number; wr: number | null; avg: number | null; avgWin: number | null; avgLoss: number | null;
+  pf: number | null; ret: number; dd: number; curve: number[]; holdH: number | null; long: number; short: number;
+}
+export interface Strategies {
+  strategies: Strategy[];
+  auto: { enabled: boolean; timeframe: string; dailyMax: number; stopPct: number | null; tpR: number[]; ema: number[] };
+}
+
+type Key = 'signals' | 'stats' | 'balance' | 'portfolio' | 'strategies';
 const cache: Partial<Record<Key, unknown>> = {};
 const subs = new Set<() => void>();
 const inflight: Partial<Record<Key, Promise<void>>> = {};
-const URL: Record<Key, string> = { signals: './api/signals', stats: './api/stats', balance: './api/balance' };
+const URL: Record<Key, string> = { signals: './api/signals', stats: './api/stats', balance: './api/balance', portfolio: './api/portfolio', strategies: './api/strategies' };
+
+let era = 0; // hisob almashganda yo'ldagi eski javoblar tashlab yuboriladi
+
+/** Hisob almashdi yoki chiqildi: shaxsiy ma'lumot xotirada va ekranda qolmaydi. */
+export function clearPrivate() {
+  era += 1;
+  const had = (['balance', 'portfolio', 'stats', 'signals'] as Key[]).filter((k) => cache[k] !== undefined || inflight[k]);
+  for (const k of had) { delete cache[k]; delete inflight[k]; }
+  subs.forEach((f) => f());
+  for (const k of had) void load(k);
+}
 
 export function load(k: Key): Promise<void> {
-  inflight[k] ??= fetch(URL[k], { credentials: 'include', headers: { accept: 'application/json' } })
+  const mine = era;
+  const p: Promise<void> = (inflight[k] ??= fetch(URL[k], { credentials: 'include', headers: { accept: 'application/json' } })
     .then(async (r) => {
       const j = await r.json().catch(() => null);
-      if (j && (r.ok || k === 'balance')) {
+      if (mine !== era) return;
+      if (k === 'portfolio' && !r.ok) window.setTimeout(() => void load('portfolio'), 65_000);
+      if (j && !r.redirected && (r.ok || k === 'balance' || (k === 'portfolio' && !cache.portfolio))) {
         cache[k] = j;
         subs.forEach((f) => f());
       }
     })
     .catch(() => undefined)
-    .finally(() => delete inflight[k]);
-  return inflight[k]!;
+    .finally(() => { if (mine === era) delete inflight[k]; }));
+  return p;
 }
 
 export function reloadAll() {
   void load('signals');
   void load('stats');
   if (cache.balance) void load('balance');
+  if (cache.portfolio) void load('portfolio');
+  if (cache.strategies) void load('strategies');
 }
 
 function useKey<T>(k: Key, every: number): T | undefined {
@@ -92,6 +135,8 @@ function useKey<T>(k: Key, every: number): T | undefined {
 export const useSignals = () => useKey<{ signals: Sig[]; premium: boolean }>('signals', 20_000);
 export const useStats = () => useKey<Stats>('stats', 60_000);
 export const useBalance = () => useKey<Balance>('balance', 20_000);
+export const usePortfolio = () => useKey<Portfolio>('portfolio', 300_000);
+export const useStrategies = () => useKey<Strategies>('strategies', 120_000);
 
 if (typeof window !== 'undefined') {
   window.addEventListener('apex:sync', reloadAll);

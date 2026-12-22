@@ -40,7 +40,6 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
 
       <header className="nx-sigs-h">
         <span>
-          <span className="nx-mono">Futures · USDT-M</span>
           <h3>Signallar</h3>
         </span>
         <span className="nx-sigs-live"><i aria-hidden="true" />{src ? `${nOpen} ochiq` : 'yuklanmoqda'}</span>
@@ -165,22 +164,31 @@ function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => v
   const levels = g.entry != null && g.stop != null && !!g.targets?.length;
   const live = !g.closed && g.price != null;
   const hot = !g.closed && i === 0 && !g.locked;
+  const [open, setOpen] = useState(hot);
+  const full = open || g.locked;
   return (
     <article
-      className={`nx-card nx-sig ${long ? 'long' : 'short'} ${g.closed ? 'done' : ''} ${g.locked ? 'locked' : ''} ${hot ? 'hot' : ''}`}
+      className={`nx-card nx-sig ${long ? 'long' : 'short'} ${g.closed ? 'done' : ''} ${g.locked ? 'locked' : ''} ${full ? 'open' : ''}`}
       style={{ '--k': Math.min(i, 6) } as CSSProperties}
     >
+      {!g.locked && <button type="button" className="px-sig-tap" aria-expanded={open} aria-label={`${g.base} ${long ? 'Long' : 'Short'}: tafsilotlar`} onClick={() => setOpen(!open)} />}
       <header className="nx-sig-h">
         <CoinLogo sym={g.base} src={`./api/coin-icon/${encodeURIComponent(g.base.toLowerCase())}`} className="nx-sig-coin" />
         <span className="nx-sig-t">
           <b>{g.base}<small>/USDT</small></b>
-          <span className="nx-mono">#{g.id} · {g.auto ? '15M · ' : ''}{ago(g.created)}</span>
+          <span className="px-sig-s"><em className={long ? 'pos' : 'neg'}>{long ? 'Long' : 'Short'} {g.leverage}x</em>{g.auto ? '15M avto' : 'Muallif'} · {ago(g.created)}</span>
         </span>
-        <span className={`nx-sig-side ${long ? 'long' : 'short'}`}>
-          <Ic name="arrow" size={12} />{long ? 'Long' : 'Short'}<em>{g.leverage}x</em>
-        </span>
+        {g.locked ? <Ic name="lock" size={18} className="px-sig-lk" /> : (
+          <span className={`px-sig-v ${(g.closed ? g.result : g.pnl ?? 0) >= 0 ? 'pos' : 'neg'}`}>
+            <b>{g.closed ? `${sign(g.result)}%` : g.pnl != null ? <RollNum text={`${sign(g.pnl)}%`} /> : '—'}</b>
+            <small>{g.closed ? s.text : live ? <RollNum text={fmtPx(g.price)} /> : "narx yo'q"}</small>
+          </span>
+        )}
       </header>
 
+      {!g.locked && live && levels && <Track g={g} />}
+
+      {full && <>
       <div className="nx-sig-chips">
         <span className={`nx-sig-chip st ${s.cls}`}><i aria-hidden="true" />{s.text}</span>
         {g.premium && <span className="nx-sig-chip gold"><Ic name="crown" size={11} /> Premium</span>}
@@ -201,21 +209,6 @@ function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => v
         </div>
       ) : (
         <>
-          {live && (
-            <div className="nx-sig-live">
-              <span className="nx-sig-now">
-                <span className="nx-mono">Hozirgi narx</span>
-                <b><RollNum text={fmtPx(g.price)} /></b>
-              </span>
-              {g.pnl != null && (
-                <span className={`nx-sig-pnl ${g.pnl >= 0 ? 'pos' : 'neg'}`}>
-                  <span className="nx-mono">PnL</span>
-                  <b><RollNum text={`${sign(g.pnl)}%`} /></b>
-                </span>
-              )}
-              {levels && <Track g={g} />}
-            </div>
-          )}
           {!g.closed && levels && (
             <div className="nx-sig-chart">
               <SignalChart base={g.base} entry={g.entry!} stop={g.stop!} targets={g.targets!} hit={g.tp} long={long} />
@@ -228,15 +221,8 @@ function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => v
       )}
 
       {!g.closed && <AdminClose id={g.id} />}
-      {g.closed && (
-        <footer className={`nx-sig-res ${g.result > 0 ? 'pos' : g.result < 0 ? 'neg' : ''}`}>
-          <span>
-            <span className="nx-mono">Natija · marjaga nisbatan</span>
-            <small>Yopildi {ago(g.closed)}</small>
-          </span>
-          <b>{sign(g.result)}%</b>
-        </footer>
-      )}
+      {g.closed && <p className="px-quiet">#{g.id} · yopildi {ago(g.closed)}. Natija marjaga nisbatan hisoblangan.</p>}
+      </>}
     </article>
   );
 }

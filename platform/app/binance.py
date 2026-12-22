@@ -104,6 +104,10 @@ class Binance:
                        "upnl": float(a.get("crossUnPnl", 0) or 0)}
         return out
 
+    def income(self, start: int, end: int, limit: int = 1000) -> list[dict]:
+        """Daromad tarixi (realized PnL, komissiya, funding, o'tkazmalar): faqat o'qish."""
+        return self._request("GET", "/fapi/v1/income", {"startTime": start, "endTime": end, "limit": limit}, signed=True)
+
     def hedge_mode(self) -> bool:
         return bool(self._request("GET", "/fapi/v1/positionSide/dual", signed=True)["dualSidePosition"])
 

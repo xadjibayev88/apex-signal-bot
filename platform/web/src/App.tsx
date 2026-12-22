@@ -16,6 +16,7 @@ import { ClayBubbles, useClayScroll } from './components/fx/Clay';
 import { PullToRefresh } from './components/PullToRefresh';
 import { useTelegramChrome } from './engine/tgui';
 import { Dock, AI_EVENT } from './nx/Dock';
+import { CopyWizardHost } from './nx/CopyWizard';
 import './components/page-fx.css';
 
 const loaders = {
@@ -231,6 +232,7 @@ export function App() {
 
       <FxLayer />
       <PageFx />
+      <CopyWizardHost />
       <Dock items={NAV_TABS} active={navTab} onSelect={goStable} aiOpen={ai} />
       {ai && (
         <Suspense fallback={null}>

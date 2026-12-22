@@ -77,8 +77,19 @@ class Bot(Base):
     max_positions: Mapped[int] = mapped_column(Integer, default=3)
     max_daily_loss_pct: Mapped[float] = mapped_column(Float, default=10.0)
     breakeven_after_tp1: Mapped[bool] = mapped_column(Boolean, default=True)
+    copy_set: Mapped[dict | None] = mapped_column(JSON, nullable=True)   # nusxa sozlamalari (copyset.py); bo'sh = eski tartib
     created: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     user: Mapped[User] = relationship(back_populates="bots")
+
+
+class EquitySnap(Base):
+    """Ulangan Binance hisobining soatlik haqiqiy equity o'lchovi (portfolio.py)."""
+    __tablename__ = "equity_snaps"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    key_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    hour: Mapped[int] = mapped_column(BigInteger, primary_key=True)      # unix soniya, soat boshi
+    wallet: Mapped[float] = mapped_column(Float, default=0.0)
+    equity: Mapped[float] = mapped_column(Float, default=0.0)
 
 
 class Signal(Base):
@@ -275,7 +286,8 @@ class UserPasskey(Base):
 
 
 _NEW_COLS = {"users": {"google_sub": "VARCHAR(64)", "telegram_id": "BIGINT", "avatar": "VARCHAR(500) DEFAULT ''",
-                       "tg_notify": "BOOLEAN DEFAULT TRUE", "wallet_terms_at": "TIMESTAMP"}}
+                       "tg_notify": "BOOLEAN DEFAULT TRUE", "wallet_terms_at": "TIMESTAMP"},
+             "bots": {"copy_set": "JSON"}}
 
 
 def init_db() -> None:

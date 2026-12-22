@@ -7,6 +7,8 @@ import { AuroraLine, cumulative, fromSpark } from '../components/ao/AuroraLine';
 import { CoinLogo } from '../components/CoinLogo';
 import { Ic } from '../components/Icons';
 import { ago, sign, useStats, type Stats } from '../state/data';
+import { AccountDays } from '../nx/Portfolio';
+import { StrategiesView } from '../nx/Strategies';
 import '../nx/stats.css';
 
 type P = 'day' | 'week' | 'month' | 'all';
@@ -28,6 +30,7 @@ const tone = (v: number) => (v > 0.0001 ? 'pos' : v < -0.0001 ? 'neg' : '');
 export function StatsPage() {
   const st = useStats();
   const [p, setP] = useState<P>('week');
+  const [view, setView] = useState<'res' | 'str'>('res');
   const [first] = useState(() => { const f = !shown; shown = true; return f; });
   const d = st?.periods[p];
   const streak = useMemo(() => { let n = 0; for (const g of st?.recent ?? []) { if (g.result > 0) n += 1; else break; } return n; }, [st]);
@@ -36,13 +39,18 @@ export function StatsPage() {
     <div className={`page ns ${first ? 'ns-first' : ''}`}>
       <header className="ns-top">
         <span className="ns-top-t">
-          <span className="nx-mono">Signallar · marjaga nisbatan</span>
-          <b>Natijalar</b>
+          <b>{view === 'res' ? 'Natijalar' : 'Strategiyalar'}</b>
         </span>
         {streak >= 2 && <span className="ns-streak" role="status"><Ic name="flame" size={14} />{streak} ketma-ket foyda</span>}
       </header>
 
-      <div className="nx-seg ns-seg" role="tablist" aria-label="Davr">
+      <div className="nx-seg px-view" role="tablist" aria-label="Bo'lim">
+        <button type="button" role="tab" aria-selected={view === 'res'} className={view === 'res' ? 'on' : ''} onClick={() => setView('res')}>Natijalar</button>
+        <button type="button" role="tab" aria-selected={view === 'str'} className={view === 'str' ? 'on' : ''} onClick={() => setView('str')}>Strategiyalar</button>
+      </div>
+
+      {view === 'str' ? <StrategiesView /> : <>
+      <div className="px-tabs ns-seg" role="tablist" aria-label="Davr">
         {(Object.keys(LBL) as P[]).map((k) => (
           <button key={k} type="button" role="tab" aria-selected={p === k} className={p === k ? 'on' : ''} onClick={() => setP(k)}>{LBL[k]}</button>
         ))}
@@ -74,11 +82,13 @@ export function StatsPage() {
         <Tile k={5} label="Ochiq hozir" value={String(st?.open ?? 0)} />
       </section>
 
+      <AccountDays />
       {st?.mine && <Mine m={st.mine} />}
       {st?.months && st.months.length > 0 && <Months rows={st.months} />}
       {st?.dist && <Dist d={st.dist} />}
       <Recent st={st} />
       <p className="nx-note ns-note">Natijalar signallar bo'yicha, marjaga nisbatan hisoblangan. O'tgan natija kelajakni kafolatlamaydi; futures savdosi yuqori xavfli.</p>
+      </>}
     </div>
   );
 }
