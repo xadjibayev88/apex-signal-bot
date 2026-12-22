@@ -224,7 +224,7 @@ function How() {
   );
 }
 
-/** «Ilova ishga tushgandan beri $100 bilan boshlanganda» — haqiqiy yopilgan signallardan taxminiy hisob (egasi 2026-12-21). */
+/** «Apex signallari natijasi» — $100 dan boshlangan hisob-kitob, haqiqiy yopilgan signallardan (egasi 2026-12-22): hech kimning balansi emas. */
 function Sim100() {
   const st = useStats();
   const sim = st?.sim;
@@ -233,13 +233,13 @@ function Sim100() {
   const since = dateText(d, true);
   const up = sim.value >= sim.start;
   return (
-    <section className="nx-card nw-sim" aria-label="100 dollar bilan boshlanganda">
+    <section className="nx-card nw-sim" aria-label="Apex signallari natijasi">
       <header className="nx-card-h">
-        <b>{`Agar ${usd(sim.start).replace('.00', '')} bilan boshlaganingizda`}</b>
-        <span className="nw-tag">taxminiy</span>
+        <b>Apex signallari natijasi</b>
+        <span className="nw-tag">hisob-kitob</span>
       </header>
       <div className="nw-sim-now">
-        <span className="nx-mono">Hozir bo'lardi</span>
+        <span className="nw-sim-s">{`Agar ${usd(sim.start).replace('.00', '')} bilan boshlaganingizda, hozir bo'lardi`}</span>
         <b className={up ? 'pos' : 'neg'}>{usd(sim.value)}</b>
         <span className={`nx-pill ${up ? 'pos' : 'neg'}`}>{up ? '+' : '−'}{Math.abs(sim.pct).toFixed(1)}%</span>
       </div>
@@ -250,7 +250,7 @@ function Sim100() {
         <div><dt>Eng past nuqta</dt><dd>{usd(sim.low)}</dd></div>
       </dl>
       <p className="nx-note">
-        {`Ilovadagi barcha yopilgan signallarning haqiqiy natijasidan hisoblangan: har signalga o'sha paytdagi balansning ${sim.sizePct}% i marja, natija keyingisiga qo'shilib boradi. Bu haqiqiy hisob emas: bir vaqtdagi pozitsiyalar va narx sirpanishi hisobga olinmagan. O'tgan natija kelajakni kafolatlamaydi. Futures savdosi yuqori xavfli, mablag'ning hammasini yo'qotish mumkin.`}
+        {`Ilovadagi barcha yopilgan signallarning haqiqiy natijasidan hisoblangan: har signalga o'sha paytdagi balansning ${sim.sizePct}% i marja, natija keyingisiga qo'shilib boradi. Bu hisob-kitob, balansingiz emas: bir vaqtdagi pozitsiyalar va narx sirpanishi hisobga olinmagan. O'tgan natija kelajakni kafolatlamaydi. Futures savdosi yuqori xavfli, mablag'ning hammasini yo'qotish mumkin.`}
 </p>
     </section>
   );

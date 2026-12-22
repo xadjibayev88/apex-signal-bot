@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[2] / "app"
-FILES = ["spa_api", "control", "journal", "wallet", "manual", "copyset", "guard", "applock", "portfolio", "engine", "auth", "binance", "reviews", "billing", "assistant"]
+FILES = ["spa_api", "control", "journal", "wallet", "manual", "copyset", "guard", "applock", "portfolio", "engine", "auth", "binance", "reviews", "billing", "assistant", "virtual"]
 CALLS = {"_err", "err", "_pf_error", "TradeError", "WalletError", "ExchangeError", "GuardError", "ManualError", "HTTPException", "ValueError",
          "BillingError", "CopyError", "skip", "AuthError", "log_event", "add", "write", "note", "record", "explain"}
 KEYS = {"message", "error", "note", "text", "detail", "warn"}
@@ -25,7 +25,7 @@ def text(n):
 
 
 # Qismlardan yig'iladigan matnlar (kodda bitta satr emas).
-EXTRA = ["real savdo serverda o'chirilgan", "real savdo serverda o'chirilgan ({0})", "likvidatsiya", "stop (zararsiz)", "{0} {1}x ochildi, kirish {2}, marja {3} USDT, stop {4}", "Virtual savdo: {0} {1}x ochildi, kirish {2}, marja {3} USDT, stop {4}",
+EXTRA = ["signal bilan yopildi", "TP{0}, qolgani signal bilan yopildi", "real savdo serverda o'chirilgan", "real savdo serverda o'chirilgan ({0})", "likvidatsiya", "stop (zararsiz)", "{0} {1}x ochildi, kirish {2}, marja {3} USDT, stop {4}", "Virtual savdo: {0} {1}x ochildi, kirish {2}, marja {3} USDT, stop {4}",
          "{0} · foyda", "{0} · zarar", "{0} saqlandi", "Noma'lum qurilma", "Noma'lum qurilma · {0}", "signal muallifi yopdi",
          "to'liq yopildi", "to'liq yopildi, qolgan TP/SL buyurtmalarni Binance'da tekshiring", "qisman yopildi, {0} qoldi. Stop joyida",
          "XAVF: stop qo'yilmadi va pozitsiyani yopib bo'lmadi, Binance'da qo'lda yoping ({0})"]

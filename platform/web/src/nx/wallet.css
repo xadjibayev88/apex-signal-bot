@@ -52,7 +52,7 @@
 .nw-tag { height: 22px; padding: 0 8px; border-radius: 11px; display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 700; color: var(--nx-gold); background: rgba(var(--c-gold), .08); border: 1px solid rgba(var(--c-gold), .25); flex: none; }
 .nw-sim .nx-card-h b { font-size: 14px; line-height: 1.3; }
 .nw-sim-now { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
-.nw-sim-now .nx-mono { width: 100%; }
+.nw-sim-now .nw-sim-s { width: 100%; font-size: 13px; line-height: 1.4; color: var(--nx-muted); }
 .nw-sim-now b { font-family: var(--nx-disp); font-weight: 500; font-size: 30px; letter-spacing: -.05em; }
 .nw-sim-grid { display: grid; grid-template-columns: 1fr 1fr; margin: 14px 0 10px; border-radius: 16px; overflow: hidden; border: 1px solid var(--nx-hair); }
 .nw-sim-grid > div { display: grid; gap: 4px; padding: 10px 12px; min-width: 0; }

@@ -86,18 +86,25 @@ export interface Strategies {
 /** Hisobda so'nggi 90 kunda birorta savdo natijasi bormi. */
 export const traded = (p: Portfolio | undefined) => !!p?.ok && !!p.days?.some((d) => d.n > 0 || Math.abs(d.net) > 0.004);
 
-type Key = 'signals' | 'stats' | 'balance' | 'portfolio' | 'strategies' | 'control';
+/** Virtual hisob: $100 virtual mablag', haqiqiy bozor narxida, birjaga chiqmaydi (app/virtual.py). */
+export interface VTrade { id: number; signal: number; base: string; side: 'LONG' | 'SHORT'; leverage: number; margin: number; entry: number; price: number; stop: number; tp: number; open: boolean; pnl: number; pct: number; note: string; created: number; closed: number | null }
+export interface Virtual {
+  start: number; round: number; equity: number; free: number; used: number; upnl: number; maxOpen: number; minMargin: number; feePct: number; maxLeverage: number;
+  canReset: boolean; n: number; w: number; l: number; fees: number; curve: { t: number; v: number }[]; signals: number[]; trades: VTrade[];
+}
+
+type Key = 'virtual' | 'signals' | 'stats' | 'balance' | 'portfolio' | 'strategies' | 'control';
 const cache: Partial<Record<Key, unknown>> = {};
 const subs = new Set<() => void>();
 const inflight: Partial<Record<Key, Promise<void>>> = {};
-const URL: Record<Key, string> = { signals: './api/signals', stats: './api/stats', balance: './api/balance', portfolio: './api/portfolio', strategies: './api/strategies', control: './api/control' };
+const URL: Record<Key, string> = { signals: './api/signals', stats: './api/stats', balance: './api/balance', portfolio: './api/portfolio', strategies: './api/strategies', control: './api/control', virtual: './api/virtual' };
 
 let era = 0; // hisob almashganda yo'ldagi eski javoblar tashlab yuboriladi
 
 /** Hisob almashdi yoki chiqildi: shaxsiy ma'lumot xotirada va ekranda qolmaydi. */
 export function clearPrivate() {
   era += 1;
-  const had = (['balance', 'portfolio', 'stats', 'signals', 'control'] as Key[]).filter((k) => cache[k] !== undefined || inflight[k]);
+  const had = (['balance', 'portfolio', 'stats', 'signals', 'control', 'virtual'] as Key[]).filter((k) => cache[k] !== undefined || inflight[k]);
   for (const k of had) { delete cache[k]; delete inflight[k]; }
   subs.forEach((f) => f());
   for (const k of had) void load(k);
@@ -127,6 +134,24 @@ export function reloadAll() {
   if (cache.portfolio) void load('portfolio');
   if (cache.strategies) void load('strategies');
   if (cache.control) void load('control');
+  if (cache.virtual) void load('virtual');
+}
+
+/** Server amal javobida qaytargan yangi holat: qayta so'rov kutilmaydi. */
+export function put(k: Key, v: unknown) {
+  cache[k] = v;
+  subs.forEach((f) => f());
+}
+
+/** Keshni kuzatadi, o'zi so'rov yubormaydi (ro'yxatdagi ko'p kartalar uchun). */
+function usePeek<T>(k: Key): T | undefined {
+  const [, force] = useState(0);
+  useEffect(() => {
+    const f = () => force((n) => n + 1);
+    subs.add(f);
+    return () => void subs.delete(f);
+  }, []);
+  return cache[k] as T | undefined;
 }
 
 function useKey<T>(k: Key, every: number): T | undefined {
@@ -149,6 +174,8 @@ export const useStats = () => useKey<Stats>('stats', 60_000);
 export const useBalance = () => useKey<Balance>('balance', 20_000);
 export const usePortfolio = () => useKey<Portfolio>('portfolio', 300_000);
 export const useControl = () => useKey<Control>('control', 30_000);
+export const useVirtual = () => useKey<Virtual>('virtual', 20_000);
+export const useVirtualPeek = () => usePeek<Virtual>('virtual');
 export const useStrategies = () => useKey<Strategies>('strategies', 120_000);
 
 if (typeof window !== 'undefined') {

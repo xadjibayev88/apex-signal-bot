@@ -531,6 +531,11 @@ def _loop(stop: threading.Event) -> None:
             tick()
         except Exception:  # dvigatel to'xtab qolmasin
             log.exception("engine tick xato")
+        try:
+            from . import virtual
+            virtual.tick()
+        except Exception:  # virtual hisob xatosi haqiqiy savdo kuzatuvini to'xtatmasin
+            log.exception("virtual tick xato")
         stop.wait(TICK_SECONDS)
 
 

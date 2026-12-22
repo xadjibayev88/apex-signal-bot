@@ -1,12 +1,14 @@
 // Bosh sahifa (egasi 2026-12-22, «faqat Binance futures va signallar»): sarlavha, Binance Futures hisobi
 // (balans yoki ulash kartasi; avto-savdo tugmasi Profil oxirida, pozitsiyalar ro'yxati egasi so'rovi bilan olib tashlandi) — undan keyin Signals ekrani signallar ro'yxatini chiqaradi.
 // Ilova balansi, natijalar egri chizig'i va Market havolasi bosh sahifadan olindi: Market — sarlavhadagi tugma,
+// Virtual hisob (egasi 2026-12-22) — nx/Virtual.tsx: Binance ulanmagan bo'lsa birinchi, ulangan bo'lsa ikkinchi karta.
 // natijalar — «Natijalar» bo'limi, balans — «Balans» bo'limi. Hamma raqam haqiqiy (/api/balance), soxta raqam yo'q.
 import { memo, useState } from 'react';
 import { useAccount } from '../state/account';
 import { useBalance } from '../state/data';
 import { ConnectCard } from '../nx/Futures';
 import { FuturesHero } from '../nx/Portfolio';
+import { VirtualCard } from '../nx/Virtual';
 import { AiOrb } from '../nx/ApexAI';
 import { openAi } from '../nx/Dock';
 import { Ic } from './Icons';
@@ -54,9 +56,9 @@ export const Dashboard = memo(function Dashboard() {
       ) : !bal ? (
         <div className="nx-card nx-skel-card" aria-busy="true" />
       ) : bal.connected ? (
-        <FuturesHero b={bal} />
+        <><FuturesHero b={bal} /><VirtualCard /></>
       ) : (
-        <ConnectCard />
+        <><VirtualCard /><ConnectCard /></>
       )}
     </section>
   );

@@ -4,7 +4,8 @@ from __future__ import annotations
 import os
 from datetime import datetime, timezone
 
-from sqlalchemy import (JSON, BigInteger, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, create_engine)
+from sqlalchemy import (JSON, BigInteger, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint,
+                        create_engine)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 
 
@@ -298,6 +299,48 @@ class UserPasskey(Base):
     cred_id: Mapped[str] = mapped_column(String(400), unique=True)
     public_key: Mapped[str] = mapped_column(Text)
     created: Mapped[int] = mapped_column(BigInteger, default=0)
+
+
+class VirtualAccount(Base):
+    """Virtual hisob (virtual.py): $100 virtual mablag'. Qoldiq saqlanmaydi — savdolardan hisoblanadi, shuning uchun adashmaydi."""
+    __tablename__ = "virtual_accounts"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    round: Mapped[int] = mapped_column(Integer, default=1)            # qayta boshlansa +1; eski savdolar bazada qoladi
+    started: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class VirtualTrade(Base):
+    """Virtual savdo. Birjaga hech narsa yuborilmaydi; Trade'dan alohida jadval — haqiqiy natijalarga aralashmaydi."""
+    __tablename__ = "virtual_trades"
+    __table_args__ = (UniqueConstraint("user_id", "signal_id", "round"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    signal_id: Mapped[int] = mapped_column(Integer, index=True)       # FK emas: signal tozalansa ham savdo tarixi qoladi
+    round: Mapped[int] = mapped_column(Integer, default=1)
+    symbol: Mapped[str] = mapped_column(String(30))
+    side: Mapped[str] = mapped_column(String(5))
+    leverage: Mapped[int] = mapped_column(Integer, default=1)
+    entry_price: Mapped[float] = mapped_column(Float)
+    qty: Mapped[float] = mapped_column(Float)
+    qty_open: Mapped[float] = mapped_column(Float)
+    margin: Mapped[float] = mapped_column(Float)
+    stop: Mapped[float] = mapped_column(Float)
+    targets: Mapped[list] = mapped_column(JSON)        # [[narx, ulush], ...]
+    tp_hit: Mapped[int] = mapped_column(Integer, default=0)
+    breakeven_after_tp1: Mapped[bool] = mapped_column(Boolean, default=True)
+    status: Mapped[str] = mapped_column(String(20), default="open", index=True)  # open | closed
+    realized_pnl: Mapped[float] = mapped_column(Float, default=0.0)
+    fees: Mapped[float] = mapped_column(Float, default=0.0)
+    last_price: Mapped[float] = mapped_column(Float, default=0.0)
+    note: Mapped[str] = mapped_column(Text, default="")
+    created: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    closed: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    mode = "virtual"      # engine.apply_price shu maydonlarga qaraydi: live ham, paper ham emas
+    bot_id = None         # wallet.allocate (umumiy hisob) bunday savdoni hech qachon taqsimlamaydi
+    unrealized = Trade.unrealized
+    pnl = Trade.pnl
+    pnl_pct = Trade.pnl_pct
 
 
 _NEW_COLS = {"users": {"google_sub": "VARCHAR(64)", "telegram_id": "BIGINT", "avatar": "VARCHAR(500) DEFAULT ''",
