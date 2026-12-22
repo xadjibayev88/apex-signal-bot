@@ -1,11 +1,11 @@
 // Bosh sahifa (egasi 2026-12-22, «faqat Binance futures va signallar»): sarlavha, Binance Futures hisobi
-// (balans, avto-savdo, pozitsiyalar yoki ulash kartasi) — undan keyin Signals ekrani signallar ro'yxatini chiqaradi.
+// (balans yoki ulash kartasi; avto-savdo tugmasi Profil oxirida, pozitsiyalar ro'yxati egasi so'rovi bilan olib tashlandi) — undan keyin Signals ekrani signallar ro'yxatini chiqaradi.
 // Ilova balansi, natijalar egri chizig'i va Market havolasi bosh sahifadan olindi: Market — sarlavhadagi tugma,
 // natijalar — «Natijalar» bo'limi, balans — «Balans» bo'limi. Hamma raqam haqiqiy (/api/balance), soxta raqam yo'q.
 import { memo, useState } from 'react';
 import { useAccount } from '../state/account';
 import { useBalance } from '../state/data';
-import { AutoTradePanel, ConnectCard, FuturesHero, Positions } from '../nx/Futures';
+import { ConnectCard, FuturesHero } from '../nx/Futures';
 import { AiOrb } from '../nx/ApexAI';
 import { openAi } from '../nx/Dock';
 import { Ic } from './Icons';
@@ -54,11 +54,7 @@ export const Dashboard = memo(function Dashboard() {
       ) : !bal ? (
         <div className="nx-card nx-skel-card" aria-busy="true" />
       ) : bal.connected ? (
-        <>
-          <FuturesHero b={bal} />
-          <AutoTradePanel />
-          {bal.ok && <Positions b={bal} />}
-        </>
+        <FuturesHero b={bal} />
       ) : (
         <ConnectCard />
       )}

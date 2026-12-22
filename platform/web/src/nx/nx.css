@@ -362,3 +362,10 @@ body .cs-detect.ok, body .mk-chart.up { color: var(--nx-mint) !important; }
 .nx-guest h2 { margin: 10px 0 8px; font-family: var(--nx-disp); font-weight: 500; font-size: clamp(22px, 7vw, 28px); line-height: 1.15; letter-spacing: -.045em; color: var(--nx-text); }
 .nx-guest p { margin: 0; font-size: 13px; line-height: 1.5; color: rgba(244, 245, 252, .74); }
 a.nx-btn { text-decoration: none; }
+
+/* Pastki oynalar (2026-12-22): Dock (z 120) ustida turadi; eski .sheet markazlashi va kontent eni toshishi bekor qilinadi. */
+.modal-back.nx-back { z-index: 350; }
+.sheet.nx-sheet { display: grid !important; grid-template-columns: minmax(0, 1fr); align-items: stretch; justify-items: stretch; text-align: left; }
+.sheet.nx-sheet > .nx-grab { justify-self: center; }
+:root:not([data-theme='light']) body .nx-sheet .nx-input input { background: rgba(9, 11, 20, .6) !important; border: 1px solid var(--nx-hair2) !important; border-radius: 16px !important; color: var(--nx-text) !important; box-shadow: none !important; }
+:root:not([data-theme='light']) body .nx-sheet .nx-input input:focus { border-color: rgba(53, 217, 255, .55) !important; }

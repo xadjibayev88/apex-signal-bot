@@ -1,145 +1,176 @@
-import { ResultDots } from '../components/fx/Watch';
+// Natijalar — Aurora Obsidian (egasi 2026-12-22, noldan qayta qurildi): davr tanlovi, signallar natijasi (egri chiziq,
+// foydali/stop nisbati), ko'rsatkichlar, o'z savdolaringiz, oylar, signallar qayerda yopilgani va so'nggi natijalar.
+// Hamma raqam /api/stats dan; hisob-kitob o'zgarmagan.
+import { useMemo, useState, type CSSProperties } from 'react';
 import { RollNumber } from '../components/fx60/RollNumber';
 import { AuroraLine, cumulative, fromSpark } from '../components/ao/AuroraLine';
-// Natijalar: davrlar bo'yicha PnL, win rate, egri chiziq, o'z savdolaringiz va so'nggi yopilgan signallar.
-import { useState } from 'react';
+import { CoinLogo } from '../components/CoinLogo';
 import { Ic } from '../components/Icons';
-import { ago, sign, useStats } from '../state/data';
+import { ago, sign, useStats, type Stats } from '../state/data';
+import '../nx/stats.css';
 
 type P = 'day' | 'week' | 'month' | 'all';
 const LBL: Record<P, string> = { day: 'Kun', week: 'Hafta', month: 'Oy', all: 'Hammasi' };
 const SPAN: Record<P, number> = { day: 86400e3, week: 7 * 86400e3, month: 30 * 86400e3, all: Infinity };
+const MON = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'];
+const DOTS = 24;
+let shown = false;
 
 /** Egri chiziq: «Hammasi» — serverdagi to'liq egri; qolganlari — davrdagi so'nggi yopilgan signallar (eskisidan yangisiga). */
-function curveFor(p: P, st: ReturnType<typeof useStats>): number[] {
+function curveFor(p: P, st: Stats | undefined): number[] {
   if (!st) return [];
   if (p === 'all') { const v = fromSpark(st.spark); if (v.length > 1) return v; }
   const since = Date.now() - SPAN[p];
   return cumulative(st.recent.filter((g) => g.closed >= since).slice().reverse().map((g) => g.result));
 }
+const tone = (v: number) => (v > 0.0001 ? 'pos' : v < -0.0001 ? 'neg' : '');
 
 export function StatsPage() {
   const st = useStats();
   const [p, setP] = useState<P>('week');
+  const [first] = useState(() => { const f = !shown; shown = true; return f; });
   const d = st?.periods[p];
+  const streak = useMemo(() => { let n = 0; for (const g of st?.recent ?? []) { if (g.result > 0) n += 1; else break; } return n; }, [st]);
+  const be = d ? Math.max(0, d.n - d.w - d.l) : 0;
   return (
-    <div className="page st-page">
-      <div className="seg sig-seg" role="tablist">
+    <div className={`page ns ${first ? 'ns-first' : ''}`}>
+      <header className="ns-top">
+        <span className="ns-top-t">
+          <span className="nx-mono">Signallar · marjaga nisbatan</span>
+          <b>Natijalar</b>
+        </span>
+        {streak >= 2 && <span className="ns-streak" role="status"><Ic name="flame" size={14} />{streak} ketma-ket foyda</span>}
+      </header>
+
+      <div className="nx-seg ns-seg" role="tablist" aria-label="Davr">
         {(Object.keys(LBL) as P[]).map((k) => (
-          <button key={k} type="button" className={p === k ? 'on' : ''} onClick={() => setP(k)}>
-            {LBL[k]}
-          </button>
+          <button key={k} type="button" role="tab" aria-selected={p === k} className={p === k ? 'on' : ''} onClick={() => setP(k)}>{LBL[k]}</button>
         ))}
       </div>
 
-      {(() => {
-        // Ketma-ket foydali signallar seriyasi (yangisidan boshlab) — olov belgisi bilan
-        let n = 0;
-        for (const g of st?.recent ?? []) { if (g.result > 0) n += 1; else break; }
-        return n >= 2 ? (
-          <div className="f60-streak" role="status">
-            <span className="f60-flame" aria-hidden="true"><i /><i /><i /></span>
-            <b>{n} ta signal ketma-ket foyda bilan</b>
+      <section className="nx-aurora ns-hero" key={p} aria-label="Signallar natijasi">
+        <span className="nx-mono">Signallar natijasi · {LBL[p].toLowerCase()}</span>
+        {st ? (
+          <div className={`nx-big ns-big ${d && d.sum < 0 ? 'neg' : 'pos'}`}>
+            <RollNumber value={d?.sum ?? 0} decimals={1} prefix={(d?.sum ?? 0) >= 0 ? '+' : ''} suffix="%" />
           </div>
-        ) : null;
-      })()}
-
-      <section className="panel st-main ao-stat-hero" key={p}>
-        <span className="ao-label">Signallar natijasi · {LBL[p].toLowerCase()}</span>
-        <div className={`st-big ${d && d.sum < 0 ? 'neg' : 'pos'}`}>
-          <RollNumber value={d?.sum ?? 0} decimals={1} prefix={(d?.sum ?? 0) >= 0 ? '+' : ''} suffix="%" />
-        </div>
-        <small className="ao-sub">marjaga nisbatan, {d?.n ?? 0} ta yopilgan signal</small>
-        <AuroraLine values={curveFor(p, st)} height={86} />
-        <div className="ao-metrics">
-          <div><small className="ao-label">Foydali</small><b className="pos">{d?.w ?? 0}</b></div>
-          <div><small className="ao-label">Stop</small><b className="neg">{d?.l ?? 0}</b></div>
-          <div><small className="ao-label">Win rate</small><b>{Math.round(d?.wr ?? 0)}%</b></div>
-          <div><small className="ao-label">Eng yaxshi</small><b className="pos">{sign(d?.best ?? 0)}%</b></div>
-          <div><small className="ao-label">Eng yomon</small><b className="neg">{sign(d?.worst ?? 0)}%</b></div>
-          <div><small className="ao-label">Jami</small><b>{d?.n ?? 0}</b></div>
-        </div>
+        ) : <span className="ao-skel ns-skel" aria-busy="true" />}
+        <span className="ns-sub">{d?.n ?? 0} ta yopilgan signal · marjaga nisbatan, yig'indi</span>
+        <div className="ns-curve"><AuroraLine values={curveFor(p, st)} height={92} /></div>
+        {d && d.n > 0 && (
+          <div className="ns-wl" style={{ '--w': d.w / d.n, '--b': be / d.n } as CSSProperties} aria-label={`${d.w} foydali, ${be} zararsiz, ${d.l} stop`}>
+            <span className="ns-wl-bar"><i className="w" /><i className="b" /><i className="l" /></span>
+            <span className="ns-wl-l"><span><i className="w" />{d.w} foydali</span>{be > 0 && <span><i className="b" />{be} zararsiz</span>}<span><i className="l" />{d.l} stop</span></span>
+          </div>
+        )}
       </section>
 
-      {st?.mine && (
-        <section className="panel st-mine">
-          <div className="panel-h"><b>Sizning savdolaringiz</b><span className="muted">USDT</span></div>
-          <div className="st-grid">
-            <div><small>Yopilgan PnL</small><b className={st.mine.realized < 0 ? 'neg' : 'pos'}>{sign(st.mine.realized, 2)}</b></div>
-            <div><small>Ochiq PnL</small><b className={st.mine.unrealized < 0 ? 'neg' : 'pos'}>{sign(st.mine.unrealized, 2)}</b></div>
-            <div><small>Savdolar</small><b>{st.mine.closed} <small className="muted">· ochiq {st.mine.open}</small></b></div>
-            <div><small>Win rate</small><b>{Math.round(st.mine.winrate)}%</b></div>
-          </div>
-        </section>
-      )}
+      <section className="ns-tiles" aria-label="Ko'rsatkichlar">
+        <Tile k={0} label="Win rate" value={`${Math.round(d?.wr ?? 0)}%`} />
+        <Tile k={1} label="Eng yaxshi" value={`${sign(d?.best ?? 0)}%`} cls="pos" />
+        <Tile k={2} label="Eng yomon" value={`${sign(d?.worst ?? 0)}%`} cls="neg" />
+        <Tile k={3} label="Foydali" value={String(d?.w ?? 0)} cls="pos" />
+        <Tile k={4} label="Stop" value={String(d?.l ?? 0)} cls="neg" />
+        <Tile k={5} label="Ochiq hozir" value={String(st?.open ?? 0)} />
+      </section>
 
+      {st?.mine && <Mine m={st.mine} />}
       {st?.months && st.months.length > 0 && <Months rows={st.months} />}
-      {st && st.recent.length > 0 && <ResultDots rows={st.recent} />}
       {st?.dist && <Dist d={st.dist} />}
-
-      <header className="ao-sec"><h3>So'nggi natijalar</h3><small className="ao-label">oxirgi {st?.recent.length ?? 0} ta</small></header>
-      {st && st.recent.length === 0 && (
-        <div className="panel sig-empty">
-          <Ic name="calendar" size={28} />
-          <b>Hali yopilgan signal yo'q</b>
-          <small className="muted">Birinchi signallar yopilishi bilan natijalar shu yerda chiqadi.</small>
-        </div>
-      )}
-      <div className="panel st-list">
-        {st?.recent.map((g) => (
-          <div key={g.id} className="st-row">
-            <span className={`st-dot ${g.result > 0 ? 'pos' : g.result < 0 ? 'neg' : ''}`} />
-            <span className="st-name">
-              <b>${g.base}</b>
-              <small className="muted">{g.side} · {g.leverage}x{g.premium ? ' · ★' : ''} · {g.tp ? `TP${g.tp}` : g.result < -0.0001 ? 'Stop' : 'Zararsiz'} · {ago(g.closed)}</small>
-            </span>
-            <b className={g.result > 0 ? 'pos' : g.result < 0 ? 'neg' : ''}>{sign(g.result)}%</b>
-          </div>
-        ))}
-      </div>
+      <Recent st={st} />
+      <p className="nx-note ns-note">Natijalar signallar bo'yicha, marjaga nisbatan hisoblangan. O'tgan natija kelajakni kafolatlamaydi; futures savdosi yuqori xavfli.</p>
     </div>
   );
 }
 
-const MON = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'];
-
-/** Oylar bo'yicha natija: har oy ustuni (PnL %), signallar soni va win rate. */
-function Months({ rows }: { rows: NonNullable<ReturnType<typeof useStats>>['months'] & object }) {
-  const max = Math.max(1, ...rows.map((r) => Math.abs(r.sum)));
+function Tile({ k, label, value, cls = '' }: { k: number; label: string; value: string; cls?: string }) {
   return (
-    <section className="panel st-months">
-      <div className="panel-h"><b>Oylar bo'yicha</b><span className="muted">PnL · win rate</span></div>
-      <div className="st-bars">
-        {rows.map((r) => {
-          const h = Math.max(4, (Math.abs(r.sum) / max) * 100);
-          return (
-            <div key={r.m} className="st-bar-col">
-              <b className={r.sum < 0 ? 'neg' : 'pos'}>{sign(r.sum, 0)}%</b>
-              <div className="st-bar-track"><i className={r.sum < 0 ? 'neg' : 'pos'} style={{ height: `${h}%` }} /></div>
-              <small>{MON[Number(r.m.slice(5)) - 1]}</small>
-              <small className="muted">{r.n} · {r.wr}%</small>
-            </div>
-          );
-        })}
+    <div className="ns-tile" style={{ '--k': k } as CSSProperties}>
+      <span className="nx-mono">{label}</span>
+      <b className={cls}>{value}</b>
+    </div>
+  );
+}
+
+function Mine({ m }: { m: NonNullable<Stats['mine']> }) {
+  return (
+    <section className="nx-card ns-mine" aria-label="Sizning savdolaringiz">
+      <header className="nx-card-h"><b>Sizning savdolaringiz</b><span className="nx-mono">USDT</span></header>
+      <div className="ns-mine-grid">
+        <div><span className="nx-mono">Yopilgan PnL</span><b className={m.realized < 0 ? 'neg' : 'pos'}>{sign(m.realized, 2)}</b></div>
+        <div><span className="nx-mono">Ochiq PnL</span><b className={m.unrealized < 0 ? 'neg' : 'pos'}>{sign(m.unrealized, 2)}</b></div>
+        <div><span className="nx-mono">Savdolar</span><b>{m.closed}<small> · ochiq {m.open}</small></b></div>
+        <div><span className="nx-mono">Win rate</span><b>{Math.round(m.winrate)}%</b></div>
       </div>
     </section>
   );
 }
 
-/** Signallar qayerda tugagani: TP1 / TP2 / TP3 / zararsiz / stop. */
-function Dist({ d }: { d: { tp1: number; tp2: number; tp3: number; stop: number; be: number } }) {
-  const items: [string, number, string][] = [['TP3', d.tp3, 'pos'], ['TP2', d.tp2, 'pos'], ['TP1', d.tp1, 'pos'], ['Zararsiz', d.be, ''], ['Stop', d.stop, 'neg']];
+/** Oylar bo'yicha natija: har oy ustuni (PnL %), signallar soni va win rate. */
+function Months({ rows }: { rows: NonNullable<Stats['months']> }) {
+  const last = rows.slice(-6);
+  const max = Math.max(1, ...last.map((r) => Math.abs(r.sum)));
+  return (
+    <section className="nx-card ns-months" aria-label="Oylar bo'yicha">
+      <header className="nx-card-h"><b>Oylar bo'yicha</b><span className="nx-mono">PnL · signal · win</span></header>
+      <div className="ns-bars">
+        {last.map((r, i) => (
+          <div key={r.m} className={`ns-bar ${r.sum < 0 ? 'neg' : 'pos'} ${i === last.length - 1 ? 'cur' : ''}`} style={{ '--h': Math.max(0.05, Math.abs(r.sum) / max), '--k': i } as CSSProperties}>
+            <b>{sign(r.sum, 0)}%</b>
+            <span className="ns-bar-tr"><i /></span>
+            <span className="nx-mono">{MON[Number(r.m.slice(5)) - 1]}</span>
+            <small>{r.n} · {r.wr}%</small>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Signallar qayerda tugagani: TP3 / TP2 / TP1 / zararsiz / stop. */
+function Dist({ d }: { d: NonNullable<Stats['dist']> }) {
+  const items: [string, number, string][] = [['TP3', d.tp3, 'tp3'], ['TP2', d.tp2, 'tp2'], ['TP1', d.tp1, 'tp1'], ['Zararsiz', d.be, 'be'], ['Stop', d.stop, 'sl']];
   const tot = items.reduce((a, [, n]) => a + n, 0);
   if (!tot) return null;
   return (
-    <section className="panel st-dist">
-      <div className="panel-h"><b>Signallar qayerda yopildi</b><span className="muted">{tot} ta</span></div>
-      {items.map(([l, n, c]) => (
-        <div key={l} className="st-dist-row">
-          <span>{l}</span>
-          <div className="st-dist-track"><i className={c} style={{ width: `${(n / tot) * 100}%` }} /></div>
-          <b>{n}</b>
-          <small className="muted">{Math.round((n / tot) * 100)}%</small>
+    <section className="nx-card ns-dist" aria-label="Signallar qayerda yopildi">
+      <header className="nx-card-h"><b>Qayerda yopildi</b><span className="nx-mono">{tot} ta signal</span></header>
+      <div className="ns-stack" aria-hidden="true">
+        {items.filter(([, n]) => n > 0).map(([l, n, c]) => <i key={l} className={c} style={{ flexGrow: n }} />)}
+      </div>
+      <ul className="ns-legend">
+        {items.map(([l, n, c]) => (
+          <li key={l}><i className={c} /><span>{l}</span><b>{n}</b><em>{Math.round((n / tot) * 100)}%</em></li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Recent({ st }: { st: Stats | undefined }) {
+  const rows = st?.recent ?? [];
+  const dots = rows.slice(0, DOTS).slice().reverse();
+  return (
+    <section className="nx-card ns-recent" aria-label="So'nggi natijalar">
+      <header className="nx-card-h"><b>So'nggi natijalar</b><span className="nx-mono">oxirgi {rows.length} ta</span></header>
+      {dots.length > 1 && (
+        <div className="ns-dots" aria-label="Oxirgi natijalar ketma-ketligi">
+          {dots.map((g) => <i key={g.id} className={tone(g.result)} />)}
+          <span className="nx-mono">eski → yangi</span>
+        </div>
+      )}
+      {!st && Array.from({ length: 4 }, (_, i) => <div key={i} className="ns-row ns-row-skel" />)}
+      {st && rows.length === 0 && (
+        <div className="ns-empty"><Ic name="calendar" size={22} /><b>Hali yopilgan signal yo'q</b><small>Birinchi signallar yopilishi bilan natijalar shu yerda chiqadi.</small></div>
+      )}
+      {rows.map((g) => (
+        <div key={g.id} className="ns-row">
+          <CoinLogo sym={g.base} src={`./api/coin-icon/${encodeURIComponent(g.base.toLowerCase())}`} className="ns-coin" />
+          <span className="ns-row-t">
+            <b>{g.base}<em className={g.side === 'LONG' ? 'long' : 'short'}>{g.side === 'LONG' ? 'Long' : 'Short'} {g.leverage}x</em>{g.premium && <Ic name="crown" size={11} />}</b>
+            <small>{g.tp ? `TP${g.tp}` : g.result < -0.0001 ? 'Stop' : 'Zararsiz'} · {ago(g.closed)}</small>
+          </span>
+          <span className={`ns-res ${tone(g.result)}`}>{sign(g.result)}%</span>
         </div>
       ))}
     </section>

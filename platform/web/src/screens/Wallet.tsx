@@ -1,54 +1,56 @@
-// Balans (umumiy hisob): rozilik shartlari, balans (sekin "sizib chiqadigan" raqam), to'ldirish, yechib olish, tarix.
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import './wallet-home.css';
-import { NetPick, type PickItem } from '../components/fx60/NetPick';
-import { LockMorph, useHidden } from '../components/fx60/LockMorph';
+// Balans — Aurora Obsidian (egasi 2026-12-22, noldan qayta qurildi): umumiy hisob balansi, to'ldirish va yechish,
+// kutilayotgan so'rovlar, bugungi savdo natijasi, filtrli tarix, «$100 bilan boshlanganda» taxminiy hisobi va shartlar.
+// API va pul mantiqi o'zgarmagan: wallet, wallet/terms, wallet/deposit (chek bilan), wallet/withdraw.
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { CoinLogo } from '../components/CoinLogo';
 import { Money } from '../components/ao/Money';
-import { openBinance } from '../engine/binance';
-import { createPortal } from 'react-dom';
+import { useHidden } from '../components/fx60/LockMorph';
 import { Ic } from '../components/Icons';
-import { postWithProgress, ReceiptDrop, receiptProblem, type ReceiptStage } from '../components/ReceiptDrop';
-import { SendButton } from '../components/StripeFx';
+import { postWithProgress, receiptProblem } from '../components/ReceiptDrop';
+import { todayPnl } from '../components/Dashboard';
+import { openBinance } from '../engine/binance';
 import { accountApi, useAccount } from '../state/account';
-import { ago, useStats } from '../state/data';
+import { useStats } from '../state/data';
 import { AuthScreen } from './Auth';
 import { fileToDataUrl } from './Super';
+import '../nx/wallet.css';
 
 type Tx = { id: number; kind: 'deposit' | 'withdraw' | 'pnl'; method: string; amount: number; status: string; note: string; created: number };
 type W = { terms: boolean; balance: number; pendingDeposit: number; pendingWithdraw: number; premiumMin: number; minDeposit: number; premium: boolean; history: Tx[] };
 // Egasi (2026-12-19): faqat kripto — USDT (TRC20 / BEP20) va Binance orqali.
 type Method = 'usdt_trc20' | 'usdt_bep20';
+type TxFilter = 'all' | 'deposit' | 'withdraw' | 'pnl';
+const NET: Record<Method, { short: string; long: string; sub: string; logo: string }> = {
+  usdt_trc20: { short: 'TRC20', long: 'TRON (TRC20)', sub: "TRON tarmog'i", logo: 'trx' },
+  usdt_bep20: { short: 'BEP20', long: 'BNB Smart Chain (BEP20)', sub: 'BNB Smart Chain', logo: 'bnb' },
+};
 const LABEL: Record<string, string> = { usdt_trc20: 'USDT · TRC20', usdt_bep20: 'USDT · BEP20', card: 'Karta', visa: 'Visa', visauzs: 'Visa' };
-const NETS: PickItem<Method>[] = [
-  { id: 'usdt_trc20', label: 'TRC20', sub: 'TRON tarmog\'i', logo: <CoinLogo sym="trx" /> },
-  { id: 'usdt_bep20', label: 'BEP20', sub: 'BNB Smart Chain', logo: <CoinLogo sym="bnb" /> },
-];
+const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+const REFRESH_MS = 30_000;
+const DAY = 86_400_000;
+const usd = (v: number) => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const signedUsd = (v: number) => `${v < 0 ? '−' : '+'}${usd(Math.abs(v))}`;
 
-// Kirish animatsiyasi faqat birinchi ochilishda — bo'lim qayta ochilganda takrorlanmaydi (qaltirash shundan edi).
 let introDone = false;
 
 export function WalletPage() {
   const { me, refresh } = useAccount();
   const [hidden, setHidden] = useHidden('apex.hideBalance');
-  const [intro, setIntro] = useState(() => !introDone);
-  useEffect(() => {
-    if (!intro) return;
-    introDone = true;
-    const t = window.setTimeout(() => setIntro(false), 1600);
-    return () => clearTimeout(t);
-  }, [intro]);
+  const [first] = useState(() => { const f = !introDone; introDone = true; return f; });
   const [w, setW] = useState<W | null>(null);
+  const [failed, setFailed] = useState(false);
   const [sheet, setSheet] = useState<null | 'deposit' | 'withdraw'>(null);
   const [auth, setAuth] = useState(false);
   const [rise, setRise] = useState(false);
   const prev = useRef<number | null>(null);
   const load = async () => {
     const r = await accountApi<W>('wallet');
-    if (!r.ok) return;
+    if (!r.ok || !r.body || typeof r.body.balance !== 'number') { setFailed(true); return; }
+    setFailed(false);
     if (prev.current !== null && r.body.balance > prev.current + 0.004) {
       setRise(true);
-      setTimeout(() => setRise(false), 2600);
+      window.setTimeout(() => setRise(false), 2600);
       void refresh();
     }
     prev.current = r.body.balance;
@@ -57,95 +59,164 @@ export function WalletPage() {
   useEffect(() => {
     if (!me.user) return;
     void load();
-    const t = window.setInterval(() => document.visibilityState === 'visible' && void load(), 30_000);
+    const t = window.setInterval(() => document.visibilityState === 'visible' && void load(), REFRESH_MS);
     return () => clearInterval(t);
   }, [me.user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!me.user) {
     return (
-      <div className="page wl-page">
-        <Hero />
+      <div className={`page nw ${first ? 'nw-first' : ''}`}>
+        <Head />
+        <section className="nx-aurora nw-guest">
+          <span className="nx-mono">Umumiy hisob · avto-savdo</span>
+          <h2>Balansdan foydalanish uchun kiring</h2>
+          <p>USDT bilan to'ldirasiz, bot ApexTrader signallari bo'yicha savdo qiladi. Futures savdosi yuqori xavfli.</p>
+          <button type="button" className="nx-btn" onClick={() => setAuth(true)}>
+            <span>Kirish</span><span className="nx-btn-ic"><Ic name="arrow" size={18} /></span>
+          </button>
+        </section>
         <Sim100 />
-        <div className="panel sig-empty">
-          <Ic name="lock" size={28} />
-          <b>Balansdan foydalanish uchun kiring</b>
-          <button type="button" className="btn btn-primary" onClick={() => setAuth(true)}>Kirish</button>
-        </div>
         {auth && <AuthScreen initial="login" onDone={() => setAuth(false)} onSkip={() => setAuth(false)} />}
       </div>
     );
   }
-  if (!w) return <div className="page wl-page"><Hero /><div className="panel sig-card sig-skel" /></div>;
+  if (!w) {
+    return (
+      <div className="page nw">
+        <Head />
+        {failed ? (
+          <div className="nx-card nw-empty">
+            <Ic name="warning" size={24} /><b>Balansni yuklab bo'lmadi</b><small>Internet aloqasini tekshiring.</small>
+            <button type="button" className="nx-link" onClick={() => void load()}><Ic name="refresh" size={14} /> Qayta urinish</button>
+          </div>
+        ) : <div className="nx-card nx-skel-card" aria-busy="true" />}
+      </div>
+    );
+  }
   if (!w.terms) return <Terms onOk={load} />;
 
-  const txName = (x: Tx) => (x.kind === 'deposit' ? "To'ldirish" : x.kind === 'withdraw' ? 'Yechib olish' : x.note || 'Savdo natijasi');
-  const txSub = (x: Tx) => `${x.kind === 'deposit' ? LABEL[x.method as Method] ?? x.method : x.kind === 'withdraw' ? 'Hisobdan' : 'Avto-savdo'} · ${ago(x.created)}${x.status === 'review' ? ' · tekshirilmoqda' : x.status === 'rejected' ? ' · rad etildi' : ''}`;
+  const day = todayPnl(w.history);
+  const active = w.balance > 0;
   return (
-    <div className={`page wl-page wl2${intro ? ' wl2-intro' : ''}`}>
-      <section className={`wl2-hero ao-wallet-hero ${rise ? 'rise' : ''}`}>
-        <div className="ao-wh-top">
-          <span className="ao-label">Umumiy balans · USDT</span>
-          <button type="button" className="ao-icon-btn" onClick={() => setHidden(!hidden)} aria-label={hidden ? "Balansni ko'rsatish" : 'Balansni yashirish'}>
-            <Ic name={hidden ? 'lock' : 'eye'} size={18} />
-          </button>
+    <div className={`page nw ${first ? 'nw-first' : ''}`}>
+      <Head hidden={hidden} onHide={() => setHidden(!hidden)} />
+
+      <section className={`nx-aurora nw-hero ${rise ? 'rise' : ''}`} aria-label="Umumiy balans">
+        <div className="nw-hero-top">
+          <span className="nx-mono">Umumiy balans · USDT</span>
+          <span className={`nx-state ${active ? 'on' : ''}`}><i />{active ? 'Avto-savdo faol' : 'Kutilmoqda'}</span>
         </div>
-        <LockMorph locked={hidden} onUnlock={() => setHidden(false)} label="Balans yashirilgan">
-          <div className="ao-balance ao-balance-xl"><Money value={w.balance} /></div>
-        </LockMorph>
-        <div className="ao-chips">
-          <span className={`ao-chip ${w.balance > 0 ? 'on' : ''}`}><i className="ao-dot" aria-hidden="true" />{w.balance > 0 ? 'Avto-savdo faol' : "Balans to'ldirilgach ishlaydi"}</span>
-          {w.pendingDeposit > 0 && <span className="ao-chip"><Ic name="clock" size={13} /> +${w.pendingDeposit} tekshirilmoqda</span>}
-          {w.pendingWithdraw > 0 && <span className="ao-chip"><Ic name="clock" size={13} /> −${w.pendingWithdraw} so'rovda</span>}
+        <div className="nx-big nw-bal">
+          {hidden ? (
+            <button type="button" className="nw-hidden" onClick={() => setHidden(false)} aria-label="Balansni ko'rsatish">$ ••••••<Ic name="eye" size={18} /></button>
+          ) : <Money value={w.balance} />}
         </div>
-        <div className="ao-acts">
-          <button type="button" className="ao-act on" style={{ '--k': 0 } as CSSProperties} onClick={() => setSheet('deposit')}>
-            <span className="ao-act-ic"><Ic name="plus" size={20} /></span>
-            <small>To'ldirish</small>
+        <div className="nw-chips">
+          {day !== null && <span className={`nx-pill ${day > 0 ? 'pos' : day < 0 ? 'neg' : ''}`}>Bugun {day === 0 ? '$0.00' : signedUsd(day)}</span>}
+          {w.pendingDeposit > 0 && <span className="nx-pill"><Ic name="clock" size={12} />&nbsp;+{usd(w.pendingDeposit)} tekshirilmoqda</span>}
+          {w.pendingWithdraw > 0 && <span className="nx-pill"><Ic name="clock" size={12} />&nbsp;−{usd(w.pendingWithdraw)} so'rovda</span>}
+        </div>
+        {!active && <p className="nw-hint">Balans to'ldirilib, admin tasdiqlagach avto-savdo shu hisob bilan ishlaydi.</p>}
+        <div className="nw-acts">
+          <button type="button" className="nx-btn" onClick={() => setSheet('deposit')}>
+            <span>To'ldirish</span><span className="nx-btn-ic"><Ic name="plus" size={18} /></span>
           </button>
-          <button type="button" className="ao-act" style={{ '--k': 1 } as CSSProperties} onClick={() => setSheet('withdraw')} disabled={w.balance <= 0}>
-            <span className="ao-act-ic"><Ic name="arrow" size={20} /></span>
-            <small>Yechish</small>
-          </button>
-          <button type="button" className="ao-act" style={{ '--k': 2 } as CSSProperties} onClick={() => document.querySelector('.wl2-sheet')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-            <span className="ao-act-ic"><Ic name="history" size={20} /></span>
-            <small>Tarix</small>
+          <button type="button" className="nx-btn ghost" onClick={() => setSheet('withdraw')} disabled={w.balance <= 0}>
+            <span>Yechish</span><span className="nx-btn-ic"><Ic name="arrow" size={18} /></span>
           </button>
         </div>
       </section>
 
+      <History rows={w.history} />
       <Sim100 />
+      <How />
 
-      <section className="wl2-sheet">
-        <span className="wl2-grab" aria-hidden="true" />
-        <div className="wl2-sheet-head">
-          <Ic name="receipt" size={18} />
-          <b>Tarix</b>
-          <Ic name="clock" size={18} />
-        </div>
-        {w.history.length === 0 && <p className="wl2-empty">Hali harakat yo'q.</p>}
-        {w.history.map((x, i) => (
-          <div key={x.id} className="wl2-tx" style={{ '--k': Math.min(i, 8) } as CSSProperties}>
-            <span className={`wl2-tx-ic k-${x.kind}`}><Ic name={x.kind === 'deposit' ? 'card' : x.kind === 'withdraw' ? 'arrow' : 'target'} size={18} /></span>
-            <span className="wl2-tx-n"><b>{txName(x)}</b><small>{txSub(x)}</small></span>
-            <b className={`wl2-tx-a ${x.status === 'rejected' ? 'off' : x.amount >= 0 ? 'pos' : ''}`}>{x.amount >= 0 ? '' : '−'}{Math.abs(x.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $</b>
-          </div>
-        ))}
-        <div className="wl2-how">
-          <b>Qanday ishlaydi</b>
-          <ol>
-            <li>Balansni to'ldirasiz — admin to'lovni tasdiqlaydi (Telegram orqali).</li>
-            <li>Balans umumiy hisobga qo'shiladi; avto-bot signallar bo'yicha savdo qiladi. Har bir yopilgan savdoning haqiqiy foydasi yoki zarari balansingizga ulushingizga qarab yoziladi.</li>
-          </ol>
-        </div>
-      </section>
       {sheet === 'deposit' && <DepositSheet w={w} onClose={() => setSheet(null)} onDone={() => { setSheet(null); void load(); }} />}
       {sheet === 'withdraw' && <WithdrawSheet w={w} onClose={() => setSheet(null)} onDone={() => { setSheet(null); void load(); }} />}
     </div>
   );
 }
 
-const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
-const usd = (v: number) => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function Head({ hidden, onHide }: { hidden?: boolean; onHide?: () => void }) {
+  return (
+    <header className="nw-top">
+      <span className="nw-top-t">
+        <span className="nx-mono">Umumiy hisob · avto-savdo</span>
+        <b>Balans</b>
+      </span>
+      {onHide && (
+        <button type="button" className="nx-icon-btn" onClick={onHide} aria-label={hidden ? "Balansni ko'rsatish" : 'Balansni yashirish'}>
+          <Ic name={hidden ? 'lock' : 'eye'} size={18} />
+        </button>
+      )}
+    </header>
+  );
+}
+
+const TX_FILTERS: [TxFilter, string][] = [['all', 'Hammasi'], ['deposit', "To'ldirish"], ['withdraw', 'Yechish'], ['pnl', 'Savdo']];
+
+function dayLabel(t: number): string {
+  const d = new Date(t);
+  const start = new Date(); start.setHours(0, 0, 0, 0);
+  if (t >= start.getTime()) return 'Bugun';
+  if (t >= start.getTime() - DAY) return 'Kecha';
+  return `${d.getDate()}-${MONTHS[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? ` ${d.getFullYear()}` : ''}`;
+}
+const timeOf = (t: number) => new Date(t).toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+
+function History({ rows }: { rows: Tx[] }) {
+  const [f, setF] = useState<TxFilter>('all');
+  const groups = useMemo(() => {
+    const out: { label: string; items: Tx[] }[] = [];
+    for (const x of rows.filter((r) => f === 'all' || r.kind === f)) {
+      const l = dayLabel(x.created);
+      const g = out[out.length - 1];
+      if (g && g.label === l) g.items.push(x); else out.push({ label: l, items: [x] });
+    }
+    return out;
+  }, [rows, f]);
+  const name = (x: Tx) => (x.kind === 'deposit' ? "To'ldirish" : x.kind === 'withdraw' ? 'Yechib olish' : x.note || 'Savdo natijasi');
+  const sub = (x: Tx) => `${x.kind === 'deposit' ? LABEL[x.method] ?? x.method : x.kind === 'withdraw' ? 'Hisobdan' : 'Avto-savdo'} · ${timeOf(x.created)}`;
+  return (
+    <section className="nx-card nw-hist" id="nw-history" aria-label="Tarix">
+      <header className="nx-card-h"><b>Tarix</b><span className="nx-mono">oxirgi {rows.length} ta</span></header>
+      <div className="nx-seg nw-seg" role="tablist" aria-label="Tarix filtri">
+        {TX_FILTERS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={f === k} className={f === k ? 'on' : ''} onClick={() => setF(k)}>{l}</button>)}
+      </div>
+      {groups.length === 0 && <p className="nx-empty nw-hist-empty">{rows.length ? "Bu turdagi harakat yo'q." : "Hali harakat yo'q. Balansni to'ldirganingizda shu yerda ko'rinadi."}</p>}
+      {groups.map((g) => (
+        <div key={g.label} className="nw-day">
+          <span className="nx-mono nw-day-l">{g.label}</span>
+          {g.items.map((x, i) => (
+            <div key={x.id} className={`nw-tx k-${x.kind} s-${x.status}`} style={{ '--k': Math.min(i, 8) } as CSSProperties}>
+              <span className="nw-tx-ic"><Ic name={x.kind === 'deposit' ? 'plus' : x.kind === 'withdraw' ? 'arrow' : 'target'} size={16} /></span>
+              <span className="nw-tx-t"><b>{name(x)}</b><small>{sub(x)}</small></span>
+              <span className="nw-tx-r">
+                <b className={x.status === 'rejected' ? 'off' : x.amount > 0 ? 'pos' : x.amount < 0 ? 'neg' : ''}>{x.amount >= 0 ? '+' : '−'}{usd(Math.abs(x.amount))}</b>
+                {x.status === 'review' && <em className="wait">tekshirilmoqda</em>}
+                {x.status === 'rejected' && <em className="bad">rad etildi</em>}
+              </span>
+            </div>
+          ))}
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function How() {
+  return (
+    <section className="nx-card nw-how" aria-label="Qanday ishlaydi">
+      <header className="nx-card-h"><b>Qanday ishlaydi</b></header>
+      <ol>
+        <li><span>1</span><p>Balansni USDT bilan to'ldirasiz va chekni yuklaysiz — admin to'lovni tasdiqlaydi.</p></li>
+        <li><span>2</span><p>Balans umumiy hisobga qo'shiladi, avto-bot signallar bo'yicha savdo qiladi.</p></li>
+        <li><span>3</span><p>Har yopilgan savdoning haqiqiy foydasi yoki zarari ulushingizga qarab balansingizga yoziladi.</p></li>
+      </ol>
+      <p className="nx-note">Futures savdosi yuqori xavfli: balansning bir qismi yoki hammasi yo'qolishi mumkin. Foyda kafolatlanmaydi.</p>
+    </section>
+  );
+}
 
 /** «Ilova ishga tushgandan beri $100 bilan boshlanganda» — haqiqiy yopilgan signallardan taxminiy hisob (egasi 2026-12-21). */
 function Sim100() {
@@ -156,39 +227,28 @@ function Sim100() {
   const since = `${d.getDate()}-${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
   const up = sim.value >= sim.start;
   return (
-    <section className="panel wl-sim" aria-label="100 dollar bilan boshlanganda">
-      <div className="wl-sim-h">
+    <section className="nx-card nw-sim" aria-label="100 dollar bilan boshlanganda">
+      <header className="nx-card-h">
         <b>Agar {usd(sim.start).replace('.00', '')} bilan boshlaganingizda</b>
-        <span className="wl-sim-tag">taxminiy hisob</span>
-      </div>
-      <div className="wl-sim-now">
-        <small>Hozir bo'lardi</small>
+        <span className="nw-tag">taxminiy</span>
+      </header>
+      <div className="nw-sim-now">
+        <span className="nx-mono">Hozir bo'lardi</span>
         <b className={up ? 'pos' : 'neg'}>{usd(sim.value)}</b>
-        <span className={`wl-sim-pct ${up ? 'pos' : 'neg'}`}>{up ? '+' : '-'}{Math.abs(sim.pct).toFixed(1)}%</span>
+        <span className={`nx-pill ${up ? 'pos' : 'neg'}`}>{up ? '+' : '−'}{Math.abs(sim.pct).toFixed(1)}%</span>
       </div>
-      <div className="wl-sim-grid">
-        <div><small>Boshlang'ich balans</small><b>{usd(sim.start)}</b></div>
-        <div><small>Boshlangan sana</small><b>{since}</b></div>
-        <div><small>Yopilgan signallar</small><b>{sim.n}</b></div>
-        <div><small>Eng past nuqta</small><b>{usd(sim.low)}</b></div>
-      </div>
-      <p className="wl-sim-note">
+      <dl className="nw-sim-grid">
+        <div><dt>Boshlang'ich</dt><dd>{usd(sim.start)}</dd></div>
+        <div><dt>Boshlangan sana</dt><dd>{since}</dd></div>
+        <div><dt>Yopilgan signallar</dt><dd>{sim.n}</dd></div>
+        <div><dt>Eng past nuqta</dt><dd>{usd(sim.low)}</dd></div>
+      </dl>
+      <p className="nx-note">
         Ilovadagi barcha yopilgan signallarning haqiqiy natijasidan hisoblangan: har signalga o'sha paytdagi balansning {sim.sizePct}% i
-        marja, natija keyingisiga qo'shilib boradi. Bu haqiqiy hisob emas: bir vaqtdagi pozitsiyalar
-        va narx sirpanishi hisobga olinmagan. O'tgan natija kelajakni kafolatlamaydi. Futures savdosi yuqori xavfli, mablag'ning
-        hammasini yo'qotish mumkin.
+        marja, natija keyingisiga qo'shilib boradi. Bu haqiqiy hisob emas: bir vaqtdagi pozitsiyalar va narx sirpanishi hisobga
+        olinmagan. O'tgan natija kelajakni kafolatlamaydi. Futures savdosi yuqori xavfli, mablag'ning hammasini yo'qotish mumkin.
       </p>
     </section>
-  );
-}
-
-function Hero() {
-  return (
-    <header className="sig-hero ao-page-head">
-      <span className="ao-label">Umumiy hisob · avto-savdo</span>
-      <h1 className="sig-title">Balans</h1>
-      <p className="muted">USDT bilan to'ldiring — bot ApexTrader signallari bo'yicha savdo qiladi.</p>
-    </header>
   );
 }
 
@@ -204,38 +264,82 @@ const TERMS = [
 function Terms({ onOk }: { onOk: () => void }) {
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [err, setErr] = useState('');
+  const accept = async () => {
+    setBusy(true); setErr('');
+    const r = await accountApi('wallet/terms', { method: 'POST', body: '{}' });
+    setBusy(false);
+    if (!r.ok) return setErr("Saqlab bo'lmadi. Qayta urinib ko'ring.");
+    onOk();
+  };
   return (
-    <div className="page wl-page">
-      <Hero />
-      <section className="panel wl-terms">
-        <h3><Ic name="shield" size={20} /> Boshlashdan oldin</h3>
-        <p className="muted">Balans umumiy hisobda avto-bot orqali savdo qilinadi. Savdo yuqori xavfli — foyda kafolatlanmaydi.</p>
-        <button type="button" className="wl-terms-link" onClick={() => setOpen(true)}>
-          <Ic name="book" size={18} /> Foydalanish shartlari <Ic name="arrow" size={16} />
-        </button>
-        <label className={`authx-consent ${agree ? 'on' : ''}`}>
-          <span><b>Shartlarni o'qidim va roziman</b></span>
+    <div className="page nw">
+      <Head />
+      <section className="nx-card nw-terms" aria-label="Foydalanish shartlari">
+        <span className="nw-terms-ic"><Ic name="shield" size={20} /></span>
+        <h2>Boshlashdan oldin</h2>
+        <p className="nx-note">Balans umumiy hisobda avto-bot orqali savdo qilinadi. Quyidagi shartlarni o'qing.</p>
+        <ol>{TERMS.map((t, i) => <li key={t}><span>{i + 1}</span><p>{t}</p></li>)}</ol>
+        <label className={`nw-agree ${agree ? 'on' : ''}`}>
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+          <span className="nw-agree-box" aria-hidden="true"><Ic name="check" size={13} /></span>
+          <b>Shartlarni o'qidim va roziman</b>
         </label>
-        <button type="button" className="btn btn-primary btn-lg" disabled={!agree || busy} onClick={async () => { setBusy(true); await accountApi('wallet/terms', { method: 'POST', body: '{}' }); onOk(); }}>
-          Davom etish
+        {err && <p className="nx-err">{err}</p>}
+        <button type="button" className="nx-btn" disabled={!agree || busy} onClick={() => void accept()}>
+          <span>{busy ? 'Saqlanmoqda…' : 'Davom etish'}</span><span className="nx-btn-ic"><Ic name="arrow" size={18} /></span>
         </button>
       </section>
-      {open && createPortal(
-        <div className="modal-back" onClick={() => setOpen(false)}>
-          <div className="sheet wl-sheet" onClick={(e) => e.stopPropagation()}>
-            <h3><Ic name="shield" size={20} /> Foydalanish shartlari</h3>
-            <ol className="wl-terms-list">{TERMS.map((t) => <li key={t}>{t}</li>)}</ol>
-            <button type="button" className="btn btn-primary btn-lg" onClick={() => { setAgree(true); setOpen(false); }}>O'qidim va roziman</button>
-            <button type="button" className="btn btn-text" onClick={() => setOpen(false)}>Yopish</button>
-          </div>
-        </div>,
-        document.body,
-      )}
     </div>
   );
 }
+
+function Sheet({ title, label, onClose, children }: { title: string; label: string; onClose: () => void; children: React.ReactNode }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return createPortal(
+    <div className="modal-back nx-back" onClick={onClose}>
+      <div className="sheet nx-sheet nw-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={title}>
+        <span className="nx-grab" aria-hidden="true" />
+        <span className="nx-mono">{label}</span>
+        <h3>{title}</h3>
+        {children}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+function NetSeg({ items, value, onChange }: { items: Method[]; value: Method; onChange: (m: Method) => void }) {
+  if (items.length < 2) return null;
+  return (
+    <div className="nx-seg nw-net" role="radiogroup" aria-label="Tarmoq">
+      {items.map((m) => (
+        <button key={m} type="button" role="radio" aria-checked={value === m} className={value === m ? 'on' : ''} onClick={() => onChange(m)}>
+          <CoinLogo sym={NET[m].logo} size={18} /><span>{NET[m].short}<small>{NET[m].sub}</small></span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function AmountField({ value, onChange, quick }: { value: string; onChange: (v: string) => void; quick?: number[] }) {
+  const n = Number(value) || 0;
+  return (
+    <div className="nw-amt">
+      <label className="nw-amt-in">
+        <span className="nx-mono">Summa · USD</span>
+        <span className="nw-amt-row"><em>$</em><input inputMode="decimal" value={value} onChange={(e) => onChange(e.target.value.replace(/[^\d.]/g, ''))} aria-label="Summa" /></span>
+      </label>
+      {quick && <div className="nw-quick">{quick.map((v) => <button key={v} type="button" className={n === v ? 'on' : ''} onClick={() => onChange(String(v))}>${v}</button>)}</div>}
+    </div>
+  );
+}
+
+type Up = 'idle' | 'reading' | 'ready' | 'sending' | 'done';
 
 function DepositSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDone: () => void }) {
   const { me } = useAccount();
@@ -243,80 +347,75 @@ function DepositSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDon
   const [m, setM] = useState<Method>(methods[0] ?? 'usdt_trc20');
   const [amount, setAmount] = useState(String(Math.max(50, w.minDeposit)));
   const [file, setFile] = useState<File | null>(null);
-  const [stage, setStage] = useState<ReceiptStage>('idle');
+  const [stage, setStage] = useState<Up>('idle');
   const [progress, setProgress] = useState(0);
   const [dataUrl, setDataUrl] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const usd = Math.max(0, Number(amount) || 0);
+  const sum = Math.max(0, Number(amount) || 0);
   const usdt = methods.length > 0;
   const addr = me.billing.usdt?.[m === 'usdt_trc20' ? 'trc20' : 'bep20'] ?? '';
-  const pick = async (f: File) => {
+  const copy = () => navigator.clipboard?.writeText(addr).then(() => setCopied(true)).catch(() => undefined);
+  const pick = async (f: File | undefined) => {
+    if (!f) return;
     const p = receiptProblem(f);
-    if (p) return (setStage('error'), setErr(p));
-    setErr(null);
-    setFile(f);
-    setStage('preparing');
-    setProgress(0.4);
-    try {
-      setDataUrl(await fileToDataUrl(f));
-      setProgress(1);
-      setStage('ready');
-    } catch {
-      setStage('error');
-      setErr("Chekni o'qib bo'lmadi");
-    }
+    if (p) { setStage('idle'); setFile(null); setDataUrl(null); return setErr(p); }
+    setErr(null); setFile(f); setStage('reading');
+    try { setDataUrl(await fileToDataUrl(f)); setStage('ready'); }
+    catch { setStage('idle'); setErr("Chekni o'qib bo'lmadi"); }
   };
   const send = async () => {
-    if (usd < w.minDeposit) return setErr(`Kamida $${w.minDeposit}`);
+    if (sum < w.minDeposit) return setErr(`Kamida $${w.minDeposit}`);
     if (!dataUrl) return setErr('Avval chekni yuklang');
-    setStage('uploading');
-    const r = await postWithProgress<{ id?: number; message?: string }>('wallet/deposit', { amount: usd, method: m, receipt: dataUrl }, setProgress);
-    if (!r.ok) return (setStage('ready'), setErr(r.body.message ?? "Yuborib bo'lmadi"));
+    setErr(null); setStage('sending'); setProgress(0);
+    const r = await postWithProgress<{ id?: number; message?: string }>('wallet/deposit', { amount: sum, method: m, receipt: dataUrl }, setProgress);
+    if (!r.ok) { setStage('ready'); return setErr(r.body.message ?? "Yuborib bo'lmadi"); }
     setStage('done');
-    setTimeout(onDone, 1100);
+    window.setTimeout(onDone, 1100);
   };
-  return createPortal(
-    <div className="modal-back" onClick={onClose}>
-      <div className="sheet card-pay wl-sheet" onClick={(e) => e.stopPropagation()}>
-        <h3><CoinLogo sym="usdt" size={24} /> Balansni to'ldirish</h3>
-        <label className="bn-field">
-          <span>Summa (USD)</span>
-          <span className="bn-row"><span className="wl-dollar">$</span><input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} /></span>
-        </label>
-        <div className="wl-quick">{[50, 100, 300, 500].map((v) => <button key={v} type="button" className={usd === v ? 'on' : ''} onClick={() => setAmount(String(v))}>${v}</button>)}</div>
-        {methods.length > 1 ? <NetPick items={NETS.filter((x) => methods.includes(x.id))} value={m} onChange={(x) => { setM(x); setCopied(false); }} /> : null}
-        {!usdt && <p className="auth-error">Kripto to'lov hali sozlanmagan. Admin bilan bog'laning.</p>}
-        {usdt ? (
-          <button type="button" className={`usdt-addr ${copied ? 'ok' : ''}`} onClick={() => void navigator.clipboard?.writeText(addr).then(() => setCopied(true))}>
-            <span className="usdt-net">{m === 'usdt_trc20' ? 'TRON · TRC20' : 'BNB CHAIN · BEP20'} · {usd} USDT</span>
+  const img = dataUrl && file?.type.startsWith('image/') ? dataUrl : null;
+  return (
+    <Sheet title="Balansni to'ldirish" label="USDT · kripto" onClose={onClose}>
+      <AmountField value={amount} onChange={setAmount} quick={[50, 100, 300, 500]} />
+      <small className="nw-min">Kamida ${w.minDeposit}</small>
+      <NetSeg items={methods} value={m} onChange={(x) => { setM(x); setCopied(false); }} />
+      {!usdt && <p className="nx-err"><Ic name="warning" size={14} /> Kripto to'lov hali sozlanmagan. Admin bilan bog'laning.</p>}
+      {usdt && (
+        <>
+          <button type="button" className={`nw-addr ${copied ? 'ok' : ''}`} onClick={() => void copy()}>
+            <span className="nx-mono">{NET[m].long} · {sum} USDT</span>
             <code>{addr}</code>
-            <small>{copied ? '✓ Nusxalandi' : 'Bosing — manzil nusxalanadi. Faqat shu tarmoq!'}</small>
+            <small>{copied ? <><Ic name="check" size={12} /> Nusxalandi</> : 'Bosing — manzil nusxalanadi. Faqat shu tarmoq!'}</small>
           </button>
-        ) : null}
-        {usdt ? (
-          <button type="button" className="bnc-btn ripple-host" onClick={() => { void navigator.clipboard?.writeText(addr).then(() => setCopied(true)).catch(() => undefined); openBinance(addr); }}>
-            <i className="rp3" aria-hidden="true" /><span className="bnc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2.5l2.9 2.9-5.4 5.4-2.9-2.9zM16.6 7.1l2.9 2.9-7.5 7.5-2.9-2.9zM7.4 7.1l2.9 2.9-2.9 2.9L4.5 10zM12 11.7l2.9 2.9-2.9 2.9-2.9-2.9zM19.5 12l-2.9 2.9-2.9-2.9 2.9-2.9zM12 16.5l2.9 2.9L12 22.3l-2.9-2.9z" /></svg></span>
-            <span className="bnc-txt"><b>Binance orqali to'lash</b><small>Manzil nusxalanadi va Binance ilovasi ochiladi</small></span>
-            <Ic name="arrow" size={18} />
+          <button type="button" className="nx-btn ghost nw-bnc" onClick={() => { void copy(); openBinance(addr); }}>
+            <span className="nw-bnc-t"><b>Binance orqali to'lash</b><small>Manzil nusxalanadi va Binance ochiladi</small></span>
+            <span className="nx-btn-ic nw-bnc-ic">◆</span>
           </button>
-        ) : null}
-        {usdt ? (
-          <ol className="bnc-steps">
-            <li>Binance'da <b>Hamyon → Chiqarish</b> (Withdraw) → <b>USDT</b> ni tanlang</li>
-            <li>«Manzil» maydoniga bosib turing → <b>Qo'yish</b> (manzil allaqachon nusxalangan)</li>
-            <li>Tarmoq: <b>{m === 'usdt_trc20' ? 'TRON (TRC20)' : 'BNB Smart Chain (BEP20)'}</b> · Summa: <b>{usd} USDT</b></li>
-            <li>Yuborgach, shu yerga chek (skrinshot) yuklang</li>
+          <ol className="nx-steps">
+            <li>Binance'da <b>Hamyon → Chiqarish</b> (Withdraw) → <b>USDT</b> ni tanlang.</li>
+            <li>«Manzil» maydoniga bosib turing → <b>Qo'yish</b>.</li>
+            <li>Tarmoq: <b>{NET[m].long}</b> · Summa: <b>{sum} USDT</b>.</li>
+            <li>Yuborgach, shu yerga chek (skrinshot, TxID ko'rinsin) yuklang.</li>
           </ol>
-        ) : null}
-        <p className="muted wl-step">To'lov cheki yoki skrinshotini yuklang{usdt ? ' (TxID ko‘rinib tursin)' : ''}:</p>
-        <ReceiptDrop stage={stage} file={file} progress={progress} error={err} onPick={(f) => void pick(f)} onOver={() => undefined} />
-        {err && stage !== 'error' && <p className="auth-error">{err}</p>}
-        <SendButton stage={stage === 'uploading' ? 'busy' : stage === 'done' ? 'done' : 'idle'} progress={progress} disabled={stage !== 'ready'} onClick={() => void send()} label="So'rov yuborish" busyLabel="Yuborilmoqda…" doneLabel="Yuborildi — admin tekshiradi" />
-        <button type="button" className="btn btn-text" onClick={onClose}>Bekor qilish</button>
-      </div>
-    </div>,
-    document.body,
+        </>
+      )}
+      <label className={`nw-file ${stage !== 'idle' ? 'has' : ''}`}>
+        <input type="file" accept="image/*,application/pdf" onChange={(e) => void pick(e.target.files?.[0])} disabled={stage === 'sending' || stage === 'done'} />
+        {img ? <img src={img} alt="" /> : <span className="nw-file-ic"><Ic name="receipt" size={20} /></span>}
+        <span className="nw-file-t">
+          <b>{file ? file.name : "To'lov chekini yuklang"}</b>
+          <small>{stage === 'reading' ? 'Tayyorlanmoqda…' : file ? 'Boshqasini tanlash uchun bosing' : 'Rasm yoki PDF, 10 MB gacha'}</small>
+        </span>
+        {file && stage !== 'reading' && <Ic name="check" size={16} />}
+      </label>
+      {err && <p className="nx-err"><Ic name="warning" size={14} /> {err}</p>}
+      <button type="button" className={`nx-btn nw-send ${stage === 'done' ? 'done' : ''}`} disabled={stage !== 'ready'} onClick={() => void send()}
+        style={{ '--p': stage === 'sending' ? progress : stage === 'done' ? 1 : 0 } as CSSProperties}>
+        <span>{stage === 'sending' ? `Yuborilmoqda… ${Math.round(progress * 100)}%` : stage === 'done' ? 'Yuborildi — admin tekshiradi' : "So'rov yuborish"}</span>
+        <span className="nx-btn-ic"><Ic name={stage === 'done' ? 'check' : 'arrow'} size={18} /></span>
+      </button>
+      <button type="button" className="nx-text-btn" onClick={onClose}>Bekor qilish</button>
+    </Sheet>
   );
 }
 
@@ -331,25 +430,27 @@ function WithdrawSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDo
     setBusy(true);
     const a = dest.trim();
     const ok = net === 'usdt_trc20' ? /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(a) : /^0x[0-9a-fA-F]{40}$/.test(a);
-    if (!ok) { setBusy(false); return setErr(net === 'usdt_trc20' ? "TRC20 manzil T harfi bilan boshlanadi va 34 belgidan iborat" : "BEP20 manzil 0x bilan boshlanadi va 42 belgidan iborat"); }
+    if (!ok) { setBusy(false); return setErr(net === 'usdt_trc20' ? 'TRC20 manzil T harfi bilan boshlanadi va 34 belgidan iborat' : 'BEP20 manzil 0x bilan boshlanadi va 42 belgidan iborat'); }
     const r = await accountApi<{ message?: string }>('wallet/withdraw', { method: 'POST', body: JSON.stringify({ amount: Number(amount), dest: `${net === 'usdt_trc20' ? 'TRC20' : 'BEP20'}: ${a}` }) });
     setBusy(false);
     if (!r.ok) return setErr(r.body.message ?? "Yuborib bo'lmadi");
     onDone();
   };
-  return createPortal(
-    <div className="modal-back" onClick={onClose}>
-      <div className="sheet wl-sheet" onClick={(e) => e.stopPropagation()}>
-        <h3><CoinLogo sym="usdt" size={24} /> Yechib olish</h3>
-        <p className="muted">Mavjud: <b>${free.toFixed(2)}</b>. Admin pulni o'tkazgach tasdiqlaydi.</p>
-        <label className="bn-field"><span>Summa (USD)</span><span className="bn-row"><span className="wl-dollar">$</span><input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} /></span></label>
-        <NetPick items={NETS} value={net} onChange={(x) => { setNet(x); setErr(null); }} />
-        <label className="bn-field"><span>USDT manzilingiz ({net === 'usdt_trc20' ? 'TRC20' : 'BEP20'})</span><span className="bn-row"><input value={dest} onChange={(e) => setDest(e.target.value)} placeholder={net === 'usdt_trc20' ? 'T…' : '0x…'} autoComplete="off" spellCheck={false} /></span></label>
-        {err && <p className="auth-error">{err}</p>}
-        <button type="button" className="btn btn-primary btn-lg" disabled={busy} onClick={() => void send()}>{busy ? 'Yuborilmoqda…' : "So'rov yuborish"}</button>
-        <button type="button" className="btn btn-text" onClick={onClose}>Bekor qilish</button>
-      </div>
-    </div>,
-    document.body,
+  return (
+    <Sheet title="Yechib olish" label="USDT · kripto" onClose={onClose}>
+      <div className="nw-free"><span className="nx-mono">Mavjud</span><b>{usd(free)}</b><button type="button" className="nx-link" onClick={() => setAmount(free.toFixed(2))}>Hammasi</button></div>
+      <AmountField value={amount} onChange={setAmount} />
+      <NetSeg items={['usdt_trc20', 'usdt_bep20']} value={net} onChange={(x) => { setNet(x); setErr(null); }} />
+      <label className="nx-input">
+        <span className="nx-mono">USDT manzilingiz · {NET[net].short}</span>
+        <input value={dest} onChange={(e) => setDest(e.target.value)} placeholder={net === 'usdt_trc20' ? 'T…' : '0x…'} autoComplete="off" autoCapitalize="off" spellCheck={false} />
+      </label>
+      <p className="nx-note">Admin pulni o'tkazgach so'rov tasdiqlanadi (odatda 24 soat ichida). Tarmoqni to'g'ri tanlang.</p>
+      {err && <p className="nx-err"><Ic name="warning" size={14} /> {err}</p>}
+      <button type="button" className="nx-btn" disabled={busy} onClick={() => void send()}>
+        <span>{busy ? 'Yuborilmoqda…' : "So'rov yuborish"}</span><span className="nx-btn-ic"><Ic name="arrow" size={18} /></span>
+      </button>
+      <button type="button" className="nx-text-btn" onClick={onClose}>Bekor qilish</button>
+    </Sheet>
   );
 }

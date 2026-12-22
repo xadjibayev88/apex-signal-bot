@@ -1,5 +1,5 @@
 // Profil (Aurora Obsidian, 2026-12-22): ixcham shaxs bloki, hisob holati plitalari, guruhlangan sozlamalar.
-// Binance futures va avto-savdo bosh sahifaga ko'chdi (nx/Futures.tsx). Ko'rinish almashtirgichi olib tashlandi — bitta mavzu.
+// Binance futures bosh sahifada; avto-savdoni yoqish/o'chirish — Profil oxirida (egasi 2026-12-22). Ko'rinish almashtirgichi olib tashlandi — bitta mavzu.
 import { Folder } from '../components/Folder';
 import { Ic } from '../components/Icons';
 import { FingerIcon, PinSetupSheet } from '../components/PinLock';
@@ -16,6 +16,7 @@ import { AuthScreen } from './Auth';
 import { LANGUAGES, LANG_EVENT, currentLang, type Lang } from '../i18n';
 import { chooseLanguage } from '../i18n/choose';
 import { MotionSetting } from '../components/MotionSetting';
+import { AutoTradePanel } from '../nx/Futures';
 
 /** t.me havolasi: Telegram ichida — Telegram'ning o'zida, brauzerda — yangi oynada. */
 function openTg(e: React.MouseEvent<HTMLAnchorElement>) {
@@ -82,7 +83,7 @@ export function Profile(_: { onPremium?: () => void }) {
         {u && !bal?.connected && (
           <button type="button" className="nx-group-row" onClick={toFutures}>
             <span className="nx-row-ic"><span aria-hidden="true">◆</span></span>
-            <span className="nx-row-t"><b>Binance Futures'ni ulash</b><small>Balans, pozitsiyalar va avto-savdo — Asosiy sahifada</small></span>
+            <span className="nx-row-t"><b>Binance Futures'ni ulash</b><small>Balans — Asosiy sahifada, avto-savdo — shu sahifa oxirida</small></span>
             <Ic name="arrow" size={16} />
           </button>
         )}
@@ -117,6 +118,13 @@ export function Profile(_: { onPremium?: () => void }) {
       <div className="nx-group nx-review">
         <ReviewForm loggedIn={!!u} placeholder="ApexTrader haqida fikringiz…" />
       </div>
+
+      {u && bal?.connected && (
+        <>
+          <h2 className="nx-group-t">Avto-savdo</h2>
+          <div className="nx-profile-at"><AutoTradePanel /></div>
+        </>
+      )}
       <p className="nx-foot">
         Aloqa: <a href="https://t.me/ApexTrade_Uz_bot?start=aloqa" target="_blank" rel="noreferrer" onClick={openTg}>@ApexTrade_Uz_bot</a>
         <br />Futures savdosi yuqori xavfli. Signallar moliyaviy maslahat emas.
