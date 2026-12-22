@@ -162,9 +162,9 @@
     "semantic_hash": "b4cdad52d9274e71a00ad42bedc19e6f"
   },
   "platform/app/db.py": {
-    "mtime": 1797869709.6214805,
-    "seen": 1797870496.5240479,
-    "ast_hash": "99534b04757b65a28b88486d901a75e4",
+    "mtime": 1797917476.5278633,
+    "seen": 1797917675.2046304,
+    "ast_hash": "bf5d10cf7f63203f3de65508b8c8731c",
     "semantic_hash": ""
   },
   "platform/app/engine.py": {
@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "platform/app/main.py": {
-    "mtime": 1797870820.1014707,
-    "seen": 1797870860.6567965,
-    "ast_hash": "6c227d348624b99ffdea624b83c19ca1",
+    "mtime": 1797917515.2059054,
+    "seen": 1797917675.2046363,
+    "ast_hash": "922df2d20c1235b2e04eb88823a70554",
     "semantic_hash": ""
   },
   "platform/app/market.py": {
@@ -198,9 +198,9 @@
     "semantic_hash": "ce6a6a18feaea1a8e40e4e1ac115d55c"
   },
   "platform/app/spa_api.py": {
-    "mtime": 1797869839.9829772,
-    "seen": 1797870496.5240679,
-    "ast_hash": "b89dfd238070b9240372db0fd0ebd60a",
+    "mtime": 1797917515.2049184,
+    "seen": 1797917675.2046459,
+    "ast_hash": "8d31ffbafdcd29d90c393286187a4097",
     "semantic_hash": ""
   },
   "platform/app/static/app.js": {
@@ -354,9 +354,9 @@
     "semantic_hash": "d88ef385acc41bd869887bc68aa88703"
   },
   "platform/tests/test_spa_api.py": {
-    "mtime": 1797870344.2090638,
-    "seen": 1797870496.5241377,
-    "ast_hash": "24b03de16277402a70dabf733910f66e",
+    "mtime": 1797916747.746968,
+    "seen": 1797917675.2046945,
+    "ast_hash": "411c9069407805591c4cc2ce980f9f98",
     "semantic_hash": ""
   },
   "platform/tools/probe_market.py": {
@@ -390,15 +390,15 @@
     "semantic_hash": ""
   },
   "platform/web/src/components/AccountCard.tsx": {
-    "mtime": 1797869719.9424958,
-    "seen": 1797870496.5241632,
-    "ast_hash": "4a6298a95d7a3865860accc25010e1ca",
+    "mtime": 1797916823.87628,
+    "seen": 1797917675.2047088,
+    "ast_hash": "0896071d92db9f7f2ff268cf0daea874",
     "semantic_hash": ""
   },
   "platform/web/src/components/AppLockGate.tsx": {
-    "mtime": 1797869719.9426897,
-    "seen": 1797870496.5241666,
-    "ast_hash": "676583161cfac5e4e0b87c180c2a96b3",
+    "mtime": 1797917515.2072823,
+    "seen": 1797917675.2047114,
+    "ast_hash": "44b40b8dbfe6f40767fec98360ca1186",
     "semantic_hash": ""
   },
   "platform/web/src/components/Avatar.tsx": {
@@ -450,9 +450,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/components/PinLock.tsx": {
-    "mtime": 1797869719.944502,
-    "seen": 1797870496.5242095,
-    "ast_hash": "feae4cc18ea2dc06b0faa357659532a9",
+    "mtime": 1797916823.9128208,
+    "seen": 1797917675.2047372,
+    "ast_hash": "c368428ead76ce8aafe78721b124658f",
     "semantic_hash": ""
   },
   "platform/web/src/components/PullToRefresh.tsx": {
@@ -606,9 +606,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/screens/Profile.tsx": {
-    "mtime": 1797907196.3860042,
-    "seen": 1797907906.7415602,
-    "ast_hash": "3f00215870192ce2bfbf200f51180356",
+    "mtime": 1797916823.876564,
+    "seen": 1797917675.204868,
+    "ast_hash": "09e3afd0dd46fffe3d239a647c1f655a",
     "semantic_hash": ""
   },
   "platform/web/src/screens/Signals.tsx": {
@@ -636,9 +636,9 @@
     "semantic_hash": "89005f3cec1ca345f156ab3dc5ab100d"
   },
   "platform/web/src/state/account.tsx": {
-    "mtime": 1797869719.954577,
-    "seen": 1797870496.5243518,
-    "ast_hash": "205c87ffdb587d44e2e13e2766367825",
+    "mtime": 1797916747.748628,
+    "seen": 1797917675.204893,
+    "ast_hash": "5b571fcbac7ddd3e1c23071c5038d7c0",
     "semantic_hash": ""
   },
   "platform/web/src/state/data.ts": {
@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/engine/biometric.ts": {
-    "mtime": 1797869719.9485583,
-    "seen": 1797870496.5242908,
-    "ast_hash": "b36ae53d082f4590937a3e746160a061",
+    "mtime": 1797917515.207644,
+    "seen": 1797917675.2048066,
+    "ast_hash": "89188f4e855f3654e52406ddcb68e786",
     "semantic_hash": ""
   },
   "platform/web/src/engine/presence.ts": {
@@ -1020,9 +1020,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/screens/Wallet.tsx": {
-    "mtime": 1797907274.4444237,
-    "seen": 1797907906.741566,
-    "ast_hash": "a73b7f7a413228d3823ba84a6f8b1142",
+    "mtime": 1797916823.875547,
+    "seen": 1797917675.2048743,
+    "ast_hash": "6250a786a77cce9767849c969fccf125",
     "semantic_hash": ""
   },
   "platform/web/src/screens/aurora-login.css": {
@@ -4860,9 +4860,9 @@
     "semantic_hash": ""
   },
   "platform/tests/test_assistant.py": {
-    "mtime": 1797869718.955053,
-    "seen": 1797870496.524111,
-    "ast_hash": "e06aecdcb5507b3be14c3f29acc10a34",
+    "mtime": 1797916747.7476685,
+    "seen": 1797917675.2046762,
+    "ast_hash": "7cd5e6f7b430a36ba8871fc0c4342aa3",
     "semantic_hash": ""
   },
   "platform/tests/test_coins_market.py": {
@@ -5802,9 +5802,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/engine/tgui.ts": {
-    "mtime": 1797873467.5555694,
-    "seen": 1797873670.453255,
-    "ast_hash": "9ec667a8d098d93721d824c6148cff5b",
+    "mtime": 1797917526.9945881,
+    "seen": 1797917675.2048218,
+    "ast_hash": "6e940f0d9af2260ed41abcf423c57d99",
     "semantic_hash": ""
   },
   "platform/web/src/obscura.css": {
@@ -5844,9 +5844,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/nx/Futures.tsx": {
-    "mtime": 1797875196.195179,
-    "seen": 1797875894.3123422,
-    "ast_hash": "7daa13749a538319f5e9ba194b105a17",
+    "mtime": 1797916823.8760724,
+    "seen": 1797917675.2048454,
+    "ast_hash": "acfab1d2d63dd6bcecd26cdea23c62eb",
     "semantic_hash": ""
   },
   "platform/web/src/nx/aiApi.ts": {
@@ -5891,10 +5891,52 @@
     "ast_hash": "a5f98e0a3266a384cb4d040d7d98b4b8",
     "semantic_hash": ""
   },
-  "platform/web/v3-signals-market.png": {
-    "mtime": 1797878387.0433097,
-    "seen": 1797907906.7421637,
-    "ast_hash": "ac48c91c50d49459da64999190bbf328",
+  "platform/app/applock.py": {
+    "mtime": 1797917515.2063265,
+    "seen": 1797917675.204608,
+    "ast_hash": "7f6c0cf47772c45189b7e44d132b1798",
+    "semantic_hash": ""
+  },
+  "platform/tests/test_applock.py": {
+    "mtime": 1797917591.2149549,
+    "seen": 1797917675.2046738,
+    "ast_hash": "605f3550717c3646d4e529929c8cc89a",
+    "semantic_hash": ""
+  },
+  "platform/web/src/components/PinRecovery.tsx": {
+    "mtime": 1797917515.2070735,
+    "seen": 1797917675.2047389,
+    "ast_hash": "29d779438e75934d68d409e0fd425b78",
+    "semantic_hash": ""
+  },
+  "platform/web/src/components/SecurityCenter.tsx": {
+    "mtime": 1797917515.2074957,
+    "seen": 1797917675.204744,
+    "ast_hash": "390d70f0315fd47b3627a731f78b09fa",
+    "semantic_hash": ""
+  },
+  "platform/web/src/engine/pin.test.ts": {
+    "mtime": 1797916747.7567215,
+    "seen": 1797917675.20481,
+    "ast_hash": "fddcc581c7eea2d95fc3e8c50ef60f0e",
+    "semantic_hash": ""
+  },
+  "platform/web/src/engine/pin.ts": {
+    "mtime": 1797917515.206641,
+    "seen": 1797917675.2048113,
+    "ast_hash": "dac55ebfe6c020ef4d7fa7613ed5300d",
+    "semantic_hash": ""
+  },
+  "platform/web/src/nx/security.css": {
+    "mtime": 1797917240.5696526,
+    "seen": 1797917675.2048519,
+    "ast_hash": "c0403a2d4b7bbcfa3e5900de1e52d5d2",
+    "semantic_hash": ""
+  },
+  "platform/COPY-TRADING-AUDIT.md": {
+    "mtime": 1797917658.1196525,
+    "seen": 1797917675.2053475,
+    "ast_hash": "db658762a9a476b68298917aebc03881",
     "semantic_hash": ""
   },
   "platform/web/package-lock.json": {
