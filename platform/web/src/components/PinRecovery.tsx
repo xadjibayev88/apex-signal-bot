@@ -1,7 +1,7 @@
 // PIN'ni tiklash: Telegram'ga kelgan kod (yoki email hisobda parol) + yangi PIN. Tekshiruv serverda.
 import { useRef, useState } from 'react';
-import { pinProblem, resetPin, sendResetCode } from '../engine/pin';
-import { PinPad } from './PinLock';
+import { CODE_LEN, pinProblem, resetPin, sendResetCode } from '../engine/pin';
+import { PinPad, VaultScreen } from './PinLock';
 
 type Step = 'start' | 'code' | 'new' | 'confirm';
 
@@ -31,7 +31,7 @@ export function PinRecovery({ kind: initial, onDone, onCancel }: { kind: 'telegr
   };
 
   return (
-    <div className="lock-screen sheet-mode" role="dialog" aria-modal="true" aria-label="PIN kodni tiklash">
+    <VaultScreen label="PIN kodni tiklash" onCancel={onCancel} cancelText="Orqaga">
       {step === 'start' && (
         <form className="sc-form" onSubmit={(e) => { e.preventDefault(); void start(); }}>
           <h2>PIN kodni tiklash</h2>
@@ -49,11 +49,11 @@ export function PinRecovery({ kind: initial, onDone, onCancel }: { kind: 'telegr
         </form>
       )}
       {step === 'code' && (
-        <PinPad key={`c${round}`} title="Telegram kodi" subtitle="Botdan kelgan 6 raqamli kodni kiriting." instant
+        <PinPad key={`c${round}`} length={CODE_LEN} title="Telegram kodi" subtitle="Botdan kelgan 6 raqamli kodni kiriting." instant
           onSubmit={async (v) => { code.current = v; return true; }} onSuccess={() => go('new')} />
       )}
       {step === 'new' && (
-        <PinPad key={`n${round}`} title="Yangi PIN o'ylab toping" subtitle="6 ta raqam." instant
+        <PinPad key={`n${round}`} title="Yangi PIN o'ylab toping" subtitle="4 ta raqam." instant
           onSubmit={async (v) => { first.current = v; return pinProblem(v) ?? true; }} onSuccess={() => go('confirm')} />
       )}
       {step === 'confirm' && (
@@ -69,7 +69,6 @@ export function PinRecovery({ kind: initial, onDone, onCancel }: { kind: 'telegr
           }}
           onSuccess={onDone} />
       )}
-      <button type="button" className="pin-close" onClick={onCancel}>Orqaga</button>
-    </div>
+    </VaultScreen>
   );
 }

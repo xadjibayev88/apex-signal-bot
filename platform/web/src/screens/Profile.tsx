@@ -17,6 +17,7 @@ import { ThemeSetting } from '../components/ThemeSetting';
 import { MotionSetting } from '../components/MotionSetting';
 import { AutoTradePanel } from '../nx/Futures';
 import { openControl } from './Stats';
+import { BnMark } from '../nx/BnMark';
 
 /** t.me havolasi: Telegram ichida — Telegram'ning o'zida, brauzerda — yangi oynada. */
 function openTg(e: React.MouseEvent<HTMLAnchorElement>) {
@@ -70,7 +71,7 @@ export function Profile(_: { onPremium?: () => void }) {
           <b>{me.telegram?.linked ? (me.telegram.notify ? 'Yoqiq' : 'Ulangan') : 'Ulanmagan'}</b>
         </div>
         <button type="button" className="nx-tile" onClick={toFutures}>
-          <span className="nx-tile-ic violet"><span aria-hidden="true">◆</span></span>
+          <span className="nx-tile-ic violet"><BnMark size={28} /></span>
           <span className="nx-mono">Binance</span>
           <b>{bal?.connected ? (bal.testnet ? 'Testnet' : 'Ulangan') : 'Ulanmagan'}</b>
         </button>
@@ -82,7 +83,7 @@ export function Profile(_: { onPremium?: () => void }) {
         {u && <TelegramSetting />}
         {u && !bal?.connected && (
           <button type="button" className="nx-group-row" onClick={toFutures}>
-            <span className="nx-row-ic"><span aria-hidden="true">◆</span></span>
+            <span className="nx-row-ic"><BnMark size={26} /></span>
             <span className="nx-row-t"><b>Binance Futures'ni ulash</b><small>Balans — Asosiy sahifada, avto-savdo — shu sahifa oxirida</small></span>
             <Ic name="arrow" size={16} />
           </button>

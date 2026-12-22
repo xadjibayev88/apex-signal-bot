@@ -4,6 +4,8 @@
 import { memo, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
+import { BnMark } from './BnMark';
+import { openBinance as openBinanceApp } from '../engine/binance';
 import { CoinLogo } from '../components/CoinLogo';
 import { accountApi, useAccount } from '../state/account';
 import { fmtPx, load, sign, type Balance } from '../state/data';
@@ -164,17 +166,24 @@ export function ConnectCard() {
   const [sheet, setSheet] = useState(false);
   return (
     <>
-      <button type="button" className="nx-card nx-connect" onClick={() => setSheet(true)}>
-        <span className="nx-bn lg" aria-hidden="true">◆</span>
-        <span className="nx-connect-t">
-          <span className="nx-mono">Binance Futures</span>
-          <b>Hisobingizni ulang</b>
-          <small>Balans, pozitsiyalar va avto-savdo shu yerda boshqariladi. Faqat Futures ruxsati — pul yechish yo'q.</small>
-        </span>
-        <span className="nx-btn-ic solid"><Ic name="plus" size={18} /></span>
-      </button>
+      <section className="nx-card bn-card" aria-label="Binance hisobini ulash">
+        <div className="bn-card-h"><BnMark size={54} /><span><b>Binance'ni ulang</b><small>Balans, pozitsiyalar va avto-savdo shu ilovada</small></span></div>
+        <ul><li><Ic name="check" size={15} /> Kalit shifrlab saqlanadi</li><li><Ic name="check" size={15} /> Pul yechish ruxsati so'ralmaydi</li></ul>
+        <button type="button" className="nx-btn bn-btn" onClick={() => setSheet(true)}><span>Hisobni ulash</span><span className="nx-btn-ic"><Ic name="arrow" size={18} /></span></button>
+      </section>
       {sheet && <KeySheet onClose={() => setSheet(false)} />}
     </>
+  );
+}
+
+/** Kalit yaratish tartibi. Futures hisobi kalitdan OLDIN ochilgan bo'lishi shart (Binance qoidasi). */
+export function FuturesSteps() {
+  return (
+    <ol className="bn-steps">
+      <li><b>Futures hisobini oching</b><small>Binance → Futures → Open. Bu kalitdan oldin qilinadi, aks holda ruxsat yoqilmaydi.</small></li>
+      <li><b>Yangi kalit yarating</b><small>Qidiruvga «API» yozing → API Management → Create API.</small></li>
+      <li><b>Enable Futures ni belgilang</b><small>Edit restrictions → Enable Futures → Save. Withdrawals yoqilmasin. So'ng ikkala kalitni shu yerga qo'ying.</small></li>
+    </ol>
   );
 }
 
@@ -203,35 +212,22 @@ export function KeySheet({ onClose }: { onClose: () => void }) {
     (document.getElementById(id) as HTMLInputElement | null)?.focus();
     setErr('Maydonni bosib turing va «Joylash / Вставить» ni tanlang');
   };
-  const openBinance = () => {
-    const https = 'https://app.binance.com/';
-    const tg = (window as unknown as { Telegram?: { WebApp?: { initData?: string; openLink?: (u: string) => void } } }).Telegram?.WebApp;
-    if (tg?.initData && tg.openLink) return tg.openLink(https);
-    if (/Android/i.test(navigator.userAgent))
-      location.href = `intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.binance.dev;S.browser_fallback_url=${encodeURIComponent('https://play.google.com/store/apps/details?id=com.binance.dev')};end`;
-    else location.href = https;
-  };
   const save = async () => {
     setBusy(true);
     setErr(null);
     const r = await accountApi<{ message?: string }>('keys', { method: 'POST', body: JSON.stringify({ apiKey: k.trim(), apiSecret: s.trim() }) });
     setBusy(false);
     if (!r.ok) return setErr(r.body.message ?? "Ulab bo'lmadi");
-    await load('balance');
+    await Promise.all([load('balance'), load('control')]);
     onClose();
   };
   return createPortal(
     <div className="modal-back nx-back" onClick={onClose}>
       <div className="sheet nx-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Binance hisobini ulash">
         <span className="nx-grab" aria-hidden="true" />
-        <span className="nx-mono">Binance Futures</span>
-        <h3>Hisobni ulash</h3>
-        <ol className="nx-steps">
-          <li>Binance ilovasida qidiruvga <b>«API»</b> yozing → <b>API Management</b> → <b>Create API</b>.</li>
-          <li>Faqat <b>Enable Futures</b> ni belgilang. <b>Withdrawals</b> yoqilmasin.</li>
-          <li>API Key va Secret Key ni nusxalab, pastga qo'ying.</li>
-        </ol>
-        <button type="button" className="nx-btn ghost" onClick={openBinance}>
+        <div className="bn-card-h"><BnMark size={46} /><span><h3>Binance hisobini ulash</h3><small>3 qadam, taxminan 2 daqiqa</small></span></div>
+        <FuturesSteps />
+        <button type="button" className="nx-btn bn-btn" onClick={() => openBinanceApp()}>
           <span>Binance ilovasini ochish</span><span className="nx-btn-ic"><Ic name="arrow" size={16} /></span>
         </button>
         <label className="nx-input" htmlFor="bn-k">

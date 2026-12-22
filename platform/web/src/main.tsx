@@ -37,6 +37,7 @@ import '@fontsource-variable/geist';
 import './nx/nx.css'; // «Aurora Obscura» — eng oxirida (egasi 2026-12-21)
 import './nx/premium.css'; // premium qatlam: tipografika, material, portfel, strategiya, sozlama ustasi (egasi 2026-12-22)
 import './nx/scene3d.css';
+import './nx/vault.css'; // PIN «Seyf» va biometriya
 import './nx/light.css'; // yorug' ko'rinish ranglari — eng oxirida (egasi 2026-12-22)
 import { installPress } from './engine/press';
 import { initTheme } from './engine/theme';
@@ -109,7 +110,7 @@ if (import.meta.env.PROD) {
       if (v.build && v.build !== __BUILD__) {
         // Dars yoki suhbat o'rtasida bo'lmasa — darhol yangilaymiz.
         // PIN ekrani ochiq bo'lsa ham kutamiz — aks holda qulf ekrani ikki marta chiqadi.
-        const busy = document.querySelector('.lock-screen, .modal-back');
+        const busy = document.querySelector('.vault, .modal-back');
         if (busy) {
           // PIN yoki oyna yopilishi bilan darhol yangilanadi (avval 5 daqiqagacha eski versiya qolardi).
           setTimeout(() => { checking = false; void check(); }, 2500);

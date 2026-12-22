@@ -39,7 +39,7 @@ interface Me {
   billing: BillingInfo;
   telegram?: { linked: boolean; notify: boolean };
   /** Serverdagi ilova qulfi. */
-  pin?: { set: boolean; locked: boolean; recovery: 'telegram' | 'password' | null };
+  pin?: { set: boolean; len?: number; locked: boolean; recovery: 'telegram' | 'password' | null };
 }
 
 interface AccountCtx {

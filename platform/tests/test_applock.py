@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-PIN, NEW = "482915", "739164"
+PIN, NEW = "4829", "7391"
 
 
 @pytest.fixture()
@@ -58,10 +58,10 @@ def test_pin_rules_and_hash(env):
     c, _, applock, _, _ = env
     assert c.post("/api/pin", json={"pin": PIN}).status_code == 401
     _join(c)
-    for bad in ("1234", "12345a", "111111", "123456", "654321", "121212", "123123", "", "４８２９１５"):
+    for bad in ("482915", "123a", "1111", "1234", "4321", "1212", "1122", "2580", "", "４８２９"):
         assert c.post("/api/pin", json={"pin": bad}).status_code == 400, bad
     assert c.post("/api/pin", json={"pin": PIN}).status_code == 200
-    assert c.get("/api/me").json()["pin"] == {"set": True, "locked": False, "recovery": "password"}
+    assert c.get("/api/me").json()["pin"] == {"set": True, "len": 4, "locked": False, "recovery": "password"}
     with applock.Session() as s:
         h = s.query(applock.UserSecurity).one().pin_hash
     assert h.startswith("scrypt$") and PIN not in h
@@ -162,7 +162,7 @@ def test_telegram_reset(env):
     clock[0] += 3601
     assert c.post("/api/pin/reset").status_code == 200
     code = re.search(r"— (\d{6})", sent[-1]["text"]).group(1)
-    assert c.post("/api/pin/reset/confirm", json={"code": code, "pin": "111111"}).status_code == 400
+    assert c.post("/api/pin/reset/confirm", json={"code": code, "pin": "1111"}).status_code == 400
     assert c.post("/api/pin/reset/confirm", json={"code": code, "pin": NEW}).status_code == 200
     assert c.get("/api/keys").status_code == 200
     c.post("/api/pin/lock")
@@ -326,3 +326,65 @@ def test_passkey(env):
     assert c.post("/api/pin", json={"pin": NEW, "current": PIN}).status_code == 200
     c.post("/api/pin/lock")
     assert c.post("/api/bio/verify", json=assertion(client("webauthn.get"))).status_code == 403   # PIN almashsa kalit ham ketadi
+
+
+def test_telegram_biometrics(env):
+    c, main, applock, _, _ = env
+    _join(c)
+    assert c.post("/api/bio/tg", json={"current": PIN}).status_code == 409
+    c.post("/api/pin", json={"pin": PIN})
+    assert c.post("/api/bio/tg", json={"current": "9000"}).status_code == 403
+    r = c.post("/api/bio/tg", json={"current": PIN}).json()
+    with main.Session() as s:
+        assert r["token"] not in s.query(applock.UserPasskey).one().public_key     # serverda faqat xesh
+    c.post("/api/pin/lock")
+    for bad in ({}, {"token": ""}, {"token": "x"}, {"token": None}):
+        assert c.post("/api/bio/verify", json={"id": r["id"], **bad}).status_code == 403
+    assert c.get("/api/keys").status_code == 423
+    assert c.post("/api/bio/verify", json={"id": r["id"], "token": r["token"]}).status_code == 200
+    assert c.get("/api/keys").status_code == 200
+    c.post("/api/pin", json={"pin": NEW, "current": PIN})                         # PIN almashsa, eski token ishlamaydi
+    c.post("/api/pin/lock")
+    assert c.post("/api/bio/verify", json={"id": r["id"], "token": r["token"]}).status_code == 403
+
+
+def test_old_six_digit_pin_still_opens_and_upgrades(env):
+    c, main, applock, _, _ = env
+    _join(c)
+    c.post("/api/pin", json={"pin": PIN})
+    with main.Session() as s:
+        s.query(applock.UserSecurity).update({"pin_hash": applock.hash_password(applock._pepper("482915")), "pin_len": 6})
+        s.commit()
+    c.post("/api/pin/lock")
+    assert c.get("/api/me").json()["pin"]["len"] == 6
+    assert c.post("/api/pin/verify", json={"pin": "482915"}).status_code == 200
+    assert c.post("/api/pin", json={"pin": NEW, "current": "482915"}).status_code == 200
+    assert c.get("/api/me").json()["pin"]["len"] == 4
+
+
+def test_owner_unlock_does_not_forgive_foreign_guesses(env):
+    c, main, applock, clock, _ = env
+    _join(c)
+    c.post("/api/pin", json={"pin": PIN})
+    d = _other(main)
+    assert [d.post("/api/pin/verify", json={"pin": "9000"}).status_code for _ in range(4)] == [403] * 4
+    assert c.post("/api/pin/verify", json={"pin": PIN}).status_code == 200          # egasi ochdi
+    assert d.post("/api/pin/verify", json={"pin": "9000"}).status_code == 429       # begona hisob davom etadi
+    for wait in (301, 901, 3601):
+        clock[0] += wait
+        d.post("/api/pin/verify", json={"pin": "9000"})
+    assert not d.get("/api/me").json().get("user")                                  # taxmin qilgan kirish yopildi
+    clock[0] += 25 * 3600                                                          # bir sutka xatosiz — hisob nolga tushadi
+    e = _other(main)
+    assert "4 ta" in e.post("/api/pin/verify", json={"pin": "9000"}).json()["message"]
+
+
+def test_birth_year_rejected_and_revoke_drops_foreign_biometrics(env):
+    c, main, applock, _, _ = env
+    _join(c)
+    assert c.post("/api/pin", json={"pin": "1990"}).status_code == 400
+    c.post("/api/pin", json={"pin": PIN})
+    a, b = (c.post("/api/bio/tg", json={"current": PIN}).json()["id"] for _ in range(2))
+    c.post("/api/sessions/revoke", json={"others": True, "keep": b})
+    with main.Session() as s:
+        assert [k.cred_id for k in s.query(applock.UserPasskey)] == [b] and a != b

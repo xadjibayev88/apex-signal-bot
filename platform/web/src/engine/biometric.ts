@@ -1,10 +1,31 @@
-// Barmoq izi / Face ID bilan ochish. WebAuthn: maxfiy kalit telefonning o'zida qoladi, serverda faqat ochiq kalit turadi.
+// Barmoq izi / Face ID bilan ochish. Telegram ichida — Telegram'ning o'z biometriyasi (7.2+): serverdan kelgan token telefonning
+// himoyalangan xotirasida turadi va faqat barmoq izi / yuz tasdiqlangach qaytadi. Brauzerda — WebAuthn: maxfiy kalit telefonning o'zida qoladi, serverda faqat ochiq kalit turadi.
 // Qulfni SERVER ochadi — bir martalik challenge imzosini tekshirib (app/applock.py). PIN har doim zaxira yo'l.
 import { accountApi } from '../state/account';
 
 const KEY = 'applock.bio.v2';
 
-interface BioRecord { id: string }
+interface BioRecord { id: string; tg?: boolean; kind?: string }
+
+interface TgBio {
+  isInited: boolean; isBiometricAvailable: boolean; biometricType: string; isAccessRequested: boolean; isAccessGranted: boolean; isBiometricTokenSaved: boolean;
+  init: (cb?: () => void) => void;
+  requestAccess: (p: { reason?: string }, cb: (ok: boolean) => void) => void;
+  authenticate: (p: { reason?: string }, cb: (ok: boolean, token?: string) => void) => void;
+  updateBiometricToken: (token: string, cb?: (ok: boolean) => void) => void;
+  openSettings: () => void;
+}
+let kind = '';   // Telegram aytgan tur: 'face' | 'finger' | 'unknown'
+
+/** Telegram biometriyasi tayyor bo'lsa — o'zi, aks holda null (brauzer, eski Telegram yoki datchik yo'q). */
+async function tgBio(): Promise<TgBio | null> {
+  const w = (window as unknown as { Telegram?: { WebApp?: { initData?: string; isVersionAtLeast?: (v: string) => boolean; BiometricManager?: TgBio } } }).Telegram?.WebApp;
+  const m = w?.initData && w.isVersionAtLeast?.('7.2') ? w.BiometricManager : undefined;
+  if (!m) return null;
+  if (!m.isInited) await new Promise<void>((ok) => { const t = window.setTimeout(ok, 2500); try { m.init(() => { clearTimeout(t); ok(); }); } catch { ok(); } });
+  kind = m.biometricType || '';
+  return m.isInited && m.isBiometricAvailable ? m : null;
+}
 
 const b64u = (buf: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
@@ -24,6 +45,7 @@ export function bioEnabled(): boolean {
 
 export function disableBio(): void {
   const r = read();
+  if (r?.tg) void tgBio().then((m) => m?.isAccessGranted && m.updateBiometricToken(''));
   if (r) void post('bio/off', { id: r.id });
   forgetBio();
 }
@@ -40,6 +62,7 @@ export function forgetBio(): void {
 /** Qurilmada barmoq izi / Face ID (foydalanuvchini tekshiruvchi platforma autentifikatori) bormi. */
 export async function bioAvailable(): Promise<boolean> {
   try {
+    if (await tgBio()) return true;
     if (typeof window === 'undefined' || !window.PublicKeyCredential || !navigator.credentials) return false;
     if (!window.isSecureContext) return false;
     return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
@@ -49,12 +72,22 @@ export async function bioAvailable(): Promise<boolean> {
 }
 
 /** Qurilma turiga qarab tugma nomi. */
+/** Shu qurilmadagi kalit (boshqa kirishlar yopilganda saqlab qolinadi). */
+export const bioId = () => read()?.id ?? '';
 export function bioLabel(): string {
+  kind ||= read()?.kind ?? '';   // qulf ekranida Telegram hali javob bermagan bo'lishi mumkin
+  if (kind === 'face') return 'Face ID';
+  if (kind === 'finger') return 'Barmoq izi';
   const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent;
   if (/iPhone|iPad|iPod/.test(ua)) return 'Face ID / Touch ID';
   if (/Macintosh/.test(ua)) return 'Touch ID';
   if (/Windows/.test(ua)) return 'Windows Hello';
   return 'Barmoq izi / Face ID';
+}
+
+export function bioFace(): boolean {
+  kind ||= read()?.kind ?? '';
+  return kind === 'face' || (kind !== 'finger' && /iPhone|iPad/.test(navigator.userAgent));
 }
 
 async function challenge(): Promise<Uint8Array> {
@@ -68,6 +101,23 @@ const post = (path: string, body: Record<string, string>) =>
 
 /** Yoqish: telefon barmoq izi yoki yuzni so'raydi va shu qurilmaga kalit yaratadi. */
 export async function enableBio(appName: string, pin: string): Promise<true | string> {
+  const m = await tgBio();
+  if (m) {
+    try {
+      if (!m.isAccessGranted) {
+        const ok = await new Promise<boolean>((res) => m.requestAccess({ reason: `${appName} ilovasini tez va xavfsiz ochish uchun` }, res));
+        if (!ok) return "Ruxsat berilmadi. Telegram'da bot sozlamalaridan biometriyaga ruxsat berib, qayta urining.";
+      }
+      const r = await accountApi<{ message?: string; id?: string; token?: string }>('bio/tg', { method: 'POST', body: JSON.stringify({ current: pin }) });
+      if (!r.ok || !r.body.id || !r.body.token) return r.body.message ?? 'Yoqib bo‘lmadi.';
+      const saved = await new Promise<boolean>((res) => m.updateBiometricToken(r.body.token!, res));
+      if (!saved) { void post('bio/off', { id: r.body.id }); return 'Telefon kalitni saqlamadi. Qayta urining.'; }
+      localStorage.setItem(KEY, JSON.stringify({ id: r.body.id, tg: true, kind } satisfies BioRecord));
+      return true;
+    } catch (e) {
+      return errText(e);
+    }
+  }
   if (!(await bioAvailable())) return 'Bu qurilma yoki brauzer barmoq izi / Face ID ni qo‘llamaydi.';
   try {
     const cred = (await navigator.credentials.create({
@@ -100,6 +150,16 @@ export async function verifyBio(): Promise<true | string> {
   const r = read();
   if (!r) return 'Barmoq izi yoqilmagan.';
   try {
+    if (r.tg) {
+      let m = await tgBio();
+      for (let i = 0; !m && i < 6; i++) { await new Promise((ok) => setTimeout(ok, 400)); m = await tgBio(); }   // Telegram skripti kech yuklanishi mumkin
+      if (!m) return 'Biometriya hozir ishlamayapti. PIN bilan kiring.';
+      const token = await new Promise<string | null>((res) => m.authenticate({ reason: 'ApexTrader ilovasini ochish' }, (ok, t) => res(ok ? t ?? '' : null)));
+      if (token === null) return 'Bekor qilindi. PIN bilan kiring yoki qayta urining.';
+      const v = await post('bio/verify', { id: r.id, token });
+      if (v.status === 403) forgetBio();   // serverda kalit almashgan: PIN bilan ochilgach qayta yoqiladi
+      return v.ok ? true : v.body.message ?? 'Tekshirib bo‘lmadi. PIN bilan kiring.';
+    }
     const got = (await navigator.credentials.get({
       publicKey: {
         challenge: await challenge(),

@@ -1,33 +1,64 @@
-// «OTP Verification V7» uslubidagi PIN ekrani:
-//  4 ta katak (faol katak qizil nur bilan) → to'g'ri kod kiritilsa kataklar 2×2 to'rga ko'chadi →
-//  ular orasida chiziqlar chiziladi → kataklar markazga yig'ilib, yashil zarrachalar portlaydi →
-//  «Muvaffaqiyatli» belgisi. Xato kodda kataklar qizarib silkinadi.
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+// PIN ekrani «Seyf» (egasi 2026-12-22): markazda aylanadigan seyf halqasi. Har raqamda halqa bir burilib, bittadan bo'lagi
+// yonadi; xato kodda orqaga silkinib qizaradi; to'g'ri kodda to'liq aylanib ochiladi va belgi chiziladi.
+// Harakat faqat transform/opacity/stroke — telefonda silliq. PIN hech qachon ochiq ko'rsatilmaydi.
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { uiMotionAllowed as motionAllowed } from '../engine/motion';
 import { PIN_LEN, pinProblem } from '../engine/pin';
-import { AuroraSky, type SkyPhase } from './AuroraSky';
-import '../screens/aurora-login.css';
+import { haptic } from '../engine/tgui';
+import { Art3D } from '../nx/Art3D';
+import { Ic } from './Icons';
+import '../nx/vault.css';
 
-type Stage = 'input' | 'checking' | 'grid' | 'link' | 'collapse' | 'burst' | 'error';
+type Stage = 'input' | 'checking' | 'error' | 'ok';
+export type BioKey = { label: string; face?: boolean; run: () => Promise<true | string> };
+
+/** To'liq ekranli fon va joylashuv: qulf, PIN qo'yish, tiklash — hammasi shu qobiqda. */
+export function VaultScreen({ label, children, top, onCancel, cancelText = 'Bekor qilish' }: { label: string; children?: ReactNode; top?: ReactNode; onCancel?: () => void; cancelText?: string }) {
+  return (
+    <div className="vault" role="dialog" aria-modal="true" aria-label={label} aria-busy={children ? undefined : true}>
+      <span className="vault-glow a" aria-hidden="true" /><span className="vault-glow b" aria-hidden="true" />
+      {top && <header className="vault-top">{top}</header>}
+      {children}
+      {onCancel && <button type="button" className="vault-cancel" onClick={onCancel}>{cancelText}</button>}
+    </div>
+  );
+}
+
+/** Seyf halqasi: turn — burilish, lit — yongan bo'laklar soni. */
+function Dial({ n, lit, stage }: { n: number; lit: number; stage: Stage }) {
+  const seg = 100 / n;
+  const sparks = useMemo(() => Array.from({ length: 18 }, (_, i) => ({ a: `${i * 20 + (i % 2) * 7}deg`, r: `${-86 - (i % 3) * 16}px`, d: `${(i % 4) * 30}ms` })), []);
+  const turn = stage === 'ok' ? 360 + n * 40 : lit * 40;
+  return (
+    <div className="vault-dial" aria-hidden="true">
+      <svg viewBox="0 0 200 200">
+        <defs><linearGradient id="vd-g" gradientUnits="userSpaceOnUse" x1="178" y1="100" x2="100" y2="178"><stop offset="0" stopColor="#22DDB8" /><stop offset=".5" stopColor="#4C8DFF" /><stop offset="1" stopColor="#8A5CF6" /></linearGradient></defs>
+        <g className="vault-turn" style={{ transform: `rotate(${turn}deg)` }}>
+          <circle className="vault-ticks" cx="100" cy="100" r="93" pathLength={120} />
+          <circle className="vault-marks" cx="100" cy="100" r="93" pathLength={n * 10} />
+          <path className="vault-pin" d="M100 1.5l5.5 9h-11z" />
+        </g>
+        {Array.from({ length: n }, (_, i) => (
+          <g key={i} transform={`rotate(${-90 + (i * 360) / n + 5} 100 100)`}>
+            <circle className="vault-seg" cx="100" cy="100" r="78" pathLength={100} strokeDasharray={`${seg - 3} 200`} />
+            <circle className={`vault-seg on ${i < lit || stage === 'ok' ? 'lit' : ''}`} cx="100" cy="100" r="78" pathLength={100} style={{ '--s': seg - 3 } as CSSProperties} />
+          </g>
+        ))}
+      </svg>
+      <span className="vault-core"><Art3D kind="dial" size={112} /></span>
+      <span className="vault-wave" /><span className="vault-wave w2" />
+      <span className="vault-ok"><svg viewBox="0 0 48 48"><path d="M13 25l8 8 15-17" pathLength={1} /></svg></span>
+      <span className="vault-sparks">{sparks.map((s, i) => <i key={i} style={{ '--a': s.a, '--r': s.r, '--d': s.d } as CSSProperties} />)}</span>
+    </div>
+  );
+}
 
 export function PinPad({
-  title,
-  subtitle,
-  successTitle = 'Muvaffaqiyatli tasdiqlandi',
-  successNote = 'Himoyalangan',
-  onSubmit,
-  onSuccess,
-  footer,
-  resetKey,
-  instant = false,
-  onResult,
-  badge,
-  length: PIN_LENGTH = PIN_LEN,
+  title, subtitle, successTitle = 'Tasdiqlandi', successNote = 'Himoyalangan', onSubmit, onSuccess, footer, resetKey, instant = false, bio, length = PIN_LEN,
 }: {
-  /** Raqamlar soni (eski, faqat qurilmadagi PIN — 4). */
+  /** Raqamlar soni: PIN — 4, Telegram kodi va eski PIN — 6. */
   length?: number;
-  badge?: React.ReactNode;
   title: string;
   subtitle: string;
   successTitle?: string;
@@ -35,289 +66,176 @@ export function PinPad({
   /** true — to'g'ri (animatsiya va onSuccess); string — xato matni. */
   onSubmit: (pin: string) => Promise<true | string>;
   onSuccess: () => void;
-  footer?: React.ReactNode;
-  /** O'zgarsa — kiritish tozalanadi (masalan «takrorlang» bosqichiga o'tganda). */
+  footer?: ReactNode;
+  /** O'zgarsa — kiritish tozalanadi. */
   resetKey?: string | number;
-  /** Oraliq qadam (masalan, yangi PIN birinchi marta): muvaffaqiyat animatsiyasisiz darhol onSuccess. */
+  /** Oraliq qadam: ochilish animatsiyasisiz darhol onSuccess. */
   instant?: boolean;
-  /** Natija ma'lum bo'lganda (maskot kayfiyati uchun). */
-  onResult?: (ok: boolean) => void;
+  /** Barmoq izi / Face ID tugmasi klaviaturaning chap pastida turadi. */
+  bio?: BioKey;
 }) {
   const [pin, setPin] = useState('');
   const [stage, setStage] = useState<Stage>('input');
   const [message, setMessage] = useState('');
+  const [bioBusy, setBioBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const timers = useRef<number[]>([]);
   const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => { setPin(''); setStage('input'); setMessage(''); input.current?.focus(); }, [resetKey]);
 
-  useEffect(() => {
-    setPin('');
-    setStage('input');
-    setMessage('');
-    input.current?.focus();
-  }, [resetKey]);
-
-  const particles = useMemo(
-    () => Array.from({ length: 26 }, (_, i) => {
-      const a = (i / 26) * Math.PI * 2 + Math.random() * 0.4;
-      const d = 70 + Math.random() * 90;
-      return { x: Math.cos(a) * d, y: Math.sin(a) * d, s: 4 + Math.random() * 7, delay: Math.random() * 120, round: i % 3 === 0 };
-    }),
-    [],
-  );
-
+  const open = () => {
+    setStage('ok');
+    haptic('medium');
+    at(motionAllowed() ? 1150 : 450, onSuccess);
+  };
   const submit = async (value: string) => {
     setStage('checking');
     const res = await onSubmit(value);
-    onResult?.(res === true);
     if (res !== true) {
       setMessage(res);
       setStage('error');
-      if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
-      at(520, () => {
-        setPin('');
-        setStage('input');
-        input.current?.focus();
-      });
+      navigator.vibrate?.([20, 40, 20]);
+      at(560, () => { setPin(''); setStage('input'); input.current?.focus(); });
       return;
     }
-    if (navigator.vibrate) navigator.vibrate(12);
-    if (instant) {
-      onSuccess();
-      return;
-    }
-    if (!motionAllowed()) {
-      setStage('burst');
-      at(500, onSuccess);
-      return;
-    }
-    setStage('grid');
-    at(480, () => setStage('link'));
-    at(1020, () => setStage('collapse'));
-    at(1320, () => setStage('burst'));
-    at(2500, onSuccess);
+    if (instant) { haptic('light'); onSuccess(); } else open();
   };
-
-  // Raqam qo'shish/o'chirish — ekrandagi klaviatura va jismoniy klaviatura uchun umumiy.
   const type = (next: string) => {
-    if (stage !== 'input' && stage !== 'error') return;
-    const v = next.replace(/\D/g, '').slice(0, PIN_LENGTH);
+    if (stage !== 'input') return;
+    const v = next.replace(/\D/g, '').slice(0, length);
     setPin(v);
-    if (stage === 'error') setStage('input');
-    if (v.length > 0) setMessage(''); // eski xato matni yangi urinishda qolmasin
-    if (v.length === PIN_LENGTH) void submit(v);
+    if (v.length) setMessage(''); // eski xato matni yangi urinishda qolmasin
+    if (v.length === length) void submit(v);
   };
-  const press = (k: string) => {
-    if (navigator.vibrate) navigator.vibrate(6);
-    if (k === 'del') type(pin.slice(0, -1));
-    else type(pin + k);
+  const press = (k: string) => { haptic('light'); type(k === 'del' ? pin.slice(0, -1) : pin + k); };
+  const runBio = async () => {
+    if (!bio || bioBusy || stage !== 'input') return;
+    setBioBusy(true);
+    setMessage('');
+    const r = await bio.run();
+    setBioBusy(false);
+    if (r === true) open(); else setMessage(r);
   };
+  const asked = useRef(false);
+  useEffect(() => {
+    if (!bio || asked.current) return;
+    asked.current = true;
+    const t = window.setTimeout(() => void runBio(), 450); // ekran ochilishi bilan o'zi so'raydi
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  const done = stage === 'burst';
-  const busy = stage !== 'input' && stage !== 'error';
+  const busy = stage !== 'input';
   return (
-    <div className={`pin-card pin-st-${stage} pin-n${PIN_LENGTH}`} onClick={() => !busy && input.current?.focus()}>
-      <span className="pin-grabber" aria-hidden="true" />
-      {badge}
-      <h2 className="pin-title">{done ? successTitle : title}</h2>
-      <p className="pin-sub">{done ? (badge ? 'Ilova ochilmoqda…' : 'Xush kelibsiz! Ilova ochilmoqda…') : message || subtitle}</p>
-
-      <div className="pin-stage">
-        <input
-          ref={input}
-          className="pin-input"
-          value={pin}
-          inputMode="none"
-          autoComplete="one-time-code"
-          pattern="\d*"
-          maxLength={PIN_LENGTH}
-          aria-label="PIN kod"
-          autoFocus
-          disabled={busy}
-          onChange={(e) => type(e.target.value)}
-        />
-        <svg className="pin-links" viewBox="-70 -70 140 140" aria-hidden="true">
-          <path d="M-40 -40 H40" />
-          <path d="M40 -40 V40" />
-          <path d="M40 40 H-40" />
-          <path d="M-40 40 V-40" />
-        </svg>
-        {Array.from({ length: PIN_LENGTH }, (_, i) => {
-          const active = stage === 'input' && i === Math.min(pin.length, PIN_LENGTH - 1) && pin.length < PIN_LENGTH;
-          // To'r tartibi: 0 1 / 3 2 — chiziqlar kvadrat bo'ylab aylanib chiziladi.
-          const c = i % 4;
-          const gx = c === 0 || c === 3 ? -40 : 40;
-          const gy = c < 2 ? -40 : 40;
+    <div className={`vault-pad st-${stage}`} onClick={() => !busy && input.current?.focus()}>
+      <div className="vault-head">
+        <h2>{stage === 'ok' ? successTitle : title}</h2>
+        <p className={message ? 'bad' : ''} role={message ? 'alert' : undefined}>{stage === 'ok' ? successNote : message || subtitle}</p>
+      </div>
+      <Dial n={length} lit={pin.length} stage={stage} />
+      <div className={`vault-dots ${stage === 'checking' || bioBusy ? 'wait' : ''}`}>
+        <input ref={input} value={pin} inputMode="none" autoComplete="off" maxLength={length} aria-label="PIN kod" autoFocus readOnly={busy} onChange={(e) => type(e.target.value)} />
+        {Array.from({ length }, (_, i) => <i key={i} className={i < pin.length || stage === 'ok' ? 'on' : ''} style={{ '--i': i } as CSSProperties} />)}
+      </div>
+      <div className="vault-keys" role="group" aria-label="Raqamlar">
+        {KEYS.map((k, i) => {
+          const st = { '--i': i } as CSSProperties;
+          if (k === 'bio') return bio
+            ? <button key={k} type="button" className="vault-key soft" style={st} disabled={busy || bioBusy} aria-label={`${bio.label} bilan ochish`} onClick={() => void runBio()}>{bio.face ? <FaceIcon size={30} /> : <FingerIcon size={30} />}</button>
+            : <span key={k} aria-hidden="true" />;
           return (
-            <span
-              key={i}
-              className={`pin-box ${pin[i] ? 'filled' : ''} ${active ? 'active' : ''}`}
-              style={{ '--rx': `${(i - (PIN_LENGTH - 1) / 2) * (PIN_LENGTH > 4 ? 48 : 58)}px`, '--gx': `${gx}px`, '--gy': `${gy}px`, '--i': i } as CSSProperties}
-            >
-              {/* PIN hech qachon ochiq ko'rsatilmaydi (yonidagilar ko'rmasin) — faqat nuqta. */}
-              {pin[i] ? <b>•</b> : active ? <i className="pin-caret" /> : null}
-            </span>
+            <Key key={k} k={k} style={st} disabled={busy || (k === 'del' && !pin)} onPress={press} />
           );
         })}
-        <span className="pin-core" aria-hidden="true" />
-        <span className="pin-sparks" aria-hidden="true">
-          {particles.map((p, i) => (
-            <i
-              key={i}
-              className={p.round ? 'round' : ''}
-              style={{ '--x': `${p.x}px`, '--y': `${p.y}px`, '--s': `${p.s}px`, '--d': `${p.delay}ms` } as CSSProperties}
-            />
-          ))}
-        </span>
-        <span className="pin-check" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M5 12.5l4.5 4.5L19 7.5" />
-          </svg>
-        </span>
       </div>
-
-      {!done && <Keypad disabled={busy} canDelete={pin.length > 0} onPress={press} />}
-
-      {done ? (
-        <p className="pin-secure">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2"><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" /></svg>
-          {successNote}
-        </p>
-      ) : (
-        <div className="pin-foot">{footer}</div>
-      )}
+      <div className="vault-foot">{footer}</div>
     </div>
   );
 }
 
-const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'] as const;
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'bio', '0', 'del'] as const;
 
-/** Ekrandagi raqamli klaviatura: telefon klaviaturasi ochilishini kutmasdan bir bosishda kiritiladi. */
-function Keypad({ onPress, disabled, canDelete }: { onPress: (k: string) => void; disabled: boolean; canDelete: boolean }) {
-  const [hit, setHit] = useState<{ k: string; n: number } | null>(null);
+function Key({ k, onPress, disabled, style }: { k: string; onPress: (k: string) => void; disabled: boolean; style: CSSProperties }) {
+  const [hit, setHit] = useState(0);
   return (
-    <div className="pin-pad" role="group" aria-label="Raqamlar">
-      {KEYS.map((k, i) =>
-        k === '' ? (
-          <span key={i} aria-hidden="true" />
-        ) : (
-          <button
-            key={k}
-            type="button"
-            className={`pin-key ${k === 'del' ? 'del' : ''} ${hit?.k === k ? 'hit' : ''}`}
-            disabled={disabled || (k === 'del' && !canDelete)}
-            aria-label={k === 'del' ? "O'chirish" : k}
-            onPointerDown={(e) => {
-              if (e.button !== 0) return;
-              e.preventDefault(); // fokus yashirin inputdan ketmasin
-              setHit((h) => ({ k, n: (h?.n ?? 0) + 1 }));
-              onPress(k);
-            }}
-            onClick={(e) => {
-              if (e.detail === 0) onPress(k); // klaviatura (Enter/Space) bilan bosilganda
-            }}
-          >
-            {hit?.k === k && <span key={hit.n} className="pin-ripple" aria-hidden="true" />}
-            {k === 'del' ? (
-              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z" />
-                <path d="M17 9.5l-5 5M12 9.5l5 5" />
-              </svg>
-            ) : (
-              <b>{k}</b>
-            )}
-          </button>
-        ),
-      )}
-    </div>
+    <button type="button" className={`vault-key ${k === 'del' ? 'soft' : ''}`} style={style} disabled={disabled} aria-label={k === 'del' ? "O'chirish" : k}
+      onPointerDown={(e) => {
+        if (e.button !== 0) return;
+        e.preventDefault(); // fokus yashirin inputdan ketmasin
+        setHit((n) => n + 1);
+        onPress(k);
+      }}
+      onClick={(e) => { if (e.detail === 0) onPress(k); /* klaviatura (Enter/Space) */ }}>
+      {hit > 0 && <span key={hit} className="vault-ripple" aria-hidden="true" />}
+      {k === 'del' ? (
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z" /><path d="M17 9.5l-5 5M12 9.5l5 5" /></svg>
+      ) : <b>{k}</b>}
+    </button>
   );
 }
 
 /** Ilova ochilganda PIN so'raydigan to'liq ekran. */
-export function LockScreen({
-  onUnlock,
-  verify,
-  onForgot,
-  onSignOut,
-  bio,
-  length,
-}: {
+export function LockScreen({ onUnlock, verify, onForgot, onSignOut, bio, length }: {
   onSignOut?: () => void;
   length?: number;
   onUnlock: () => void;
   verify: (pin: string) => Promise<true | string>;
   onForgot: () => void;
-  /** Barmoq izi / Face ID yoqilgan bo'lsa: ochilishi bilan avtomatik so'raladi, tugma bilan qayta. */
-  bio?: { label: string; run: () => Promise<true | string> };
+  bio?: BioKey;
 }) {
-  const [phase, setPhase] = useState<SkyPhase>('idle');
-  const [bioMsg, setBioMsg] = useState('');
-  const [bioBusy, setBioBusy] = useState(false);
-  const moodTimer = useRef(0);
-  const asked = useRef(false);
-  useEffect(() => () => clearTimeout(moodTimer.current), []);
-  const runBio = async () => {
-    if (!bio || bioBusy) return;
-    setBioBusy(true);
-    setBioMsg('');
-    const r = await bio.run();
-    setBioBusy(false);
-    if (r === true) {
-      setPhase('flood');
-      if (navigator.vibrate) navigator.vibrate(12);
-      onUnlock();
-    } else setBioMsg(r);
-  };
-  useEffect(() => {
-    if (!bio || asked.current) return;
-    asked.current = true;
-    const t = window.setTimeout(() => void runBio(), 350);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   return (
-    <div className={`lock-screen lock-aur is-${phase}`} role="dialog" aria-modal="true" aria-label="Ilova qulfi">
-      <AuroraSky phase={phase} />
-      <header className="aur-top">
-        <span className="aur-brand">APEXTRADER</span>
-      </header>
+    <VaultScreen label="Ilova qulfi" top={<b>APEXTRADER</b>}>
       <PinPad
-        badge={
-          <span className="pl-orb" aria-hidden="true">
-            <i className="pl-ring" /><i className="pl-ring r2" />
-            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.8" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" /><circle cx="12" cy="15.5" r="1.3" fill="currentColor" /></svg>
-          </span>
-        }
         length={length}
-        title="Xush kelibsiz"
-        subtitle="Signallar osmonini ochish uchun PIN kodingizni kiriting."
-        successTitle="Osmonga xush kelibsiz"
-        successNote="Himoyalangan"
+        title="PIN kodni kiriting"
+        subtitle={bio ? `Yoki ${bio.label} bilan oching` : 'Hisobingiz shu kod bilan himoyalangan'}
+        successTitle="Xush kelibsiz"
+        successNote="Ilova ochilmoqda"
         onSubmit={verify}
         onSuccess={onUnlock}
-        onResult={(ok) => {
-          clearTimeout(moodTimer.current);
-          setPhase(ok ? 'flood' : 'error');
-          if (!ok) moodTimer.current = window.setTimeout(() => setPhase('idle'), 1500);
-        }}
-        footer={
-          <>
-            {bio && (
-              <button type="button" className="pin-bio" onClick={() => void runBio()} disabled={bioBusy}>
-                <FingerIcon />
-                {bio.label} bilan ochish
-              </button>
-            )}
-            {bioMsg && <small className="pin-bio-msg">{bioMsg}</small>}
-            <button type="button" className="pin-forgot" onClick={onForgot}>
-              PINni unutdingizmi?
-            </button>
-            {onSignOut && <button type="button" className="pin-forgot" onClick={onSignOut}>Hisobdan chiqish</button>}
-          </>
-        }
+        bio={bio}
+        footer={<>
+          <button type="button" onClick={onForgot}>PINni unutdim</button>
+          {onSignOut && <button type="button" onClick={onSignOut}>Hisobdan chiqish</button>}
+        </>}
       />
-    </div>
+    </VaultScreen>
+  );
+}
+
+/** PIN qo'yilgach yoki ochilgach: barmoq izi / Face ID ni bir bosishda yoqish taklifi. */
+export function BioOffer({ label, face, enable, onClose }: { label: string; face?: boolean; enable: () => Promise<true | string>; onClose: () => void }) {
+  const [st, setSt] = useState<'ask' | 'busy' | 'ok'>('ask');
+  const [err, setErr] = useState('');
+  const run = async () => {
+    setSt('busy'); setErr('');
+    const r = await enable();
+    if (r === true) { setSt('ok'); haptic('medium'); window.setTimeout(onClose, 1300); } else { setSt('ask'); setErr(r); }
+  };
+  return createPortal(
+    <VaultScreen label={`${label} ni yoqish`}>
+      <div className={`vault-offer st-${st}`}>
+        <span className="vault-scan" aria-hidden="true">{face ? <FaceIcon size={92} /> : <FingerIcon size={92} />}<i /></span>
+        <h2>{st === 'ok' ? `${label} yoqildi` : `${label} bilan oching`}</h2>
+        <p>{st === 'ok' ? 'Keyingi safar PIN terish shart emas.' : 'Ilova bir tegishda ochiladi. PIN kod zaxira usul bo\'lib qoladi.'}</p>
+        {err && <p className="nx-err" role="alert"><Ic name="warning" size={15} /> {err}</p>}
+        {st !== 'ok' && <>
+          <button type="button" className="nx-btn" disabled={st === 'busy'} onClick={() => void run()}><span>{st === 'busy' ? 'Kutilmoqda…' : 'Yoqish'}</span><span className="nx-btn-ic"><Ic name="check" size={18} /></span></button>
+          <button type="button" className="nx-text-btn" disabled={st === 'busy'} onClick={onClose}>Keyinroq</button>
+        </>}
+      </div>
+    </VaultScreen>,
+    document.body,
+  );
+}
+
+export function FaceIcon({ size = 20 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3.5 8V6A2.5 2.5 0 0 1 6 3.5h2M16 3.5h2A2.5 2.5 0 0 1 20.5 6v2M20.5 16v2a2.5 2.5 0 0 1-2.5 2.5h-2M8 20.5H6A2.5 2.5 0 0 1 3.5 18v-2" />
+      <path d="M8.6 9v1.5M15.4 9v1.5M12.2 9v3.6h-1M8.8 15.2c1.8 1.6 4.6 1.6 6.4 0" />
+    </svg>
   );
 }
 
@@ -344,10 +262,13 @@ export function PinSetupSheet({
   save,
   currentLength,
   currentText,
+  adopted,
   cancelText = 'Bekor qilish',
 }: {
   mode: 'set' | 'change' | 'off';
   currentText?: string;
+  /** true qaytarsa — joriy PIN o'zi qabul qilindi, yangisi so'ralmaydi. */
+  adopted?: () => boolean;
   cancelText?: string;
   currentLength?: number;
   onClose: (changed: boolean) => void;
@@ -374,13 +295,13 @@ export function PinSetupSheet({
         successNote={mode === 'off' ? 'Ilova endi PIN so‘ramaydi' : 'Himoyalangan'}
         instant={mode !== 'off'}
         onSubmit={verifyCurrent}
-        onSuccess={() => (mode === 'off' ? onClose(true) : go('new'))}
+        onSuccess={() => (mode === 'off' || adopted?.() ? onClose(true) : go('new'))}
       />
     ) : step === 'new' ? (
       <PinPad
         key={`new-${round}`}
         title="Yangi PIN o'ylab toping"
-        subtitle="6 ta raqam. Ilova ochilganda va 5 daqiqa ishlatilmaganda so'raladi."
+        subtitle="4 ta raqam. Ilova ochilganda so'raladi."
         instant
         onSubmit={async (pin) => {
           const bad = pinProblem(pin);
@@ -410,15 +331,9 @@ export function PinSetupSheet({
       />
     );
 
-  // Portal: oyna profil sozlamalari ichida chizilsa, ota blokning backdrop-filter'i position:fixed'ni
-  // o'sha blokka qamab, kartani qirqib qo'yardi. body'ga chizilganda har doim to'liq ekran.
+  // Portal: ota blokning backdrop-filter'i position:fixed oynani qirqib qo'ymasin.
   return createPortal(
-    <div className="lock-screen sheet-mode" role="dialog" aria-modal="true" aria-label="PIN sozlamasi">
-      {pad}
-      <button type="button" className="pin-close" onClick={() => onClose(false)}>
-        {cancelText}
-      </button>
-    </div>,
+    <VaultScreen label="PIN sozlamasi" onCancel={() => onClose(false)} cancelText={cancelText}>{pad}</VaultScreen>,
     document.body,
   );
 }

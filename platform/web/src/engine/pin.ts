@@ -1,15 +1,18 @@
-// Serverdagi 6 raqamli PIN. PIN qurilmada saqlanmaydi: tekshirish, urinish limiti va qulf — serverda (app/applock.py).
+// Serverdagi 4 raqamli PIN. PIN qurilmada saqlanmaydi: tekshirish, urinish limiti va qulf — serverda (app/applock.py).
 import { accountApi } from '../state/account';
 
-export const PIN_LEN = 6;
+export const PIN_LEN = 4;
+/** Telegram'ga keladigan tiklash kodi. */
+export const CODE_LEN = 6;
+const EASY = ['2580', '0852', '1379', '7410', '1122', '2211'];
 export type PinResult = true | string;
 
 /** Serverdagi weak() bilan bir xil qoida — xato darhol ko'rinsin. Yakuniy tekshiruv baribir serverda. */
 export function pinProblem(pin: string): string | null {
-  if (!/^\d{6}$/.test(pin)) return `PIN ${PIN_LEN} ta raqam bo'lishi kerak`;
+  if (!/^\d{4}$/.test(pin)) return `PIN ${PIN_LEN} ta raqam bo'lishi kerak`;
   const steps = new Set([...pin].slice(1).map((c, i) => Number(c) - Number(pin[i])));
   const line = steps.size === 1 && [0, 1, -1].includes([...steps][0]);
-  return line || pin.slice(0, 3) === pin.slice(3) || pin.slice(0, 2).repeat(3) === pin ? 'Juda oson PIN — boshqasini tanlang.' : null;
+  return line || pin.slice(0, 2) === pin.slice(2) || EASY.includes(pin) || (+pin >= 1940 && +pin <= 2029) ? 'Juda oson PIN — boshqasini tanlang.' : null;
 }
 
 async function post(path: string, body: Record<string, unknown> = {}): Promise<PinResult> {

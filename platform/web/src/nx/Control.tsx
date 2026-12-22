@@ -1,6 +1,6 @@
 // Nazorat: avto-savdo holati va kunlik limit, ochiq pozitsiyalar xavfi (likvidatsiya, TP/SL), nusxa jurnali, kalit va xabarlar.
 // Buyurtma yuboradigan tugmalar faqat server ruxsat bergan bo'lsa (manual) chiqadi va har safar PIN so'raydi.
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
 import { CoinLogo } from '../components/CoinLogo';
@@ -10,7 +10,9 @@ import { accountApi, useAccount } from '../state/account';
 import { ago, fmtPx, load, sign, useControl } from '../state/data';
 import { money } from './Portfolio';
 import { COPY_SAVED, openCopyWizard } from './CopyWizard';
-import { ConnectCard } from './Futures';
+import { ConnectCard, FuturesSteps, KeySheet } from './Futures';
+import { BnMark } from './BnMark';
+import { openBinance } from '../engine/binance';
 import { act, atPrice, coin, left, levelError, newRid, track, type Control, type Ev, type EvKind, type KeyInfo, type Pos } from './control';
 import './control.css';
 
@@ -159,12 +161,13 @@ function ActSheet({ mode, list, onClose }: { mode: 'close' | 'tpsl' | 'all'; lis
   const [pct, setPct] = useState(100);
   const [sl, setSl] = useState(''), [tp, setTp] = useState('');
   const [pin, setPin] = useState('');
+  const pinLen = useAccount().me.pin?.len ?? 4;
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(''), [done, setDone] = useState('');
   const num = (s: string) => (s.trim() ? Number(s.replace(',', '.').replace(/\s/g, '')) : null);
   const stop = num(sl), take = num(tp);
   const bad = mode === 'tpsl' ? levelError(p, stop, take) : '';
-  const ready = pin.length === 6 && !bad && (mode !== 'tpsl' || stop != null || take != null);
+  const ready = pin.length === pinLen && !bad && (mode !== 'tpsl' || stop != null || take != null);
   const run = async () => {
     setBusy(true); setErr('');
     const r = mode === 'all' ? await act('stop', { close: true, pin }, newRid())
@@ -191,7 +194,7 @@ function ActSheet({ mode, list, onClose }: { mode: 'close' | 'tpsl' | 'all'; lis
             <Price id="ct-sl" label="Stop" ph={p.stop == null ? 'Narx' : fmtPx(p.stop)} v={sl} set={setSl} note={stop && !bad ? `Urilsa ${money(atPrice(p, stop), true)}` : ''} />
             <Price id="ct-tp" label="Take Profit" ph={p.takes.length ? fmtPx(p.takes[0]) : 'Narx'} v={tp} set={setTp} note={take && !bad ? `Yetsa ${money(atPrice(p, take), true)}` : ''} />
             <p className="px-quiet">Hozirgi narx {fmtPx(p.mark)}. Bo'sh qoldirilgani o'zgarmaydi.{take != null && p.takes.length > 1 ? ` Oldingi ${p.takes.length} ta TP o'rniga bitta to'liq TP qo'yiladi.` : ''}</p></>}
-          <label className="nx-input" htmlFor="ct-pin"><span className="ct-lb">Ilova PIN kodi</span><span className="nx-input-row"><input id="ct-pin" type="password" inputMode="numeric" maxLength={6} autoComplete="off" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} placeholder="6 ta raqam" /></span></label>
+          <label className="nx-input" htmlFor="ct-pin"><span className="ct-lb">Ilova PIN kodi</span><span className="nx-input-row"><input id="ct-pin" type="password" inputMode="numeric" maxLength={pinLen} autoComplete="off" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} placeholder={`${pinLen} ta raqam`} /></span></label>
           {(err || bad) && <p className="nx-err"><Ic name="warning" size={15} /> {err || bad}</p>}
           <button type="button" className={`nx-btn ${mode === 'tpsl' ? '' : 'danger'}`} disabled={busy || !ready} onClick={() => void run()}><span>{busy ? 'Yuborilmoqda…' : mode === 'tpsl' ? 'Saqlash' : mode === 'all' ? 'Hammasini yopish' : `${pct}% yopish`}</span><span className="nx-btn-ic"><Ic name="check" size={16} /></span></button>
         </>}
@@ -245,15 +248,25 @@ function KeyHealth() {
   const [k, setK] = useState<KeyInfo | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [sheet, setSheet] = useState(false);
+  const away = useRef(false);
   const check = async () => {
     setBusy(true); setErr('');
-    const r = await accountApi<KeyInfo & { message?: string }>('keys/check');
+    const r = await accountApi<KeyInfo & { message?: string }>(`keys/check${k ? '?fresh=1' : ''}`);
     setBusy(false);
     if (r.ok) setK(r.body); else setErr(r.body.message ?? "Tekshirib bo'lmadi, qayta urining");
   };
+  const recheck = useRef(check);
+  recheck.current = check;
+  useEffect(() => { // Binance'dan qaytilganda o'zi qayta tekshiradi
+    const back = () => { if (document.visibilityState === 'visible' && away.current) { away.current = false; void recheck.current(); } };
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, []);
+  const noFutures = !!k?.ok && !k.testnet && !k.futures;
   const items: [boolean, string, string][] = !k?.ok ? [] : [
     ...(k.testnet ? [] : [
-      [!!k.futures, 'Futures ruxsati', k.futures ? 'Yoqilgan' : "O'chiq: avto-savdo ishlamaydi. Binance'da Enable Futures ni yoqing."],
+      [!!k.futures, 'Futures ruxsati', k.futures ? 'Yoqilgan' : "O'chiq: avto-savdo ishlamaydi"],
       [!k.withdraw, 'Pul yechish', k.withdraw ? "Yoqilgan: xavfli. Binance'da darhol o'chiring." : "O'chiq, shunday bo'lishi kerak"],
       [!k.transfer, "Hisoblar orasida o'tkazma", k.transfer ? "Yoqilgan. Ilovaga kerak emas, o'chirib qo'ysangiz bo'ladi." : "O'chiq"],
       [!!k.ip, 'IP cheklovi', k.ip ? 'Bor' : "Yo'q: kalitni hech kimga bermang"],
@@ -263,9 +276,19 @@ function KeyHealth() {
   ];
   return (
     <section className="nx-card ct-key" aria-label="Binance kaliti">
-      <header className="px-sec-h"><b>Binance kaliti</b>{k && <small>{k.hint}</small>}</header>
+      <header className="px-sec-h ct-key-h"><BnMark size={30} /><b>Binance kaliti</b>{k && <small>{k.hint}</small>}</header>
       {k && !k.ok && <p className="nx-err"><Ic name="warning" size={15} /> {k.error}</p>}
       {items.length > 0 && <ul className="ct-chk">{items.map(([ok, l, v]) => <li key={l} className={ok ? 'ok' : 'bad'}><Ic name={ok ? 'check' : 'warning'} size={16} /><span><b>{l}</b><small>{v}</small></span></li>)}</ul>}
+      {noFutures && (
+        <div className="bn-fix">
+          <b>Futures ruxsatini yoqish</b>
+          <p>Bu ruxsatni faqat siz, Binance ilovasida yoqa olasiz. Kalit Futures hisobidan oldin yaratilgan bo'lsa, unda ruxsat yoqilmaydi: yangi kalit yarating.</p>
+          <FuturesSteps />
+          <button type="button" className="nx-btn bn-btn" onClick={() => { away.current = true; openBinance(); }}><span>Binance'da yoqish</span><span className="nx-btn-ic"><Ic name="arrow" size={16} /></span></button>
+          <button type="button" className="nx-btn ghost" onClick={() => setSheet(true)}><span>Yangi kalitni ulash</span><span className="nx-btn-ic"><Ic name="plus" size={16} /></span></button>
+        </div>
+      )}
+      {sheet && <KeySheet onClose={() => { setSheet(false); void check(); }} />}
       {!k && <p className="px-quiet">Ruxsatlar, IP cheklovi, muddat va pozitsiya rejimini Binance'dan tekshiradi.</p>}
       {err && <p className="nx-err"><Ic name="warning" size={15} /> {err}</p>}
       <button type="button" className="nx-btn ghost" disabled={busy} onClick={() => void check()}><span>{busy ? 'Tekshirilmoqda…' : k ? 'Qayta tekshirish' : 'Kalitni tekshirish'}</span><span className="nx-btn-ic"><Ic name="refresh" size={16} /></span></button>

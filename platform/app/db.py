@@ -263,8 +263,10 @@ class UserSecurity(Base):
     __tablename__ = "user_security"
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
     pin_hash: Mapped[str] = mapped_column(String(255), default="")
+    pin_len: Mapped[int] = mapped_column(Integer, default=6)          # 6 — eski uzunlik; yangi PIN 4 raqam
     fails: Mapped[int] = mapped_column(Integer, default=0)
     locked_until: Mapped[int] = mapped_column(BigInteger, default=0)
+    fail_at: Mapped[int] = mapped_column(BigInteger, default=0)       # oxirgi xato; bir sutka xatosiz o'tsa hisob nolga tushadi
     reset_hash: Mapped[str] = mapped_column(String(255), default="")
     reset_at: Mapped[int] = mapped_column(BigInteger, default=0)      # kod yuborilgan vaqt
     reset_tries: Mapped[int] = mapped_column(Integer, default=0)
@@ -283,6 +285,7 @@ class UserSession(Base):
     last_seen: Mapped[int] = mapped_column(BigInteger, default=0)
     unlocked_at: Mapped[int] = mapped_column(BigInteger, default=0)   # PIN oxirgi tasdiqlangan / faol bo'lgan vaqt
     revoked: Mapped[bool] = mapped_column(Boolean, default=False)
+    pin_fails: Mapped[int] = mapped_column(Integer, default=0)        # shu kirishdagi ketma-ket xato PIN'lar
     challenge: Mapped[str] = mapped_column(String(64), default="")    # WebAuthn: bir martalik
     challenge_at: Mapped[int] = mapped_column(BigInteger, default=0)
 
@@ -299,7 +302,8 @@ class UserPasskey(Base):
 
 _NEW_COLS = {"users": {"google_sub": "VARCHAR(64)", "telegram_id": "BIGINT", "avatar": "VARCHAR(500) DEFAULT ''",
                        "tg_notify": "BOOLEAN DEFAULT TRUE", "wallet_terms_at": "TIMESTAMP", "notify_set": "JSON"},
-             "bots": {"copy_set": "JSON"}}
+             "bots": {"copy_set": "JSON"}, "user_security": {"pin_len": "INTEGER DEFAULT 6", "fail_at": "BIGINT DEFAULT 0"},
+             "user_sessions": {"pin_fails": "INTEGER DEFAULT 0"}}
 
 
 def init_db() -> None:

@@ -43,6 +43,8 @@ def test_deposit_premium_withdraw_and_pool_pnl(c, monkeypatch):  # noqa: F811
     assert cl.get("/api/wallet").json()["balance"] == 112.5
 
     assert cl.post("/api/wallet/withdraw", json={"amount": 500, "dest": "TJMtbJieW1pAZTQuiJLKi4H4nB8pgPWG8E"}).status_code == 400
+    for bad in ("nan", "inf", "-inf"):                 # NaN balans tekshiruvini aylanib o'tmasin
+        assert cl.post("/api/wallet/withdraw", json={"amount": bad, "dest": "TJMtbJieW1pAZTQuiJLKi4H4nB8pgPWG8E"}).status_code == 400
     wid = cl.post("/api/wallet/withdraw", json={"amount": 12.5, "dest": "TJMtbJieW1pAZTQuiJLKi4H4nB8pgPWG8E"}).json()["id"]
     with main.Session() as s:
         wl.decide(s, wid, True)

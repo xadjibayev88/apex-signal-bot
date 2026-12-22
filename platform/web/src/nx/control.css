@@ -52,3 +52,17 @@
 
 /* Tanga sahifasi: futures bozori */
 .ct-fut .px-ls { margin-top: 14px; }
+
+/* Binance: belgi, ulash kartasi, qadamlar va Futures ruxsati yo'riqnomasi */
+.bn-mark { display: grid; place-items: center; flex: none; border-radius: 30%; background: linear-gradient(145deg, #FFDB5C, #F0B90B); color: #1A1407; box-shadow: 0 10px 20px -10px rgba(222, 156, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .6); } .bn-mark svg { width: 58%; height: 58%; }
+.nx-card.bn-card { display: grid; gap: 14px; border: 1px solid rgba(240, 185, 11, .5); background: radial-gradient(110% 120% at 0 0, rgba(240, 185, 11, .26), transparent 62%), rgba(var(--card), .97); }
+.bn-card-h { margin-bottom: 6px; display: flex; align-items: center; gap: 14px; } .bn-card-h span:last-child { display: grid; gap: 3px; min-width: 0; } .bn-card-h :is(b, h3) { margin: 0; font-family: var(--nx-disp); font-size: 21px; font-weight: 600; line-height: 1.15; letter-spacing: -.04em; } .bn-card-h small { font-size: 13.5px; line-height: 1.4; color: var(--nx-muted); }
+.bn-card ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--nx-text); } .bn-card li { display: flex; align-items: center; gap: 8px; } .bn-card li .ic { color: var(--nx-mint); }
+.nx-btn.bn-btn { position: relative; overflow: hidden; color: #1A1407; background: linear-gradient(135deg, #FFDC5E, #F3BA2F 55%, #E9A400); border-color: transparent; box-shadow: 0 18px 30px -18px rgba(222, 156, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .7); } .nx-btn.bn-btn .nx-btn-ic { color: #F3BA2F; background: #1A1407; }
+.bn-steps { counter-reset: s; display: grid; margin: 0; padding: 0; list-style: none; } .bn-steps li { counter-increment: s; position: relative; display: grid; gap: 3px; padding: 0 0 15px 40px; } .bn-steps li::before { content: counter(s); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; font-size: 13.5px; font-weight: 700; color: #1A1407; background: #F3BA2F; } .bn-steps li:not(:last-child)::after { content: ''; position: absolute; left: 13px; top: 31px; bottom: 4px; width: 1px; background: rgba(var(--edge), .25); }
+.bn-steps b { font-size: 15px; font-weight: 600; line-height: 27px; } .bn-steps small { font-size: 13.5px; line-height: 1.45; color: var(--nx-muted); }
+.bn-fix { display: grid; gap: 12px; margin-top: 14px; padding: 16px; border-radius: 20px; background: rgba(240, 185, 11, .13); } .bn-fix > b { font-family: var(--nx-disp); font-size: 18px; font-weight: 600; letter-spacing: -.035em; } .bn-fix p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--nx-muted); } .bn-fix .nx-btn { margin: 0; }
+.ct-key-h { justify-content: flex-start; gap: 10px; } .ct-key-h small { margin-left: auto; }
+.nw-bnc::after, .bn-btn::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 42%; pointer-events: none; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .5), transparent); transform: translateX(-130%) skewX(-14deg); animation: bn-shine 4.2s 1s ease-in-out infinite; } @keyframes bn-shine { 28%, 100% { transform: translateX(330%) skewX(-14deg); } }
+.nw-bnc > *, .bn-btn > * { position: relative; z-index: 1; }
+html[data-motion='reduce'] :is(.nw-bnc, .bn-btn)::after { animation: none; }

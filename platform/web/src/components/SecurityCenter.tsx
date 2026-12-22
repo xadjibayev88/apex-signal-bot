@@ -2,12 +2,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { clearPin as clearOldPin, hasPin as hasOldPin } from '../engine/applock';
-import { bioAvailable, bioEnabled, bioLabel, disableBio, enableBio, forgetBio } from '../engine/biometric';
+import { bioAvailable, bioEnabled, bioFace, bioId, bioLabel, disableBio, enableBio, forgetBio } from '../engine/biometric';
 import { removePin, savePin, verifyPin } from '../engine/pin';
 import { alertUser, confirmAction } from '../engine/tgui';
 import { accountApi, useAccount } from '../state/account';
 import { Ic } from './Icons';
-import { FingerIcon, PinPad, PinSetupSheet } from './PinLock';
+import { BioOffer, FaceIcon, FingerIcon, PinPad, PinSetupSheet, VaultScreen } from './PinLock';
 import '../nx/security.css';
 
 export function SecurityCenter() {
@@ -16,6 +16,7 @@ export function SecurityCenter() {
   const [list, setList] = useState(false);
   const [oldPin, setOldPin] = useState(hasOldPin);
   const current = useRef('');
+  const [offer, setOffer] = useState(false); const fresh = useRef(''); // yangi PIN: shu zahoti Face ID / barmoq izini yoqish uchun
 
   if (!me.user) {
     return (
@@ -41,7 +42,7 @@ export function SecurityCenter() {
       <div className="setting pin-setting sx-row">
         <span>
           <Ic name="lock" size={18} /> PIN kod
-          <br /><small className="muted">{on ? '6 raqam · 5 daqiqa ishlatilmasa ilova qulflanadi' : "Balans va sozlamalarni 6 raqamli PIN bilan himoyalang"}</small>
+          <br /><small className="muted">{on ? me.pin?.len === 6 ? "Eski 6 raqamli. 4 raqamliga o'tish uchun almashtiring" : '5 daqiqa ishlatilmasa ilova qulflanadi' : "Balans va sozlamalarni 4 raqamli PIN bilan himoyalang"}</small>
         </span>
         {on ? (
           <span className="pin-actions">
@@ -52,7 +53,7 @@ export function SecurityCenter() {
           <button type="button" className="sx-chip" onClick={() => setSheet('set')}>PIN qo'yish</button>
         )}
       </div>
-      {on && <BioSetting key={sheet ?? 'none'} />}
+      {on && <BioSetting key={`${sheet}${offer}`} len={me.pin?.len} />}
       <button type="button" className="nx-group-row" onClick={() => setList(true)}>
         <span className="nx-row-ic"><Ic name="shield" size={18} /></span>
         <span className="nx-row-t"><b>Faol kirishlar</b><small>Hisobingiz ochiq turgan qurilmalar</small></span>
@@ -66,6 +67,7 @@ export function SecurityCenter() {
       {sheet && (
         <PinSetupSheet
           mode={sheet}
+          currentLength={me.pin?.len}
           verifyCurrent={async (pin) => {
             current.current = pin;
             return sheet === 'off' ? removePin(pin) : verifyPin(pin);
@@ -74,29 +76,35 @@ export function SecurityCenter() {
             const r = await savePin(pin, current.current);
             if (r.ok === true) forgetBio(); // serverdagi kalitlar PIN bilan birga almashadi
             if (r.warn) window.setTimeout(() => void alertUser(r.warn!), 2600);
+            if (r.ok === true) current.current = pin;
             return r.ok;
           }}
           onClose={(changed) => {
+            const pin = current.current;
             current.current = '';
             if (changed && sheet === 'off') disableBio();
+            if (changed && sheet !== 'off') void bioAvailable().then((ok) => { if (ok) { fresh.current = pin; setOffer(true); } });
             setSheet(null);
             void refresh();
           }}
         />
       )}
+      {offer && <BioOffer label={bioLabel()} face={bioFace()} enable={() => enableBio('ApexTrader', fresh.current)} onClose={() => { fresh.current = ''; setOffer(false); }} />}
       {list && <SessionsSheet onClose={() => setList(false)} />}
     </>
   );
 }
 
 /** Barmoq izi / Face ID: qulfni bir tegishda ochish (PIN zaxira bo'lib qoladi). */
-function BioSetting() {
+function BioSetting({ len }: { len?: number }) {
   const [can, setCan] = useState(false);
   const [bio, setBio] = useState(bioEnabled);
   const [ask, setAsk] = useState(false);
   const [msg, setMsg] = useState('');
   useEffect(() => { void bioAvailable().then(setCan); }, []);
-  if (!can) return null;
+  if (!can) return (
+    <div className="setting pin-setting sx-row"><span><FingerIcon size={18} /> Barmoq izi / Face ID<br /><small className="muted">Bu qurilmada topilmadi. Telefon sozlamalarida barmoq izi yoki yuz qo'shilganini va Telegram yangilanganini tekshiring.</small></span></div>
+  );
   const toggle = () => {
     setMsg('');
     if (!bio) return setAsk(true);
@@ -106,16 +114,15 @@ function BioSetting() {
   return (
     <div className="setting pin-setting sx-row">
       <span>
-        <FingerIcon size={18} /> {bioLabel()} bilan ochish
+        {bioFace() ? <FaceIcon size={18} /> : <FingerIcon size={18} />} {bioLabel()} bilan ochish
         <br /><small className="muted">{msg || (bio ? 'Yoqilgan. PIN zaxira usul bo‘lib qoladi.' : 'PIN o‘rniga barmoq izi yoki yuz bilan oching.')}</small>
       </span>
       <button type="button" className={`sx-chip ${bio ? 'danger' : ''}`} onClick={toggle}>{bio ? "O'chirish" : 'Yoqish'}</button>
       {ask && createPortal(
-        <div className="lock-screen sheet-mode" role="dialog" aria-modal="true" aria-label="PIN bilan tasdiqlash">
-          <PinPad title="PIN kodni kiriting" subtitle={`${bioLabel()} ni yoqish uchun tasdiqlang.`} successTitle="Yoqildi"
+        <VaultScreen label="PIN bilan tasdiqlash" onCancel={() => setAsk(false)}>
+          <PinPad length={len} title="PIN kodni kiriting" subtitle={`${bioLabel()} ni yoqish uchun tasdiqlang.`} successTitle="Yoqildi"
             onSubmit={(pin) => enableBio('ApexTrader', pin)} onSuccess={() => { setAsk(false); setBio(true); }} />
-          <button type="button" className="pin-close" onClick={() => setAsk(false)}>Bekor qilish</button>
-        </div>,
+        </VaultScreen>,
         document.body,
       )}
     </div>
@@ -146,7 +153,7 @@ function SessionsSheet({ onClose }: { onClose: () => void }) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
-  const revoke = async (body: { id: number } | { others: true }, ask: string) => {
+  const revoke = async (body: { id: number } | { others: true; keep: string }, ask: string) => {
     if (!(await confirmAction(ask))) return;
     setBusy(true);
     setErr('');
@@ -177,7 +184,7 @@ function SessionsSheet({ onClose }: { onClose: () => void }) {
         )}
         {err && <p className="nx-err"><Ic name="warning" size={14} /> {err}</p>}
         {rows && rows.length > 1 && (
-          <button type="button" className="nx-btn danger" disabled={busy} onClick={() => void revoke({ others: true }, 'Shu qurilmadan boshqa hamma kirishlar yopilsinmi?')}>
+          <button type="button" className="nx-btn danger" disabled={busy} onClick={() => void revoke({ others: true, keep: bioId() }, 'Shu qurilmadan boshqa hamma kirishlar yopilsinmi?')}>
             <span>Qolgan hammasini chiqarish</span>
           </button>
         )}

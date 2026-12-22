@@ -5,7 +5,7 @@ from decimal import Decimal
 import pytest
 from test_stage3 import FULL, FakeX, broadcast, c, connect, inc  # noqa: F401
 
-PIN = "482913"
+PIN = "4829"
 
 
 class Desk(FakeX):

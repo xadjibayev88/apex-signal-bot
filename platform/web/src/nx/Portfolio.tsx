@@ -2,6 +2,7 @@
 // Hamma raqam foydalanuvchining Binance hisobidan (/api/balance, /api/portfolio); tarix bo'lmasa — grafik o'rniga sababi yoziladi.
 import { memo, useState, type CSSProperties } from 'react';
 import { Ic } from '../components/Icons';
+import { BnMark } from './BnMark';
 import { Money } from '../components/ao/Money';
 import { useAccount } from '../state/account';
 import { usePortfolio, type Balance } from '../state/data';
@@ -30,7 +31,7 @@ export const FuturesHero = memo(function FuturesHero({ b }: { b: Balance }) {
   return (
     <section className="px-acct" id="nx-futures" aria-label="Binance Futures hisobi">
       <header className="px-acct-h">
-        <span className="nx-bn" aria-hidden="true">◆</span>
+        <BnMark size={30} />
         <b>Binance Futures</b>
         <span className={`px-dot ${b.ok ? 'on' : 'warn'}`}>{b.ok ? (b.testnet ? 'Testnet' : 'Ulangan') : 'Xato'}</span>
       </header>

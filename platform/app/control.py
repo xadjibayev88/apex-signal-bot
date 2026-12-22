@@ -2,7 +2,7 @@
 va foydalanuvchining o'zi tasdiqlaydigan amallar (yopish, TP/SL, favqulodda to'xtatish).
 
 O'qish hamma ulangan hisobda ishlaydi. Buyurtma yuboradigan amallar SERVERDA alohida kalit bilan yopilgan
-(MANUAL_ORDERS_ENABLED, standart — o'chiq) va har safar 6 raqamli PIN so'raydi. LIVE_TRADING_ENABLED bilan bog'liq emas.
+(MANUAL_ORDERS_ENABLED, standart — o'chiq) va har safar 4 raqamli PIN so'raydi. LIVE_TRADING_ENABLED bilan bog'liq emas.
 """
 from __future__ import annotations
 
@@ -57,6 +57,20 @@ def _put(key: tuple, value):
             _cache.pop(k, None)
     _cache[key] = (time.time(), value)
     return value
+
+
+_fresh: list[float] = []
+FRESH_TTL, FRESH_PER_MIN = 30, 10
+
+
+def _fresh_ok() -> bool:
+    """Majburiy yangilash hamma uchun umumiy chegarada: Binance limiti savdo bilan bitta."""
+    t = time.time()
+    _fresh[:] = [x for x in _fresh if t - x < 60]
+    if len(_fresh) >= FRESH_PER_MIN:
+        return False
+    _fresh.append(t)
+    return True
 
 
 def _user(request: Request, s) -> User | None:
@@ -194,7 +208,7 @@ def key_check(request: Request, s=Depends(M.db)):
     if not k:
         return _err("Binance kaliti ulanmagan", 404) if u else _err("Avval kiring", 401)
     key = ("perm", u.id, k.id)
-    hit = _get(key, PERM_TTL)
+    hit = _get(key, FRESH_TTL if request.query_params.get("fresh") and _fresh_ok() else PERM_TTL)     # «Qayta tekshirish»: Binance'da hozirgina o'zgargan bo'lishi mumkin
     if hit:
         return hit
     out = {"hint": k.key_hint, "testnet": k.testnet, "added": int(k.created.timestamp() * 1000) if k.created else None}
@@ -301,7 +315,7 @@ def _ready(request: Request, s, b: dict) -> tuple[User, object]:
     k = _key(s, u)
     if not k:
         raise Refuse(_err("Binance kaliti ulanmagan", 404))
-    bad = applock._try_pin(s, u, str(b.get("pin", "")))
+    bad = applock._try_pin(request, s, u, str(b.get("pin", "")))
     if bad is not None:
         raise Refuse(bad)
     x = M._key_client(k)

@@ -11,6 +11,7 @@ import { Ic } from '../components/Icons';
 import { postWithProgress, receiptProblem } from '../components/ReceiptDrop';
 import { todayPnl } from '../components/Dashboard';
 import { openBinance } from '../engine/binance';
+import { BnMark } from '../nx/BnMark';
 import { accountApi, useAccount } from '../state/account';
 import { useStats } from '../state/data';
 import { AuthScreen } from './Auth';
@@ -345,6 +346,9 @@ function AmountField({ value, onChange, quick }: { value: string; onChange: (v: 
 
 type Up = 'idle' | 'reading' | 'ready' | 'sending' | 'done';
 
+const StepHead = ({ n, t, done }: { n: number; t: string; done: boolean }) => (
+  <div className={`nw-step ${done ? 'ok' : ''}`}><i>{done ? <Ic name="check" size={14} /> : n}</i><b>{t}</b></div>);
+
 function DepositSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDone: () => void }) {
   const { me } = useAccount();
   const methods = (['usdt_trc20', 'usdt_bep20'] as Method[]).filter((m) => me.billing.providers.includes(m));
@@ -377,46 +381,50 @@ function DepositSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDon
     setStage('done');
     window.setTimeout(onDone, 1100);
   };
+  const fileRef = useRef<HTMLInputElement>(null);
   const img = dataUrl && file?.type.startsWith('image/') ? dataUrl : null;
   return (
     <Sheet title="Balansni to'ldirish" label="USDT · kripto" onClose={onClose}>
+      <StepHead n={1} t="Summa va tarmoq" done={sum >= w.minDeposit} />
       <AmountField value={amount} onChange={setAmount} quick={[50, 100, 300, 500]} />
       <small className="nw-min">Kamida ${w.minDeposit}</small>
       <NetSeg items={methods} value={m} onChange={(x) => { setM(x); setCopied(false); }} />
       {!usdt && <p className="nx-err"><Ic name="warning" size={14} /> Kripto to'lov hali sozlanmagan. Admin bilan bog'laning.</p>}
       {usdt && (
         <>
+          <StepHead n={2} t="USDT yuboring" done={copied} />
+          <button type="button" className="nw-bnc" onClick={() => { void copy(); openBinance(addr); }}>
+            <BnMark size={52} />
+            <span className="nw-bnc-t"><b>Binance orqali to'lash</b><small>Manzil nusxalanadi va Binance ochiladi</small></span>
+            <span className="nw-bnc-go"><Ic name="arrow" size={20} /></span>
+          </button>
           <button type="button" className={`nw-addr ${copied ? 'ok' : ''}`} onClick={() => void copy()}>
             <span className="nx-mono">{NET[m].long} · {sum} USDT</span>
             <code>{addr}</code>
-            <small>{copied ? <><Ic name="check" size={12} /> Nusxalandi</> : 'Bosing — manzil nusxalanadi. Faqat shu tarmoq!'}</small>
+            <small>{copied ? <><Ic name="check" size={14} /> Manzil nusxalandi</> : 'Boshqa hamyondanmi? Bosing, manzil nusxalanadi. Faqat shu tarmoq!'}</small>
           </button>
-          <button type="button" className="nx-btn ghost nw-bnc" onClick={() => { void copy(); openBinance(addr); }}>
-            <span className="nw-bnc-t"><b>Binance orqali to'lash</b><small>Manzil nusxalanadi va Binance ochiladi</small></span>
-            <span className="nx-btn-ic nw-bnc-ic">◆</span>
-          </button>
-          <ol className="nx-steps">
+          <details className="nw-help"><summary>Binance'da qanday yuboriladi?</summary><ol className="nx-steps">
             <li>Binance'da <b>Hamyon → Chiqarish</b> (Withdraw) → <b>USDT</b> ni tanlang.</li>
             <li>«Manzil» maydoniga bosib turing → <b>Qo'yish</b>.</li>
             <li>Tarmoq: <b>{NET[m].long}</b> · Summa: <b>{sum} USDT</b>.</li>
-            <li>Yuborgach, shu yerga chek (skrinshot, TxID ko'rinsin) yuklang.</li>
-          </ol>
+          </ol></details>
         </>
       )}
+      <StepHead n={3} t="To'lov chekini yuboring" done={stage !== 'idle' && stage !== 'reading'} />
       <label className={`nw-file ${stage !== 'idle' ? 'has' : ''}`}>
-        <input type="file" accept="image/*,application/pdf" onChange={(e) => void pick(e.target.files?.[0])} disabled={stage === 'sending' || stage === 'done'} />
-        {img ? <img src={img} alt="" /> : <span className="nw-file-ic"><Ic name="receipt" size={20} /></span>}
+        <input ref={fileRef} type="file" accept="image/*,application/pdf" onChange={(e) => void pick(e.target.files?.[0])} disabled={stage === 'sending' || stage === 'done'} />
+        {img ? <img src={img} alt="" /> : <span className="nw-file-ic"><Ic name="receipt" size={30} /></span>}
         <span className="nw-file-t">
-          <b>{file ? file.name : "To'lov chekini yuklang"}</b>
-          <small>{stage === 'reading' ? 'Tayyorlanmoqda…' : file ? 'Boshqasini tanlash uchun bosing' : 'Rasm yoki PDF, 10 MB gacha'}</small>
+          <b>{file ? file.name : "Chekni yuklash"}</b>
+          <small>{stage === 'reading' ? 'Tayyorlanmoqda…' : file ? 'Boshqasini tanlash uchun bosing' : "Skrinshot yoki PDF, TxID ko'rinsin"}</small>
         </span>
-        {file && stage !== 'reading' && <Ic name="check" size={16} />}
+        {file && stage !== 'reading' ? <span className="nw-file-ok"><Ic name="check" size={18} /></span> : <span className="nw-file-go">Tanlash</span>}
       </label>
       {err && <p className="nx-err"><Ic name="warning" size={14} /> {err}</p>}
-      <button type="button" className={`nx-btn nw-send ${stage === 'done' ? 'done' : ''}`} disabled={stage !== 'ready'} onClick={() => void send()}
+      <button type="button" className={`nx-btn nw-send ${stage === 'done' ? 'done' : ''}`} disabled={stage === 'reading' || stage === 'sending' || stage === 'done' || !usdt} onClick={() => (stage === 'idle' ? fileRef.current?.click() : void send())}
         style={{ '--p': stage === 'sending' ? progress : stage === 'done' ? 1 : 0 } as CSSProperties}>
-        <span>{stage === 'sending' ? `Yuborilmoqda… ${Math.round(progress * 100)}%` : stage === 'done' ? 'Yuborildi — admin tekshiradi' : "So'rov yuborish"}</span>
-        <span className="nx-btn-ic"><Ic name={stage === 'done' ? 'check' : 'arrow'} size={18} /></span>
+        <span>{stage === 'sending' ? `Yuborilmoqda… ${Math.round(progress * 100)}%` : stage === 'done' ? 'Yuborildi — admin tekshiradi' : stage === 'idle' ? 'Chekni tanlash' : "So'rov yuborish"}</span>
+        <span className="nx-btn-ic"><Ic name={stage === 'idle' ? 'receipt' : stage === 'done' ? 'check' : 'arrow'} size={18} /></span>
       </button>
       <button type="button" className="nx-text-btn" onClick={onClose}>Bekor qilish</button>
     </Sheet>

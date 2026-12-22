@@ -1,4 +1,4 @@
-"""Ilova qulfi va sessiyalar: 6 raqamli PIN, barmoq izi (WebAuthn), faol kirishlar.
+"""Ilova qulfi va sessiyalar: 4 raqamli PIN, barmoq izi / Face ID (Telegram yoki WebAuthn), faol kirishlar.
 
 - PIN hech qayerda ochiq saqlanmaydi: SECRET_KEY bilan HMAC, ustidan scrypt.
 - Qulf SERVERDA: PIN qo'yilgan bo'lsa va sessiya ochilmagan bo'lsa, ruxsat ro'yxatidan (OPEN) boshqa hamma yo'l 423 qaytaradi.
@@ -30,9 +30,13 @@ from .security import SECRET_KEY, check_password, hash_password
 log = logging.getLogger("apex.applock")
 router = APIRouter(prefix="/api")
 
-PIN_LEN = 6
+PIN_LEN = 4
+CODE_LEN = 6                                    # Telegram'ga ketadigan tiklash kodi
 FREE_TRIES = 5                                  # shuncha xatodan keyin kutish boshlanadi
-COOLDOWNS = (5 * 60, 15 * 60, 60 * 60)          # 5-, 6-, 7- va keyingi xatolar
+# 4 raqam — atigi 10 000 variant, shuning uchun kutish tez uzayadi (5-, 6-, 7-, 8-, 9- va keyingi xatolar)
+FAIL_DECAY = 24 * 3600
+SESSION_FAILS = 7                               # bitta kirishdan shuncha ketma-ket xato — o'sha kirish yopiladi
+COOLDOWNS = (5 * 60, 15 * 60, 60 * 60, 6 * 3600, 24 * 3600)
 UNLOCK_TTL = 15 * 60                            # shuncha faoliyatsizlikdan keyin server o'zi qulflaydi
 SESSION_TTL = 14 * 24 * 3600                    # SessionMiddleware max_age bilan bir xil
 TOUCH_EVERY = 60
@@ -139,9 +143,12 @@ def _pepper(value: str) -> str:
     return hmac.new(SECRET_KEY.encode(), b"pin:" + value.encode(), hashlib.sha256).hexdigest()
 
 
+EASY = {"2580", "0852", "1379", "7410", "1122", "2211"}          # eng ko'p tanlanadiganlar
+
+
 def weak(pin: str) -> bool:
     steps = {int(b) - int(a) for a, b in zip(pin, pin[1:])}
-    return steps in ({0}, {1}, {-1}) or pin[:3] == pin[3:] or pin[:2] * 3 == pin
+    return steps in ({0}, {1}, {-1}) or pin[:2] == pin[2:] or pin in EASY or 1940 <= int(pin) <= 2029   # tug'ilgan yil
 
 
 def _pin_problem(pin: str) -> str | None:
@@ -155,6 +162,8 @@ def _cooldown(fails: int) -> int:
 
 
 def _wait_text(sec: int) -> str:
+    if sec >= 2 * 3600:
+        return f"{-(-sec // 3600)} soat"
     return f"{-(-sec // 60)} daqiqa" if sec >= 60 else f"{sec} soniya"
 
 
@@ -163,8 +172,9 @@ def _alert(u: User, text: str) -> None:
         au.send_many([u.telegram_id], text)
 
 
-def _try_pin(s, u: User, pin: str):
-    """None — to'g'ri. Urinish tekshiruvdan OLDIN hisobga yoziladi, parallel so'rovlar limitni aylanib o'tolmaydi."""
+def _try_pin(request: Request, s, u: User, pin: str):
+    """None — to'g'ri. Urinish tekshiruvdan OLDIN hisobga yoziladi, parallel so'rovlar limitni aylanib o'tolmaydi.
+    To'g'ri PIN faqat SHU kirishning xatolarini kechiradi: begona kirishdagi taxminlar egasi ilovani ochganda nolga tushmaydi."""
     sec = s.get(UserSecurity, u.id)
     if not sec or not sec.pin_hash:
         return _err("PIN qo'yilmagan", 409)
@@ -172,22 +182,32 @@ def _try_pin(s, u: User, pin: str):
     if sec.locked_until > t:
         w = sec.locked_until - t
         return _err(f"Juda ko'p urinish. {_wait_text(w)}dan keyin qayta urining.", 429, wait=w)
-    cd = _cooldown(seen + 1)
+    sid = request.session.get("sid", "")
+    now_fails = 1 if t - sec.fail_at > FAIL_DECAY else seen + 1
+    cd = _cooldown(now_fails)
     took = s.execute(update(UserSecurity).where(UserSecurity.user_id == u.id, UserSecurity.fails == seen, UserSecurity.locked_until <= t)
-                     .values(fails=seen + 1, locked_until=t + cd if cd else 0)).rowcount
+                     .values(fails=now_fails, fail_at=t, locked_until=t + cd if cd else 0)).rowcount
+    if took:
+        s.execute(update(UserSession).where(UserSession.sid == sid).values(pin_fails=UserSession.pin_fails + 1))
     s.commit()
     if not took:
         return _err("Bir vaqtda bir nechta urinish. Qayta urining.", 429)
+    own = s.scalar(select(UserSession.pin_fails).where(UserSession.sid == sid)) or 0
     if check_password(_pepper(pin), sec.pin_hash):
-        s.execute(update(UserSecurity).where(UserSecurity.user_id == u.id).values(fails=0, locked_until=0))
+        left = UserSecurity.fails - own
+        s.execute(update(UserSecurity).where(UserSecurity.user_id == u.id).values(fails=case((left > 0, left), else_=0), locked_until=0))
+        s.execute(update(UserSession).where(UserSession.sid == sid).values(pin_fails=0))
         s.commit()
         return None
+    if own >= SESSION_FAILS:
+        s.execute(update(UserSession).where(UserSession.sid == sid).values(revoked=True, unlocked_at=0))
+        s.commit()
     if cd:
-        if seen + 1 == FREE_TRIES:
+        if now_fails == FREE_TRIES:
             _alert(u, "⚠️ ApexTrader: PIN ketma-ket 5 marta noto'g'ri kiritildi. Bu siz bo'lmasangiz, ilovada "
                       "Profil → Xavfsizlik bo'limida faol kirishlarni tekshiring.")
         return _err(f"Noto'g'ri PIN. {_wait_text(cd)} kuting.", 429, wait=cd)
-    return _err(f"Noto'g'ri PIN. Yana {FREE_TRIES - seen - 1} ta urinish qoldi.", 403)
+    return _err(f"Noto'g'ri PIN. Yana {FREE_TRIES - now_fails} ta urinish qoldi.", 403)
 
 
 def _can_recover(u: User) -> bool:
@@ -219,8 +239,10 @@ def _save_pin(s, uid: int, pin: str) -> None:
     sec = s.get(UserSecurity, uid) or UserSecurity(user_id=uid)
     s.add(sec)
     sec.pin_hash, sec.fails, sec.locked_until = hash_password(_pepper(pin)), 0, 0
+    sec.pin_len = len(pin)
     sec.reset_hash, sec.reset_tries, sec.reset_rounds = "", 0, 0
     s.execute(delete(UserPasskey).where(UserPasskey.user_id == uid))   # barmoq izi yangi PIN bilan qayta yoqiladi
+    s.execute(update(UserSession).where(UserSession.user_id == uid).values(pin_fails=0))
     # boshqa qurilmalar yangi PIN bilan ochiladi
     s.execute(update(UserSession).where(UserSession.user_id == uid).values(unlocked_at=0))
     s.commit()
@@ -229,7 +251,7 @@ def _save_pin(s, uid: int, pin: str) -> None:
 def status(s, request: Request, u: User) -> dict:
     sec, row = s.get(UserSecurity, u.id), _row(request, s)
     on = bool(sec and sec.pin_hash)
-    return {"set": on, "locked": on and not (row and row.user_id == u.id and not row.revoked and _unlocked(row, _now())),
+    return {"set": on, "len": sec.pin_len if on else PIN_LEN, "locked": on and not (row and row.user_id == u.id and not row.revoked and _unlocked(row, _now())),
             "recovery": "telegram" if u.telegram_id else "password" if u.password_hash else None}
 
 
@@ -243,7 +265,7 @@ def pin_set(request: Request, b: dict = Body(default={}), s=Depends(_db)):
     if bad := _pin_problem(pin):
         return _err(bad)
     sec = s.get(UserSecurity, u.id)
-    if sec and sec.pin_hash and (e := _try_pin(s, u, str(b.get("current", "")))):
+    if sec and sec.pin_hash and (e := _try_pin(request, s, u, str(b.get("current", "")))):
         return e
     _save_pin(s, u.id, pin)
     _unlock(request, s)
@@ -256,7 +278,7 @@ def pin_verify(request: Request, b: dict = Body(default={}), s=Depends(_db)):
     u = _me(request, s)
     if not u:
         return _err("Avval kiring", 401)
-    if e := _try_pin(s, u, str(b.get("pin", ""))):
+    if e := _try_pin(request, s, u, str(b.get("pin", ""))):
         return e
     _unlock(request, s)
     return {"ok": True}
@@ -274,7 +296,7 @@ def pin_off(request: Request, b: dict = Body(default={}), s=Depends(_db)):
     u = _me(request, s)
     if not u:
         return _err("Avval kiring", 401)
-    if e := _try_pin(s, u, str(b.get("current", ""))):
+    if e := _try_pin(request, s, u, str(b.get("current", ""))):
         return e
     s.execute(update(UserSecurity).where(UserSecurity.user_id == u.id).values(pin_hash=""))
     s.execute(delete(UserPasskey).where(UserPasskey.user_id == u.id))
@@ -418,6 +440,8 @@ def sessions_revoke(request: Request, b: dict = Body(default={}), s=Depends(_db)
         if not isinstance(b.get("id"), int):
             return _err("Kirish tanlanmagan")
         q = q.where(UserSession.id == b["id"])
+    else:   # boshqa qurilmalardagi barmoq izi / Face ID kalitlari ham o'chadi
+        s.execute(delete(UserPasskey).where(UserPasskey.user_id == u.id, UserPasskey.cred_id != str(b.get("keep", ""))))
     n = s.execute(q.values(revoked=True, unlocked_at=0)).rowcount
     s.commit()
     return {"ok": True, "revoked": n}
@@ -483,7 +507,8 @@ def bio_add(request: Request, b: dict = Body(default={}), s=Depends(_db)):
     sec = s.get(UserSecurity, u.id)
     if not sec or not sec.pin_hash:
         return _err("Avval PIN qo'ying", 409)
-    if e := _try_pin(s, u, str(b.get("current", ""))):   # ochiq turgan telefondan begona kalit qo'shib bo'lmasin
+    was = sec.pin_hash
+    if e := _try_pin(request, s, u, str(b.get("current", ""))):   # ochiq turgan telefondan begona kalit qo'shib bo'lmasin
         return e
     cid = str(b.get("id", ""))
     try:
@@ -493,6 +518,8 @@ def bio_add(request: Request, b: dict = Body(default={}), s=Depends(_db)):
         _load_key(der)
     except Exception:
         return _err("Qurilma tasdiqlanmadi")
+    if not _pin_same(s, u.id, was):
+        return _err("PIN almashdi. Qayta urining.", 409)
     s.add(UserPasskey(user_id=u.id, cred_id=cid, public_key=base64.b64encode(der).decode(), created=_now()))
     try:
         s.commit()
@@ -503,6 +530,37 @@ def bio_add(request: Request, b: dict = Body(default={}), s=Depends(_db)):
     return {"ok": True}
 
 
+def _tg_hash(uid: int, token: str) -> str:
+    return "tg:" + _pepper(f"bio:{uid}:{token}")
+
+
+def _pin_same(s, uid: int, was: str) -> bool:
+    """Kalit qo'shilayotganda PIN almashib qolmaganmi (qator qulflanadi)."""
+    return s.scalar(select(UserSecurity.pin_hash).where(UserSecurity.user_id == uid).with_for_update()) == was
+
+
+@router.post("/bio/tg")
+def bio_tg_add(request: Request, b: dict = Body(default={}), s=Depends(_db)):
+    """Telegram ichida (WebAuthn yo'q): bir martalik beriladigan tasodifiy token Telegram'ning himoyalangan xotirasiga
+    yoziladi va faqat barmoq izi / yuz tasdiqlangach qaytadi. Serverda faqat xeshi turadi."""
+    u = _me(request, s)
+    if not u:
+        return _err("Avval kiring", 401)
+    sec = s.get(UserSecurity, u.id)
+    if not sec or not sec.pin_hash:
+        return _err("Avval PIN qo'ying", 409)
+    was = sec.pin_hash
+    if e := _try_pin(request, s, u, str(b.get("current", ""))):
+        return e
+    if not _pin_same(s, u.id, was):
+        return _err("PIN almashdi. Qayta urining.", 409)
+    cid, token = "tg:" + secrets.token_urlsafe(16), secrets.token_urlsafe(32)
+    s.add(UserPasskey(user_id=u.id, cred_id=cid, public_key=_tg_hash(u.id, token), created=_now()))
+    s.commit()
+    _alert(u, "🔐 ApexTrader: hisobingizga barmoq izi / Face ID bilan ochish qo'shildi. Bu siz bo'lmasangiz, PIN kodni almashtiring.")
+    return {"ok": True, "id": cid, "token": token}
+
+
 @router.post("/bio/verify")
 def bio_verify(request: Request, b: dict = Body(default={}), s=Depends(_db)):
     u = _me(request, s)
@@ -510,6 +568,11 @@ def bio_verify(request: Request, b: dict = Body(default={}), s=Depends(_db)):
         return _err("Avval kiring", 401)
     try:
         pk = s.scalar(select(UserPasskey).where(UserPasskey.user_id == u.id, UserPasskey.cred_id == str(b.get("id", ""))))
+        if pk and pk.public_key.startswith("tg:"):
+            if not hmac.compare_digest(pk.public_key, _tg_hash(u.id, str(b.get("token", "")))):
+                raise ValueError
+            _unlock(request, s)
+            return {"ok": True}
         client, data = _unb64(b.get("client")), _unb64(b.get("data"))
         rp = hashlib.sha256((request.url.hostname or "").encode()).digest()
         ok = bool(pk) and _client_ok(request, s, client, "webauthn.get") and len(data) >= 37 and data[:32] == rp \

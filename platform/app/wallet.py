@@ -9,6 +9,7 @@ Halollik qoidalari:
 """
 from __future__ import annotations
 
+import math
 import re
 
 import logging
@@ -133,10 +134,11 @@ def create_deposit(s, user: User, amount: float, method: str, receipt: str) -> W
 
 def create_withdraw(s, user: User, amount: float, dest: str) -> WalletTx:
     dest = (dest or "").strip()[:200]
-    if amount <= 0:
+    if not math.isfinite(amount) or amount <= 0:
         raise WalletError("Summani kiriting")
     if not CRYPTO_ADDR.match(dest):
         raise WalletError("USDT manzilini kiriting: TRC20 (T bilan boshlanadi) yoki BEP20 (0x bilan boshlanadi)")
+    s.execute(select(User.id).where(User.id == user.id).with_for_update())   # parallel so'rovlar birga balansdan oshmasin
     free = balance(s, user.id) - pending_withdraw(s, user.id)
     if amount > free + 1e-6:
         raise WalletError(f"Yechish mumkin bo'lgan summa: ${free:.2f}")
