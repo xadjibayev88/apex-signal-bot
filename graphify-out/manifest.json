@@ -606,9 +606,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/screens/Profile.tsx": {
-    "mtime": 1797875564.0213459,
-    "seen": 1797875894.3123586,
-    "ast_hash": "be9ac18873ec84a9372ec716343d684e",
+    "mtime": 1797907196.3860042,
+    "seen": 1797907906.7415602,
+    "ast_hash": "3f00215870192ce2bfbf200f51180356",
     "semantic_hash": ""
   },
   "platform/web/src/screens/Signals.tsx": {
@@ -618,9 +618,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/screens/Stats.tsx": {
-    "mtime": 1797873171.1822677,
-    "seen": 1797873670.4532907,
-    "ast_hash": "4c2a2b491a8b0d63489e29d8100a6f0f",
+    "mtime": 1797907349.9287481,
+    "seen": 1797907906.7415633,
+    "ast_hash": "b191dbf57ad2d0fabae3347aa6239891",
     "semantic_hash": ""
   },
   "platform/web/src/screens/Super.tsx": {
@@ -1020,9 +1020,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/screens/Wallet.tsx": {
-    "mtime": 1797873411.4517527,
-    "seen": 1797873670.4532933,
-    "ast_hash": "03c4d1517959306f47cc752bf80dc2e4",
+    "mtime": 1797907274.4444237,
+    "seen": 1797907906.741566,
+    "ast_hash": "a73b7f7a413228d3823ba84a6f8b1142",
     "semantic_hash": ""
   },
   "platform/web/src/screens/aurora-login.css": {
@@ -4896,9 +4896,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/components/Dashboard.tsx": {
-    "mtime": 1797878081.377858,
-    "seen": 1797878350.987687,
-    "ast_hash": "67e22f212616c3c80eba22b5aa18dd4c",
+    "mtime": 1797907196.3856852,
+    "seen": 1797907906.741418,
+    "ast_hash": "76376a8430a8f2565a9c717df0ea85ba",
     "semantic_hash": ""
   },
   "platform/web/src/components/Intro.tsx": {
@@ -5856,9 +5856,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/nx/nx.css": {
-    "mtime": 1797877859.151291,
-    "seen": 1797878350.9878228,
-    "ast_hash": "02a6b7edc0efa36626eb57fdf676130a",
+    "mtime": 1797907556.1684337,
+    "seen": 1797907906.741544,
+    "ast_hash": "12fffd8a4fed67a243f058a534c7f72b",
     "semantic_hash": ""
   },
   "platform/web/REDESIGN-PLAN.md": {
@@ -5877,6 +5877,24 @@
     "mtime": 1797878049.2639353,
     "seen": 1797878350.9878242,
     "ast_hash": "b218d22605e1a88aaff03ee55d2b2bcb",
+    "semantic_hash": ""
+  },
+  "platform/web/src/nx/stats.css": {
+    "mtime": 1797907382.6480372,
+    "seen": 1797907906.7415464,
+    "ast_hash": "b093d88ee4a09838fe19886727fd442d",
+    "semantic_hash": ""
+  },
+  "platform/web/src/nx/wallet.css": {
+    "mtime": 1797907527.0684326,
+    "seen": 1797907906.7415478,
+    "ast_hash": "a5f98e0a3266a384cb4d040d7d98b4b8",
+    "semantic_hash": ""
+  },
+  "platform/web/v3-signals-market.png": {
+    "mtime": 1797878387.0433097,
+    "seen": 1797907906.7421637,
+    "ast_hash": "ac48c91c50d49459da64999190bbf328",
     "semantic_hash": ""
   },
   "platform/web/package-lock.json": {
