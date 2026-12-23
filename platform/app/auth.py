@@ -619,15 +619,26 @@ def handle_old_update(u: dict) -> None:
     _tg("sendMessage", **_with_new_bot({"chat_id": msg["chat"]["id"], "text": text}))
 
 
+def _tg_try(method: str, _times: int = 4, **params) -> dict:
+    """Sozlash so'rovi: ulanish uzilsa yoki Telegram band bo'lsa qayta urinadi, bitta xato qolgan qadamlarni to'xtatmaydi."""
+    for i in range(_times):
+        try:
+            return _tg(method, **params)
+        except Exception as e:
+            fatal = isinstance(e, urllib.error.HTTPError) and e.code < 500
+            if fatal or i == _times - 1:
+                log.warning("bot setup %s: %s", method, e)
+                return {}
+            time.sleep(1.5 * (i + 1))
+    return {}
+
+
 def _poll_old(stop: threading.Event) -> None:
     _cur.token = OLD_BOT_TOKEN
-    try:
-        if PUBLIC_URL:   # sayt manzili o'zgarsa ham eski botdagi «Open» tugmasi ishlasin
-            _tg("setChatMenuButton", menu_button={"type": "web_app", "text": "Open", "web_app": {"url": PUBLIC_URL + "/#/signals"}})
-        for code, text in (("", "We moved to @{0}"), ("uz", "Yangi botga ko'chdik: @{0}"), ("ru", "Мы переехали: @{0}")):
-            _tg("setMyShortDescription", short_description=text.format(BOT_USERNAME), **({"language_code": code} if code else {}))
-    except Exception as e:
-        log.warning("old bot setup: %s", e)
+    if PUBLIC_URL:   # sayt manzili o'zgarsa ham eski botdagi «Open» tugmasi ishlasin
+        _tg_try("setChatMenuButton", menu_button={"type": "web_app", "text": "Open", "web_app": {"url": PUBLIC_URL + "/#/signals"}})
+    for code, text in (("", "We moved to @{0}"), ("uz", "Yangi botga ko'chdik: @{0}"), ("ru", "Мы переехали: @{0}")):
+        _tg_try("setMyShortDescription", short_description=text.format(BOT_USERNAME), **({"language_code": code} if code else {}))
     _poll(stop, handle_old_update)
 
 
@@ -684,16 +695,16 @@ def setup_bot() -> None:
     """Bot nomini aniqlaydi, menyu tugmasini (Mini App) va buyruqlarni o'rnatadi."""
     global BOT_USERNAME, HAS_MAIN_APP
     try:
-        me = _tg("getMe").get("result", {})
+        me = _tg_try("getMe").get("result", {})
         BOT_USERNAME = BOT_USERNAME or me.get("username", "")
         HAS_MAIN_APP = bool(me.get("has_main_web_app"))
         if not HAS_MAIN_APP:
             log.warning("Main Mini App yoqilmagan: @BotFather → Bot Settings → Configure Mini App. Havolalar hozircha botni ochadi.")
         for method, params in bot_profile():
-            _tg(method, **params)
+            _tg_try(method, **params)
         # Bot nomi (username emas — uni faqat @BotFather o'zgartiradi). Telegram kunlik chegara qo'yadi, shuning uchun faqat farq bo'lsa.
-        if _tg("getMyName").get("result", {}).get("name") != BOT_NAME:
-            _tg("setMyName", name=BOT_NAME)
+        if _tg_try("getMyName").get("result", {}).get("name") not in (None, BOT_NAME):
+            _tg_try("setMyName", name=BOT_NAME)
         log.info("login bot: @%s", BOT_USERNAME)
     except Exception as e:
         log.warning("bot setup: %s", e)

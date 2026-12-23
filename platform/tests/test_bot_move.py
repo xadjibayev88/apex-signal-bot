@@ -63,3 +63,19 @@ def test_old_bot_redirects_but_keeps_stop(monkeypatch):
     for u in (msg(7, "/stop"), msg(1, "salom"), {"callback_query": {"id": "1"}}):
         au.handle_old_update(u)
     assert len(handled) == 3 and len(sent) == 1
+
+
+def test_setup_survives_one_dropped_connection(monkeypatch):
+    seen, drop = [], iter([ConnectionResetError(104, "reset")])
+
+    def tg(method, **k):
+        seen.append(method)
+        if method == "setMyDescription":
+            for e in drop:
+                raise e
+        return {"ok": True, "result": {}}
+    monkeypatch.setattr(au, "_tg", tg)
+    monkeypatch.setattr(au.time, "sleep", lambda s: None)
+    monkeypatch.setattr(au, "PUBLIC_URL", "https://x")
+    au.setup_bot()
+    assert seen.count("setMyDescription") == 4 and "setChatMenuButton" in seen
