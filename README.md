@@ -1,6 +1,6 @@
 # Apex signal bot
 
-Telegram kanalidagi (`@Apex_Trader_Uz`) savdo signallarini o'qib, Binance **USDT-M Futures** da buyurtma ochadi.
+Telegram kanalidagi (`@Apexory_AI`) savdo signallarini o'qib, Binance **USDT-M Futures** da buyurtma ochadi.
 **Standart holatda DRY-RUN**: pul ishlatilmaydi, bot faqat hisob-kitobni Saved Messages ga yuboradi.
 
 ## Nima qiladi
