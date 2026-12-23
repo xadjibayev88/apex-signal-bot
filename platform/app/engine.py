@@ -14,7 +14,7 @@ from decimal import Decimal
 
 from sqlalchemy import func, select
 
-from . import copyset, guard, journal
+from . import compliance, copyset, guard, journal, monitor
 from .binance import WEIGHT_CAP, Binance, ExchangeError, used_weight
 from .db import ApiKey, Bot, Session, Signal, Trade, User, now
 from .security import decrypt
@@ -163,6 +163,9 @@ def _open_live(s, user, bot, common, size_pct, margin, price, risk_pct=None) -> 
         key = s.scalars(select(ApiKey).where(ApiKey.user_id == user.id).order_by(ApiKey.id.desc())).first()
     if key is None:
         raise TradeError("live rejim uchun Binance API kaliti ulanmagan")
+    why = compliance.refusal(s, key.user_id)          # mamlakat va shartlar: kalit egasi bo'yicha
+    if why:
+        raise TradeError(why)
     symbol, side, lev = common["symbol"], common["side"], common["leverage"]
     t = Trade(mode="live", entry_price=price, qty=0, qty_open=0, margin=0, status="error", **common)
     s.add(t)
@@ -527,6 +530,7 @@ def tick() -> None:
 
 def _loop(stop: threading.Event) -> None:
     while not stop.is_set():
+        monitor.beat("engine")
         try:
             tick()
         except Exception:  # dvigatel to'xtab qolmasin

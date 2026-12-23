@@ -49,8 +49,12 @@ import { initTheme } from './engine/theme';
 import { initI18n, settleLang } from './i18n';
 import { installPromptCapture } from './components/Install';
 import { installPresence } from './engine/presence';
+import { applyLaunch } from './engine/launch';
+import { installReport } from './engine/report';
 import { initMotionPref } from './engine/reduce-motion';
 
+installReport();
+applyLaunch();
 settleLang(); // eng birinchi: quyidagi install* lar xotiraga yozib, «avval kirgan» belgisini chalg'itmasin
 
 // Har bo'lim tepadan ochiladi: brauzer eski skroll joyini tiklasa, sahifa sal pastda qolib «tortib yangilash» ishlamasdi.

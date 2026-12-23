@@ -1544,5 +1544,22 @@
  "Tayyor": "Дайын",
  "To'liq nusxalandi": "Толық көшірілді",
  "Ulab bo'lmadi. Internetni tekshirib, qayta urining.": "Қосу мүмкін болмады. Интернетті тексеріп, қайталап көріңіз.",
- "Urinishlar ko'payib ketdi. 10 daqiqadan keyin qayta urining.": "Әрекет тым көп болды. 10 минуттан кейін қайталап көріңіз."
+ "Urinishlar ko'payib ketdi. 10 daqiqadan keyin qayta urining.": "Әрекет тым көп болды. 10 минуттан кейін қайталап көріңіз.",
+ "Davom etish bilan 18 yoshdan katta ekaningizni tasdiqlaysiz.": "Жалғастыру арқылы 18 жасқа толғаныңызды растайсыз.",
+ "Ilovani ulashish": "Қолданбамен бөлісу",
+ "Maxfiylik": "Құпиялылық",
+ "Open": "Ашу",
+ "Real savdo o'chiq, birjaga buyurtma yuborilmaydi.": "Нақты сауда өшірулі, биржаға тапсырыс жіберілмейді.",
+ "Serverda kalitlarni saqlash hali sozlanmagan. Birozdan keyin qayta urining.": "Серверде кілттерді сақтау әлі бапталмаған. Кейінірек қайталап көріңіз.",
+ "Til noto'g'ri": "Тіл дұрыс емес",
+ "To'ldirish vaqtincha to'xtatilgan. Yechib olish ishlaydi.": "Толтыру уақытша тоқтатылды. Шығару жұмыс істейді.",
+ "Virtual rejim": "Виртуалды режим",
+ "virtual rejim: real buyurtma yuborilmadi": "виртуалды режим: нақты тапсырыс жіберілмеді",
+ "Xavflar haqida": "Тәуекелдер туралы",
+ "Juda ko'p urinish. Birozdan keyin qayta urining.": "Тым көп әрекет. Сәл кейінірек қайталап көріңіз.",
+ "Serverda xato. Birozdan keyin qayta urining.": "Сервер қатесі. Сәл кейінірек қайталап көріңіз.",
+ "Mamlakatni tanlang": "Елді таңдаңыз",
+ "Shartlarga rozilik bering": "Шарттармен келісіңіз",
+ "real savdo uchun mamlakat va shartlar tasdiqlanmagan": "нақты сауда үшін ел мен шарттар расталмаған",
+ "real savdo mamlakatingizda ochilmagan": "нақты сауда еліңізде ашылмаған"
 }

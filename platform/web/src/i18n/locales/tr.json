@@ -1544,5 +1544,22 @@
  "Tayyor": "Tamam",
  "To'liq nusxalandi": "Eksiksiz kopyalandı",
  "Ulab bo'lmadi. Internetni tekshirib, qayta urining.": "Bağlanamadı. İnterneti kontrol edip yeniden deneyin.",
- "Urinishlar ko'payib ketdi. 10 daqiqadan keyin qayta urining.": "Çok fazla deneme. 10 dakika sonra yeniden deneyin."
+ "Urinishlar ko'payib ketdi. 10 daqiqadan keyin qayta urining.": "Çok fazla deneme. 10 dakika sonra yeniden deneyin.",
+ "Davom etish bilan 18 yoshdan katta ekaningizni tasdiqlaysiz.": "Devam ederek 18 yaşından büyük olduğunuzu onaylarsınız.",
+ "Ilovani ulashish": "Uygulamayı paylaş",
+ "Maxfiylik": "Gizlilik",
+ "Open": "Aç",
+ "Real savdo o'chiq, birjaga buyurtma yuborilmaydi.": "Gerçek işlem kapalı, borsaya emir gönderilmez.",
+ "Serverda kalitlarni saqlash hali sozlanmagan. Birozdan keyin qayta urining.": "Sunucuda anahtar saklama henüz ayarlanmadı. Daha sonra tekrar deneyin.",
+ "Til noto'g'ri": "Geçersiz dil",
+ "To'ldirish vaqtincha to'xtatilgan. Yechib olish ishlaydi.": "Para yatırma geçici olarak durduruldu. Çekim çalışıyor.",
+ "Virtual rejim": "Sanal mod",
+ "virtual rejim: real buyurtma yuborilmadi": "sanal mod: gerçek emir gönderilmedi",
+ "Xavflar haqida": "Risk bildirimi",
+ "Juda ko'p urinish. Birozdan keyin qayta urining.": "Çok fazla deneme. Biraz sonra tekrar deneyin.",
+ "Serverda xato. Birozdan keyin qayta urining.": "Sunucu hatası. Biraz sonra tekrar deneyin.",
+ "Mamlakatni tanlang": "Ülkenizi seçin",
+ "Shartlarga rozilik bering": "Koşulları kabul edin",
+ "real savdo uchun mamlakat va shartlar tasdiqlanmagan": "gerçek işlem için ülke ve koşullar onaylanmadı",
+ "real savdo mamlakatingizda ochilmagan": "gerçek işlem ülkenizde açık değil"
 }

@@ -20,6 +20,7 @@ from fastapi.responses import JSONResponse
 
 from . import main as M
 from .db import User
+from .netguard import client_ip
 
 log = logging.getLogger("apex.assistant")
 router = APIRouter(prefix="/api/assistant")
@@ -207,7 +208,7 @@ async def ask(request: Request, s=Depends(M.db)):
         return JSONResponse({"code": "no_key", "message": "Apex'ning aqli hali ulanmagan."}, status_code=503)
 
     u = s.get(User, request.session.get("uid") or 0)
-    who = f"u{u.id}" if u else f"ip{request.client.host if request.client else '-'}"
+    who = f"u{u.id}" if u else f"ip{client_ip(request) or '-'}"
     if not _allowed(who, LIMIT_USER if u else LIMIT_GUEST):
         msg = "Bir soatlik savollar soni tugadi. Birozdan keyin yana so'rang." if u else \
               "Mehmon uchun soatlik savollar tugadi. Kirsangiz, ko'proq so'rashingiz mumkin."

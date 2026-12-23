@@ -14,9 +14,9 @@ from sqlalchemy import func, select
 from . import applock
 from . import auth as au
 from . import billing as bl
-from . import copyset, journal, keycheck, strategies
+from . import compliance, copyset, journal, keycheck, strategies
 from . import main as M
-from .binance import Binance, ExchangeError
+from .binance import Binance, ExchangeError, writes_allowed
 from .db import ApiKey, Bot, Order, PriceAlert, Receipt, Signal, Trade, User
 from .security import check_password, hash_password
 
@@ -93,7 +93,7 @@ def me(request: Request, s=Depends(M.db)):
     out = {"user": None, "plan": "free", "admin": False, "expiresAt": None,
            "googleClientId": au.GOOGLE_CLIENT_ID or None,
            "auth": {"appleClientId": None, "facebookAppId": None, "telegramBot": au.BOT_USERNAME or None},
-           "billing": _billing()}
+           "billing": _billing(), "mode": "live" if M.eng.live_enabled() and writes_allowed() else "virtual"}
     if u:
         out["user"] = {"id": str(u.id), "email": None if u.email.endswith("@telegram.local") else u.email,
                        "name": u.name or u.email.split("@")[0], "avatar": u.avatar or None,
@@ -104,7 +104,7 @@ def me(request: Request, s=Depends(M.db)):
         out["admin"] = bool(u.is_admin)
         out["expiresAt"] = _ms(plan["expires_at"])
         out["pin"] = applock.status(s, request, u)
-        out["telegram"] = {"linked": bool(u.telegram_id), "notify": bool(u.tg_notify)}
+        out["telegram"] = {"id": u.telegram_id, "linked": bool(u.telegram_id), "notify": bool(u.tg_notify)}
     return out
 
 
@@ -145,7 +145,7 @@ async def google(request: Request, s=Depends(M.db)):
     info = au.verify_google(str((await _body(request)).get("credential", "")))
     if not info:
         return _err("Google orqali kirib bo'lmadi", 401)
-    return _login(request, M._social_user(s, google=info))
+    return _login(request, M._social_user(s, google=info, current=request.session.get("uid") or 0))
 
 
 @router.post("/auth/telegram")
@@ -183,6 +183,20 @@ def tg_check(code: str = ""):
 @router.post("/auth/logout")
 def logout(request: Request):
     applock.end_session(request)
+    return {"ok": True}
+
+
+@router.post("/me/lang")
+async def me_lang(request: Request, s=Depends(M.db)):
+    """Foydalanuvchi ilovada til tanladi: bot xabarlari ham shu tilda keladi."""
+    u = s.get(User, request.session.get("uid") or 0)
+    if not u:
+        return _err("Avval kiring", 401)
+    lang = str((await _body(request)).get("lang", ""))
+    if lang not in ("uz", "ru", "en", "tr", "kk", "ky"):
+        return _err("Til noto'g'ri")
+    u.lang = au.bl.norm(lang)
+    s.commit()
     return {"ok": True}
 
 
@@ -535,7 +549,7 @@ def wallet_get(request: Request, s=Depends(M.db)):
         return _err("Avval kiring", 401)
     pend = s.scalars(select(wl.WalletTx).where(wl.WalletTx.user_id == u.id, wl.WalletTx.status == "review"))
     pdep = sum(x.amount for x in pend if x.kind == "deposit")
-    return {"live": M.eng.live_enabled(), "terms": u.wallet_terms_at is not None, "balance": round(wl.balance(s, u.id), 2),
+    return {"live": M.eng.live_enabled(), "deposits": compliance.deposits_open(), "terms": u.wallet_terms_at is not None, "balance": round(wl.balance(s, u.id), 2),
             "pendingDeposit": round(pdep, 2), "pendingWithdraw": round(wl.pending_withdraw(s, u.id), 2),
             "premiumMin": wl.PREMIUM_MIN(), "minDeposit": wl.MIN_DEPOSIT(), "premium": bl.is_premium(s, u),
             "history": wl.history(s, u.id)}
@@ -558,6 +572,8 @@ async def wallet_deposit(request: Request, s=Depends(M.db)):
     u = s.get(User, request.session.get("uid") or 0)
     if not u:
         return _err("Avval kiring", 401)
+    if not compliance.deposits_open():
+        return _err("To'ldirish vaqtincha to'xtatilgan. Yechib olish ishlaydi.", 403)
     if not u.wallet_terms_at:
         return _err("Avval foydalanish shartlariga rozilik bering")
     b = await _body(request)

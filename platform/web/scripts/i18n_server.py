@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[2] / "app"
-FILES = ["spa_api", "control", "journal", "wallet", "manual", "copyset", "guard", "applock", "portfolio", "engine", "auth", "binance", "reviews", "billing", "assistant", "virtual", "chat"]
+FILES = ["spa_api", "control", "journal", "wallet", "manual", "copyset", "guard", "applock", "portfolio", "engine", "auth", "binance", "reviews", "billing", "assistant", "virtual", "chat", "netguard", "monitor", "compliance"]
 CALLS = {"_err", "err", "_pf_error", "TradeError", "WalletError", "ExchangeError", "GuardError", "ManualError", "HTTPException", "ValueError",
          "BillingError", "CopyError", "skip", "AuthError", "log_event", "add", "write", "note", "record", "explain"}
 KEYS = {"message", "error", "note", "text", "detail", "warn"}
@@ -61,7 +61,7 @@ def visit(n, inside=False):
 
 for f in FILES:
     p = APP / f"{f}.py"
-    RET = f in ("copyset", "guard", "journal", "chat")      # sabab matnini qaytaradigan yordamchilar
+    RET = f in ("copyset", "guard", "journal", "chat", "compliance")      # sabab matnini qaytaradigan yordamchilar
     if p.exists():
         visit(ast.parse(p.read_text()))
 for node in ast.parse((APP / "journal.py").read_text()).body:       # Binance xato kodlarining izohlari

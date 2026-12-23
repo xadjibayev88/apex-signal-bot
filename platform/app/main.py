@@ -14,7 +14,7 @@ from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Upload
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.sessions import SessionMiddleware
@@ -30,8 +30,9 @@ from . import journal
 from . import keycheck
 from .binance import Binance, ExchangeError
 from . import portfolio as pf
-from .db import ApiKey, Bot, EquitySnap, Order, Receipt, Session, Signal, Trade, User, init_db
-from . import applock
+from .db import ApiKey, Bot, EquitySnap, Order, Receipt, Session, Signal, Trade, User, UserPasskey, UserSecurity, UserSession, init_db
+from . import applock, backup, compliance, monitor, netguard, public_pages
+from .security import keys_persistent
 from .security import SECRET_KEY, check_password, decrypt, hash_password
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -76,7 +77,11 @@ def purge_signals_window() -> int:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    monitor.install()
+    if not keys_persistent():
+        logging.getLogger("apex").error("SECRET_KEY / ENCRYPTION_KEY qo'yilmagan: birja kalitlari qabul qilinmaydi")
     purge_signals_window()
+    backup_stop = backup.start() if os.environ.get("ENGINE_DISABLED") != "1" else None
     stop = eng.start_engine() if os.environ.get("ENGINE_DISABLED") != "1" else None
     tg = au.start_bot() if os.environ.get("ENGINE_DISABLED") != "1" else None
     auto_stop = autosig.start() if os.environ.get("ENGINE_DISABLED") != "1" else None
@@ -88,7 +93,7 @@ async def lifespan(app: FastAPI):
     from . import control as _control
     control_stop = _control.start() if os.environ.get("ENGINE_DISABLED") != "1" else None
     yield
-    for ev in (stop, tg, auto_stop, alert_stop, hike_stop, equity_stop, control_stop):
+    for ev in (stop, tg, auto_stop, alert_stop, hike_stop, equity_stop, control_stop, backup_stop):
         if ev:
             ev.set()
 
@@ -99,6 +104,11 @@ app.add_middleware(applock.SessionGuard)   # SessionMiddleware'dan ichkarida: se
 app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY, same_site="lax",
                    https_only=os.environ.get("RAILWAY_ENVIRONMENT") is not None, max_age=14 * 24 * 3600)
 app.add_middleware(GZipMiddleware, minimum_size=1000)
+app.middleware("http")(monitor.middleware)
+app.middleware("http")(netguard.middleware)
+app.include_router(monitor.router)
+app.include_router(compliance.router)
+app.include_router(public_pages.router)
 
 
 @app.middleware("http")
@@ -378,9 +388,12 @@ def _auth_ok(request: Request, u: User, url: str, msg: str = ""):
     return back(request, url, msg)
 
 
-def _new_user(s, email: str, name: str, **kw) -> User:
+def _new_user(s, email: str, name: str, verified: bool = False, **kw) -> User:
+    """verified — email egasi tasdiqlangan (Google). Parol bilan ro'yxatdan o'tishda email tekshirilmaydi, shuning uchun
+    ADMIN_EMAILS dagi manzilni yozgan begona odam admin bo'lib qolmasin."""
+    kw.setdefault("lang", "en")
     first = (s.scalar(select(func.count()).select_from(User)) or 0) == 0
-    u = User(email=email, name=name.strip()[:80], is_admin=first or email in ADMIN_EMAILS, **kw)
+    u = User(email=email, name=name.strip()[:80], is_admin=first or (verified and email in ADMIN_EMAILS), **kw)
     s.add(u)
     s.commit()
     return u
@@ -426,20 +439,27 @@ def email_check(email: str = "", s=Depends(db)):
     e = email.strip().lower()
     ok = bool(_re.fullmatch(r"[^@\s]+@[^@\s]+\.[a-z]{2,}", e))
     u = s.scalar(select(User).where(User.email == e)) if ok else None
-    return {"valid": ok, "exists": bool(u), "name": (u.name if u else "")[:40]}
+    return {"valid": ok, "exists": bool(u)}      # ism qaytarilmaydi: email bo'yicha begona odam ismini bilib bo'lmasin
 
 
-def _social_user(s, *, google: dict | None = None, tg: dict | None = None) -> User:
+def _social_user(s, *, google: dict | None = None, tg: dict | None = None, current: int = 0) -> User:
     if google:
         u = s.scalar(select(User).where(User.google_sub == google["sub"])) or \
             s.scalar(select(User).where(User.email == google["email"]))
         if u:
+            if u.google_sub is None and u.id != current:
+                # Parolli hisob tasdiqlanmagan email bilan ochilgan: uni begona odam oldindan ochib qo'ygan bo'lishi mumkin.
+                # Email egasi (Google tasdiqladi) kirganda eski parol, Telegram va barcha eski kirishlar bekor bo'ladi.
+                u.password_hash, u.telegram_id = "", None
+                s.execute(update(UserSession).where(UserSession.user_id == u.id).values(revoked=True, unlocked_at=0))
+                s.execute(delete(UserSecurity).where(UserSecurity.user_id == u.id))
+                s.execute(delete(UserPasskey).where(UserPasskey.user_id == u.id))
             u.google_sub = google["sub"]
             u.avatar = u.avatar or google["picture"][:500]
             u.name = u.name or google["name"][:80]
             s.commit()
             return u
-        return _new_user(s, google["email"], google["name"], google_sub=google["sub"], avatar=google["picture"][:500])
+        return _new_user(s, google["email"], google["name"], verified=True, google_sub=google["sub"], avatar=google["picture"][:500])
     u = s.scalar(select(User).where(User.telegram_id == tg["id"]))
     if u and tg["id"] in ADMIN_TG_IDS and not u.is_admin:
         u.is_admin = True
@@ -450,7 +470,7 @@ def _social_user(s, *, google: dict | None = None, tg: dict | None = None) -> Us
             s.commit()
         return u
     u = _new_user(s, f"tg{tg['id']}@telegram.local", tg["name"] or tg.get("username") or "Telegram",
-                  telegram_id=tg["id"], avatar=(tg.get("photo") or "")[:500])
+                  telegram_id=tg["id"], avatar=(tg.get("photo") or "")[:500], lang=tg.get("lang") or "en")
     if tg["id"] in ADMIN_TG_IDS and not u.is_admin:
         u.is_admin = True
         s.commit()
@@ -466,7 +486,7 @@ async def auth_google(request: Request, s=Depends(db)):
     info = au.verify_google(str(body.get("credential", "")))
     if not info:
         return JSONResponse({"ok": False, "error": "Google orqali kirib bo'lmadi"}, status_code=400)
-    return _auth_ok(request, _social_user(s, google=info), "/dashboard")
+    return _auth_ok(request, _social_user(s, google=info, current=request.session.get("uid") or 0), "/dashboard")
 
 
 @app.post("/auth/telegram/widget")
@@ -918,6 +938,15 @@ def _tg_notify(tg_id: int, on: bool) -> None:
 
 
 au.on_notify = _tg_notify
+
+
+def _langs_of(tg_ids: list[int]) -> dict[int, str]:
+    with Session() as s:
+        rows = s.execute(select(User.telegram_id, User.lang).where(User.telegram_id.in_(tg_ids))).all()
+    return {t: (lang or "uz") for t, lang in rows}
+
+
+au.langs_of = _langs_of
 
 PROVIDER_LABEL = {"card": "Uzcard/Humo", "visauzs": "Visa (so'm)", "visa": "Visa/Mastercard ($)",
                   "usdt_trc20": "USDT · TRC20 (Tron)", "usdt_bep20": "USDT · BEP20 (BNB Chain)"}
@@ -1378,7 +1407,7 @@ async def click_complete(request: Request, s=Depends(db)):
 @app.post("/uws")
 async def paynet_endpoint(request: Request, s=Depends(db)):
     """Paynet UWS: Basic Auth (xato bo'lsa HTTP 401, tanasiz), faqat Paynet IP'laridan."""
-    ip = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip() or (request.client.host if request.client else "")
+    ip = netguard.client_ip(request)      # X-Forwarded-For'ni so'rov yuborgan o'zi yozishi mumkin
     if not bl.paynet_ip_ok(ip):
         return JSONResponse({"jsonrpc": "2.0", "id": None, "error": {"code": 601, "message": "Access denied"}}, status_code=403)
     if not bl.paynet_authorized(request.headers.get("authorization")):

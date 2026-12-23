@@ -9,6 +9,7 @@ import { useBalance } from '../state/data';
 import { ConnectCard } from '../nx/Futures';
 import { FuturesHero } from '../nx/Portfolio';
 import { VirtualCard } from '../nx/Virtual';
+import { ModeStrip } from '../nx/ModeStrip';
 import { Art3D } from '../nx/Art3D';
 import { ChatEntry } from '../nx/Chat';
 import { Ic } from './Icons';
@@ -41,6 +42,7 @@ export const Dashboard = memo(function Dashboard() {
         <a className="nx-icon-btn nx-top-mk" href="#/market" aria-label="Kripto bozor (Market)"><Ic name="market" size={19} /></a>
         {user && <ChatEntry />}
       </header>
+      <ModeStrip />
 
       {!user ? (
         <section className="nx-aurora nx-lux nx-guest" aria-label="Binance Futures">

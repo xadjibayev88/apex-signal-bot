@@ -44,6 +44,7 @@ class User(Base):
     tg_notify: Mapped[bool] = mapped_column(Boolean, default=True)   # Telegramga signal xabarnomasi
     notify_set: Mapped[dict | None] = mapped_column(JSON, nullable=True)   # hisob xabarlari (journal.prefs)
     wallet_terms_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)  # balans shartlariga rozilik
+    lang: Mapped[str | None] = mapped_column(String(5), nullable=True)   # xabarlar tili; NULL — 2026-12-23 dan oldingi (o'zbekcha) foydalanuvchi
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False)
     paper_balance: Mapped[float] = mapped_column(Float, default=10000.0)
     created: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
@@ -371,8 +372,17 @@ class ChatReport(Base):
     created: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
+class Consent(Base):
+    """Real savdo uchun: foydalanuvchi ko'rsatgan mamlakat va qabul qilgan shartlar versiyasi (compliance.py)."""
+    __tablename__ = "consents"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    country: Mapped[str] = mapped_column(String(2))
+    version: Mapped[str] = mapped_column(String(40))
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
 _NEW_COLS = {"users": {"google_sub": "VARCHAR(64)", "telegram_id": "BIGINT", "avatar": "VARCHAR(500) DEFAULT ''",
-                       "tg_notify": "BOOLEAN DEFAULT TRUE", "wallet_terms_at": "TIMESTAMP", "notify_set": "JSON"},
+                       "tg_notify": "BOOLEAN DEFAULT TRUE", "wallet_terms_at": "TIMESTAMP", "notify_set": "JSON", "lang": "VARCHAR(5)"},
              "bots": {"copy_set": "JSON"}, "user_security": {"pin_len": "INTEGER DEFAULT 6", "fail_at": "BIGINT DEFAULT 0"},
              "user_sessions": {"pin_fails": "INTEGER DEFAULT 0"}}
 

@@ -16,6 +16,8 @@ from dataclasses import dataclass, field
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
+from .netguard import client_ip
+
 # ── Qoidalar ──────────────────────────────────────────────────────────────────────────────────────
 TRACK, LAST_TRACK, FINISH, BASE, START_GAP, SEATS, TOKENS = 52, 50, 56, -1, 13, 4, 4
 SAFE_CELLS = (0, 8, 13, 21, 26, 34, 39, 47)
@@ -621,7 +623,7 @@ def _origin_ok(request: Request) -> bool:
 async def ludo_join(request: Request):
     if not _origin_ok(request):
         return JSONResponse({"message": "origin"}, status_code=403)
-    ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (request.client.host if request.client else "")
+    ip = client_ip(request)
     if _limited(ip):
         return JSONResponse({"message": "Juda ko'p urinish, bir daqiqadan keyin qayta urining"}, status_code=429)
     _ensure_sweeper()

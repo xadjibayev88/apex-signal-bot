@@ -19,6 +19,8 @@ import time
 import urllib.parse
 import urllib.request
 
+from . import botlang as bl
+
 log = logging.getLogger("apex.auth")
 
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
@@ -106,7 +108,7 @@ def verify_telegram_webapp(init_data: str, token: str | None = None) -> dict | N
     if not u.get("id"):
         return None
     return {"id": int(u["id"]), "name": " ".join(x for x in (u.get("first_name"), u.get("last_name")) if x),
-            "username": u.get("username", ""), "photo": u.get("photo_url", "")}
+            "username": u.get("username", ""), "photo": u.get("photo_url", ""), "lang": bl.norm(u.get("language_code"))}
 
 
 # ------------------------------------------------------------------ Telegram bot orqali kirish
@@ -191,6 +193,10 @@ def is_admin_tg(tg_id: int) -> bool:  # main.py almashtiradi
     return False
 
 
+def langs_of(tg_ids: list[int]) -> dict[int, str]:  # main.py almashtiradi: foydalanuvchi tanlagan xabar tili
+    return {}
+
+
 def on_admin_signal(tg_id: int, text: str):  # main.py almashtiradi; None = admin emas yoki signal emas
     return None
 
@@ -262,12 +268,25 @@ def _support_in(send, msg: dict) -> bool:
 
 def _user_of(frm: dict) -> dict:
     return {"id": int(frm["id"]), "name": " ".join(x for x in (frm.get("first_name"), frm.get("last_name")) if x),
-            "username": frm.get("username", ""), "photo": ""}
+            "username": frm.get("username", ""), "photo": "", "lang": bl.norm(frm.get("language_code"))}
+
+
+def _localized(send, chat, lang: str):
+    """Yozgan odamga — uning tilida, boshqa chatga (admin yoki javob olayotgan foydalanuvchi) — o'sha chat tilida."""
+    def out(method: str, **p):
+        to = p.get("chat_id", chat)
+        return send(method, **bl.params(p, lang if to == chat else langs_of([to]).get(to, "uz")))
+    return out
 
 
 def handle_update(upd: dict, send=None) -> None:
-    send = send or _tg
     msg = upd.get("message")
+    frm0 = (msg or upd.get("callback_query") or {}).get("from") or {}
+    me = int(frm0.get("id", 0) or 0)
+    lang = langs_of([me]).get(me) or bl.norm(frm0.get("language_code"))
+    send = _localized(send or _tg, (msg or {}).get("chat", {}).get("id", me), lang)
+    if msg and isinstance(msg.get("text"), str) and bl.menu_source(msg["text"]) != msg["text"]:
+        msg = {**msg, "text": bl.menu_source(msg["text"])}
     if msg and str(msg.get("text", "")).startswith("/start"):
         arg = msg["text"].split(maxsplit=1)[1] if " " in msg["text"] else ""
         chat = msg["chat"]["id"]
@@ -280,12 +299,15 @@ def handle_update(upd: dict, send=None) -> None:
                 send("sendMessage", chat_id=chat, text="⏱ Kirish havolasi eskirgan. Saytda qaytadan «Telegram orqali kirish» ni bosing.")
                 return
             send("sendMessage", chat_id=chat,
-                 text="🔐 ApexTrader hisobiga kirishni tasdiqlaysizmi?\n\nAgar bu siz bo'lmasangiz, tugmani bosmang.",
+                 text="🔐 ApexTrader hisobiga kirishni tasdiqlaysizmi?\n\nFaqat hozir o'zingiz «Kirish» ni bosgan bo'lsangiz tasdiqlang. Havolani sizga birov yuborgan bo'lsa, tugmani bosmang: u hisobingizga kirib oladi.",
                  reply_markup={"inline_keyboard": [[{"text": "✅ Tasdiqlash va kirish", "callback_data": "tgl:" + code}]]})
         else:
             on_notify(int(msg["from"]["id"]), True)
             name = (msg.get("from") or {}).get("first_name") or "treyder"
-            kb = menu_keyboard(is_admin_tg(int(msg["from"]["id"]))) or app_keyboard()
+            if arg in START_PAGES and PUBLIC_URL:      # t.me/<bot>?start=stats kabi havola: kerakli bo'lim tugmasi
+                kb = {"inline_keyboard": [[page_button(arg, "📲 Ilovani ochish")]]}
+            else:
+                kb = menu_keyboard(is_admin_tg(int(msg["from"]["id"]))) or app_keyboard()
             send("sendMessage", chat_id=chat, reply_markup=kb, text=(
                 f"👋 Salom, {name}!\n\n"
                 "⛰ ApexTrader — kripto futures signallari.\n"
@@ -517,13 +539,14 @@ def send_many(chat_ids: list[int], text: str) -> None:
     """Signal xabarini fon oqimida yuboradi (Telegram limiti: ~25 xabar/soniya)."""
     if not BOT_TOKEN or not chat_ids:
         return
+    langs = langs_of(chat_ids)
 
     def run():
         for cid in chat_ids:
             try:
-                kb = app_keyboard()
-                _tg("sendMessage", chat_id=cid, text=text, disable_web_page_preview="true",
-                    reply_markup={"inline_keyboard": [[page_button("signals", "📡 Signalni ilovada ko'rish")]]} if kb else None)
+                kb = {"inline_keyboard": [[page_button("signals", "📡 Signalni ilovada ko'rish")]]} if app_keyboard() else None
+                _tg("sendMessage", disable_web_page_preview="true",
+                    **bl.params({"chat_id": cid, "text": text, "reply_markup": kb}, langs.get(cid, "uz")))
             except Exception as e:
                 log.info("tg send %s: %s", cid, e)
             time.sleep(0.05)
@@ -546,34 +569,65 @@ def _poll(stop: threading.Event) -> None:
             stop.wait(5)
 
 
+# Bot profili uch tilda: standart — inglizcha, Telegram'i o'zbekcha yoki ruscha bo'lganlarga — o'z tilida.
+COMMANDS = (("start", "Open the app", "Ilovani ochish", "Открыть приложение"),
+            ("signals", "📡 Signals", "📡 Signallar", "📡 Сигналы"),
+            ("wallet", "💰 Balance", "💰 Balans", "💰 Баланс"),
+            ("stats", "📊 Results", "📊 Natijalar", "📊 Результаты"),
+            ("premium", "👑 Premium", "👑 Premium", "👑 Premium"),
+            ("profile", "👤 Profile", "👤 Profil", "👤 Профиль"),
+            ("start_signals", "Turn signal messages on", "Signal xabarlarini yoqish", "Включить сообщения о сигналах"),
+            ("stop", "Turn signal messages off", "Signal xabarlarini o'chirish", "Выключить сообщения о сигналах"),
+            ("support", "Help and support", "Yordam va aloqa", "Помощь и поддержка"))
+SHORT = ("ApexTrader: crypto futures signals. High risk. Not financial advice.", "ApexTrader — kripto futures signallari. Yuqori xavfli. Moliyaviy maslahat emas.",
+         "ApexTrader: сигналы по криптофьючерсам. Высокий риск. Не финансовая рекомендация.")
+ABOUT = ("⛰ ApexTrader: crypto futures signals inside Telegram.\n\n📡 Every signal shows entry, take profit and stop loss\n📊 Closed results are public, losses included\n"
+         "🧪 Practise with a $100 virtual account\n\n⚠️ Futures trading is high risk. Not financial advice. Press “Start” 👇",
+         "⛰ ApexTrader — kripto futures signallari Telegram ichida.\n\n📡 Har signalda kirish, TP va SL bor\n📊 Yopilgan natijalar ochiq, zararlari ham\n"
+         "🧪 $100 virtual hisobda mashq qiling\n\n⚠️ Futures savdosi yuqori xavfli. Moliyaviy maslahat emas. «Start» ni bosing 👇",
+         "⛰ ApexTrader: сигналы по криптофьючерсам в Telegram.\n\n📡 В каждом сигнале есть вход, TP и SL\n📊 Закрытые результаты открыты, включая убытки\n"
+         "🧪 Практика на виртуальном счёте $100\n\n⚠️ Торговля фьючерсами связана с высоким риском. Не финансовая рекомендация. Нажмите «Start» 👇")
+
+
+def bot_profile() -> list[tuple[str, dict]]:
+    """Bot profilini sozlaydigan so'rovlar (testda ham, setup_bot'da ham shu ro'yxat)."""
+    out: list[tuple[str, dict]] = []
+    for i, code in enumerate(("", "uz", "ru")):
+        lc = {"language_code": code} if code else {}
+        out += [("setMyCommands", {"commands": [{"command": c[0], "description": c[i + 1]} for c in COMMANDS], **lc}),
+                ("setMyShortDescription", {"short_description": SHORT[i], **lc}),
+                ("setMyDescription", {"description": ABOUT[i], **lc})]
+    if PUBLIC_URL:
+        out.append(("setChatMenuButton", {"menu_button": {"type": "web_app", "text": "Open", "web_app": {"url": PUBLIC_URL + "/#/signals"}}}))
+    return out
+
+
 def setup_bot() -> None:
     """Bot nomini aniqlaydi, menyu tugmasini (Mini App) va buyruqlarni o'rnatadi."""
-    global BOT_USERNAME
+    global BOT_USERNAME, HAS_MAIN_APP
     try:
         me = _tg("getMe").get("result", {})
         BOT_USERNAME = BOT_USERNAME or me.get("username", "")
-        _tg("setMyCommands", commands=[{"command": "start", "description": "Ilovani ochish"},
-                                       {"command": "signallar", "description": "📡 Signallar"},
-                                       {"command": "balans", "description": "💰 Balans"},
-                                       {"command": "natijalar", "description": "📊 Natijalar"},
-                                       {"command": "premium", "description": "👑 Premium"},
-                                       {"command": "profil", "description": "👤 Profil"},
-                                       {"command": "start_signals", "description": "Signal xabarlarini yoqish"},
-                                       {"command": "stop", "description": "Signal xabarlarini o'chirish"},
-                                       {"command": "aloqa", "description": "Yordam va aloqa"}])
-        if PUBLIC_URL:
-            _tg("setChatMenuButton", menu_button={"type": "web_app", "text": "📲 Ilova",
-                                                  "web_app": {"url": PUBLIC_URL + "/#/signals"}})
-        _tg("setMyShortDescription", short_description="ApexTrader — kripto futures signallari.")
-        _tg("setMyDescription", description=(
-            "⛰ ApexTrader — kripto futures signallari Telegram ichida.\n\n"
-            "📡 Jonli signallar: kirish, TP va SL\n"
-            "📊 Ochiq natijalar va statistika\n"
-            "💰 Balans va avto-savdo\n\n"
-            "⚠️ Moliyaviy maslahat emas. Boshlash uchun «Start» ni bosing 👇"))
+        HAS_MAIN_APP = bool(me.get("has_main_web_app"))
+        if not HAS_MAIN_APP:
+            log.warning("Main Mini App yoqilmagan: @BotFather → Bot Settings → Configure Mini App. Havolalar hozircha botni ochadi.")
+        for method, params in bot_profile():
+            _tg(method, **params)
         log.info("login bot: @%s", BOT_USERNAME)
     except Exception as e:
         log.warning("bot setup: %s", e)
+
+
+HAS_MAIN_APP = False
+START_PAGES = ("signals", "market", "wallet", "stats", "profile")
+
+
+def launch_url(page: str = "") -> str:
+    """Ulashiladigan havola. Main Mini App yoqilgan bo'lsa ilova darhol ochiladi, bo'lmasa — bot va «Ilovani ochish» tugmasi."""
+    p = page if page in START_PAGES else ""
+    if HAS_MAIN_APP:
+        return f"https://t.me/{BOT_USERNAME}?startapp" + (f"={p}" if p else "")
+    return f"https://t.me/{BOT_USERNAME}?start={p or 'app'}"
 
 
 def start_bot() -> threading.Event | None:

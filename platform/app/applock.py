@@ -25,6 +25,7 @@ from starlette.concurrency import run_in_threadpool
 
 from . import auth as au
 from .db import Session, User, UserPasskey, UserSecurity, UserSession
+from .netguard import client_ip
 from .security import SECRET_KEY, check_password, hash_password
 
 log = logging.getLogger("apex.applock")
@@ -48,8 +49,8 @@ CHALLENGE_TTL = 2 * 60
 # Qulflangan sessiyaga ham ochiq yo'llar. Qolgan hammasi yopiq — yangi endpoint avtomatik himoyalanadi.
 OPEN_EXACT = {"/", "/health", "/health/binance", "/health/market", "/logout", "/api/me", "/api/ping", "/api/auth/logout",
               "/api/markets", "/api/chart", "/api/pin/verify", "/api/pin/lock", "/api/pin/reset", "/api/pin/reset/confirm",
-              "/api/bio/challenge", "/api/bio/verify"}
-OPEN_PREFIX = ("/assets/", "/static/", "/3d/", "/sfx/", "/api/price/", "/api/spark/")
+              "/api/bio/challenge", "/api/bio/verify", "/api/client-error", "/health/ready", "/welcome", "/open"}
+OPEN_PREFIX = ("/assets/", "/static/", "/3d/", "/sfx/", "/api/price/", "/api/spark/", "/legal/")
 QUIET = {"/api/me", "/api/ping", "/api/portfolio", "/api/strategies", "/api/control", "/api/chat/feed", "/api/chat/unread"}                # fon so'rovlari: qulf muddatini uzaytirmaydi
 
 
@@ -401,7 +402,7 @@ LOGIN_WINDOW, LOGIN_PER_IP, LOGIN_PER_EMAIL = 15 * 60, 10, 60
 
 def login_attempt(request: Request, email: str) -> bool:
     """Urinishni oldindan yozadi; False — limit tugagan. Muvaffaqiyatda login_ok chaqiriladi."""
-    ip = request.headers.get("x-real-ip") or (request.client.host if request.client else "")
+    ip = client_ip(request)
     t, email = _now(), email.strip().lower()
     with _login_lock:
         if len(_login_fails) > 5000:
@@ -419,7 +420,7 @@ def login_attempt(request: Request, email: str) -> bool:
 
 
 def login_ok(request: Request, email: str) -> None:
-    ip = request.headers.get("x-real-ip") or (request.client.host if request.client else "")
+    ip = client_ip(request)
     with _login_lock:
         _login_fails.pop((email.strip().lower(), ip), None)
 

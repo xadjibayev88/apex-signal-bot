@@ -22,7 +22,7 @@ import { fileToDataUrl } from './Super';
 import '../nx/wallet.css';
 
 type Tx = { id: number; kind: 'deposit' | 'withdraw' | 'pnl'; method: string; amount: number; status: string; note: string; created: number };
-type W = { live?: boolean; terms: boolean; balance: number; pendingDeposit: number; pendingWithdraw: number; premiumMin: number; minDeposit: number; premium: boolean; history: Tx[] };
+type W = { live?: boolean; deposits?: boolean; terms: boolean; balance: number; pendingDeposit: number; pendingWithdraw: number; premiumMin: number; minDeposit: number; premium: boolean; history: Tx[] };
 // Egasi (2026-12-19): faqat kripto — USDT (TRC20 / BEP20) va Binance orqali.
 type Method = 'usdt_trc20' | 'usdt_bep20';
 type TxFilter = 'all' | 'deposit' | 'withdraw' | 'pnl';
@@ -124,8 +124,9 @@ export function WalletPage() {
         </div>
         {off && <p className="nw-hint">Hozir serverda real savdo o'chirilgan: umumiy hisobda yangi savdolar ochilmayapti.</p>}
         {!off && !active && <p className="nw-hint">Balans to'ldirilib, admin tasdiqlagach avto-savdo shu hisob bilan ishlaydi.</p>}
+        {w.deposits === false && <p className="nw-hint">To'ldirish vaqtincha to'xtatilgan. Yechib olish ishlaydi.</p>}
         <div className="nw-acts">
-          <button type="button" className="nx-btn" onClick={() => setSheet('deposit')}>
+          <button type="button" className="nx-btn" onClick={() => setSheet('deposit')} disabled={w.deposits === false}>
             <span>To'ldirish</span><span className="nx-btn-ic"><Ic name="plus" size={18} /></span>
           </button>
           <button type="button" className="nx-btn ghost" onClick={() => setSheet('withdraw')} disabled={w.balance <= 0}>
@@ -134,7 +135,7 @@ export function WalletPage() {
         </div>
       </section>
 
-      <History rows={w.history} onTop={() => setSheet('deposit')} />
+      <History rows={w.history} onTop={() => w.deposits !== false && setSheet('deposit')} />
       <Sim100 />
       <How />
 

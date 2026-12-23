@@ -39,3 +39,5 @@ html:not(.lite):not([data-motion='reduce']) .aur-hero img { animation: auth-art 
 @keyframes auth-art { from { opacity: 0; transform: translateY(24px) scale(.86); } }
 html.lite body .aur.aur.aur :is(.aur-top, .aur-card-wrap, .aur-welcome.aur-welcome), html[data-motion='reduce'] body .aur.aur.aur :is(.aur-top, .aur-card-wrap, .aur-welcome.aur-welcome) { animation: none; }
 @media (max-width: 345px) { .aur-hero { grid-template-columns: minmax(0, 1fr) 84px; } .aur-hero img { width: 84px; height: 84px; } .aur-hero h1 { font-size: 22px; } }
+.aur-legal { margin: 14px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--nx-muted, #a9b1d6); text-align: center; }
+.aur-legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; display: inline-block; padding: 4px 0; }

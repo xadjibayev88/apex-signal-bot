@@ -25,6 +25,14 @@ Boshqa odamlar pulini boshqarish yoki pullik signal sotish litsenziya talab qili
 | `ADMIN_EMAILS` | vergul bilan admin emaillar (ixtiyoriy) |
 | `LIVE_TRADING_ENABLED` | `1` = real savdo yoqilgan |
 | `MAX_LEVERAGE` | standart 20 |
+| `TRADING_MODE` | `demo` (Docker'da standart) = Binance'ga hech qanday real buyurtma ketmaydi, boshqa sozlama yoqilgan bo'lsa ham. `live` = qulf ochiladi |
+| `LIVE_COUNTRIES` | real savdo ochiq mamlakatlar (`DE,FR`), yurist tasdiqlagach to'ldiriladi. Bo'sh = hech kimga |
+| `BLOCKED_COUNTRIES` | qo'shimcha taqiqlangan mamlakatlar |
+| `WALLET_DEPOSITS_ENABLED` | `0` = umumiy hisobni to'ldirish yopiq (yechish doim ochiq). Standart `1` |
+| `BACKUP_KEY`, `BACKUP_CHAT_ID` | kunlik shifrlangan zaxira nusxa (`python -m app.backup key` kalit yaratadi) |
+| `ERROR_ALERTS` | `0` = xatolar admin Telegram'iga yuborilmaydi |
+| `LEGAL_APPROVED` | `1` = huquqiy sahifalardan «Draft» belgisi olinadi (faqat yurist tasdiqlagach) |
+| `BOT_DEFAULT_LANG` | bot tili aniqlanmaganda: `en` (standart), `uz`, `ru` |
 
 Server Binance ruxsat beradigan regionda bo'lishi kerak (AQSh IP'lari 451 qaytaradi). Tekshirish: `/health/binance`.
 

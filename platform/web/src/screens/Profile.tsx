@@ -158,6 +158,12 @@ export function Profile(_: { onPremium?: () => void }) {
       <p className="nx-foot">
         Aloqa: <a href="https://t.me/ApexTrade_Uz_bot?start=aloqa" target="_blank" rel="noreferrer" onClick={openTg}>@ApexTrade_Uz_bot</a>
         <br />Futures savdosi yuqori xavfli. Signallar moliyaviy maslahat emas.
+        <span className="nx-foot-links">
+          <a href="/legal/terms" target="_blank" rel="noreferrer">Foydalanish shartlari</a>
+          <a href="/legal/privacy" target="_blank" rel="noreferrer">Maxfiylik</a>
+          <a href="/legal/risk" target="_blank" rel="noreferrer">Xavflar haqida</a>
+          <a href={`https://t.me/share/url?url=${encodeURIComponent(`${location.origin}/open`)}`} target="_blank" rel="noreferrer" onClick={openTg}>Ilovani ulashish</a>
+        </span>
       </p>
       {auth && <AuthScreen initial="login" onDone={() => setAuth(false)} onSkip={() => setAuth(false)} />}
     </div>

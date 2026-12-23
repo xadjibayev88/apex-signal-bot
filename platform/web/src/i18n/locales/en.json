@@ -1544,5 +1544,22 @@
  "Tayyor": "Done",
  "To'liq nusxalandi": "Copied in full",
  "Ulab bo'lmadi. Internetni tekshirib, qayta urining.": "Couldn't connect. Check your internet and try again.",
- "Urinishlar ko'payib ketdi. 10 daqiqadan keyin qayta urining.": "Too many attempts. Try again in 10 minutes."
+ "Urinishlar ko'payib ketdi. 10 daqiqadan keyin qayta urining.": "Too many attempts. Try again in 10 minutes.",
+ "Davom etish bilan 18 yoshdan katta ekaningizni tasdiqlaysiz.": "By continuing you confirm that you are 18 or older.",
+ "Ilovani ulashish": "Share the app",
+ "Maxfiylik": "Privacy",
+ "Open": "Open",
+ "Real savdo o'chiq, birjaga buyurtma yuborilmaydi.": "Real trading is off. No orders are sent to an exchange.",
+ "Serverda kalitlarni saqlash hali sozlanmagan. Birozdan keyin qayta urining.": "Key storage is not set up on the server yet. Try again later.",
+ "Til noto'g'ri": "Unknown language",
+ "To'ldirish vaqtincha to'xtatilgan. Yechib olish ishlaydi.": "Deposits are paused. Withdrawals still work.",
+ "Virtual rejim": "Virtual mode",
+ "virtual rejim: real buyurtma yuborilmadi": "virtual mode: no real order was sent",
+ "Xavflar haqida": "Risk disclosure",
+ "Juda ko'p urinish. Birozdan keyin qayta urining.": "Too many attempts. Try again a little later.",
+ "Serverda xato. Birozdan keyin qayta urining.": "Server error. Try again a little later.",
+ "Mamlakatni tanlang": "Choose your country",
+ "Shartlarga rozilik bering": "Accept the terms",
+ "real savdo uchun mamlakat va shartlar tasdiqlanmagan": "country and terms are not confirmed for real trading",
+ "real savdo mamlakatingizda ochilmagan": "real trading is not available in your country"
 }

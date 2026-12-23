@@ -1544,5 +1544,22 @@
  "Tayyor": "Готово",
  "To'liq nusxalandi": "Скопировано полностью",
  "Ulab bo'lmadi. Internetni tekshirib, qayta urining.": "Не удалось подключить. Проверьте интернет и попробуйте снова.",
- "Urinishlar ko'payib ketdi. 10 daqiqadan keyin qayta urining.": "Слишком много попыток. Попробуйте снова через 10 минут."
+ "Urinishlar ko'payib ketdi. 10 daqiqadan keyin qayta urining.": "Слишком много попыток. Попробуйте снова через 10 минут.",
+ "Davom etish bilan 18 yoshdan katta ekaningizni tasdiqlaysiz.": "Продолжая, вы подтверждаете, что вам есть 18 лет.",
+ "Ilovani ulashish": "Поделиться приложением",
+ "Maxfiylik": "Конфиденциальность",
+ "Open": "Открыть",
+ "Real savdo o'chiq, birjaga buyurtma yuborilmaydi.": "Реальная торговля выключена, ордера на биржу не отправляются.",
+ "Serverda kalitlarni saqlash hali sozlanmagan. Birozdan keyin qayta urining.": "Хранение ключей на сервере ещё не настроено. Попробуйте позже.",
+ "Til noto'g'ri": "Неизвестный язык",
+ "To'ldirish vaqtincha to'xtatilgan. Yechib olish ishlaydi.": "Пополнение временно приостановлено. Вывод работает.",
+ "Virtual rejim": "Виртуальный режим",
+ "virtual rejim: real buyurtma yuborilmadi": "виртуальный режим: реальный ордер не отправлен",
+ "Xavflar haqida": "О рисках",
+ "Juda ko'p urinish. Birozdan keyin qayta urining.": "Слишком много попыток. Попробуйте чуть позже.",
+ "Serverda xato. Birozdan keyin qayta urining.": "Ошибка сервера. Попробуйте чуть позже.",
+ "Mamlakatni tanlang": "Выберите страну",
+ "Shartlarga rozilik bering": "Примите условия",
+ "real savdo uchun mamlakat va shartlar tasdiqlanmagan": "для реальной торговли не подтверждены страна и условия",
+ "real savdo mamlakatingizda ochilmagan": "реальная торговля недоступна в вашей стране"
 }

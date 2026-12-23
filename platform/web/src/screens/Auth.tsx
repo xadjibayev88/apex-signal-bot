@@ -291,6 +291,7 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
               </>
             )}
 
+            <p className="aur-legal">Davom etish bilan 18 yoshdan katta ekaningizni tasdiqlaysiz. <a href="/legal/terms" target="_blank" rel="noreferrer">Foydalanish shartlari</a> · <a href="/legal/privacy" target="_blank" rel="noreferrer">Maxfiylik</a> · <a href="/legal/risk" target="_blank" rel="noreferrer">Xavflar haqida</a></p>
             {onSkip && <p className="aur-switch"><button type="button" onClick={onSkip}>Keyinroq</button></p>}
           </section>
         </div>
