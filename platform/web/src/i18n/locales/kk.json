@@ -1573,5 +1573,7 @@
  "Ilovadan buyurtma yuborish hozir yopiq": "Қолданбадан тапсырыс жіберу қазір жабық",
  "Pozitsiya Binance'da haqiqiy pul bilan ochilsinmi?": "Позиция Binance-те нақты ақшамен ашылсын ба?",
  "Pozitsiyani Natijalar → Nazorat bo'limida ko'rasiz va yopasiz.": "Позицияны Нәтижелер → Бақылау бөлімінде көріп, жаба аласыз.",
- "Yelka 1 dan {0} gacha": "Иін 1-ден {0}-ге дейін"
+ "Yelka 1 dan {0} gacha": "Иін 1-ден {0}-ге дейін",
+ "Real savdo yoniq": "Нақты сауда қосулы",
+ "Real savdo Binance Futures balansingizdan ochiladi. Bu yerdagi balans alohida hisob.": "Нақты саудалар Binance Futures балансыңыздан ашылады. Мұндағы баланс — бөлек шот."
 }

@@ -38,7 +38,7 @@ def country_ok(code: str) -> bool:
 
 
 def owner_only() -> bool:
-    """LIVE_ACCESS=owner: real savdo faqat egasining (ADMIN_TELEGRAM_IDS) o'z hisobida. Boshqa hech kimda ochilmaydi va
+    """LIVE_ACCESS=owner: real savdo faqat egasining (admin hisobi) o'z Binance'ida. Boshqa hech kimda ochilmaydi va
     natija umumiy hisobdagi balanslarga taqsimlanmaydi."""
     return os.environ.get("LIVE_ACCESS", "").strip().lower() == "owner"
 
@@ -46,7 +46,7 @@ def owner_only() -> bool:
 def _is_owner(s, user_id: int | None) -> bool:
     ids = {x.strip() for x in os.environ.get("ADMIN_TELEGRAM_IDS", "").split(",") if x.strip()}
     u = s.get(User, user_id) if user_id else None
-    return bool(u and u.telegram_id and str(u.telegram_id) in ids)
+    return bool(u and (u.is_admin or (u.telegram_id and str(u.telegram_id) in ids)))      # egasi Google/email bilan ham kiradi
 
 
 def live_for(s, user_id: int | None) -> bool:

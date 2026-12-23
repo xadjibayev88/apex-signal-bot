@@ -1573,5 +1573,7 @@
  "Ilovadan buyurtma yuborish hozir yopiq": "Отправка ордеров из приложения сейчас закрыта",
  "Pozitsiya Binance'da haqiqiy pul bilan ochilsinmi?": "Открыть позицию на Binance на реальные деньги?",
  "Pozitsiyani Natijalar → Nazorat bo'limida ko'rasiz va yopasiz.": "Посмотреть и закрыть позицию можно в разделе «Результаты → Контроль».",
- "Yelka 1 dan {0} gacha": "Плечо от 1 до {0}"
+ "Yelka 1 dan {0} gacha": "Плечо от 1 до {0}",
+ "Real savdo yoniq": "Реальная торговля включена",
+ "Real savdo Binance Futures balansingizdan ochiladi. Bu yerdagi balans alohida hisob.": "Реальные сделки открываются с вашего баланса Binance Futures. Баланс здесь — отдельный счёт."
 }

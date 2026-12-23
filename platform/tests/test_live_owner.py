@@ -12,9 +12,9 @@ def _setup(cl, main, monkeypatch, owner_tg="111"):
     monkeypatch.setenv("ADMIN_TELEGRAM_IDS", owner_tg)
     with main.Session() as s:
         a = s.get(main.User, 1)
-        a.telegram_id = 111
+        a.telegram_id, a.is_admin = 111, False
         k = s.query(main.ApiKey).one()
-        b = main.User(email="b@b.uz", name="B", password_hash="", telegram_id=222, is_admin=True)      # admin bo'lsa ham egasi emas
+        b = main.User(email="b@b.uz", name="B", password_hash="", telegram_id=222)
         s.add(b)
         s.flush()
         k2 = main.ApiKey(user_id=b.id, label="x", key_enc=k.key_enc, secret_enc=k.secret_enc, key_hint="z", testnet=False)
@@ -105,7 +105,8 @@ def _desk(cl, main, monkeypatch, tg="111"):
         monkeypatch.setenv(k, v)
     arm(cl, monkeypatch)
     with main.Session() as s:
-        s.get(main.User, 1).telegram_id = 111
+        u = s.get(main.User, 1)
+        u.telegram_id, u.is_admin = 111, False
         s.query(main.Bot).one().active = False                   # avto-savdo pauzada: qo'lda ochish baribir ishlaydi
         g = main.Signal(symbol="BTCUSDT", side="LONG", entry=100, targets=[102, 104], stop=97, leverage=10)
         s.add(g)
@@ -168,3 +169,16 @@ def test_manual_only_for_owner_and_no_pinless_form(c, monkeypatch):  # noqa: F81
     monkeypatch.setenv("ADMIN_TELEGRAM_IDS", "111")
     cl.post("/trade", data={"symbol": "BTCUSDT", "side": "LONG", "leverage": 5, "margin": 20, "stop": 97, "targets": "104", "mode": "live"})
     assert Desk.log == []
+
+
+def test_admin_signed_in_by_email_is_the_owner(c, monkeypatch):  # noqa: F811
+    """Egasi Telegram'siz (Google/email) admin hisobida ham real savdo qila oladi."""
+    cl, main = c
+    g = _desk(cl, main, monkeypatch, tg="999")
+    assert cl.get("/api/me").json()["mode"] == "virtual"
+    with main.Session() as s:
+        u = s.get(main.User, 1)
+        u.telegram_id, u.is_admin = None, True
+        s.commit()
+    assert cl.get("/api/me").json()["mode"] == "live" and cl.get("/api/control").json()["manual"] is True
+    assert act(cl, "open", signal=g, amount=20, leverage=5).status_code == 200

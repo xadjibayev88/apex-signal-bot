@@ -101,6 +101,7 @@ export function WalletPage() {
 
   const day = todayPnl(w.history);
   const off = w.live === false; // serverda real savdo o'chiq — «faol» deb ko'rsatilmaydi
+  const own = me.mode === 'live';       // egasining o'z Binance hisobida real savdo ochiq
   const active = w.balance > 0 && !off;
   return (
     <div className={`page nw ${first ? 'nw-first' : ''}`}>
@@ -110,7 +111,7 @@ export function WalletPage() {
         <Art3D kind="coin" size={112} light className="nx-hero-art low" />
         <div className="nw-hero-top">
           <span className="nx-mono">Umumiy balans · USDT</span>
-          <span className={`nx-state ${active ? 'on' : ''}`}><i />{off ? "Real savdo o'chiq" : active ? 'Avto-savdo faol' : 'Kutilmoqda'}</span>
+          <span className={`nx-state ${active || own ? 'on' : ''}`}><i />{own ? 'Real savdo yoniq' : off ? "Real savdo o'chiq" : active ? 'Avto-savdo faol' : 'Kutilmoqda'}</span>
         </div>
         <div className="nx-big nw-bal">
           {hidden ? (
@@ -122,7 +123,8 @@ export function WalletPage() {
           {w.pendingDeposit > 0 && <span className="nx-pill"><Ic name="clock" size={12} />&nbsp;{`+${usd(w.pendingDeposit)} tekshirilmoqda`}</span>}
           {w.pendingWithdraw > 0 && <span className="nx-pill"><Ic name="clock" size={12} />&nbsp;{`−${usd(w.pendingWithdraw)} so'rovda`}</span>}
         </div>
-        {off && <p className="nw-hint">Hozir serverda real savdo o'chirilgan: umumiy hisobda yangi savdolar ochilmayapti.</p>}
+        {own && <p className="nw-hint">Real savdo Binance Futures balansingizdan ochiladi. Bu yerdagi balans alohida hisob.</p>}
+        {off && !own && <p className="nw-hint">Hozir serverda real savdo o'chirilgan: umumiy hisobda yangi savdolar ochilmayapti.</p>}
         {!off && !active && <p className="nw-hint">Balans to'ldirilib, admin tasdiqlagach avto-savdo shu hisob bilan ishlaydi.</p>}
         {w.deposits === false && <p className="nw-hint">To'ldirish vaqtincha to'xtatilgan. Yechib olish ishlaydi.</p>}
         <div className="nw-acts">

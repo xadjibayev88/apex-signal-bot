@@ -1573,5 +1573,7 @@
  "Ilovadan buyurtma yuborish hozir yopiq": "Sending orders from the app is currently off",
  "Pozitsiya Binance'da haqiqiy pul bilan ochilsinmi?": "Open the position on Binance with real money?",
  "Pozitsiyani Natijalar → Nazorat bo'limida ko'rasiz va yopasiz.": "You can view and close the position in Results → Control.",
- "Yelka 1 dan {0} gacha": "Leverage from 1 to {0}"
+ "Yelka 1 dan {0} gacha": "Leverage from 1 to {0}",
+ "Real savdo yoniq": "Live trading on",
+ "Real savdo Binance Futures balansingizdan ochiladi. Bu yerdagi balans alohida hisob.": "Live trades open from your Binance Futures balance. The balance here is a separate account."
 }

@@ -1573,5 +1573,7 @@
  "Ilovadan buyurtma yuborish hozir yopiq": "Uygulamadan emir gönderme şu an kapalı",
  "Pozitsiya Binance'da haqiqiy pul bilan ochilsinmi?": "Pozisyon Binance'te gerçek parayla açılsın mı?",
  "Pozitsiyani Natijalar → Nazorat bo'limida ko'rasiz va yopasiz.": "Pozisyonu Sonuçlar → Kontrol bölümünde görüp kapatabilirsiniz.",
- "Yelka 1 dan {0} gacha": "Kaldıraç 1 ile {0} arası"
+ "Yelka 1 dan {0} gacha": "Kaldıraç 1 ile {0} arası",
+ "Real savdo yoniq": "Gerçek işlem açık",
+ "Real savdo Binance Futures balansingizdan ochiladi. Bu yerdagi balans alohida hisob.": "Gerçek işlemler Binance Futures bakiyenizden açılır. Buradaki bakiye ayrı bir hesaptır."
 }
