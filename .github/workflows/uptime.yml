@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      URL: ${{ vars.APP_URL || 'https://apex-trader-production-9893bde3.up.railway.app' }}
+      URL: https://apexory.up.railway.app
     steps:
       - name: Tayyorlik (baza va savdo kuzatuvchisi)
         run: |

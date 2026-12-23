@@ -156,7 +156,7 @@ export function Profile(_: { onPremium?: () => void }) {
         </ProfileSheet>
       )}
       <p className="nx-foot">
-        Aloqa: <a href="https://t.me/ApexTrade_Uz_bot?start=aloqa" target="_blank" rel="noreferrer" onClick={openTg}>@ApexTrade_Uz_bot</a>
+        Aloqa: <a href="https://t.me/Apexory_bot?start=aloqa" target="_blank" rel="noreferrer" onClick={openTg}>@Apexory_bot</a>
         <br />Futures savdosi yuqori xavfli. Signallar moliyaviy maslahat emas.
         <span className="nx-foot-links">
           <a href="/legal/terms" target="_blank" rel="noreferrer">Foydalanish shartlari</a>
