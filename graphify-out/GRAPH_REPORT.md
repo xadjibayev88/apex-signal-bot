@@ -1,18 +1,18 @@
 # Graph Report - apex-signal-bot  (2026-12-23)
 
 ## Corpus Check
-- 598 files · ~928,855 words
+- 598 files · ~928,922 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 404 file(s) not represented in the graph (top: .woff2 293, .jsonl 40, .woff 26)
 - WARNING: 404 of 1597 files seen (25%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 7099 nodes · 16370 edges · 479 communities (326 shown, 153 thin omitted)
+- 7099 nodes · 16372 edges · 480 communities (327 shown, 153 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 703 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1cf913c5`
+- Built from commit: `86b5414f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -404,6 +404,7 @@
 - verdict
 - Oc
 - Oc
+- keycheck.py
 - Xb
 - Yb
 - Xb
@@ -435,10 +436,10 @@
   CLAUDE.md → platform/web/src/engine/tgui.ts
 - `1. Kod xaritasi (tekshirildi)` --references--> `RailNav()`  [INFERRED]
   platform/web/REDESIGN-PLAN.md → platform/web/src/components/fx/Clay.tsx
-- `test_inconsistent_signal_raises()` --uses--> `SignalError`  [INFERRED]
-  tests/test_bot.py → apexbot/parser.py
 - `FakeX` --uses--> `ExchangeError`  [INFERRED]
   tests/test_bot.py → apexbot/exchange.py
+- `test_inconsistent_signal_raises()` --uses--> `SignalError`  [INFERRED]
+  tests/test_bot.py → apexbot/parser.py
 
 ## Import Cycles
 - 2-file cycle: `platform/app/ludo.py -> platform/app/main.py -> platform/app/ludo.py`
@@ -459,7 +460,7 @@
 - 5-file cycle: `platform/app/compliance.py -> platform/app/engine.py -> platform/app/virtual.py -> platform/app/main.py -> platform/app/spa_api.py -> platform/app/compliance.py`
 - 5-file cycle: `platform/app/engine.py -> platform/app/virtual.py -> platform/app/main.py -> platform/app/spa_api.py -> platform/app/wallet.py -> platform/app/engine.py`
 
-## Communities (479 total, 153 thin omitted)
+## Communities (480 total, 153 thin omitted)
 
 ### Community 0 - "datetime"
 Cohesion: 0.06
@@ -558,8 +559,8 @@ Cohesion: 0.10
 Nodes (33): _close(), _f(), _lev(), looks_like_open(), looks_like_signal(), _margin_lines(), _ocr_price(), parse() (+25 more)
 
 ### Community 24 - "keycheck.py"
-Cohesion: 0.07
-Nodes (26): check(), fmt(), _loop(), message(), start(), start(), init_db(), _loop() (+18 more)
+Cohesion: 0.06
+Nodes (24): check(), fmt(), _loop(), message(), start(), start(), init_db(), _loop() (+16 more)
 
 ### Community 25 - "index.ts"
 Cohesion: 0.08
@@ -1686,8 +1687,8 @@ Cohesion: 0.21
 Nodes (13): _assertThisInitialized(), Hc(), Ic(), jc(), t(), ta(), Timeline(), Tween() (+5 more)
 
 ### Community 447 - "wallet.py"
-Cohesion: 0.07
-Nodes (24): _tg_file(), WalletReceipt, WalletTx, _wallet_from_tg(), wallet_to_admins(), run(), allocate(), balance() (+16 more)
+Cohesion: 0.12
+Nodes (19): _tg_file(), WalletReceipt, WalletTx, _wallet_from_tg(), wallet_to_admins(), run(), allocate(), balance() (+11 more)
 
 ### Community 448 - "de"
 Cohesion: 0.21
@@ -1745,6 +1746,10 @@ Nodes (4): ja(), Mc(), Oc(), Vb()
 Cohesion: 0.50
 Nodes (4): ja(), Mc(), Oc(), Vb()
 
+### Community 466 - "keycheck.py"
+Cohesion: 0.23
+Nodes (7): clean(), _limit(), Refused, _say(), verify(), keys_persistent(), test_keys_refused_without_persistent_encryption()
+
 ### Community 473 - "eastern_offset"
 Cohesion: 0.33
 Nodes (4): eastern_offset(), eastern_to_utc(), _nth_sunday(), parse_now()
@@ -1772,16 +1777,16 @@ Nodes (4): _is_open(), test_scene_art_is_served_while_locked(), test_pin_lock_co
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `react` connect `react` to `Install.tsx`, `SecurityCenter.tsx`, `data.ts`, `Control.tsx`, `App.tsx`, `Stats.tsx`, `Auth.tsx`, `Market.tsx`, `CardsSheet.tsx`, `Ludo.tsx`, `data.ts`, `main.tsx`, `Wallet.tsx`, `ImagePop.tsx`, `HomeScreenButton.tsx`, `ApexAssistant.tsx`, `Celebrate.tsx`, `PalWatcher.tsx`, `Super.tsx`, `PinLock.tsx`, `Pal.tsx`, `Chat.tsx`, `uisound.ts`, `CopyWizard.tsx`, `store.tsx`, `SafeMount`, `reducedMotion`, `package.json`, `pin.ts`, `VelaPin.tsx`, `ZiyoMascot.tsx`, `ThemeToggle.tsx`?**
-  _High betweenness centrality (0.014) - this node is a cross-community bridge._
+  _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **Are the 84 inferred relationships involving `User` (e.g. with `check()` and `_alert()`) actually correct?**
   _`User` has 84 INFERRED edges - model-reasoned connections that need verification._
 - **Should `datetime` be split into smaller, more focused modules?**
   _Cohesion score 0.059466848940533154 - nodes in this community are weakly interconnected._
-- **Why does `Binance` connect `Binance` to `executor.py`, `bot.py`?**
-  _High betweenness centrality (0.008) - this node is a cross-community bridge._
+- **Why does `Ic()` connect `data.ts` to `Install.tsx`, `SecurityCenter.tsx`, `Control.tsx`, `App.tsx`, `Stats.tsx`, `Auth.tsx`, `react`, `Market.tsx`, `CardsSheet.tsx`, `data.ts`, `Wallet.tsx`, `HomeScreenButton.tsx`, `ApexAssistant.tsx`, `Super.tsx`, `PinLock.tsx`, `Chat.tsx`, `uisound.ts`, `CopyWizard.tsx`?**
+  _High betweenness centrality (0.006) - this node is a cross-community bridge._
 - **Are the 43 inferred relationships involving `ExchangeError` (e.g. with `expire()` and `_publish()`) actually correct?**
   _`ExchangeError` has 43 INFERRED edges - model-reasoned connections that need verification._
 - **Should `forwarder.py` be split into smaller, more focused modules?**
   _Cohesion score 0.10541310541310542 - nodes in this community are weakly interconnected._
-- **Why does `ExchangeError` connect `time` to `main.py`, `User`, `Binance`, `keycheck.py`, `service.py`, `chat.py`, `os`, `test_stage3.py`, `engine.py`, `http_json`, `virtual.py`, `FakeX`, `test_control.py`, `Desk`, `wallet.py`?**
-  _High betweenness centrality (0.007) - this node is a cross-community bridge._
+- **Why does `Bot` connect `engine.py` to `main.py`, `User`, `dashboard.py`, `time`, `wallet.py`?**
+  _High betweenness centrality (0.004) - this node is a cross-community bridge._
