@@ -16,15 +16,6 @@ html:is([data-theme], :not([data-theme])) body .aur .aur-brand::before { content
 html:is([data-theme], :not([data-theme])) body .aur .aur-close { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .14) !important; background: rgba(255, 255, 255, .06) !important; color: var(--zt) !important; display: grid; place-items: center; }
 html:is([data-theme], :not([data-theme])) body .aur .aur-stage { position: relative; z-index: 2; flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 22px; padding: 12vh 16px calc(env(safe-area-inset-bottom) + 18px); }
 
-.zap-hero { text-align: center; max-width: 520px; margin-top: auto; }
-.zap-h { margin: 0; font-size: clamp(30px, 8.6vw, 56px); line-height: 1.04; font-weight: 800; letter-spacing: -.035em; color: var(--zt); }
-.zap-line { display: block; overflow: hidden; padding-bottom: .04em; }
-.zap-line > *, .zap-line { animation: zap-wipe .75s cubic-bezier(.16, 1, .3, 1) both; }
-.zap-line:nth-child(1) { animation-delay: .15s; } .zap-line:nth-child(2) { animation-delay: .27s; } .zap-line:nth-child(3) { animation-delay: .39s; }
-.zap-brand { background: linear-gradient(90deg, #C77DFF, #9312FF 55%, #FF2FD0); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 800; }
-@keyframes zap-wipe { from { opacity: 0; transform: translateY(70%); clip-path: inset(0 0 100% 0); } to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } }
-@keyframes zap-down { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
-
 /* Panel: qorong'i shisha, binafsha chegara, tepasida yorug' chiziq; pastdan ko'tariladi */
 html:is([data-theme], :not([data-theme])) body .aur .aur-card-wrap { width: 100%; max-width: 440px; animation: zap-rise .8s .45s cubic-bezier(.16, 1, .3, 1) both; }
 @keyframes zap-rise { from { opacity: 0; transform: translateY(60px); } to { opacity: 1; transform: none; } }
@@ -34,7 +25,6 @@ html:is([data-theme], :not([data-theme])) body .aur .aur-card {
   border: 1px solid rgba(147, 18, 255, .45) !important; box-shadow: 0 -10px 60px -20px rgba(147, 18, 255, .55), 0 30px 60px -30px #000 !important;
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important; color: var(--zt) !important;
 }
-html:is([data-theme], :not([data-theme])) body .aur .aur-card::before { content: ''; position: absolute; left: 12%; right: 12%; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #D59BFF, #9312FF, #D59BFF, transparent); box-shadow: 0 0 16px 2px rgba(147, 18, 255, .8); }
 html:is([data-theme], :not([data-theme])) body .aur .aur-logo { display: none; }
 html:is([data-theme], :not([data-theme])) body .aur .aur-card h1 { margin: 0; font-size: 22px; font-weight: 700; color: var(--zt) !important; }
 html:is([data-theme], :not([data-theme])) body .aur .aur-sub { margin: 4px 0 14px; font-size: 13px; color: var(--zm) !important; text-shadow: none !important; }
@@ -65,10 +55,10 @@ html:is([data-theme], :not([data-theme])) body .aur .aur-switch button { backgro
 html:is([data-theme], :not([data-theme])) body .aur .aur-welcome { position: relative; z-index: 2; text-align: center; animation: zap-rise .6s cubic-bezier(.16, 1, .3, 1) both; }
 html:is([data-theme], :not([data-theme])) body .aur .aur-welcome h2 { color: var(--zt) !important; }
 html:is([data-theme], :not([data-theme])) body .aur .aur-welcome button { height: 48px; padding: 0 28px; border: 0; border-radius: 999px; color: #fff; font: inherit; font-weight: 700; background: linear-gradient(180deg, var(--zv2), var(--zv3)); }
-html:is([data-theme], :not([data-theme])) body .aur.is-done .zap-hero, html:is([data-theme], :not([data-theme])) body .aur.is-done .aur-card-wrap { opacity: 0; transform: translateY(30px) scale(.97); transition: opacity .35s, transform .35s; pointer-events: none; }
+html:is([data-theme], :not([data-theme])) body .aur.is-done .aur-hero, html:is([data-theme], :not([data-theme])) body .aur.is-done .aur-card-wrap { opacity: 0; transform: translateY(30px) scale(.97); transition: opacity .35s, transform .35s; pointer-events: none; }
 html:is([data-theme], :not([data-theme])) body .aur .aur-bits, html:is([data-theme], :not([data-theme])) body .aur .aur-sky { display: none !important; }
 
-html[data-motion='reduce'] body .aur :is(.aur-top, .zap-line, .aur-card-wrap, .aur-welcome) { animation: none !important; }
+html[data-motion='reduce'] body .aur :is(.aur-top, .aur-hero, .aur-card-wrap, .aur-welcome) { animation: none !important; }
 
 /* ==========================================================
    PIN oynasi «Royal Violet» (egasi 2026-12-19: to'liq qayta, qotmaydigan).
@@ -107,47 +97,8 @@ html:is([data-theme], :not([data-theme])) body .lock-screen.lock-aur .pin-card :
 html:is([data-theme], :not([data-theme])) body .lock-screen.lock-aur .pin-card .pin-sub { color: #8B8988 !important; }
 html:is([data-theme], :not([data-theme])) body .lock-screen.lock-aur .pin-box.active { border-color: #C77DFF !important; background: transparent !important; opacity: 1 !important; visibility: visible !important; }
 
-/* ===== Kirish ekrani: kuchliroq effektlar (egasi 2026-12-20: «kirish effekti oddiy») ===== */
-.zap-hero { position: relative; }
-/* Brend harflari birma-bir yorug'likdan chiqadi, keyin ustidan nur yuguradi */
-.zfx-ch { display: inline-block; background: linear-gradient(100deg, #d6a8ff, #a020ff 55%, #7a1cf8); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: zfx-ch .9s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(.2s + var(--ci) * 45ms); }
-@keyframes zfx-ch { from { opacity: 0; transform: translate3d(0, 40%, 0) scale(.6) rotate(-8deg); filter: blur(8px); } 60% { filter: blur(0); } }
-.zap-brand { position: relative; -webkit-text-fill-color: initial; }
-.zap-brand .zfx-ch { filter: drop-shadow(0 0 14px rgba(160, 32, 255, .55)); }
-/* Sarlavha ortida aylanuvchi orbita halqalari */
-.zfx-orbit { position: absolute; left: 50%; top: 45%; width: 300px; height: 300px; margin: -150px 0 0 -150px; pointer-events: none; z-index: 0; }
-.zfx-orbit i { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(160, 32, 255, .45); box-shadow: 0 0 18px rgba(160, 32, 255, .35);
-  animation: zfx-orbit 9s linear infinite; }
-.zfx-orbit i:nth-child(2) { inset: -28px; border-color: rgba(79, 124, 247, .35); animation-duration: 14s; animation-direction: reverse; }
-.zfx-orbit i::after { content: ''; position: absolute; top: -4px; left: 50%; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px 4px rgba(190, 120, 255, .9); }
-@keyframes zfx-orbit { from { transform: rotateX(68deg) rotate(0deg); } to { transform: rotateX(68deg) rotate(360deg); } }
-.zap-h { position: relative; z-index: 1; }
-/* Ko'tariluvchi yorug' zarrachalar */
-.zfx-motes { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.zfx-motes i { position: absolute; bottom: -10px; left: calc(var(--m) * 7.3% + 2%); width: calc(2px + (var(--m) * 7 % 3) * 1px); aspect-ratio: 1; border-radius: 50%;
-  background: #d9b8ff; box-shadow: 0 0 8px 2px rgba(160, 32, 255, .8); opacity: 0;
-  animation: zfx-mote calc(7s + (var(--m) * 13 % 6) * 1s) linear calc(var(--m) * -.9s) infinite; }
-@keyframes zfx-mote { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 12% { opacity: .9; } 85% { opacity: .6; } 100% { transform: translate3d(calc((var(--m) * 17 % 9 - 4) * 8px), -105vh, 0); opacity: 0; } }
-/* Kirish kartasi: chuqurlikdan qiya holatda chiqadi, cheti bo'ylab nur aylanadi */
-html:is([data-theme], :not([data-theme])) body .aur .aur-card-wrap { animation-name: zfx-card !important; perspective: 900px; }
-@keyframes zfx-card { from { opacity: 0; transform: translate3d(0, 70px, 0) rotateX(18deg) scale(.94); } to { opacity: 1; transform: none; } }
-html:is([data-theme], :not([data-theme])) body .aur .aur-card { position: relative; isolation: isolate; }
-html:is([data-theme], :not([data-theme])) body .aur .aur-card::before {
-  content: ''; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; padding: 1px; pointer-events: none;
-  background: conic-gradient(from var(--za, 0deg), transparent 0 70%, #a020ff 82%, #4F7CF7 90%, transparent 100%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
-  animation: zfx-edge 4s linear 1.2s infinite;
-}
-@property --za { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-@keyframes zfx-edge { to { --za: 360deg; } }
-/* Asosiy tugma: nur yuguradi va bosilganda to'lqin */
-html:is([data-theme], :not([data-theme])) body .aur :is(button[type='submit'], .aur-submit) { position: relative; overflow: hidden; }
-html:is([data-theme], :not([data-theme])) body .aur :is(button[type='submit'], .aur-submit)::after {
-  content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .5) 50%, transparent 65%);
-  transform: translateX(-120%); animation: ux-shine 3s ease-in-out 1.6s infinite; pointer-events: none;
-}
-html[data-motion='reduce'] body :is(.zfx-ch, .zap-brand, .zfx-orbit i, .zfx-motes i, .aur-card::before, .aur-card-wrap) { animation: none !important; }
-html[data-motion='reduce'] body .zfx-motes { display: none; }
+/* PIN sarlavhasi va kirish tugmasi */
+@keyframes zfx-ch { from { opacity: 0; transform: translate3d(0, 40%, 0) scale(.96); } }
 
 /* ===== PIN ekrani: splash bilan bir uslubda (egasi 2026-12-20: «PIN ekranini ham shunaqa chiroyli qil») ===== */
 html:is([data-theme], :not([data-theme])) body .lock-aur .pin-card { text-align: center !important; align-items: center !important; }

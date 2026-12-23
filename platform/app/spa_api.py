@@ -14,11 +14,11 @@ from sqlalchemy import func, select
 from . import applock
 from . import auth as au
 from . import billing as bl
-from . import copyset, journal, strategies
+from . import copyset, journal, keycheck, strategies
 from . import main as M
 from .binance import Binance, ExchangeError
 from .db import ApiKey, Bot, Order, PriceAlert, Receipt, Signal, Trade, User
-from .security import check_password, encrypt, hash_password
+from .security import check_password, hash_password
 
 router = APIRouter(prefix="/api")
 
@@ -384,30 +384,23 @@ def keys(request: Request, s=Depends(M.db)):
 
 
 @router.post("/keys")
-async def key_add(request: Request, s=Depends(M.db)):
+def key_add(request: Request, b: dict = Depends(_body), s=Depends(M.db)):      # def: Binance javobini kutish butun serverni to'xtatmaydi
     u = s.get(User, request.session.get("uid") or 0)
     if not u:
         return _err("Avval kiring", 401)
-    b = await _body(request)
-    k, sec, test = str(b.get("apiKey", "")).strip(), str(b.get("apiSecret", "")).strip(), bool(b.get("testnet"))
-    if not (20 <= len(k) <= 128 and 20 <= len(sec) <= 128):
-        return _err("Kalit formati noto'g'ri")
-    x = M.Binance(k, sec, testnet=test)
+    uid, k, sec, test = u.id, keycheck.clean(b.get("apiKey")), keycheck.clean(b.get("apiSecret")), bool(b.get("testnet"))
+    s.rollback()                  # Binance javobini kutganda baza ulanishi band turmasin
     try:
-        x.sync_time()
-        bal = x.balance()
-        if not test and x.withdrawals_enabled():
-            return _err("Bu kalitda PUL YECHISH ruxsati yoqilgan. Binance'da faqat «Futures» ruxsati bilan yangi kalit yarating.")
-    except ExchangeError as e:
-        return _err(f"Kalit tekshiruvdan o'tmadi. {journal.explain(e)}")
-    key = ApiKey(user_id=u.id, label=str(b.get("label") or "Binance")[:60], key_enc=encrypt(k), secret_enc=encrypt(sec),
-                 key_hint=k[:4] + "…" + k[-4:], testnet=test)
-    s.add(key)
+        seen = keycheck.verify(M.Binance, uid, k, sec, test)
+    except keycheck.Refused as e:
+        return _err(str(e))
+    u = s.get(User, uid)
+    key = keycheck.store(s, uid, k, sec, str(b.get("label") or ""), test)
     s.flush()
     _auto_bot(s, u, key)          # kalit ulanishi bilan avto-savdo boti yoqiladi
     s.commit()
-    M._bal_cache.pop(u.id, None)
-    return {"ok": True, "balance": bal}
+    M._bal_cache.pop(uid, None)
+    return {"ok": True, **seen}
 
 
 @router.delete("/keys/{kid}")

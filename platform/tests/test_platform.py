@@ -121,7 +121,7 @@ def test_withdrawal_key_rejected(env, monkeypatch):
         def __init__(self, *a, **k): pass
         def sync_time(self): pass
         def balance(self): return 50.0
-        def withdrawals_enabled(self): return True
+        def restrictions(self): return {"enableFutures": True, "enableWithdrawals": True}
 
     monkeypatch.setattr(main, "Binance", FakeX)
     c.post("/keys", data={"api_key": "a" * 40, "api_secret": "b" * 40})

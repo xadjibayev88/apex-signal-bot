@@ -61,7 +61,7 @@ export const ChatEntry = memo(function ChatEntry() {
 
 const PEEK_MS = 4200;
 /** Chetdan mo'ralab turgan maskot: sahifa matnini yopmaydi, yangi xabar kelsa to'liq chiqib, keyin yana chetga qaytadi. */
-export const ChatButton = memo(function ChatButton({ onOpen, open }: { onOpen: () => void; open: boolean }) {
+export const ChatButton = memo(function ChatButton({ onOpen, open, home }: { onOpen: () => void; open: boolean; /** Bosh sahifada tepada chat tugmasi bor: ikkinchisi chiqmaydi. */ home?: boolean }) {
   const { me } = useAccount();
   const uid = me.user?.id;
   const n = useUnread();
@@ -85,7 +85,7 @@ export const ChatButton = memo(function ChatButton({ onOpen, open }: { onOpen: (
     const t = window.setTimeout(() => setOut(false), PEEK_MS);
     return () => clearTimeout(t);
   }, [n]);
-  if (!uid) return null;
+  if (!uid || home) return null;
   return (
     <button type="button" className={`ch-fab ${out ? 'out' : ''}`} data-no-ink onClick={() => { haptic('light'); onOpen(); }} aria-label={chatLabel(n)}>
       <ChatPal />

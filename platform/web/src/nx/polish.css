@@ -6,9 +6,10 @@
 /* Menyu: to'liq zich, ostida sahifa rangi — surilganda matn menyu orqasidan va pastidan ko'rinmaydi */
 @media (max-width: 899px) {
   .nx-dock { background: linear-gradient(180deg, #171D31, #0C101C); }
-  .shell::after { content: ''; position: fixed; z-index: 100; left: 0; right: 0; bottom: 0; height: calc(var(--nx-dock-h) + 36px + var(--nx-safe-b)); pointer-events: none; background: linear-gradient(180deg, transparent, var(--nx-bg) 46%); }
+  /* Soya faqat menyu bilan birga (Dock.tsx) va sahifadan yuqori, oynalardan past qavatda: kirish oynasidagi havolani yopib qo'ygan edi */
+  .nx-dock-fade { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; height: calc(var(--nx-dock-h) + 36px + var(--nx-safe-b)); pointer-events: none; background: linear-gradient(180deg, transparent, var(--nx-bg) 46%); }
   [data-skin='light'] .nx-dock { background: #fff; }
-  body:has(.vault, .lock-aur) .shell::after { display: none; }
+  body:has(> .aur, .vault, .lock-aur) .nx-dock-fade { display: none; }
 }
 
 /* Bosh karta «lux»: ikkala ko'rinishda ham to'q aurora material, ichida oq matn */
@@ -47,8 +48,12 @@
 .nx-lux .ns-sub, .nx-lux .ns-wl-l { color: #D3D8FA; } .nx-lux .ns-wl-bar { background: rgba(255, 255, 255, .12); }
 .nx-lux .ns-wl-bar i.l, .nx-lux .ns-wl-l i.l { background: #FF8FA8; } .nx-lux .ns-wl-l i.w { background: #3FE3C0; }
 
-/* Grafik hali yo'q: bo'sh joy emas, ixcham to'rli maydon */
-.px-chart-none { min-height: 96px; margin: 14px 0 12px; padding: 14px 20px; border-radius: 20px; background: linear-gradient(var(--nx-hair) 1px, transparent 1px) 0 12px / 100% 24px, var(--px-well); }
+/* Oddiy oynalar ham menyudan yuqorida: avatar tanlashning oxirgi qatori menyu ostida qolardi */
+.modal-back { z-index: 130; }
+
+/* Grafik hali yo'q: ixcham maydon, yozuv ortidan chiziq o'tmaydi */
+.px-chart-none { grid-template-columns: auto minmax(0, 1fr); justify-items: start; gap: 14px; min-height: 84px; margin: 14px 0 12px; padding: 14px 18px; border-radius: 20px; text-align: left; text-wrap: pretty; background: var(--px-well); }
+.px-chart-none .ic { width: 22px; height: 22px; color: var(--t-violet); } .px-chart-none.wait { display: block; }
 
 /* 3D shakl o'rinlari */
 .px-acct .nx-hero-art.eq { right: 0; top: 42px; }
@@ -108,3 +113,8 @@ html:not(.lite):not([data-motion='reduce']) .nx-asks button:nth-child(2) { anima
   .nx-id .nx-hero-art.id { display: none; } .nx-id.nx-lux { gap: 13px; padding: 20px 14px; } .nx-id .nx-badge { padding: 0 8px; font-size: 11.5px; }
   html:is([lang='ru'], [lang='kk'], [lang='ky'], [lang='tr']) .nx-tile b { font-size: 11px; letter-spacing: -.03em; } .nx-profile .nx-tile { padding: 12px 10px; }
 }
+
+/* Avatar tanlash oynasi (components/Avatar.tsx) — ilovaning umumiy oynasi ko'rinishida */
+[data-skin][data-skin] body .avatar-sheet.avatar-sheet { max-height: min(86vh, 86dvh); } .avatar-sheet .avatar-actions { display: grid; gap: 8px; margin: 4px 0 6px; } [data-skin][data-skin] body .avatar-sheet .avatar-actions { justify-content: stretch; } [data-skin][data-skin] body .avatar-sheet .avatar-actions .nx-btn { width: 100%; padding: 0 20px; justify-content: center; text-align: center; gap: 8px; }
+[data-skin][data-skin] body .avatar-sheet .avatar-grid { gap: 9px; margin: 0; } [data-skin][data-skin] body .avatar-sheet .avatar-opt { border: 1px solid rgba(var(--ink), .09); border-radius: 18px; background: var(--px-well); }
+[data-skin][data-skin] body .avatar-sheet .avatar-opt.on { border-color: transparent; box-shadow: 0 0 0 2.5px var(--nx-violet, #6E57F6); }

@@ -158,9 +158,10 @@ def test_balance_api(env, monkeypatch):
         def positions(self): return [{"symbol": "BTCUSDT", "positionAmt": "0.01", "entryPrice": "60000", "markPrice": "61000",
                                       "unRealizedProfit": "10", "leverage": "20"}]
     monkeypatch.setattr(main, "Binance", FakeX)
+    from app.security import encrypt
     with main.Session() as s:
         u = s.scalar(main.select(main.User).where(main.User.email == "b@b.uz"))
-        s.add(main.ApiKey(user_id=u.id, label="Binance", key_enc=main.encrypt("k" * 30), secret_enc=main.encrypt("s" * 30),
+        s.add(main.ApiKey(user_id=u.id, label="Binance", key_enc=encrypt("k" * 30), secret_enc=encrypt("s" * 30),
                           key_hint="kkkk…kkkk", testnet=False))
         s.commit()
     main._bal_cache.clear()

@@ -76,7 +76,7 @@ def test_key_connect_enables_autotrade(c, monkeypatch):
         def __init__(self, *a, **k): pass
         def sync_time(self): pass
         def balance(self): return 250.0
-        def withdrawals_enabled(self): return False
+        def restrictions(self): return {"enableFutures": True, "enableWithdrawals": False}
     monkeypatch.setattr(main, "Binance", FakeX)
     assert cl.get("/api/autotrade").json() == {"bot": None, "live": False}
     r = cl.post("/api/keys", json={"apiKey": "k" * 30, "apiSecret": "s" * 30})
@@ -100,7 +100,7 @@ def test_autotrade_premium_only(c, monkeypatch):
         def __init__(self, *a, **k): pass
         def sync_time(self): pass
         def balance(self): return 100.0
-        def withdrawals_enabled(self): return False
+        def restrictions(self): return {"enableFutures": True, "enableWithdrawals": False}
     monkeypatch.setattr(main, "Binance", FakeX)
     assert cl.post("/api/keys", json={"apiKey": "k" * 30, "apiSecret": "s" * 30}).status_code == 200   # kalitni hamma ulaydi
     assert cl.get("/api/autotrade").json()["bot"]["active"] is False                                  # lekin bot o'chiq

@@ -1,14 +1,14 @@
 {
   "name": "ApexTrader",
   "short_name": "ApexTrader",
-  "description": "Kripto futures signallari",
+  "description": "Crypto futures signals",
   "start_url": "./#/signals",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#128F86",
   "theme_color": "#160A1A",
-  "lang": "uz",
+  "lang": "en",
   "icons": [
     {
       "src": "./icon-192.png",

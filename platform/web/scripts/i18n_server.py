@@ -67,4 +67,7 @@ for f in FILES:
 for node in ast.parse((APP / "journal.py").read_text()).body:       # Binance xato kodlarining izohlari
     if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "HELP":
         found.update(dict.fromkeys(ast.literal_eval(node.value).values(), 1))
+for node in ast.parse((APP / "keycheck.py").read_text()).body:      # Binance ulashdagi rad etish sabablari: modul boshidagi matnlar
+    if isinstance(node, ast.Assign) and text(node.value) and " " in text(node.value):
+        found[text(node.value)] = 1
 print(json.dumps(list(found), ensure_ascii=False))

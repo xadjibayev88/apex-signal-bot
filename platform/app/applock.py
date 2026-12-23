@@ -15,10 +15,10 @@ import logging
 import secrets
 import threading
 import time
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 from fastapi import APIRouter, Body, Depends, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy import case, delete, select, update
 from sqlalchemy.exc import IntegrityError
 from starlette.concurrency import run_in_threadpool
@@ -123,6 +123,18 @@ def _check(session: dict, path: str) -> str:
         return "locked" if locked and not _is_open(path) else "ok"
 
 
+def _page_url(scope) -> str | None:
+    """Brauzer sahifani ochyaptimi (API so'rovi emas): qulfda unga xom JSON emas, PIN ekrani kerak. Sahifa manzili yoki None."""
+    if scope["method"] != "GET" or scope["path"].startswith("/api/"):
+        return None
+    head = {k: v.decode("latin-1") for k, v in scope["headers"] if k in (b"accept", b"sec-fetch-dest")}
+    dest = head.get(b"sec-fetch-dest")
+    if dest not in (None, "document", "iframe") or "text/html" not in head.get(b"accept", ""):
+        return None
+    q = scope.get("query_string", b"").decode("latin-1")
+    return scope["path"] + (f"?{q}" if q else "")
+
+
 class SessionGuard:
     def __init__(self, app):
         self.app = app
@@ -134,6 +146,10 @@ class SessionGuard:
         if res == "gone":
             scope["session"].clear()      # mehmon sifatida davom etadi; cookie ham tozalanadi
         elif res == "locked":
+            page = _page_url(scope)
+            if page:      # PIN ekrani ilovada; to'g'ri PIN'dan keyin ilova shu sahifaga qaytaradi (engine/next.ts)
+                return await RedirectResponse(f"/?next={quote(page, safe='')}", status_code=302,
+                                              headers={"Cache-Control": "no-store"})(scope, receive, send)
             return await _err("Ilova qulflangan — PIN kiriting", 423, locked=True)(scope, receive, send)
         await self.app(scope, receive, send)
 

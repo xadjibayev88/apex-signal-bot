@@ -7,6 +7,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, Fragment, ty
 import { createPortal, flushSync } from 'react-dom';
 import { clearPin as clearOldPin, hasPin as hasOldPin, lockedForMs, PIN_LENGTH as OLD_LEN, RELOCK_AFTER_MS, verifyPin as verifyOldPin } from '../engine/applock';
 import { bioAvailable, bioEnabled, bioFace, bioLabel, disableBio, enableBio, forgetBio, verifyBio } from '../engine/biometric';
+import { readNext } from '../engine/next';
 import { PIN_LEN, lockNow, pinProblem, savePin, verifyPin } from '../engine/pin';
 import { alertUser, confirmAction, tg } from '../engine/tgui';
 import { useAccount } from '../state/account';
@@ -157,6 +158,8 @@ export function AppLockGate({ children }: { children: ReactNode }) {
   }, []);
   const opened = useCallback(async (len = PIN_LEN) => {
     window.dispatchEvent(new Event('apex:unlocked'));
+    const page = readNext(location.search, location.origin);
+    if (page) { typed.current = ''; location.replace(page); return; }   // PIN boshqa sahifa (Dashboard) uchun so'ralgan edi
     await refresh();   // avval server holati, keyin ekran — eski «qulflangan» holat qayta qulflamasin
     setRecover(false);
     setLocked(false);

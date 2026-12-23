@@ -41,7 +41,7 @@
 .px-dot { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--nx-text); }
 .px-dot::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--nx-coral); }
 .px-dot.on::before { background: var(--nx-mint); box-shadow: 0 0 0 4px rgba(var(--c-mint), .18); }
-.px-eq { margin-top: 22px; font-family: var(--nx-disp); font-weight: 500; font-size: clamp(46px, 15vw, 62px); line-height: 1; letter-spacing: -.055em; font-variant-numeric: tabular-nums; color: var(--t-strong); }
+.px-eq { margin-top: 22px; font-family: var(--nx-disp); font-weight: 500; font-size: clamp(46px, 15vw, 62px); line-height: 1; letter-spacing: -.055em; font-variant-numeric: proportional-nums; color: var(--t-strong); }
 .px-eq .ao-money-dec { font-size: .48em; color: rgba(var(--ink), .66); letter-spacing: -.03em; }
 .px-eq-s { margin: 10px 0 0; min-height: 21px; font-size: 14.5px; color: var(--t-soft); }
 .px-eq-s b { font-family: var(--nx-disp); font-weight: 600; font-variant-numeric: tabular-nums; }

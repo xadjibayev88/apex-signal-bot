@@ -1,0 +1,41 @@
+/* ==========================================================
+   Kirish / ro'yxatdan o'tish (screens/Auth.tsx), egasi 2026-12-23.
+   Fon — ilovaning aurorasi, sarlavha chapda, 3D shamlar o'z ustunida (yozuv ortida shakl yo'q), rejim tanlovi karta tepasida.
+   Ranglar tokenlardan; harakat bir martalik: sarlavha, shamlar, karta.
+   ========================================================== */
+:root[data-skin][data-skin] body .aur.aur.aur { z-index: 200; background: var(--aurora-img) center -60px / 160% auto no-repeat, var(--nx-bg) !important; }
+[data-skin] body .aur .aur-top.aur-top { padding: calc(env(safe-area-inset-top) + 12px) 16px 0; animation: auth-in .5s var(--nx-ease) both; }
+[data-skin][data-skin] body .aur.aur .aur-brand.aur-brand { gap: 10px; font-size: 16px; letter-spacing: -.02em; }
+[data-skin][data-skin] body .aur.aur .aur-close.aur-close { width: 44px; height: 44px; }
+[data-skin][data-skin] body .aur.aur .aur-stage.aur-stage { gap: 10px; min-height: 0; padding: 4px 16px calc(env(safe-area-inset-bottom) + 20px); }
+
+.aur-hero { display: grid; grid-template-columns: minmax(0, 1fr) 112px; align-items: center; gap: 8px; width: 100%; max-width: 440px; margin-top: auto; padding: 0 4px; }
+.aur-hero h1 { margin: 0; font-family: var(--nx-disp); font-size: 25px; line-height: 1.14; font-weight: 600; letter-spacing: -.05em; color: var(--zt); text-wrap: balance; }
+.aur-hero p { margin: 8px 0 0; font-size: 14px; line-height: 1.45; color: var(--zm); text-wrap: pretty; }
+.aur-hero img { display: block; width: 112px; height: 112px; object-fit: contain; }
+[data-skin][data-skin] body .aur.aur .aur-card-wrap.aur-card-wrap { margin-bottom: auto; animation: auth-in .6s .08s var(--nx-ease) both; }
+[data-skin][data-skin] body .aur.aur .aur-card.aur-card { padding: 14px 16px 16px !important; animation-duration: .45s; }
+[data-skin][data-skin] body .aur.aur .aur-card:not(.shake-0, .shake-1) { animation: none; }
+.aur-seg { margin-bottom: 16px; }
+[data-skin] .aur-seg.aur-seg button { height: 46px; padding: 0 6px; font-size: 14.5px; }
+[data-skin][data-skin] body .aur.aur .aur-field input { height: 50px; font-size: 16px; }
+[data-skin='dark'][data-skin] body .aur.aur.aur { --zm: #A9AEC9; --zv2: #7A62FF; --zv3: #5240E6; }
+[data-skin='dark'][data-skin] body .aur.aur .aur-card.aur-card { background: linear-gradient(180deg, #171D31, #0F1424) !important; border-color: rgba(var(--ink), .1) !important; box-shadow: 0 30px 60px -30px #000 !important; }
+[data-skin='dark'][data-skin] body .aur.aur .aur-field input::placeholder { color: #7F86A6; }
+[data-skin][data-skin] body .aur.aur .aur-switch.aur-switch { margin-top: 8px; }
+[data-skin][data-skin] body .aur.aur .aur-switch button { min-height: 44px; padding: 0 18px; font-size: 14px; font-weight: 600; }
+[data-skin='dark'][data-skin] body .aur.aur .aur-switch button { color: #B9AEFF !important; }
+[data-skin='dark'][data-skin] body .aur.aur .aur-submit { box-shadow: 0 14px 28px -14px rgba(90, 72, 240, .9), inset 0 1px 0 rgba(255, 255, 255, .25) !important; }
+/* Kirgandan keyin: karta joyini saqlab qolgani uchun salomlashuv oqimda emas, ekran o'rtasida turadi. */
+html[data-skin][data-skin] body .aur.aur .aur-welcome.aur-welcome { position: fixed; inset: 0; z-index: 3; display: grid; align-content: center; justify-items: center; gap: 10px; margin: 0; padding: 0 28px; transform: none; animation: auth-in .45s .12s var(--nx-ease) both; }
+html[data-skin][data-skin] body .aur.aur .aur-welcome h2 { margin: 0; font-family: var(--nx-disp); font-size: 25px; font-weight: 600; line-height: 1.16; letter-spacing: -.05em; text-shadow: none; text-wrap: balance; }
+html[data-skin][data-skin] body .aur.aur .aur-welcome p { margin: 0 0 12px; max-width: 30ch; font-size: 15px; line-height: 1.5; color: var(--zm); text-shadow: none; }
+/* Xato: sababni maydon ostidagi yozuv aytadi, asosiy tugma o'z rangida qoladi. */
+html[data-skin][data-skin] body .aur.aur.is-error .aur-submit.aur-submit { color: #fff; background: linear-gradient(180deg, var(--zv2), var(--zv3)) !important; }
+
+@keyframes auth-in { from { opacity: 0; transform: translateY(18px); } }
+html:not(.lite):not([data-motion='reduce']) .aur-hero > div { animation: auth-in .55s .04s var(--nx-ease) both; }
+html:not(.lite):not([data-motion='reduce']) .aur-hero img { animation: auth-art .7s .1s var(--nx-ease) both; }
+@keyframes auth-art { from { opacity: 0; transform: translateY(24px) scale(.86); } }
+html.lite body .aur.aur.aur :is(.aur-top, .aur-card-wrap, .aur-welcome.aur-welcome), html[data-motion='reduce'] body .aur.aur.aur :is(.aur-top, .aur-card-wrap, .aur-welcome.aur-welcome) { animation: none; }
+@media (max-width: 345px) { .aur-hero { grid-template-columns: minmax(0, 1fr) 84px; } .aur-hero img { width: 84px; height: 84px; } .aur-hero h1 { font-size: 22px; } }

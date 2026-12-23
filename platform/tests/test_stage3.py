@@ -45,7 +45,7 @@ class FakeX:
             raise ExchangeError(-2015, "Invalid API-key")
         return {"wallet": FakeX.wallet, "available": FakeX.bal, "upnl": 25.0}
     def balance(self): return FakeX.bal
-    def withdrawals_enabled(self): return False
+    def restrictions(self): return {"enableFutures": True, "enableWithdrawals": False}
     def income(self, start, end, limit): return [r for r in FakeX.rows if start <= r["time"] <= end][:limit]
     def positions(self): return []
     def hedge_mode(self): return False

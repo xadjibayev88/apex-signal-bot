@@ -142,6 +142,7 @@
   .card, .kpi, .tot, .app, .src, .rec, .money, .seg, .tabs .tab { background:rgba(255,255,255,.72) !important; border:1px solid rgba(255,255,255,.95) !important;
     box-shadow:0 1px 0 rgba(255,255,255,.8) inset, 0 12px 30px -20px rgba(40,48,90,.35) !important; color:var(--text) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
   .app { background:linear-gradient(150deg,#FFE2CF 0%,#FFD6DE 55%,#F3E4FF 100%) !important; }
+  .app-in { background:rgba(255,255,255,.62) !important; }
   h1, .tot .v, .kpi .v, .app-head h2 { font-weight:500 !important; color:var(--text) !important; -webkit-text-fill-color:currentColor !important; background:none !important; }
   .tot .v, .kpi .v { font-weight:400 !important; letter-spacing:-.03em; }
   .money .v { -webkit-text-fill-color:#1B1D2A !important; color:#1B1D2A !important; background:none !important; font-weight:500 !important; }
@@ -156,6 +157,7 @@
     body::before { background:radial-gradient(55% 35% at 90% 8%, rgba(255,140,110,.18), transparent 70%), radial-gradient(55% 40% at 5% 0%, rgba(110,120,255,.22), transparent 70%); }
     .card, .kpi, .tot, .app, .src, .rec, .money, .seg, .tabs .tab { background:#171A2A !important; border-color:rgba(255,255,255,.08) !important; }
     .app { background:linear-gradient(150deg,#5A3426,#4E2440 60%,#36285E) !important; }
+    .app-in { background:rgba(13,15,26,.86) !important; }
     .money .v { -webkit-text-fill-color:#fff !important; color:#fff !important; }
     .tab.on, .seg button.on, .seg .on { background:linear-gradient(120deg,#8B5CF6,#4F7CF7 40%,#14B8C6 75%,#2BD9A0) !important; border-color:transparent !important; }
     .logo { background:#22263A !important; color:#fff !important; }
@@ -358,6 +360,7 @@
     try {
       const q = new URLSearchParams(); if (fresh) q.set('fresh', '1'); if (ONLY && API.startsWith('/api/admin')) q.set('only', ONLY);
       const r = await fetch(`${API}${q.toString() ? '?' + q : ''}`, { credentials: 'include', headers: { accept: 'application/json', ...(INIT ? { 'x-tg-init': INIT } : {}) } });
+      if (r.status === 423) { location.replace('/?next=' + encodeURIComponent(location.pathname + location.search)); return; }   // PIN so'raladi, keyin shu yerga qaytadi
       if (r.status === 403) { document.getElementById('apps').innerHTML = '<div class="off"><b>Faqat admin uchun</b>Admin hisobi bilan kiring.</div>'; return; }
       data = await r.json();
       totals(); tabs(); apps();

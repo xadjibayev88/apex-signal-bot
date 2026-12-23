@@ -18,7 +18,13 @@ const KEY = 'voila.lang';
 const EVENT = 'voila:lang';
 const loaders = import.meta.glob<Record<string, string>>('./locales/*.json', { import: 'default' });
 
-/** Saqlangan til; bo'lmasa — telefon/brauzer tili (qo'llab-quvvatlansa), aks holda o'zbekcha. */
+/** Standart til — English (egasi 2026-12-23). Til tanlanmagan qurilmada shu til ochiladi. */
+export const DEFAULT_LANG: Lang = 'en';
+const TITLE_UZ = "ApexTrader — kripto signallari";
+const TITLE = "ApexTrader — crypto signals";
+/** Ilovadan avval foydalanilganini bildiradigan yozuv («apex.device» birinchi kirishdayoq yoziladi, shuning uchun settleLang main.tsx da eng birinchi chaqiriladi). */
+const USED = /^apex\./;
+
 export function readLang(): Lang {
   try {
     const v = localStorage.getItem(KEY) as Lang | null;
@@ -26,7 +32,20 @@ export function readLang(): Lang {
   } catch {
     /* saqlash bloklangan */
   }
-  return 'uz';
+  return DEFAULT_LANG;
+}
+
+/** Birinchi ochilishda til bir marta yozib qo'yiladi: yangi odamga English, avvaldan ishlatayotganga — ko'rib yurgan tili. */
+export function settleLang(): Lang {
+  try {
+    if (!localStorage.getItem(KEY)) {
+      const used = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i) ?? '').some((k) => USED.test(k));
+      localStorage.setItem(KEY, used ? 'uz' : DEFAULT_LANG);
+    }
+  } catch {
+    /* saqlash bloklangan */
+  }
+  return readLang();
 }
 
 // ---------- Tarjimon ----------
@@ -213,8 +232,7 @@ export async function setLang(lang: Lang, save = true): Promise<void> {
   busy = true;
   try {
     walk(document.body);
-    const t = translateText(document.title);
-    if (t) document.title = t.trim();
+    document.title = lang === 'uz' ? TITLE_UZ : TITLE;
   } finally {
     busy = false;
   }
@@ -223,8 +241,11 @@ export async function setLang(lang: Lang, save = true): Promise<void> {
 
 /** Ilova ishga tushganda: saqlangan til lug'atini yuklaydi (o'zbekcha bo'lsa — darhol). */
 export function initI18n(): Promise<void> {
-  const lang = readLang();
-  return lang === 'uz' ? Promise.resolve() : setLang(lang, false);
+  const lang = settleLang();
+  document.documentElement.lang = lang;
+  if (lang !== 'uz') return setLang(lang, false);
+  document.title = TITLE_UZ;
+  return Promise.resolve();
 }
 
 export const currentLang = () => current;

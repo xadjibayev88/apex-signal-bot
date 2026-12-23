@@ -90,3 +90,15 @@ html[data-skin='light'] .bg-sheet { --bg-sheet: #F9FAFF; } html[data-skin='dark'
 .pf-sheet .nx-profile-at .nx-card { margin: 0; }
 .ct-src { margin: 0 0 14px; }
 .modal-back.pf-back ~ .modal-back { z-index: 360; }
+
+/* Binance ulash oynasi: maydon holati, xavfsizlik izohi va natija (egasi 2026-12-23) */
+.bn-in { margin-top: 0; } .bn-in small { display: flex; align-items: center; gap: 5px; min-height: 18px; font-size: 12.5px; line-height: 1.4; color: var(--t-soft); } .bn-in small:empty { display: none; } .bn-in small.ok { color: var(--nx-mint); }
+.bn-secret { -webkit-text-security: disc; }
+.bn-safe { display: flex; gap: 9px; margin: 2px 4px 0; font-size: 13px; line-height: 1.45; color: var(--t-soft); } .bn-safe .ic { flex: none; margin-top: 2px; }
+.bn-done { display: grid; justify-items: center; gap: 10px; padding: 18px 4px 4px; text-align: center; }
+.bn-done-ic { position: relative; } .bn-done-ic i { position: absolute; right: -8px; bottom: -6px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; background: #0E8F6E; box-shadow: 0 0 0 4px var(--bn-sheet, var(--nx-bg)); }
+.bn-done h3 { margin: 10px 0 0; font-family: var(--nx-disp); font-size: 22px; font-weight: 600; letter-spacing: -.04em; } .bn-done p { margin: 0; font-size: 15px; color: var(--t-soft); } .bn-done p b { color: var(--t-strong); font-variant-numeric: tabular-nums; }
+.bn-done .bn-done-n { display: flex; gap: 10px; padding: 13px 15px; border-radius: 18px; font-size: 14px; line-height: 1.5; text-align: left; background: var(--px-well); } .bn-done-n .ic { flex: none; margin-top: 2px; }
+.bn-done .nx-btn { width: 100%; margin-top: 8px; }
+html:not(.lite):not([data-motion='reduce']) .bn-done-ic { animation: bn-ok .55s var(--nx-ease) both; } html:not(.lite):not([data-motion='reduce']) .bn-done-ic i { animation: bn-ok .45s .18s var(--nx-ease) both; }
+@keyframes bn-ok { from { opacity: 0; transform: scale(.7); } }

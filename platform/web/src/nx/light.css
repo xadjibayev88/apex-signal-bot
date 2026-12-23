@@ -113,9 +113,6 @@ html:root[data-skin='light'] {
 
 /* Kirish oynasi */
 :root[data-skin='light'][data-skin] body .aur.aur { --zt: #14183A; --zm: #50577A; --zv: #6D4BF5; --zv2: #7A62FF; --zv3: #5240E6; background: var(--aurora-img) center -60px / 160% auto no-repeat, radial-gradient(90% 40% at 50% 100%, rgba(150, 130, 255, .2), transparent 70%), #F4F5FC !important; }
-:root[data-skin='light'][data-skin] body .aur.aur .aur-sky, :root[data-skin='light'][data-skin] body .aur.aur .zfx-motes i { box-shadow: none; }
-:root[data-skin='light'][data-skin] body .aur.aur .zap-brand, :root[data-skin='light'][data-skin] body .aur.aur .zfx-ch { background: linear-gradient(100deg, #7A4DF5, #5240E6 55%, #1F6FE0); -webkit-background-clip: text; background-clip: text; filter: none; }
-:root[data-skin='light'][data-skin] body .aur.aur .zfx-orbit i { border-color: rgba(117, 87, 246, .32); box-shadow: 0 0 18px rgba(117, 87, 246, .16); }
 :root[data-skin='light'][data-skin] body .aur.aur .aur-card { background: linear-gradient(180deg, rgba(255, 255, 255, .97), rgba(255, 255, 255, .92)) !important; border-color: rgba(117, 87, 246, .2) !important; box-shadow: 0 30px 70px -30px rgba(74, 60, 190, .5) !important; }
 :root[data-skin='light'][data-skin] body .aur.aur .aur-field input { background: #F3F4FC !important; border-color: rgba(58, 66, 140, .14) !important; }
 :root[data-skin='light'][data-skin] body .aur.aur .aur-field input::placeholder { color: #767D9B; }
@@ -149,8 +146,6 @@ html:root[data-skin='light'] {
 :root[data-skin='light'][data-skin] body .lock-screen.sheet-mode .pin-key { background: #F3F4FC !important; border-color: rgba(58, 66, 140, .08) !important; color: #14183A !important; box-shadow: inset 0 1px 0 #fff, 0 4px 10px -7px rgba(58, 60, 150, .5) !important; }
 :root[data-skin='light'][data-skin] body .lock-screen.sheet-mode .pin-key.del { background: none !important; border-color: transparent !important; box-shadow: none !important; color: #5237D6 !important; }
 :root[data-skin='light'][data-skin] body .lock-screen.sheet-mode .pin-forgot { color: #5237D6 !important; }
-:root[data-skin='light'] body .zap-sky { background: none; }
-:root[data-skin='light'] body .zap-streak { background: linear-gradient(90deg, transparent, rgba(122, 98, 255, .8), transparent); }
 :root[data-skin='light'] body .zap-flood { background: radial-gradient(120% 70% at 50% 0%, #fff, rgba(200, 190, 255, .8) 50%, transparent 80%); }
 :root[data-skin='light'][data-skin] body .lock-screen.lock-aur.lock-aur .pin-box:not(.filled) { background: rgba(255, 255, 255, .9) !important; }
 :root[data-skin='light'][data-skin] body .lock-screen.sheet-mode { background: rgba(28, 31, 72, .46) !important; }

@@ -45,15 +45,15 @@ export function AvatarPicker({ value, googlePhoto, onPick, onClose }: { value?: 
   };
   // Portal: oyna sahifadagi shisha kartochkalar ostida qolib ketmasligi uchun body ga chiqariladi.
   return createPortal(
-    <div className="modal-back" onClick={onClose}>
-      <div className="sheet avatar-sheet" onClick={(e) => e.stopPropagation()}>
+    <div className="modal-back nx-back" onClick={onClose}>
+      <div className="sheet nx-sheet avatar-sheet" onClick={(e) => e.stopPropagation()}>
         <h3>Avatarni tanlang</h3>
         <div className="avatar-actions">
-          <button type="button" className="btn btn-primary" onClick={() => fileRef.current?.click()}>
-            📷 Galereyadan rasm
+          <button type="button" className="nx-btn" onClick={() => fileRef.current?.click()}>
+            Galereyadan rasm
           </button>
           {googlePhoto && (
-            <button type="button" className="btn btn-ghost" onClick={() => pick(googlePhoto)}>
+            <button type="button" className="nx-btn ghost" onClick={() => pick(googlePhoto)}>
               <Avatar value={googlePhoto} size={22} /> Google rasmi
             </button>
           )}
@@ -78,12 +78,12 @@ export function AvatarPicker({ value, googlePhoto, onPick, onClose }: { value?: 
         {err && <p className="auth-error">{err}</p>}
         <div className="avatar-grid">
           {PRESETS.map((p) => (
-            <button key={p} type="button" className={`avatar-opt ${p === value ? 'on' : ''}`} onClick={() => pick(p)} aria-label={`Avatar ${p}`}>
+            <button key={p} type="button" className={`avatar-opt ${p === value ? 'on' : ''}`} onClick={() => pick(p)} aria-label={`Avatar ${p}`} aria-pressed={p === value}>
               {p}
             </button>
           ))}
         </div>
-        <button type="button" className="btn btn-text" onClick={onClose}>
+        <button type="button" className="nx-text-btn" onClick={onClose}>
           Bekor qilish
         </button>
       </div>

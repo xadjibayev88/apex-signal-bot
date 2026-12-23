@@ -27,11 +27,12 @@ from .autosig import service as autosig
 from . import copyset
 from . import engine as eng
 from . import journal
+from . import keycheck
 from .binance import Binance, ExchangeError
 from . import portfolio as pf
 from .db import ApiKey, Bot, EquitySnap, Order, Receipt, Session, Signal, Trade, User, init_db
 from . import applock
-from .security import SECRET_KEY, check_password, decrypt, encrypt, hash_password
+from .security import SECRET_KEY, check_password, decrypt, hash_password
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 BASE = Path(__file__).parent
@@ -770,7 +771,7 @@ def api_balance(user=Depends(require_user), s=Depends(db)):
                 "amt": abs(float(p["positionAmt"])), "entry": float(p["entryPrice"]), "mark": float(p["markPrice"]),
                 "pnl": float(p["unRealizedProfit"]), "lev": int(float(p.get("leverage", 1) or 1))} for p in x.positions()]
     except (ExchangeError, ValueError) as e:
-        return JSONResponse({"ok": False, "connected": True, "error": str(e)[:200]}, status_code=502)
+        return JSONResponse({"ok": False, "connected": True, "error": journal.explain(e)}, status_code=502)
     equity = sm["wallet"] + sm["upnl"]
     data = {"ok": True, "connected": True, "testnet": k.testnet, "label": k.label, **sm,
             "equity": equity, "positions": pos, "exposure": pf.exposure(pos, equity)}
@@ -853,22 +854,14 @@ def _pf_store(slot: tuple[int, int], data: dict) -> None:
 @app.post("/keys")
 def key_add(request: Request, label: str = Form("Binance"), api_key: str = Form(...), api_secret: str = Form(...),
             testnet: str = Form(""), user=Depends(require_user), s=Depends(db)):
-    api_key, api_secret, is_test = api_key.strip(), api_secret.strip(), bool(testnet)
-    if not (20 <= len(api_key) <= 128 and 20 <= len(api_secret) <= 128):
-        return back(request, "/keys", "Kalit formati noto'g'ri", "err")
-    x = Binance(api_key, api_secret, testnet=is_test)
+    api_key, api_secret, is_test = keycheck.clean(api_key), keycheck.clean(api_secret), bool(testnet)
     try:
-        x.sync_time()
-        bal = x.balance()
-        if not is_test and x.withdrawals_enabled():
-            return back(request, "/keys", "Bu kalitda PUL YECHISH ruxsati yoqilgan. Xavfsizlik uchun bunday kalit qabul "
-                                          "qilinmaydi: Binance'da faqat 'Futures' ruxsati bilan yangi kalit yarating.", "err")
-    except ExchangeError as e:
-        return back(request, "/keys", f"Kalit tekshiruvdan o'tmadi: {e}", "err")
-    s.add(ApiKey(user_id=user.id, label=label.strip()[:60] or "Binance", key_enc=encrypt(api_key),
-                 secret_enc=encrypt(api_secret), key_hint=api_key[:4] + "…" + api_key[-4:], testnet=is_test))
+        seen = keycheck.verify(Binance, user.id, api_key, api_secret, is_test)
+    except keycheck.Refused as e:
+        return back(request, "/keys", str(e), "err")
+    keycheck.store(s, user.id, api_key, api_secret, label, is_test)
     s.commit()
-    return back(request, "/keys", f"Kalit ulandi. Futures balansi: {bal:.2f} USDT")
+    return back(request, "/keys", f"Kalit ulandi. Futures balansi: {seen['balance']:.2f} USDT")
 
 
 @app.post("/keys/{kid}/delete")

@@ -16,6 +16,8 @@ function DockInner<T extends string>({ items, active, onSelect, aiOpen }: { item
   const slots = [items[0], items[1], null, items[2], items[3]];
   const idx = slots.findIndex((s) => s?.id === active);
   return (
+    <>
+    <i className="nx-dock-fade" aria-hidden="true" />
     <nav className="nx-dock" aria-label="Asosiy bo'limlar" style={{ '--slot': idx < 0 ? 0 : idx } as CSSProperties}>
       <span className={`nx-dock-ind ${idx < 0 ? 'none' : ''}`} aria-hidden="true" />
       {slots.map((s, i) =>
@@ -41,6 +43,7 @@ function DockInner<T extends string>({ items, active, onSelect, aiOpen }: { item
         ),
       )}
     </nav>
+    </>
   );
 }
 

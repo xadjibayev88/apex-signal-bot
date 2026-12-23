@@ -42,13 +42,16 @@ import './nx/vault.css'; // PIN «Seyf» va biometriya
 import './nx/light.css'; // yorug' ko'rinish ranglari — eng oxirida (egasi 2026-12-22)
 import './nx/page.css'; // sahifa o'tishi
 import './nx/refresh.css'; // tortib yangilash kapsulasi
+import './nx/auth.css'; // kirish oynasi (egasi 2026-12-23)
 import './nx/polish.css'; // sayqal: menyu, bosh karta, bo'sh holatlar (egasi 2026-12-23)
 import { installPress } from './engine/press';
 import { initTheme } from './engine/theme';
-import { initI18n } from './i18n';
+import { initI18n, settleLang } from './i18n';
 import { installPromptCapture } from './components/Install';
 import { installPresence } from './engine/presence';
 import { initMotionPref } from './engine/reduce-motion';
+
+settleLang(); // eng birinchi: quyidagi install* lar xotiraga yozib, «avval kirgan» belgisini chalg'itmasin
 
 // Har bo'lim tepadan ochiladi: brauzer eski skroll joyini tiklasa, sahifa sal pastda qolib «tortib yangilash» ishlamasdi.
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';

@@ -52,12 +52,12 @@ export const FuturesHero = memo(function FuturesHero({ b }: { b: Balance }) {
           {other.length > 0 && <p className="px-quiet">{`Hisobda yana ${other.slice(0, 4).map(([a, v]) => `${+v.toFixed(4)} ${a}`).join(', ')} bor. Avto-savdo faqat USDT bilan ishlaydi.`}</p>}
 
           {none ? (
-            <div className="px-chart-none">Futures hamyonida USDT yo'q. Pul o'tkazilgach, grafik shu yerda chiqadi.</div>
+            <div className="px-chart-none"><Ic name="market" size={22} /><span>Futures hamyonida USDT yo'q. Pul o'tkazilgach, grafik shu yerda chiqadi.</span></div>
           ) : pts.length > 1 ? (
             <AreaChart pts={pts} up={(p?.net ?? pts[pts.length - 1].v - pts[0].v) >= 0} onPick={setHit} label={`Hisob grafigi, ${words}`} />
           ) : (
             <div className={`px-chart-none ${pf ? '' : 'wait'}`}>
-              {pf && (span === 'day' && pf.ok ? "Kunlik grafik soatiga bitta o'lchovdan yig'iladi. Birinchi soatlardan keyin shu yerda chiqadi." : pf.ok ? "Bu davr uchun hisob tarixi hali yo'q." : 'Binance daromad tarixini bermadi. Birozdan keyin qayta uriniladi.')}
+              {pf && <><Ic name="market" size={22} /><span>{span === 'day' && pf.ok ? "Kunlik grafik soatiga bitta o'lchovdan yig'iladi. Birinchi soatlardan keyin shu yerda chiqadi." : pf.ok ? "Bu davr uchun hisob tarixi hali yo'q." : 'Binance daromad tarixini bermadi. Birozdan keyin qayta uriniladi.'}</span></>}
             </div>
           )}
 

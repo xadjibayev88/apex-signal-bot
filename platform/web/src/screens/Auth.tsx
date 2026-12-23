@@ -1,11 +1,13 @@
 // Kirish / ro'yxatdan o'tish: Google, email + parol, yoki mehmon sifatida davom etish.
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAccount } from '../state/account';
 import { SocialLogin } from '../components/SocialLogin';
 import { uiMotionAllowed as motionAllowed } from '../engine/motion';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
 import { AuroraSky, type SkyPhase } from '../components/AuroraSky';
+import { Art3D } from '../nx/Art3D';
+import { haptic } from '../engine/tgui';
 import './aurora-login.css';
 
 type GoogleId = {
@@ -74,10 +76,12 @@ const Icon = {
 
 type Field = 'name' | 'email' | 'pass' | null;
 
+const MODES = [['login', 'Kirish'], ['register', "Ro'yxatdan o'tish"]] as const;
+
 /**
- * To'liq ekranli kirish / ro'yxatdan o'tish. Tepada jonli Vivi bilan gradient panel, pastda forma;
- * rejim almashganda panel sirpanib qarama-qarshi tomonga o'tadi (videodagi «sliding panel», vertikal).
- * Ochiq turganda pastki va yuqori menyular ko'rinmaydi (portal + to'liq qoplama), sahifa bir ekranga sig'adi.
+ * To'liq ekranli kirish / ro'yxatdan o'tish. «Kirish» va «Ro'yxatdan o'tish» kartaning eng tepasidagi tanlovda:
+ * pastdagi havola ko'rinmay qolgan edi (egasi 2026-12-23). Yozuv ortida shakl yo'q, 3D shamlar o'z ustunida.
+ * Ochiq turganda pastki va yuqori menyular ko'rinmaydi (portal + to'liq qoplama). Ko'rinish: nx/auth.css.
  */
 export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { initial?: 'login' | 'register'; onDone: () => void; onSkip?: () => void; title?: string; backdrop?: boolean }) {
   const { me, signIn, signInGoogle } = useAccount();
@@ -127,18 +131,20 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
     };
   }, []);
 
-  /** To'g'ri parol: aurora ekranni bosadi, karta zarrachalarga sochiladi, so'ng salomlashuv. */
+  /** To'g'ri parol: karta yo'qoladi, qisqa salomlashuv chiqadi va ilova ochiladi. */
   const finish = () => {
     clearTimeout(phaseTimer.current);
     setErrorRaw(null);
     setPhase('flood');
     setDone(true);
-    timers.current.push(window.setTimeout(onDone, motionAllowed() ? 3600 : 0));
+    timers.current.push(window.setTimeout(onDone, motionAllowed() ? 1600 : 0));
   };
 
-  const switchMode = () => {
+  const pickMode = (m: 'login' | 'register') => {
+    if (m === mode) return;
+    haptic('light');
     setErrorRaw(null);
-    setMode(login ? 'register' : 'login');
+    setMode(m);
   };
 
   useEffect(() => {
@@ -164,7 +170,7 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
     return () => {
       alive = false;
     };
-  }, [clientId, native, mode, gTry]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [clientId, native, gTry]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const nativeGoogle = async () => {
     if (!clientId) return;
@@ -203,7 +209,7 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
     <div className={`aur ${done ? 'is-done' : ''} is-${phase}`} role="dialog" aria-modal="true" aria-label={login ? 'Kirish' : "Ro'yxatdan o'tish"}>
       <AuroraSky phase={phase} />
       <header className="aur-top">
-        <span className="aur-brand">APEXTRADER</span>
+        <span className="aur-brand">ApexTrader</span>
         {onSkip && !done && (
           <button type="button" className="aur-close" onClick={onSkip} aria-label="Yopish">
             <Ic name="close" size={16} />
@@ -212,19 +218,20 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
       </header>
 
       <main className="aur-stage">
-        <div className="zap-hero" aria-hidden={done}>
-          <span className="zfx-orbit" aria-hidden="true"><i /><i /></span>
-          <h2 className="zap-h">
-            <span className="zap-line"><b className="zap-brand">{'ApexTrader'.split('').map((c, i) => <span key={i} className="zfx-ch" style={{ '--ci': i } as CSSProperties}>{c}</span>)}</b></span>
-            <span className="zap-line">Savdo — aqlliroq,</span>
-            <span className="zap-line">tezroq, xavfsizroq.</span>
-          </h2>
+        <div className="aur-hero" aria-hidden={done}>
+          <div>
+            <h1>{login ? 'Xush kelibsiz' : title ?? 'Profil yarating'}</h1>
+            <p>{login ? "Signallar osmonini ochish uchun hisobingizga kiring." : 'Bir daqiqada hisob oching va signallarni oling.'}</p>
+          </div>
+          <Art3D kind="candles" size={112} />
         </div>
         <div className="aur-card-wrap">
-          <section className={`aur-card ${shake ? 'shake-' + (shake % 2) : ''}`} key={mode}>
-            <img className="aur-logo" src="./apex-badge.svg" alt="" width={36} height={36} />
-            <h1>{login ? 'Xush kelibsiz' : title ?? 'Profil yarating'}</h1>
-            <p className="aur-sub">{login ? "Signallar osmonini ochish uchun hisobingizga kiring." : 'Bir daqiqada hisob oching va signallarni oling.'}</p>
+          <section className={`aur-card ${shake ? 'shake-' + (shake % 2) : ''}`}>
+            <div className="nx-seg aur-seg" role="radiogroup" aria-label="Kirish yoki ro'yxatdan o'tish">
+              {MODES.map(([k, l]) => (
+                <button key={k} type="button" role="radio" aria-checked={mode === k} className={mode === k ? 'on' : ''} disabled={busy || done} onClick={() => pickMode(k)}>{l}</button>
+              ))}
+            </div>
 
             <form onSubmit={submit} className="aur-fields">
               {!login && (
@@ -235,7 +242,7 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
               )}
               <label className="aur-field">
                 <span>Email</span>
-                <input type="email" placeholder="siz@example.com" autoComplete="email" required value={email} onFocus={() => setFocus('email')} onBlur={() => setFocus(null)} onChange={(e) => setEmail(e.target.value)} />
+                <input type="email" placeholder="name@example.com" autoComplete="email" required value={email} onFocus={() => setFocus('email')} onBlur={() => setFocus(null)} onChange={(e) => setEmail(e.target.value)} />
               </label>
               <label className="aur-field">
                 <span>Parol</span>
@@ -284,18 +291,7 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
               </>
             )}
 
-            <p className="aur-switch">
-              {login ? "Hisobingiz yo'qmi?" : 'Hisobingiz bormi?'}{' '}
-              <button type="button" onClick={switchMode} disabled={busy || done}>
-                {login ? "Ro'yxatdan o'tish" : 'Kirish'}
-              </button>
-              {onSkip && (
-                <>
-                  <i aria-hidden="true">·</i>
-                  <button type="button" onClick={onSkip}>Keyinroq</button>
-                </>
-              )}
-            </p>
+            {onSkip && <p className="aur-switch"><button type="button" onClick={onSkip}>Keyinroq</button></p>}
           </section>
         </div>
 

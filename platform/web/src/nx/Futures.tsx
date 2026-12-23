@@ -8,6 +8,7 @@ import { Ic } from '../components/Icons';
 import { BnMark } from './BnMark';
 import { GuideLink } from './BinanceGuide';
 import { openBinance as openBinanceApp } from '../engine/binance';
+import { pickKeys, readClipboard } from '../engine/clipboard';
 import { CoinLogo } from '../components/CoinLogo';
 import { accountApi, useAccount } from '../state/account';
 import { fmtPx, load, sign, type Balance } from '../state/data';
@@ -190,70 +191,101 @@ export function FuturesSteps() {
   );
 }
 
+type Slot = 'k' | 's';
+const LEN = 64;
+
+/** Bitta kalit maydoni: qo'yish tugmasi va ostida holat (to'liq nusxalandimi). Secret ham parol maydoni emas: brauzer uni «parol» deb saqlab qo'ymaydi. */
+function KeyField({ id, label, hint, v, note, set, onPaste }: { id: string; label: string; hint: string; v: string; note: string; set: (v: string) => void; onPaste: () => void }) {
+  const full = v.length === LEN;
+  return (
+    <div className="nx-input bn-in">
+      <label className="nx-mono" htmlFor={id}>{label}</label>
+      <span className="nx-input-row">
+        <input id={id} className={id === 'bn-s' ? 'bn-secret' : ''} type="text" inputMode="text" value={v} onChange={(e) => set(e.target.value)} placeholder={hint}
+          autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} data-1p-ignore data-lpignore="true" aria-describedby={`${id}-n`} />
+        <button type="button" onClick={onPaste}>Qo'yish</button>
+      </span>
+      <small id={`${id}-n`} className={full && !note ? 'ok' : ''} aria-live="polite">
+        {note || (full ? <><Ic name="check" size={14} /> <span>To'liq nusxalandi</span></> : v ? <T s="{0} ta belgi. Binance kaliti odatda {1} ta belgi bo'ladi" v={[v.length, LEN]} /> : null)}
+      </small>
+    </div>
+  );
+}
+
 export function KeySheet({ onClose }: { onClose: () => void }) {
   const [k, setK] = useState('');
   const [s, setS] = useState('');
+  const [note, setNote] = useState<{ at: Slot; text: string } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState<{ balance: number; futures: boolean } | null>(null);
+  // Bitta nusxada ikkala kalit ham bo'lsa (Binance sahifasidan birga ko'chirilgan) — ikkala maydon to'ladi.
+  const put = (at: Slot, raw: string) => {
+    setNote(null); setErr(null);
+    const [one, two] = pickKeys(raw);
+    if (two) { setK(one); setS(two); } else (at === 'k' ? setK : setS)(one);
+  };
   // Nusxa olingan matnni qo'yish: brauzer ruxsati bo'lsa darhol; Telegram ichida — Telegram buferi; bo'lmasa maydonga fokus.
-  const paste = async (set: (v: string) => void, id: string) => {
-    setErr(null);
-    try {
-      const t = (await navigator.clipboard.readText()).trim();
-      if (t) return set(t);
-    } catch { /* ruxsat yo'q */ }
-    const tg = (window as unknown as { Telegram?: { WebApp?: { readTextFromClipboard?: (cb: (t: string | null) => void) => void } } }).Telegram?.WebApp;
-    if (tg?.readTextFromClipboard) {
-      const got = await new Promise<string | null>((ok) => {
-        try {
-          tg.readTextFromClipboard!((t) => ok(t));
-          setTimeout(() => ok(null), 1200);
-        } catch { ok(null); }
-      });
-      if (got && got.trim()) return set(got.trim());
-    }
-    (document.getElementById(id) as HTMLInputElement | null)?.focus();
-    setErr('Maydonni bosib turing va «Joylash / Вставить» ni tanlang');
+  const paste = async (at: Slot) => {
+    haptic('light');
+    const got = await readClipboard();
+    if (got) return put(at, got);
+    document.getElementById(`bn-${at}`)?.focus();
+    setNote({ at, text: 'Maydonni bosib turing va «Joylash / Вставить» ni tanlang' });
   };
   const save = async () => {
+    const miss: Slot | null = !k ? 'k' : !s ? 's' : null;
+    if (miss) {
+      failed();
+      setNote({ at: miss, text: miss === 'k' ? "Avval API Key ni qo'ying" : "Endi Secret Key ni qo'ying" });
+      return document.getElementById(`bn-${miss}`)?.focus();
+    }
     setBusy(true);
     setErr(null);
-    const r = await accountApi<{ message?: string }>('keys', { method: 'POST', body: JSON.stringify({ apiKey: k.trim(), apiSecret: s.trim() }) });
+    const r = await accountApi<{ message?: string; balance?: number; futures?: boolean }>('keys', { method: 'POST', body: JSON.stringify({ apiKey: k, apiSecret: s }) });
     setBusy(false);
-    if (!r.ok) { failed(); return setErr(r.body.message ?? "Ulab bo'lmadi"); }
+    if (!r.ok) { failed(); return setErr(r.body.message ?? "Ulab bo'lmadi. Internetni tekshirib, qayta urining."); }
     succeeded();
-    await Promise.all([load('balance'), load('control')]);
+    setK(''); setS('');                 // kalit ekranda va xotirada qolmaydi
+    setDone({ balance: r.body.balance ?? 0, futures: r.body.futures !== false });
+  };
+  // Balans oyna yopilgach yangilanadi: aks holda ulash kartasi yo'qoladi va natija oynasini o'zi bilan olib ketadi.
+  const close = () => {
     onClose();
+    if (done) void Promise.all([load('balance'), load('control')]);
   };
   return createPortal(
-    <div className="modal-back nx-back" onClick={onClose}>
+    <div className="modal-back nx-back" onClick={busy ? undefined : close}>
       <div className="sheet nx-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Binance hisobini ulash">
         <span className="nx-grab" aria-hidden="true" />
-        <div className="bn-card-h"><BnMark size={46} /><span><h3>Binance hisobini ulash</h3><small>3 qadam, taxminan 2 daqiqa</small></span></div>
-        <FuturesSteps />
-        <GuideLink />
-        <button type="button" className="nx-btn bn-btn" onClick={() => openBinanceApp()}>
-          <span>Binance ilovasini ochish</span><span className="nx-btn-ic"><Ic name="arrow" size={16} /></span>
-        </button>
-        <label className="nx-input" htmlFor="bn-k">
-          <span className="nx-mono">API Key</span>
-          <span className="nx-input-row">
-            <input id="bn-k" value={k} onChange={(e) => setK(e.target.value)} placeholder="API Key ni qo'ying" autoComplete="off" autoCapitalize="off" spellCheck={false} />
-            <button type="button" onClick={() => void paste(setK, 'bn-k')}>Qo'yish</button>
-          </span>
-        </label>
-        <label className="nx-input" htmlFor="bn-s">
-          <span className="nx-mono">Secret Key</span>
-          <span className="nx-input-row">
-            <input id="bn-s" type="password" value={s} onChange={(e) => setS(e.target.value)} placeholder="Secret Key ni qo'ying" autoComplete="new-password" autoCapitalize="off" spellCheck={false} />
-            <button type="button" onClick={() => void paste(setS, 'bn-s')}>Qo'yish</button>
-          </span>
-        </label>
-        {err && <p className="nx-err">{err}</p>}
-        <button type="button" className="nx-btn" disabled={busy || k.length < 20 || s.length < 20} onClick={() => void save()}>
-          <span>{busy ? 'Tekshirilmoqda…' : 'Tekshirish va ulash'}</span><span className="nx-btn-ic"><Ic name="check" size={16} /></span>
-        </button>
-        <button type="button" className="nx-text-btn" onClick={onClose}>Bekor qilish</button>
+        {done ? (
+          <div className="bn-done" role="status">
+            <span className="bn-done-ic"><BnMark size={64} /><i><Ic name="check" size={18} /></i></span>
+            <h3>Binance ulandi</h3>
+            <p><T s="Futures balansi: {0} USDT" v={[<b key="b" data-no-i18n>{done.balance.toFixed(2)}</b>]} /></p>
+            {!done.futures
+              ? <p className="bn-done-n"><Ic name="warning" size={17} /><span>Kalitda Futures ruxsati yoqilmagan: balans ko'rinadi, lekin savdo ochilmaydi. Binance'da Edit restrictions → Enable Futures ni belgilang.</span></p>
+              : done.balance <= 0 && <p className="bn-done-n"><Ic name="info" size={17} /><span>Futures hamyoni hozir bo'sh. Binance'da Futures → Transfer orqali Spot'dan USDT o'tkazing.</span></p>}
+            <button type="button" className="nx-btn" onClick={close}><span>Tayyor</span><span className="nx-btn-ic"><Ic name="check" size={16} /></span></button>
+          </div>
+        ) : (
+          <>
+            <div className="bn-card-h"><BnMark size={46} /><span><h3>Binance hisobini ulash</h3><small>3 qadam, taxminan 2 daqiqa</small></span></div>
+            <FuturesSteps />
+            <GuideLink />
+            <button type="button" className="nx-btn bn-btn" onClick={() => openBinanceApp()}>
+              <span>Binance ilovasini ochish</span><span className="nx-btn-ic"><Ic name="arrow" size={16} /></span>
+            </button>
+            <KeyField id="bn-k" label="API Key" hint="API Key ni qo'ying" v={k} note={note?.at === 'k' ? note.text : ''} set={(v) => put('k', v)} onPaste={() => void paste('k')} />
+            <KeyField id="bn-s" label="Secret Key" hint="Secret Key ni qo'ying" v={s} note={note?.at === 's' ? note.text : ''} set={(v) => put('s', v)} onPaste={() => void paste('s')} />
+            {err && <p className="nx-err" role="alert"><Ic name="warning" size={16} /> <span>{err}</span></p>}
+            <button type="button" className="nx-btn" disabled={busy} aria-busy={busy} onClick={() => void save()}>
+              <span>{busy ? 'Binance tekshirmoqda…' : 'Tekshirish va ulash'}</span><span className="nx-btn-ic"><Ic name="check" size={16} /></span>
+            </button>
+            <p className="bn-safe"><Ic name="lock" size={15} /><span>Kalit shifrlab saqlanadi. Pul yechish ruxsati bor kalit qabul qilinmaydi.</span></p>
+            <button type="button" className="nx-text-btn" disabled={busy} onClick={onClose}>Bekor qilish</button>
+          </>
+        )}
       </div>
     </div>,
     document.body,

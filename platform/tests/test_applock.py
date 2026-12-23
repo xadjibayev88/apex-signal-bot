@@ -277,6 +277,25 @@ def test_admin_dashboard_needs_unlock_without_cookie(env, monkeypatch):
     assert x.get("/api/admin/dashboard?only=apex").status_code == 423
 
 
+def test_locked_page_opens_the_pin_screen_not_raw_json(env):
+    """Egasi 2026-12-23: botdagi «Dashboard» qulf paytida xom JSON ko'rsatgan. Sahifa PIN ekraniga boradi, API esa yopiq qoladi."""
+    c, *_ = env
+    _join(c)
+    c.post("/api/pin", json={"pin": PIN})
+    c.post("/api/pin/lock")
+    page = {"accept": "text/html,application/xhtml+xml,*/*;q=0.8", "sec-fetch-dest": "document"}
+    r = c.get("/admin/dashboard?only=apex", headers=page, follow_redirects=False)
+    assert r.status_code == 302 and r.headers["location"] == "/?next=%2Fadmin%2Fdashboard%3Fonly%3Dapex"
+    assert r.headers["cache-control"] == "no-store"
+    old = c.get("/keys", headers={"accept": "text/html"}, follow_redirects=False)        # Sec-Fetch yubormaydigan eski brauzer
+    assert old.status_code == 302 and old.headers["location"] == "/?next=%2Fkeys"
+    for m, p, h in (("GET", "/api/keys", page), ("GET", "/api/admin/dashboard", page), ("POST", "/keys", page),
+                    ("GET", "/keys", {**page, "sec-fetch-dest": "empty"}), ("GET", "/keys", {"accept": "application/json"})):
+        assert c.request(m, p, headers=h, follow_redirects=False).status_code == 423, p
+    assert c.post("/api/pin/verify", json={"pin": PIN}).status_code == 200
+    assert c.get("/admin/dashboard?only=apex", headers=page, follow_redirects=False).status_code == 200
+
+
 def test_live_flag_is_reported(env):
     c, *_ = env
     _join(c)

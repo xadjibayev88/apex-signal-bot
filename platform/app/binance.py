@@ -89,11 +89,6 @@ class Binance:
     def tickers_24h(self) -> list[dict]:
         return self._request("GET", "/fapi/v1/ticker/24hr")
 
-    def withdrawals_enabled(self) -> bool:
-        """Spot API orqali kalit ruxsatlarini tekshiradi (faqat haqiqiy Binance kalitlari uchun)."""
-        r = self._request("GET", "/sapi/v1/account/apiRestrictions", signed=True, base=SPOT_URL)
-        return bool(r.get("enableWithdrawals"))
-
     def restrictions(self) -> dict:
         """Kalit ruxsatlari (Binance Spot API): o'qish, futures, pul yechish, IP cheklovi, muddat."""
         return self._request("GET", "/sapi/v1/account/apiRestrictions", signed=True, base=SPOT_URL)

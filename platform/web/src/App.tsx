@@ -223,7 +223,7 @@ export function App() {
           <ApexAI onClose={closeAi} onGo={(t) => goStable(t as Tab)} />
         </Suspense>
       )}
-      <ChatButton onOpen={openChat} open={chat} />
+      <ChatButton onOpen={openChat} open={chat} home={navTab === 'signals'} />
       {chat && <Chat onClose={closeChat} />}
       <PullToRefresh onRefresh={refreshAll} />
       <ClayBubbles />
