@@ -12,8 +12,8 @@ html:not(.lite):not([data-motion='reduce']) .s3d-i { animation: s3d-in .8s calc(
   .s3d-i.d1 { --go: -320px; } .s3d-i.d2 { --go: -150px; } .s3d-i.d3 { --go: -70px; }
   @keyframes s3d-scroll { to { translate: 0 var(--go); } }
 }
-/* Oyna ochiq bo'lsa fon to'xtab turadi */
-body:has(.modal-back, .px-wiz, .nx-ai) .shell > .s3d .s3d-i img { animation-play-state: paused !important; }
+/* Oyna ochiq bo'lsa ostidagi shakllar to'xtab turadi */
+body:has(.modal-back, .px-wiz, .nx-ai) .shell .nx-hero-art { animation-play-state: paused !important; }
 
 /* Karta ichidagi 3D shakl: raqamning o'ng tomonidagi bo'sh joyda */
 .nx-hero-art { position: absolute; z-index: -1; right: 10px; top: 4px; object-fit: contain; pointer-events: none; }

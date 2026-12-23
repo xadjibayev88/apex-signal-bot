@@ -4,6 +4,7 @@
 import { dateText, locale, tr } from '../i18n';
 import { T } from '../i18n/T';
 import { Art3D } from '../nx/Art3D';
+import { Empty } from '../nx/Empty';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { CoinLogo } from '../components/CoinLogo';
@@ -70,7 +71,7 @@ export function WalletPage() {
     return (
       <div className={`page nw ${first ? 'nw-first' : ''}`}>
         <Head />
-        <section className="nx-aurora nw-guest">
+        <section className="nx-aurora nx-lux nw-guest">
           <span className="nx-mono">Umumiy hisob · avto-savdo</span>
           <h2>Balansdan foydalanish uchun kiring</h2>
           <p>USDT bilan to'ldirasiz, bot ApexTrader signallari bo'yicha savdo qiladi. Futures savdosi yuqori xavfli.</p>
@@ -105,8 +106,8 @@ export function WalletPage() {
     <div className={`page nw ${first ? 'nw-first' : ''}`}>
       <Head hidden={hidden} onHide={() => setHidden(!hidden)} />
 
-      <section className={`nx-aurora nw-hero ${rise ? 'rise' : ''}`} aria-label="Umumiy balans">
-        <Art3D kind="coin" size={112} className="nx-hero-art low" />
+      <section className={`nx-aurora nx-lux nw-hero ${rise ? 'rise' : ''}`} aria-label="Umumiy balans">
+        <Art3D kind="coin" size={112} light className="nx-hero-art low" />
         <div className="nw-hero-top">
           <span className="nx-mono">Umumiy balans · USDT</span>
           <span className={`nx-state ${active ? 'on' : ''}`}><i />{off ? "Real savdo o'chiq" : active ? 'Avto-savdo faol' : 'Kutilmoqda'}</span>
@@ -133,7 +134,7 @@ export function WalletPage() {
         </div>
       </section>
 
-      <History rows={w.history} />
+      <History rows={w.history} onTop={() => setSheet('deposit')} />
       <Sim100 />
       <How />
 
@@ -170,7 +171,7 @@ function dayLabel(t: number): string {
 }
 const timeOf = (t: number) => new Date(t).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 
-function History({ rows }: { rows: Tx[] }) {
+function History({ rows, onTop }: { rows: Tx[]; onTop: () => void }) {
   const [f, setF] = useState<TxFilter>('all');
   const groups = useMemo(() => {
     const out: { label: string; items: Tx[] }[] = [];
@@ -185,11 +186,12 @@ function History({ rows }: { rows: Tx[] }) {
   const sub = (x: Tx) => `${tr(x.kind === 'deposit' ? LABEL[x.method] ?? x.method : x.kind === 'withdraw' ? 'Hisobdan' : 'Avto-savdo')} · ${timeOf(x.created)}`;
   return (
     <section className="nx-card nw-hist" id="nw-history" aria-label="Tarix">
-      <header className="nx-card-h"><b>Tarix</b><span className="nx-mono">{`oxirgi ${rows.length} ta`}</span></header>
-      <div className="nx-seg nw-seg" role="tablist" aria-label="Tarix filtri">
+      <header className="nx-card-h"><b>Tarix</b>{rows.length > 0 && <span className="nx-mono">{`oxirgi ${rows.length} ta`}</span>}</header>
+      {rows.length > 0 && <div className="nx-seg nw-seg" role="tablist" aria-label="Tarix filtri">
         {TX_FILTERS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={f === k} className={f === k ? 'on' : ''} onClick={() => setF(k)}>{l}</button>)}
-      </div>
-      {groups.length === 0 && <p className="nx-empty nw-hist-empty">{rows.length ? "Bu turdagi harakat yo'q." : "Hali harakat yo'q. Balansni to'ldirganingizda shu yerda ko'rinadi."}</p>}
+      </div>}
+      {!rows.length && <Empty art="stack" title="Hali harakat yo'q" note="To'ldirish, yechish va savdo natijalari shu yerda sana bo'yicha ko'rinadi." action="Balansni to'ldirish" onAction={onTop} />}
+      {rows.length > 0 && groups.length === 0 && <p className="nx-empty nw-hist-empty">Bu turdagi harakat yo'q.</p>}
       {groups.map((g) => (
         <div key={g.label} className="nw-day">
           <span className="nx-mono nw-day-l">{g.label}</span>

@@ -6,7 +6,7 @@ import { dateText, tr } from '../i18n';
 import { CoinLogo } from '../components/CoinLogo';
 import { Ic } from '../components/Icons';
 import { Money } from '../components/ao/Money';
-import { confirmAction, haptic } from '../engine/tgui';
+import { confirmAction, failed, haptic, succeeded } from '../engine/tgui';
 import { accountApi, useAccount } from '../state/account';
 import { fmtPx, put, useVirtual, useVirtualPeek, type Sig, type Virtual, type VTrade } from '../state/data';
 import { AreaChart } from './AreaChart';
@@ -160,8 +160,8 @@ function OpenSheet({ g, v, onClose }: { g: Sig; v: Virtual; onClose: () => void 
     setBusy(true); setErr('');
     const r = await accountApi<Virtual & { message?: string }>('virtual/open', { method: 'POST', body: JSON.stringify({ signal: g.id, amount: n }) });
     setBusy(false);
-    if (!r.ok) return setErr(r.body.message ?? "Internet aloqasini tekshiring va qayta urining.");
-    haptic('medium');
+    if (!r.ok) { failed(); return setErr(r.body.message ?? "Internet aloqasini tekshiring va qayta urining."); }
+    succeeded();
     put('virtual', r.body);
     onClose();
   };

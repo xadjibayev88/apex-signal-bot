@@ -7,7 +7,7 @@ import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
 import { CoinLogo } from '../components/CoinLogo';
 import { Art3D } from './Art3D';
-import { confirmAction, haptic } from '../engine/tgui';
+import { confirmAction, failed, haptic, succeeded } from '../engine/tgui';
 import { HoldBtn } from './HoldBtn';
 import { accountApi, useAccount } from '../state/account';
 import { ago, fmtPx, load, sign, useControl } from '../state/data';
@@ -61,7 +61,7 @@ function Shield({ d }: { d: Control }) {
     const res = await act('stop', {}, newRid());
     setBusy(false);
     setMsg(res.ok ? "Avto-savdo to'xtatildi" : res.body.message ?? "To'xtatib bo'lmadi, qayta urining");
-    haptic('medium');
+    if (res.ok) succeeded(); else failed();
     window.dispatchEvent(new Event(COPY_SAVED));
     await reload();
   };
@@ -178,8 +178,8 @@ function ActSheet({ mode, list, onClose }: { mode: 'close' | 'tpsl' | 'all'; lis
       : mode === 'close' ? await act('close', { symbol: p.symbol, pct, pin }, newRid())
       : await act('tpsl', { symbol: p.symbol, stop, take, pin }, newRid());
     setBusy(false); setPin('');
-    if (r.ok) { haptic('medium'); setDone(mode === 'all' ? "Hamma pozitsiyalar yopildi, avto-savdo to'xtatildi" : `${coin(p.symbol)}: ${r.body.message ?? 'bajarildi'}`); }
-    else setErr(r.body.message ?? "Javob kelmadi. Binance'da holatni tekshiring, keyin qayta urining.");
+    if (r.ok) { succeeded(); setDone(mode === 'all' ? "Hamma pozitsiyalar yopildi, avto-savdo to'xtatildi" : `${coin(p.symbol)}: ${r.body.message ?? 'bajarildi'}`); }
+    else { failed(); setErr(r.body.message ?? "Javob kelmadi. Binance'da holatni tekshiring, keyin qayta urining."); }
     window.dispatchEvent(new Event(COPY_SAVED));
     void reload();
   };

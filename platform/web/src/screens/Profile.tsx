@@ -15,6 +15,8 @@ import { LANGUAGES, LANG_EVENT, currentLang, type Lang } from '../i18n';
 import { chooseLanguage } from '../i18n/choose';
 import { ThemeSetting } from '../components/ThemeSetting';
 import { MotionSetting } from '../components/MotionSetting';
+import { SoundSetting } from '../components/SoundSetting';
+import { Art3D } from '../nx/Art3D';
 import { AutoTradePanel } from '../nx/Futures';
 import { openControl } from './Stats';
 import { BnMark } from '../nx/BnMark';
@@ -25,7 +27,7 @@ type Section = 'account' | 'security' | 'app' | 'review' | 'auto';
 const MENU: [Section, ComponentProps<typeof Ic>['name'], string, string][] = [
   ['account', 'user', 'Hisob', 'Kirish, Telegram va nazorat'],
   ['security', 'lock', 'Xavfsizlik', 'PIN kod, barmoq izi, faol kirishlar'],
-  ['app', 'globe', 'Ilova', "Til, ko'rinish va harakat"],
+  ['app', 'globe', 'Ilova', "Til, ko'rinish, harakat va ovoz"],
   ['review', 'pencil', 'Fikr qoldirish', 'Ilovaga baho va izoh'],
   ['auto', 'bolt', 'Avto-savdo', "Yoqish, o'chirish va savdo sozlamalari"],
 ];
@@ -55,7 +57,8 @@ export function Profile(_: { onPremium?: () => void }) {
   };
   return (
     <div className="page profile nx-profile">
-      <header className="nx-id">
+      <header className="nx-aurora nx-lux nx-id">
+        <Art3D kind="gem" size={96} light className="nx-hero-art id" />
         <button type="button" className="nx-id-ava" onClick={() => setPicking(true)} aria-label="Avatarni tanlash">
           <Avatar value={state.avatar || u?.avatar || '📈'} size={64} />
           <span className="nx-id-edit" aria-hidden="true"><Ic name="pencil" size={12} /></span>
@@ -66,7 +69,6 @@ export function Profile(_: { onPremium?: () => void }) {
           <div className="nx-badges">
             {me.admin && <span className="nx-badge violet"><Ic name="shield" size={12} /> Admin</span>}
             {u && <span className={`nx-badge ${premium ? 'mint' : ''}`}><Ic name="crown" size={12} /> {premium ? 'Premium' : 'Free'}</span>}
-            {me.telegram?.linked && <span className="nx-badge cyan">✈ Telegram</span>}
           </div>
         </div>
       </header>
@@ -93,7 +95,7 @@ export function Profile(_: { onPremium?: () => void }) {
       <div className="nx-group pf-menu">
         {MENU.map(([k, icon, title, sub]) => (k === 'auto' && !u ? null : (
           <button key={k} type="button" className="nx-group-row" aria-haspopup="dialog" onClick={() => { haptic(); setOpen(k); }}>
-            <span className="nx-row-ic"><Ic name={icon} size={18} /></span>
+            <span className={`nx-row-ic hue-${k}`}><Ic name={icon} size={19} /></span>
             <span className="nx-row-t"><b>{title}</b><small>{sub}</small></span>
             <Ic name="arrow" size={16} />
           </button>
@@ -132,7 +134,7 @@ export function Profile(_: { onPremium?: () => void }) {
       {open === 'security' && <ProfileSheet title="Xavfsizlik" onClose={close}><div className="nx-group settings"><SecurityCenter /></div></ProfileSheet>}
       {open === 'app' && (
         <ProfileSheet title="Ilova" onClose={close}>
-          <div className="nx-group settings"><LanguageSetting /><ThemeSetting /><MotionSetting /></div>
+          <div className="nx-group settings"><LanguageSetting /><ThemeSetting /><MotionSetting /><SoundSetting /></div>
         </ProfileSheet>
       )}
       {open === 'review' && (

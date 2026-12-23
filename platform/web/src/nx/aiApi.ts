@@ -1,5 +1,6 @@
 // «Apex AI» yordamchisining server bilan aloqasi (mavjud /api/assistant/ask). Yangi imkoniyat qo'shilmaydi:
 // server AI kaliti bo'lmasa — kalit so'z bo'yicha bo'limni ochish taklifi (eski zaxira yo'l).
+import { currentLang } from '../i18n';
 import type { ZiyoAsk } from '../shared/ziyo/ZiyoCard';
 
 export type Go = 'signals' | 'stats' | 'wallet' | 'premium' | 'profile';
@@ -46,7 +47,7 @@ export const askApex: ZiyoAsk = async (q, history, onDelta, signal) => {
       method: 'POST',
       credentials: 'include',
       headers: { 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({ message: q, history: history.map((t) => ({ role: t.role === 'user' ? 'user' : 'model', text: t.text })) }),
+      body: JSON.stringify({ message: q, lang: currentLang(), history: history.map((t) => ({ role: t.role === 'user' ? 'user' : 'model', text: t.text })) }),
       signal,
     });
   } catch (e) {

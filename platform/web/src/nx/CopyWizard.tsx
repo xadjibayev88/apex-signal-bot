@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
 import { accountApi } from '../state/account';
 import { useBalance, useStrategies, type StratId } from '../state/data';
-import { confirmAction, haptic } from '../engine/tgui';
+import { confirmAction, failed, haptic, succeeded } from '../engine/tgui';
 import { HoldBtn } from './HoldBtn';
 import { MAX_PCT, STRAT, estimate, fromBot, payload, type Bot, type CopySet } from './copy';
 import { money } from './Portfolio';
@@ -74,8 +74,8 @@ function Wizard({ only, onClose }: { only?: StratId; onClose: () => void }) {
     setBusy(true);
     const r = await accountApi<{ bot?: Bot | null; message?: string; error?: string }>('autotrade', { method: 'POST', body: JSON.stringify({ copy: payload(c) }) });
     setBusy(false);
-    if (!r.ok) return setErr(r.body.message ?? r.body.error ?? "Saqlab bo'lmadi. Internetni tekshirib, qayta urining.");
-    haptic('medium');
+    if (!r.ok) { failed(); return setErr(r.body.message ?? r.body.error ?? "Saqlab bo'lmadi. Internetni tekshirib, qayta urining."); }
+    succeeded();
     dirty.current = false;
     setBot(r.body.bot ?? null);
     setDone(true);

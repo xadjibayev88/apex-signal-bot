@@ -2,6 +2,7 @@
 // shisha va gradient pufaklar, tezkor savollar, kutish/xato holatlari. Faqat mavjud /api/assistant/ask ishlatiladi;
 // javob bo'lmasa soxta matn yozilmaydi — xato va «Qayta urinish» ko'rsatiladi. Suhbat qurilmada saqlanadi.
 import { tr } from '../i18n';
+import { uiSound } from '../engine/uisound';
 import { Scene3D } from './Scene3D';
 import { lazy, memo, Suspense, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -94,6 +95,7 @@ export function ApexAI({ onClose, onGo }: { onClose: () => void; onGo: (t: Go) =
       const done: ZiyoTurn[] = [...next, { role: 'bot', text: answer || 'Javob bo‘sh keldi. Savolni boshqacha yozib ko‘ring.', ts: Date.now() }];
       setTurns(done);
       saveTurns(done);
+      uiSound('tab');
     } catch (e) {
       if ((e as Error).name === 'AbortError') return;
       setTurns([...next, { role: 'bot', text: (e as Error).message, ts: Date.now(), error: true }]);
@@ -122,7 +124,7 @@ export function ApexAI({ onClose, onGo }: { onClose: () => void; onGo: (t: Go) =
   return createPortal(
     <div className="nx-ai" role="dialog" aria-modal="true" aria-label="Apex AI yordamchisi">
       <div className="nx-ai-bg" aria-hidden="true" />
-      <Scene3D tab="ai" />
+      {turns.length === 0 && <Scene3D tab="ai" />}
       <header className="nx-ai-h">
         <button type="button" className="nx-icon-btn" onClick={onClose} aria-label="Yopish"><Ic name="close" size={18} /></button>
         <span className="nx-ai-id">
@@ -184,6 +186,9 @@ export function ApexAI({ onClose, onGo }: { onClose: () => void; onGo: (t: Go) =
         )}
       </div>
 
+      {turns.length > 0 && !busy && !text && (
+        <div className="nx-asks">{SUGGEST.filter((s) => !turns.some((t) => t.text === tr(s.q))).map((s) => <button key={s.q} type="button" onClick={() => void send(tr(s.q))}>{s.q}</button>)}</div>
+      )}
       <form
         className="nx-ai-input"
         onSubmit={(e) => {

@@ -1,0 +1,110 @@
+/* ==========================================================
+   Sayqal qatlami (egasi 2026-12-23): menyu, bosh karta, bo'sh holatlar, tezkor gaplar, profil belgilari.
+   light.css dan keyin yuklanadi; ranglar tokenlardan, faqat .nx-lux o'z to'q materialini o'zi belgilaydi.
+   ========================================================== */
+
+/* Menyu: to'liq zich, ostida sahifa rangi — surilganda matn menyu orqasidan va pastidan ko'rinmaydi */
+@media (max-width: 899px) {
+  .nx-dock { background: linear-gradient(180deg, #171D31, #0C101C); }
+  .shell::after { content: ''; position: fixed; z-index: 100; left: 0; right: 0; bottom: 0; height: calc(var(--nx-dock-h) + 36px + var(--nx-safe-b)); pointer-events: none; background: linear-gradient(180deg, transparent, var(--nx-bg) 46%); }
+  [data-skin='light'] .nx-dock { background: #fff; }
+  body:has(.vault, .lock-aur) .shell::after { display: none; }
+}
+
+/* Bosh karta «lux»: ikkala ko'rinishda ham to'q aurora material, ichida oq matn */
+.nx-aurora.nx-lux, [data-skin='light'] .nx-aurora.nx-lux {
+  --ink: 238, 241, 255; --void: 9, 11, 34; --edge: 226, 230, 255;
+  --c-mint: 92, 240, 203; --c-cyan: 120, 214, 255; --c-coral: 255, 150, 172; --c-violet: 190, 178, 255; --c-gold: 255, 211, 122;
+  --t-ink: #fff; --t-strong: #fff; --t-soft: #DDE1FF; --t-faint: #C3C9F2; --t-mint: #7DF5D6; --t-cyan: #A9E4FF; --t-coral: #FFB3C3; --t-gold: #FFD98F; --t-violet: #DAD2FF;
+  --nx-text: #fff; --nx-muted: #D3D8FA; --nx-faint: #C3C9F2; --nx-mint: #7DF5D6; --nx-cyan: #A9E4FF; --nx-coral: #FFB3C3; --nx-gold: #FFD98F;
+  --nx-hair: rgba(255, 255, 255, .14); --nx-hair2: rgba(255, 255, 255, .22);
+  border: 0; color: #fff;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(126, 104, 255, .55), transparent 58%),
+    radial-gradient(90% 80% at 0% 108%, rgba(24, 196, 178, .42), transparent 62%),
+    linear-gradient(152deg, #1B1D5E 0%, #2A2891 46%, #1C2C7E 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), inset 0 0 0 1px rgba(255, 255, 255, .07), 0 28px 48px -28px rgba(42, 40, 145, .85), 0 6px 14px -8px rgba(20, 22, 80, .5);
+}
+/* Yuqoridagi nur chizig'i o'rniga — kartani kesib o'tgan bitta yumshoq qirra */
+.nx-aurora.nx-lux::after, [data-skin='light'] .nx-aurora.nx-lux::after { left: -12%; right: auto; top: -70%; width: 74%; height: 210%; z-index: -1; transform: rotate(24deg); background: linear-gradient(90deg, transparent 60%, rgba(255, 255, 255, .075) 60%, rgba(255, 255, 255, 0)); }
+.nx-aurora.nx-lux .nx-mono, [data-skin='light'] .nx-aurora.nx-lux .nx-mono { color: #D3D8FA !important; text-shadow: none !important; }
+.nx-lux .nx-state { background: rgba(9, 11, 34, .42); border-color: rgba(255, 255, 255, .16); color: #E6E9FF; }
+.nx-lux .nx-state:not(.on) i { background: #FFD98F; }
+.nx-lux .nx-pill { background: rgba(9, 11, 34, .36); border-color: rgba(255, 255, 255, .14); }
+.nx-lux .nw-hint { color: #D3D8FA; }
+.nx-lux .nx-btn, [data-skin='light'] .nx-lux .nx-btn { color: #1D2070; background: linear-gradient(180deg, #fff, #E7EAFF); box-shadow: inset 0 1px 0 #fff, 0 14px 24px -14px rgba(5, 6, 30, .9); }
+.nx-lux .nx-btn .nx-btn-ic, [data-skin='light'] .nx-lux .nx-btn .nx-btn-ic { background: rgba(76, 73, 232, .13); color: #3B37C9; }
+.nx-lux .nx-btn.ghost, [data-skin='light'] .nx-lux .nx-btn.ghost { color: #fff; background: rgba(255, 255, 255, .13); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.nx-lux .nx-btn.ghost .nx-btn-ic, [data-skin='light'] .nx-lux .nx-btn.ghost .nx-btn-ic { background: rgba(255, 255, 255, .14); color: #fff; }
+.nx-lux .nx-btn:disabled { opacity: 1; color: rgba(255, 255, 255, .62); } .nx-lux .nx-btn:disabled .nx-btn-ic { opacity: .6; }
+.nx-lux.nw-hero { padding: 20px 20px 20px; } .nx-lux .nw-bal { margin-top: 20px; } .nx-lux .nw-acts { margin-top: 18px; }
+
+.nx-lux .ao-money-dec, [data-skin='light'] .nx-lux .ao-money-dec { color: rgba(255, 255, 255, .72) !important; }
+/* Natijalar kartasi: chiziq va ustun to'q fonda */
+.nx-lux:is(.nx-guest, .nw-guest) p { color: #D3D8FA; }
+.nx-lux .nm-lead button { gap: 9px; background: rgba(9, 11, 34, .34); border-color: rgba(255, 255, 255, .14); }
+.nx-lux .nm-lead-c { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 9px; } .nx-lux .nm-lead-c > :first-child { grid-row: span 2; width: 30px; height: 30px; } .nx-lux .nm-lead-c em { margin: 0; font-size: 13px; }
+.nx-lux .ns-sub, .nx-lux .ns-wl-l { color: #D3D8FA; } .nx-lux .ns-wl-bar { background: rgba(255, 255, 255, .12); }
+.nx-lux .ns-wl-bar i.l, .nx-lux .ns-wl-l i.l { background: #FF8FA8; } .nx-lux .ns-wl-l i.w { background: #3FE3C0; }
+
+/* Grafik hali yo'q: bo'sh joy emas, ixcham to'rli maydon */
+.px-chart-none { min-height: 96px; margin: 14px 0 12px; padding: 14px 20px; border-radius: 20px; background: linear-gradient(var(--nx-hair) 1px, transparent 1px) 0 12px / 100% 24px, var(--px-well); }
+
+/* 3D shakl o'rinlari */
+.px-acct .nx-hero-art.eq { right: 0; top: 42px; }
+.nx-id .nx-hero-art.id { right: -12px; top: -14px; width: 86px; height: 86px; opacity: .9; }
+.nx-lux:is(.ns-hero, .nm-hero) .nx-hero-art { right: 14px; top: 12px; }
+
+/* Profil: kartadagi ism, dumaloq avatar */
+.nx-id.nx-lux { padding: 22px 18px; margin-bottom: 14px; border-radius: 28px; }
+.nx-id-ava { width: 78px; height: 78px; padding: 3px; display: grid; }
+.nx-id-ava > :first-child { box-sizing: border-box; width: 72px; height: 72px; border: 3px solid #24247C; border-radius: 50%; object-fit: cover; }
+.nx-id-ava > span:first-child { display: grid; place-items: center; font-size: 36px !important; line-height: 1; background: rgba(255, 255, 255, .16); }
+.nx-id-edit { border-color: #24247C; background: #5B6BFF; }
+.nx-id .nx-badge, [data-skin='light'] .nx-id .nx-badge { height: 26px; border-radius: 13px; color: #fff; background: rgba(9, 11, 34, .38); border-color: rgba(255, 255, 255, .18); }
+.nx-id .nx-badge.mint .ic { color: #FFD98F; } .nx-id .nx-badge.violet .ic { color: #DAD2FF; }
+.nx-profile .nx-tiles { margin-top: 0; }
+
+/* Menyu qatorlari: har bo'lim o'z rangida */
+.nx-row-ic[class*='hue-'] { width: 42px; height: 42px; border-radius: 14px; color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), 0 8px 14px -9px var(--hs, #4B57F0); background: var(--hb, linear-gradient(160deg, #7C8AFF, #4B57F0)); }
+.hue-account { --hb: linear-gradient(160deg, #7C8AFF, #4B57F0); --hs: #4B57F0; }
+.hue-security { --hb: linear-gradient(160deg, #34D3AE, #078A6C); --hs: #078A6C; }
+.hue-auto { --hb: linear-gradient(160deg, #F5B53D, #C77700); --hs: #C77700; }
+.hue-app { --hb: linear-gradient(160deg, #A98BFF, #6A45E6); --hs: #6A45E6; }
+.hue-review { --hb: linear-gradient(160deg, #FF8FA8, #D93A67); --hs: #D93A67; }
+
+/* Bo'sh holat */
+.nx-void { display: grid; justify-items: center; gap: 6px; padding: 14px 8px 10px; text-align: center; }
+.nx-void-art { position: relative; display: grid; place-items: center; width: 128px; height: 104px; margin-bottom: 4px; }
+.nx-void-art::before { content: ''; position: absolute; inset: auto 8px 0; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, rgba(var(--c-violet), .26), transparent); }
+.nx-void-art img { position: relative; }
+.nx-void > b { font-family: var(--nx-disp); font-weight: 600; font-size: 17px; letter-spacing: -.035em; color: var(--t-strong); }
+.nx-void > p { margin: 0; max-width: 290px; font-size: 14px; line-height: 1.5; color: var(--nx-muted); }
+.nx-void .nx-soft { margin-top: 12px; }
+.nx-soft { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 0 18px; border: 0; border-radius: 16px; font: inherit; font-size: 14.5px; font-weight: 650; color: var(--t-violet); background: rgba(var(--c-violet), .13); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nx-void-last { display: inline-flex; align-items: center; gap: 8px; height: 40px; margin-top: 10px; padding: 0 14px 0 8px; border-radius: 20px; font-size: 13.5px; white-space: nowrap; color: var(--nx-muted); background: var(--px-well); }
+.nx-void-last b { color: var(--t-strong); font-weight: 700; } .nx-void-last em { font-style: normal; font-variant-numeric: tabular-nums; }
+.nx-void-coin { width: 26px !important; height: 26px !important; border-radius: 50%; flex: none; }
+
+/* Tezkor gaplar qatori (AI va umumiy chat) */
+.nx-asks { display: flex; gap: 8px; padding: 2px 14px 10px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; flex: none; }
+.nx-asks::-webkit-scrollbar { display: none; }
+.nx-asks button { flex: none; height: 40px; padding: 0 15px; border: 0; border-radius: 20px; font: inherit; font-size: 13.5px; font-weight: 600; white-space: nowrap; color: var(--t-strong); background: var(--s-card); box-shadow: var(--px-lift); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+html:not(.lite):not([data-motion='reduce']) .nx-asks button { animation: nx-rise .4s var(--nx-ease) both; }
+html:not(.lite):not([data-motion='reduce']) .nx-asks button:nth-child(2) { animation-delay: .05s; } html:not(.lite):not([data-motion='reduce']) .nx-asks button:nth-child(n + 3) { animation-delay: .1s; }
+
+/* AI suhbatida foydalanuvchi pufagi: oq matn och havorang ustida qolmasin */
+.nx-msg.user .nx-bubble { background: linear-gradient(125deg, #6A4DF0, #3F5FEF); }
+
+/* Ovoz sozlamasi */
+.nx-group .setting.sound-setting { display: flex !important; align-items: center; justify-content: space-between; gap: 12px; }
+.sound-setting > span:first-child { display: block; min-width: 0; } .sound-setting .px-sw { flex: none; }
+
+/* Tor ekran (320–340 px) va uzun tillar */
+.nw-acts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 345px) {
+  .nx-dock-l { font-size: 9.5px; letter-spacing: -.02em; }
+  .nx-lux .nw-acts .nx-btn { height: 50px; padding: 0 6px 0 12px; font-size: 13px; } .nx-lux .nw-acts .nx-btn-ic { width: 32px; height: 32px; }
+  .nx-id .nx-hero-art.id { display: none; } .nx-id.nx-lux { gap: 13px; padding: 20px 14px; } .nx-id .nx-badge { padding: 0 8px; font-size: 11.5px; }
+  html:is([lang='ru'], [lang='kk'], [lang='ky'], [lang='tr']) .nx-tile b { font-size: 11px; letter-spacing: -.03em; } .nx-profile .nx-tile { padding: 12px 10px; }
+}

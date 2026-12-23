@@ -22,8 +22,9 @@ export function useSkin(): Skin {
   return s;
 }
 
-export const Art3D = memo(function Art3D({ kind, size, delay = 0, className, style }: { kind: ArtKind; size: number; delay?: number; className?: string; style?: CSSProperties }) {
-  const skin = useSkin();
+export const Art3D = memo(function Art3D({ kind, size, delay = 0, light, className, style }: { kind: ArtKind; size: number; delay?: number; /** To'q rangli karta ustida: mavzudan qat'i nazar yorug' nusxa. */ light?: boolean; className?: string; style?: CSSProperties }) {
+  const mine = useSkin();
+  const skin = light ? 'light' : mine;
   const loop = `./3d/${kind}-${skin}.avif`;
   const [ready, setReady] = useState<string | null>(loaded.has(loop) && !still() ? loop : null);
   useEffect(() => {

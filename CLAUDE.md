@@ -8,3 +8,9 @@ Rules:
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
 - A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
+
+## Ilova ko'rinishi, tugma va ovoz (2026-12-23)
+
+- Tugma harakati faqat `platform/web/src/engine/press.ts` da, ovoz faqat `engine/uisound.ts` da (`public/sfx/ui/`). CSS'da `:active { transform }` yozilmaydi; jim element — `data-sfx="off"`. Amal natijasi: `succeeded()` / `failed()` (`engine/tgui.ts`).
+- Bosh karta — `nx-aurora nx-lux`, bo'sh holat — `<Empty>` (`nx/Empty.tsx`), 3D shakl faqat karta ichida (`Art3D`). Umumiy sayqal qoidalari: `nx/polish.css` (oxirida yuklanadi).
+- `/sfx/` va `/3d/` PIN qulfida ham ochiq (`app/applock.py`); yangi ochiq papka shu ro'yxatga ham qo'shiladi.

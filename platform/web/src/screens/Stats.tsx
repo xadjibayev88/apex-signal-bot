@@ -1,7 +1,9 @@
 // Natijalar — Aurora Obsidian (egasi 2026-12-22, noldan qayta qurildi): davr tanlovi, signallar natijasi (egri chiziq,
 // foydali/stop nisbati), ko'rsatkichlar, o'z savdolaringiz, oylar, signallar qayerda yopilgani va so'nggi natijalar.
 // Hamma raqam /api/stats dan; hisob-kitob o'zgarmagan.
-import { monthShort, tr } from '../i18n';
+import { dateText, monthShort, tr } from '../i18n';
+import { T } from '../i18n/T';
+import { months, weeks, type Bar } from '../nx/weeks';
 import { Art3D } from '../nx/Art3D';
 import { useMemo, useState, type CSSProperties } from 'react';
 import { RollNumber } from '../components/fx60/RollNumber';
@@ -63,8 +65,8 @@ export function StatsPage() {
         ))}
       </div>
 
-      <section className="nx-aurora ns-hero" key={p} aria-label="Signallar natijasi">
-        <Art3D kind="arrow" size={104} className="nx-hero-art" />
+      <section className="nx-aurora nx-lux ns-hero" key={p} aria-label="Signallar natijasi">
+        <Art3D kind="arrow" size={104} light className="nx-hero-art" />
         <span className="nx-mono"><span>Signallar natijasi</span> · {tr(LBL[p]).toLowerCase()}</span>
         {st ? (
           <div className={`nx-big ns-big ${d && d.sum < 0 ? 'neg' : 'pos'}`}>
@@ -93,7 +95,7 @@ export function StatsPage() {
       <AccountDays />
       <TradeStats />
       {st?.mine && st.mine.closed + st.mine.open > 0 && <Mine m={st.mine} />}
-      {st?.months && st.months.length > 0 && <Months rows={st.months} />}
+      {st && <Bars st={st} />}
       {st?.dist && <Dist d={st.dist} />}
       <Recent st={st} />
       <p className="nx-note ns-note">Natijalar signallar bo'yicha, marjaga nisbatan hisoblangan. O'tgan natija kelajakni kafolatlamaydi; futures savdosi yuqori xavfli.</p>
@@ -125,23 +127,31 @@ function Mine({ m }: { m: NonNullable<Stats['mine']> }) {
   );
 }
 
-/** Oylar bo'yicha natija: har oy ustuni (PnL %), signallar soni va win rate. */
-function Months({ rows }: { rows: NonNullable<Stats['months']> }) {
-  const last = rows.slice(-6);
-  const max = Math.max(1, ...last.map((r) => Math.abs(r.sum)));
+/** Oylar bo'yicha natija; oylar 3 tadan kam bo'lsa — haftalar. Nol chizig'idan yuqori foyda, past zarar; ustun bosilsa tafsiloti chiqadi. */
+function Bars({ st }: { st: Stats }) {
+  const byMonth = (st.months?.length ?? 0) >= 3;
+  const bars = useMemo(() => (byMonth ? months(st.months!) : weeks(st.days ?? [])), [byMonth, st]);
+  const [at, setAt] = useState<string | null>(null);
+  if (!bars.length) return null;
+  const cur = bars.find((x) => x.id === at) ?? [...bars].reverse().find((x) => x.n > 0) ?? bars[bars.length - 1];
+  const up = Math.max(0, ...bars.map((x) => x.sum)), down = Math.max(0, ...bars.map((x) => -x.sum));
+  const span = Math.max(1, up + down);
+  const name = (x: Bar) => (byMonth ? monthShort(x.from.getMonth()) : `${x.from.getDate()}–${x.to.getDate()}`);
+  const full = (x: Bar) => (byMonth ? `${monthShort(x.from.getMonth())} ${x.from.getFullYear()}` : x.from.getMonth() === x.to.getMonth() ? `${x.from.getDate()}–${dateText(x.to)}` : `${dateText(x.from)} – ${dateText(x.to)}`);
+  const all = st.months?.[st.months.length - 1];
   return (
-    <section className="nx-card ns-months" aria-label="Oylar bo'yicha">
-      <header className="nx-card-h"><b>Oylar bo'yicha</b><span className="nx-mono">PnL · signal · win</span></header>
-      <div className="ns-bars">
-        {last.map((r, i) => (
-          <div key={r.m} className={`ns-bar ${r.sum < 0 ? 'neg' : 'pos'} ${i === last.length - 1 ? 'cur' : ''}`} style={{ '--h': Math.max(0.05, Math.abs(r.sum) / max), '--k': i } as CSSProperties}>
-            <b>{sign(r.sum, 0)}%</b>
+    <section className="nx-card ns-months" aria-label={byMonth ? "Oylar bo'yicha" : "Haftalar bo'yicha"}>
+      <header className="nx-card-h"><b>{byMonth ? "Oylar bo'yicha" : "Haftalar bo'yicha"}</b><span className={`ns-pick ${tone(cur.sum)}`}>{sign(cur.sum, 0)}%</span></header>
+      <p className="ns-pick-t"><span data-no-i18n>{full(cur)}</span><span>{cur.n ? `${cur.n} ta signal, ${cur.w} ta foydali` : 'signal yopilmagan'}</span></p>
+      <div className="ns-bars" style={{ '--up': up / span } as CSSProperties}>
+        {bars.map((x, i) => (
+          <button key={x.id} type="button" aria-pressed={x === cur} aria-label={`${full(x)}: ${sign(x.sum, 0)}%`} className={`ns-bar ${tone(x.sum) || 'nil'} ${x === cur ? 'on' : ''}`} style={{ '--h': Math.max(x.n ? 0.03 : 0.012, Math.abs(x.sum) / span), '--k': i } as CSSProperties} onClick={() => setAt(x.id)}>
             <span className="ns-bar-tr"><i /></span>
-            <span className="nx-mono">{monthShort(Number(r.m.slice(5)) - 1)}</span>
-            <small>{r.n} · {r.wr}%</small>
-          </div>
+            <span className="ns-bar-l" data-no-i18n>{name(x)}</span>
+          </button>
         ))}
       </div>
+      {!byMonth && all && <p className="ns-month"><span data-no-i18n>{monthShort(Number(all.m.slice(5)) - 1)}</span><T s="{0} · {1} ta signal · {2}% foydali" v={[<b className={tone(all.sum)}>{sign(all.sum, 0)}%</b>, String(all.n), String(all.wr)]} /></p>}
     </section>
   );
 }
@@ -151,6 +161,7 @@ function Dist({ d }: { d: NonNullable<Stats['dist']> }) {
   const items: [string, number, string][] = [['TP3', d.tp3, 'tp3'], ['TP2', d.tp2, 'tp2'], ['TP1', d.tp1, 'tp1'], ['Zararsiz', d.be, 'be'], ['Stop', d.stop, 'sl']];
   const tot = items.reduce((a, [, n]) => a + n, 0);
   if (!tot) return null;
+  const top = Math.max(...items.map(([, n]) => n));
   return (
     <section className="nx-card ns-dist" aria-label="Signallar qayerda yopildi">
       <header className="nx-card-h"><b>Qayerda yopildi</b><span className="nx-mono">{`${tot} ta signal`}</span></header>
@@ -159,7 +170,7 @@ function Dist({ d }: { d: NonNullable<Stats['dist']> }) {
       </div>
       <ul className="ns-legend">
         {items.map(([l, n, c]) => (
-          <li key={l}><i className={c} /><span>{l}</span><b>{n}</b><em>{Math.round((n / tot) * 100)}%</em></li>
+          <li key={l} style={{ '--w': n / top } as CSSProperties}><i className={c} /><span>{l}</span><u><s className={c} /></u><b>{n}</b><em>{Math.round((n / tot) * 100)}%</em></li>
         ))}
       </ul>
     </section>

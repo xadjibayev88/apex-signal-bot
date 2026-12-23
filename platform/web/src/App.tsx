@@ -16,7 +16,6 @@ import { PullToRefresh } from './components/PullToRefresh';
 import { useTelegramChrome } from './engine/tgui';
 import { Dock, AI_EVENT } from './nx/Dock';
 import { CopyWizardHost } from './nx/CopyWizard';
-import { Scene3D } from './nx/Scene3D';
 import { Chat, ChatButton, CHAT_EVENT } from './nx/Chat';
 import './components/page-fx.css';
 
@@ -95,16 +94,6 @@ const Pane = memo(function Pane({ id, on, dir, go }: { id: Tab; on: boolean; dir
     </div>
   );
 }, (a, b) => a.on === b.on && a.id === b.id && (!b.on || a.dir === b.dir));
-
-/** 3D fon sahifa joyiga tushgach almashadi: og'ir rasmlar o'tish paytida chizilmaydi. */
-function useSettled<T>(v: T, ms: number): T {
-  const [s, setS] = useState(v);
-  useEffect(() => {
-    const t = window.setTimeout(() => setS(v), ms);
-    return () => clearTimeout(t);
-  }, [v, ms]);
-  return s;
-}
 
 export function App() {
   const { sync } = useAccount();
@@ -194,7 +183,6 @@ export function App() {
     window.addEventListener(CHAT_EVENT, openChat);
     return () => window.removeEventListener(CHAT_EVENT, openChat);
   }, [openChat]);
-  const scene = useSettled(tab, 340);
   useTelegramChrome(ai || chat || tab !== 'signals', () => (!window.dispatchEvent(new Event('apex:back', { cancelable: true })) ? undefined : ai ? setAi(false) : chat ? setChat(false) : goStable('signals')));
 
   return (
@@ -226,7 +214,6 @@ export function App() {
         </aside>
       )}
 
-      <Scene3D tab={scene} />
       <FxLayer />
       <PageFx />
       <CopyWizardHost />

@@ -9,8 +9,8 @@ import { useBalance } from '../state/data';
 import { ConnectCard } from '../nx/Futures';
 import { FuturesHero } from '../nx/Portfolio';
 import { VirtualCard } from '../nx/Virtual';
-import { AiOrb } from '../nx/ApexAI';
-import { openAi } from '../nx/Dock';
+import { Art3D } from '../nx/Art3D';
+import { ChatEntry } from '../nx/Chat';
 import { Ic } from './Icons';
 
 type Tx = { kind: 'deposit' | 'withdraw' | 'pnl'; amount: number; status: string; created: number };
@@ -39,13 +39,12 @@ export const Dashboard = memo(function Dashboard() {
           <b>{user && firstName ? firstName : 'ApexTrader'}</b>
         </span>
         <a className="nx-icon-btn nx-top-mk" href="#/market" aria-label="Kripto bozor (Market)"><Ic name="market" size={19} /></a>
-        <button type="button" className="nx-top-ai" onClick={openAi} aria-label="Apex AI yordamchisini ochish">
-          <AiOrb size={30} />
-        </button>
+        {user && <ChatEntry />}
       </header>
 
       {!user ? (
-        <section className="nx-aurora nx-guest" aria-label="Binance Futures">
+        <section className="nx-aurora nx-lux nx-guest" aria-label="Binance Futures">
+          <Art3D kind="candles" size={150} light className="nx-hero-art" />
           <h2>Signal chiqadi —<br />bot o'zi savdo qiladi</h2>
           <p>Kiring, Binance Futures kalitini ulang va avto-savdoni o'zingiz yoqing. Pul yechish ruxsati kerak emas.</p>
           <a className="nx-btn" href="#/profile">

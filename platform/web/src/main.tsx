@@ -42,6 +42,7 @@ import './nx/vault.css'; // PIN «Seyf» va biometriya
 import './nx/light.css'; // yorug' ko'rinish ranglari — eng oxirida (egasi 2026-12-22)
 import './nx/page.css'; // sahifa o'tishi
 import './nx/refresh.css'; // tortib yangilash kapsulasi
+import './nx/polish.css'; // sayqal: menyu, bosh karta, bo'sh holatlar (egasi 2026-12-23)
 import { installPress } from './engine/press';
 import { initTheme } from './engine/theme';
 import { initI18n } from './i18n';

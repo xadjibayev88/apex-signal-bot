@@ -20,3 +20,12 @@ def test_every_art_kind_has_loop_and_still_for_both_skins():
         for skin in ("light", "dark"):
             for name in (f"{k}-{skin}.avif", f"{k}-{skin}-still.webp"):
                 assert (WEB / "public/3d" / name).stat().st_size > 1000, name
+
+
+def test_every_interface_sound_exists_and_has_audio_type():
+    src = (WEB / "src/engine/uisound.ts").read_text(encoding="utf-8")
+    names = re.findall(r"'([\w-]+\.(?:wav|mp3))'", src)
+    assert len(names) >= 8
+    for n in names:
+        assert (WEB / "public/sfx/ui" / n).stat().st_size > 500, n
+        assert mimetypes.guess_type(n)[0].startswith("audio/"), n

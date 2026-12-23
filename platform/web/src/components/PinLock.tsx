@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { createPortal } from 'react-dom';
 import { uiMotionAllowed as motionAllowed } from '../engine/motion';
 import { PIN_LEN, pinProblem } from '../engine/pin';
-import { haptic } from '../engine/tgui';
+import { failed, haptic, succeeded } from '../engine/tgui';
 import { Art3D } from '../nx/Art3D';
 import { Ic } from './Icons';
 import '../nx/vault.css';
@@ -88,7 +88,7 @@ export function PinPad({
 
   const open = () => {
     setStage('ok');
-    haptic('medium');
+    succeeded();
     at(motionAllowed() ? 1150 : 450, onSuccess);
   };
   const submit = async (value: string) => {
@@ -98,6 +98,7 @@ export function PinPad({
     if (res !== true) {
       setMessage(res);
       setStage('error');
+      failed();
       navigator.vibrate?.([20, 40, 20]);
       at(560, () => { setPin(''); setStage('input'); input.current?.focus(); });
       return;

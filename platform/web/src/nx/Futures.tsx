@@ -11,7 +11,7 @@ import { openBinance as openBinanceApp } from '../engine/binance';
 import { CoinLogo } from '../components/CoinLogo';
 import { accountApi, useAccount } from '../state/account';
 import { fmtPx, load, sign, type Balance } from '../state/data';
-import { confirmAction, haptic } from '../engine/tgui';
+import { confirmAction, failed, haptic, succeeded } from '../engine/tgui';
 import { COPY_SAVED, openCopyWizard } from './CopyWizard';
 import { STRAT, type Bot } from './copy';
 
@@ -220,7 +220,8 @@ export function KeySheet({ onClose }: { onClose: () => void }) {
     setErr(null);
     const r = await accountApi<{ message?: string }>('keys', { method: 'POST', body: JSON.stringify({ apiKey: k.trim(), apiSecret: s.trim() }) });
     setBusy(false);
-    if (!r.ok) return setErr(r.body.message ?? "Ulab bo'lmadi");
+    if (!r.ok) { failed(); return setErr(r.body.message ?? "Ulab bo'lmadi"); }
+    succeeded();
     await Promise.all([load('balance'), load('control')]);
     onClose();
   };

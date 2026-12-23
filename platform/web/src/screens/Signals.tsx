@@ -11,6 +11,7 @@ import { CoinLogo } from '../components/CoinLogo';
 import { Dashboard } from '../components/Dashboard';
 import { ago, fmtPx, reloadAll, sign, useSignals, type Sig } from '../state/data';
 import { accountApi, useAccount } from '../state/account';
+import { Empty } from '../nx/Empty';
 import { VirtualOpen } from '../nx/Virtual';
 import '../nx/signals.css';
 
@@ -35,6 +36,7 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
   const slow = useSlow(!src);
   const nOpen = src ? src.filter((g) => !g.closed).length : 0;
   const nClosed = src ? src.length - nOpen : 0;
+  const last = useMemo(() => (src ?? []).reduce<Sig | null>((a, g) => (!a || g.created > a.created ? g : a), null), [src]);
   const list = useMemo(() => (src ?? []).filter((g) => (f === 'open' ? !g.closed : !!g.closed)), [src, f]);
   return (
     <div className="page sig-page nx-sigs">
@@ -67,9 +69,11 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
       )}
       {src && list.length === 0 && (
         <div className="nx-card nx-sig-empty">
-          <Ic name="clock" size={24} />
-          <b>{f === 'closed' ? "Hali yopilgan signal yo'q" : "Hozir ochiq signal yo'q"}</b>
-          <small>Yangi signal chiqishi bilan shu yerda va Telegram botda paydo bo'ladi.</small>
+          <Empty art={f === 'closed' ? 'dial' : 'candles'} title={f === 'closed' ? "Hali yopilgan signal yo'q" : "Hozir ochiq signal yo'q"}
+            note="Yangi signal chiqishi bilan shu yerda va Telegram botda paydo bo'ladi."
+            action={f === 'open' && nClosed > 0 ? "Yopilgan signallarni ko'rish" : undefined} onAction={() => setF('closed')}>
+            {last && <span className="nx-void-last"><CoinLogo sym={last.base} src={`./api/coin-icon/${encodeURIComponent(last.base.toLowerCase())}`} className="nx-void-coin" /><span>So'nggi signal</span><b>{last.base}</b><em>{ago(last.created)}</em></span>}
+          </Empty>
         </div>
       )}
       {list.map((g, i) => (

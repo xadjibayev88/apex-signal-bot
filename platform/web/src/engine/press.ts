@@ -1,49 +1,48 @@
-// Bosish uslubi — butun ilova uchun bitta joyda (egasi 2026-12-21; taste-skill bosish qoidasi + Design Spells «tap ripple»).
-// 1) Bosilganda element o'lchamiga qarab bir xil botadi (90ms), qo'yib yuborilganda sakramasdan qaytadi (160ms).
-//    O'zining :active transform'i bor elementlar ikki marta botmasin — ularga faqat to'lqin.
-// 2) Barmoq tekkan joydan yumshoq to'lqin: ilova daraxtiga tegmaydi — body'dagi alohida qatlamda, element shaklida kesiladi.
-// Joylashuv o'zgarmaydi: faqat `scale`/`translate` (WAAPI) va ustki qatlam. «Harakatni kamaytirish»da — faqat rang to'qlashadi.
+// Bosish uslubi — butun ilova uchun bitta joyda (egasi 2026-12-21, 2026-12-23: «smooth emas, effekt yo'q»).
+// 1) Barmoq tekkan zahoti element botadi (90 ms), qo'yib yuborilganda sakramasdan, silliq qaytadi (280 ms).
+//    Juda tez bosilsa ham to'liq botib qaytadi. Hammasi WAAPI `scale` — sahifa og'ir ishlayotganda ham kadr tashlamaydi.
+// 2) CSS'dagi eski `:active { transform }` qoidalari olib tashlanadi: Android'da ular 100 ms kech ishlab, uzilib qaytardi.
+// 3) Barmoq tekkan joydan yumshoq to'lqin: body'dagi alohida qatlamda, element shaklida kesiladi.
+// 4) Bosilganda (aylantirishda emas) — turiga mos ovoz (engine/uisound.ts) va yengil tebranish.
+// «Harakatni kamaytirish»da — faqat rang to'qlashadi.
+import { haptic } from './tgui';
+import { installUiSound, soundFor, uiSound } from './uisound';
 
-const TARGET = 'button, a[href], [role="button"], [role="tab"], summary';
+const TARGET = 'button, a[href], [role="button"], [role="tab"], [role="switch"], [role="radio"], [role="checkbox"], summary';
 const SKIP = 'input, textarea, select, [data-no-press], .hold-btn, .hold-btn *';
-const NO_INK = '.nx-dock, nav.bottombar, .bottombar, .tabbar, nav.arail, .pin-pad, [data-no-ink]';
-const EASE = 'cubic-bezier(.2, 0, 0, 1)';
-
+const NO_INK = '.nx-dock, nav.bottombar, .bottombar, .tabbar, nav.arail, .pin-pad, .px-sw, [data-no-ink]';
+const EASE_DOWN = 'cubic-bezier(.2, 0, 0, 1)';
+const EASE_UP = 'cubic-bezier(.16, 1, .3, 1)';
+const DOWN_MS = 90;
+const UP_MS = 280;
 /** Bosish effektining o'zi tugmani bir necha piksel suradi — shundan ko'pi haqiqiy siljish. */
 const MOVED_PX = 14;
 /** Qo'yib yuborish hodisasi kelmasa ham (WebView, tizim oynasi) tugma shu vaqtdan keyin o'z holiga qaytadi. */
 const MAX_HOLD_MS = 1500;
 
-let ownPress: string[] = [];
+/** `.btn:active`, `.btn:active:not(:disabled)` — bosish harakati shu elementning o'zida. */
+const OWN_ACTIVE = /:active(:not\([^()]*(\([^()]*\))?[^()]*\))*$/;
+let seenSheets = 0;
 
-function collectOwnPress(): void {
-  const out: string[] = [];
+/** CSS'dagi bosish harakatlarini shu qatlam o'z zimmasiga oladi (rang va soya qoidalari qoladi). */
+function takeOver(): void {
+  seenSheets = document.styleSheets.length;
   const walk = (rules: CSSRuleList) => {
     for (const r of Array.from(rules)) {
       if (r instanceof CSSStyleRule) {
-        if (r.selectorText.includes(':active') && (r.style.transform || r.style.scale)) {
-          for (const part of r.selectorText.split(',')) {
-            if (!part.includes(':active')) continue;
-            const base = part.replace(/:active/g, '').trim();
-            if (base) out.push(base);
-          }
-        }
+        if (!r.selectorText.includes(':active') || !OWN_ACTIVE.test(r.selectorText) || r.selectorText.includes('hold-btn')) continue;
+        r.style.removeProperty('transform');
+        r.style.removeProperty('scale');
       } else if ('cssRules' in r) {
         try { walk((r as CSSGroupingRule).cssRules); } catch { /* yo'q */ }
+      } else if ((r as CSSImportRule).styleSheet) {
+        try { walk((r as CSSImportRule).styleSheet!.cssRules); } catch { /* boshqa domen */ }
       }
     }
   };
   for (const sh of Array.from(document.styleSheets)) {
     try { walk(sh.cssRules); } catch { /* boshqa domen jadvali */ }
   }
-  ownPress = out;
-}
-
-function hasOwnPress(el: Element): boolean {
-  for (const s of ownPress) {
-    try { if (el.matches(s)) return true; } catch { /* yaroqsiz tanlovchi */ }
-  }
-  return false;
 }
 
 const reduced = () =>
@@ -59,15 +58,14 @@ function rgb(v: string): number[] | null {
   return m ? m[1].split(',').slice(0, 3).map((n) => parseFloat(n)) : null;
 }
 
-function inkColor(el: HTMLElement): string {
-  const c = getComputedStyle(el).color;
-  const m = /rgba?\(([^)]+)\)/.exec(c);
+function inkColor(cs: CSSStyleDeclaration): string {
+  const m = /rgba?\(([^)]+)\)/.exec(cs.color);
   if (!m) return 'rgba(255,255,255,.22)';
   const [r, g, b] = m[1].split(',').map((v) => parseFloat(v));
   // och matnli (to'q fonli) tugmada — oq to'lqin; to'q matnli (och fonli) joyda — ilovaning asosiy rangi
-  if (r * 0.299 + g * 0.587 + b * 0.114 > 150) return `rgba(${r}, ${g}, ${b}, .22)`;
-  const brand = rgb(getComputedStyle(el).getPropertyValue('--primary').trim());
-  return brand ? `rgba(${brand.join(', ')}, .14)` : `rgba(${r}, ${g}, ${b}, .08)`;
+  if (r * 0.299 + g * 0.587 + b * 0.114 > 150) return `rgba(${r}, ${g}, ${b}, .24)`;
+  const brand = rgb(cs.getPropertyValue('--primary').trim());
+  return brand ? `rgba(${brand.join(', ')}, .16)` : `rgba(${r}, ${g}, ${b}, .08)`;
 }
 
 /** Tugma ekrandan ketdimi yoki bosilgan joyidan siljidimi. */
@@ -79,103 +77,88 @@ function goneFrom(el: HTMLElement, was: DOMRect): boolean {
   return r.width === 0 || dx > MOVED_PX || dy > MOVED_PX;
 }
 
-function ink(el: HTMLElement, x: number, y: number): { fade: () => void; box: HTMLElement | null } {
-  const rect = el.getBoundingClientRect();
-  if (rect.width < 8 || rect.height < 8) return { fade: () => {}, box: null };
-  const cs = getComputedStyle(el);
+interface Ink { box: HTMLElement; fade: () => void }
+
+function ink(el: HTMLElement, rect: DOMRect, cs: CSSStyleDeclaration, x: number, y: number): Ink | null {
+  if (rect.width < 8 || rect.height < 8) return null;
   const box = document.createElement('div');
   box.className = 'tap-ink-box';
   box.setAttribute('aria-hidden', 'true');
   box.style.cssText = `left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;border-radius:${cs.borderRadius};`;
   const dot = document.createElement('i');
   const r = Math.hypot(Math.max(x - rect.left, rect.right - x), Math.max(y - rect.top, rect.bottom - y));
-  dot.style.cssText = `left:${x - rect.left - r}px;top:${y - rect.top - r}px;width:${r * 2}px;height:${r * 2}px;background:${inkColor(el)};`;
+  dot.style.cssText = `left:${x - rect.left - r}px;top:${y - rect.top - r}px;width:${r * 2}px;height:${r * 2}px;background:${inkColor(cs)};`;
   box.appendChild(dot);
   document.body.appendChild(box);
-  // elementning o'z bosish effekti (CSS :active) bo'lsa, qatlam uning shaklini kadrma-kadr kuzatadi;
-  // tugma yo'qolsa yoki surilsa (sahifa almashdi, aylantirildi) — to'lqin eski joyda osilib qolmaydi
-  const follow = () => {
-    if (!box.isConnected) return;
-    if (goneFrom(el, rect)) return box.remove();
-    const now = getComputedStyle(el);
-    box.style.transformOrigin = now.transformOrigin;
-    box.style.transform = now.transform === 'none' ? '' : now.transform;
-    requestAnimationFrame(follow);
-  };
-  requestAnimationFrame(follow);
-  const grow = dot.animate([{ transform: 'scale(.12)' }, { transform: 'scale(1)' }], { duration: 420, easing: EASE, fill: 'forwards' });
+  const grow = dot.animate([{ transform: 'scale(.12)' }, { transform: 'scale(1)' }], { duration: 420, easing: EASE_DOWN, fill: 'forwards' });
   let gone = false;
   const fade = () => {
     if (gone) return;
     gone = true;
-    const left = Math.max(0, 140 - (grow.currentTime as number || 0));
-    window.setTimeout(() => {
-      dot.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }).onfinish = () => box.remove();
-    }, left);
+    dot.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, delay: Math.max(0, 160 - Number(grow.currentTime ?? 0)), easing: 'ease-out', fill: 'forwards' }).onfinish = () => box.remove();
+    // Sahifa almashdi yoki tugma surildi — to'lqin eski joyda osilib qolmaydi.
+    for (const ms of [40, 120]) window.setTimeout(() => box.isConnected && goneFrom(el, rect) && box.remove(), ms);
   };
-  return { fade, box };
+  return { box, fade };
 }
 
-function depth(el: HTMLElement): { s: number; y: number } {
-  const r = el.getBoundingClientRect();
-  if (r.width < 64 && r.height < 64) return { s: 0.92, y: 0 };
-  if (r.width > 260 || r.height > 96) return { s: 0.985, y: 1 };
-  return { s: 0.965, y: 1 };
+/** Kichik belgi ko'proq, keng karta kamroq botadi (MOTION.md: tugma 0.95). */
+function depth(r: DOMRect): number {
+  if (r.width < 64 && r.height < 64) return 0.9;
+  return r.width > 260 && r.height > 76 ? 0.97 : 0.95;
 }
+
+const targetOf = (t: EventTarget | null): HTMLElement | null => {
+  const el = (t as Element | null)?.closest?.<HTMLElement>(TARGET) ?? null;
+  if (!el || el.matches(SKIP) || el.closest(SKIP)) return null;
+  if ((el as HTMLButtonElement).disabled || el.getAttribute('aria-disabled') === 'true') return null;
+  return el;
+};
 
 export function installPress(): void {
   if (typeof window === 'undefined' || !('animate' in Element.prototype)) return;
-  const ready = () => collectOwnPress();
-  if (document.readyState === 'complete') ready();
-  else window.addEventListener('load', ready, { once: true });
-  window.setTimeout(ready, 2500); // kech yuklangan uslublar ham hisobga olinsin
+  if (document.readyState === 'complete') takeOver();
+  else window.addEventListener('load', takeOver, { once: true });
 
   window.addEventListener(
     'pointerdown',
     (e) => {
       if (e.button !== 0 || !e.isPrimary) return;
-      const t = e.target as Element | null;
-      const el = t?.closest<HTMLElement>(TARGET);
-      if (!el || el.matches(SKIP) || el.closest(SKIP)) return;
-      if ((el as HTMLButtonElement).disabled || el.getAttribute('aria-disabled') === 'true') return;
-      if (el.tagName === 'A' && getComputedStyle(el).display === 'inline') return; // matn ichidagi havola
+      const el = targetOf(e.target);
+      if (!el) return;
+      if (document.styleSheets.length !== seenSheets) takeOver(); // kech yuklangan sahifa uslublari
+      const cs = getComputedStyle(el);
+      if (el.tagName === 'A' && cs.display === 'inline') return; // matn ichidagi havola
 
       const calm = reduced();
-      const own = hasOwnPress(el);
-      let down: Animation | null = null;
-      let pressed: Keyframe = {};
-      let rest: Keyframe = {};
-      if (calm) {
-        rest = { filter: 'brightness(1)' };
-        pressed = { filter: 'brightness(.93)' };
-      } else if (!own) {
-        const d = depth(el);
-        rest = { scale: '1', translate: '0 0' };
-        pressed = { scale: String(d.s), translate: `0 ${d.y}px` };
-      }
-      if (calm || !own) down = el.animate([rest, pressed], { duration: calm ? 60 : 90, easing: EASE, fill: 'forwards' });
-      const lite = document.documentElement.classList.contains('lite');
-      const { fade, box } = !calm && !lite && !el.closest(NO_INK) ? ink(el, e.clientX, e.clientY) : { fade: () => {}, box: null };
-      // to'lqin qatlami tugma bilan birga botadi — chetlari chiqib qolmasin
-      if (box && !calm && !own) box.animate([rest, pressed], { duration: 90, easing: EASE, fill: 'forwards' });
+      const rect = el.getBoundingClientRect();
+      const base = parseFloat(cs.scale) || 1;
+      const rest: Keyframe = calm ? { filter: 'brightness(1)' } : { scale: String(base) };
+      const pressed: Keyframe = calm ? { filter: 'brightness(.93)' } : { scale: String(base * depth(rect)) };
+      const wave = !calm && !document.documentElement.classList.contains('weak') && !el.closest(NO_INK) ? ink(el, rect, cs, e.clientX, e.clientY) : null;
+      const parts = wave ? [el, wave.box] : [el];
+      const down = parts.map((p) => p.animate([rest, pressed], { duration: DOWN_MS, easing: EASE_DOWN, fill: 'forwards' }));
 
       const x0 = e.clientX;
       const y0 = e.clientY;
+      let done = false;
       const up = () => {
+        if (done) return;
+        done = true;
         window.removeEventListener('pointerup', up, true);
         window.removeEventListener('pointercancel', up, true);
         window.removeEventListener('pointermove', move, true);
         window.removeEventListener('blur', up);
         window.removeEventListener('tab:change', up);
         clearTimeout(hold);
-        fade();
-        if (down) {
-          const back = el.animate([pressed, rest], { duration: calm ? 120 : 160, easing: EASE });
-          if (box && !calm) box.animate([pressed, rest], { duration: 160, easing: EASE, fill: 'forwards' });
-          down.cancel();
-          down = null;
-          back.onfinish = () => back.cancel();
-        }
+        wave?.fade();
+        // Qaytish darhol rejalashtiriladi: bosish ortidan sahifa og'ir chizilsa ham harakat uzilmaydi.
+        const wait = Math.max(0, DOWN_MS - Number(down[0].currentTime ?? DOWN_MS));
+        parts.forEach((p, i) => {
+          const back = p.animate([pressed, rest], { duration: UP_MS, delay: wait, easing: EASE_UP });
+          back.onfinish = back.oncancel = () => down[i].cancel();
+          if (p !== el) back.effect?.updateTiming({ fill: 'forwards' });
+        });
       };
       const move = (ev: PointerEvent) => {
         if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) up(); // aylantirish boshlandi — bosish bekor
@@ -186,6 +169,21 @@ export function installPress(): void {
       window.addEventListener('blur', up);
       window.addEventListener('tab:change', up);
       const hold = window.setTimeout(up, MAX_HOLD_MS);
+    },
+    { capture: true, passive: true },
+  );
+
+  // Ovoz va tebranish — faqat haqiqiy bosishda (aylantirish yoki bekor qilishda emas).
+  installUiSound();
+  window.addEventListener(
+    'click',
+    (e) => {
+      if (!e.isTrusted) return;
+      const el = targetOf(e.target);
+      const kind = el && soundFor(el);
+      if (!kind) return;
+      uiSound(kind);
+      haptic(kind === 'on' || kind === 'off' ? 'medium' : kind === 'tap' ? 'light' : 'select');
     },
     { capture: true, passive: true },
   );

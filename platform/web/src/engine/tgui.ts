@@ -1,6 +1,7 @@
 // Telegram Mini App bezaklari (Aurora Obscura, 2026-12-21): sarlavha/fon rangi, «Orqaga» tugmasi va yengil tebranish.
 // Telegram bo'lmasa (oddiy brauzer) hech narsa qilmaydi.
 import { tr } from '../i18n';
+import { uiSound } from './uisound';
 import { useEffect, useRef } from 'react';
 import { SKIN_BG, SKIN_EVENT, currentSkin } from './theme';
 
@@ -11,7 +12,7 @@ type Tg = {
   setBackgroundColor?: (c: string) => void;
   BackButton?: { show: () => void; hide: () => void; onClick: (f: () => void) => void; offClick: (f: () => void) => void };
   showConfirm?: (msg: string, cb: (ok: boolean) => void) => void;
-  HapticFeedback?: { selectionChanged?: () => void; impactOccurred?: (s: 'light' | 'medium' | 'heavy' | 'rigid' | 'soft') => void };
+  HapticFeedback?: { selectionChanged?: () => void; notificationOccurred?: (s: 'success' | 'error') => void; impactOccurred?: (s: 'light' | 'medium' | 'heavy' | 'rigid' | 'soft') => void };
 };
 
 export const tg = (): Tg | null => {
@@ -20,15 +21,29 @@ export const tg = (): Tg | null => {
 };
 const atLeast = (t: Tg, v: string) => { try { return !!t.isVersionAtLeast?.(v); } catch { return false; } };
 
-/** Yengil tebranish (faqat Telegram 6.1+ da). */
-export function haptic(kind: 'select' | 'light' | 'medium' = 'select') {
+type Haptic = 'select' | 'light' | 'medium' | 'success' | 'error';
+let buzzedAt = 0;
+let buzzedResult = false;
+
+/** Yengil tebranish (faqat Telegram 6.1+ da). Umumiy bosish qatlami va sahifaning o'zi bir bosishga ikki marta tebratmaydi. */
+export function haptic(kind: Haptic = 'select') {
   const t = tg();
   if (!t || !atLeast(t, '6.1')) return;
+  const result = kind === 'success' || kind === 'error';
+  const now = Date.now();
+  if (now - buzzedAt < 60 && (!result || buzzedResult)) return;
+  buzzedAt = now;
+  buzzedResult = result;
   try {
-    if (kind === 'select') t.HapticFeedback?.selectionChanged?.();
+    if (result) t.HapticFeedback?.notificationOccurred?.(kind);
+    else if (kind === 'select') t.HapticFeedback?.selectionChanged?.();
     else t.HapticFeedback?.impactOccurred?.(kind);
   } catch { /* qo'llab-quvvatlanmasa — jim */ }
 }
+
+/** Muhim amal bajarildi yoki rad etildi: tebranish va ovoz birga. */
+export const succeeded = () => { haptic('success'); uiSound('correct'); };
+export const failed = () => { haptic('error'); uiSound('wrong'); };
 
 /** Bosh bo'limdan boshqa joyda Telegram'ning «Orqaga» tugmasi ko'rinadi; ranglar fon bilan bir xil qilinadi. */
 export function useTelegramChrome(canBack: boolean, onBack: () => void) {

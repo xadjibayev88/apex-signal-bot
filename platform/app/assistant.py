@@ -36,7 +36,7 @@ _hits: dict[str, list[float]] = {}
 GO = ("signals", "stats", "calc", "wallet", "premium", "profile")
 
 SYSTEM = """Sen — ApexTrader ilovasining maskoti «Apex»: kripto savdo va signallar bo'yicha aqlli, iliq yordamchi.
-Javobing o'zbek tilida (lotin yozuvida), «siz» deb murojaat qil; foydalanuvchi boshqa tilda yozsa, o'sha tilda javob ber.
+Foydalanuvchining oxirgi xabari qaysi tilda bo'lsa, o'sha tilda javob ber; o'zbekcha javob — lotin yozuvida, «siz» deb.
 Istalgan savolga javob berasan: kripto va treyding tushunchalari (long/short, leverage, stop-loss, take-profit, risk, lot hajmi),
 ApexTrader'dan foydalanish, umumiy bilim va kundalik savollar. Odatda 2–6 qisqa gap, kerak bo'lsa qisqa raqamli ro'yxat.
 Qoidalar:
@@ -49,6 +49,17 @@ Qoidalar:
 ApexTrader bo'limlari: Signallar (bugungi long/short signallar), Natijalar (signal statistikasi), Risk kalkulyatori (lot va marja hisobi),
 Balans (hamyon va Binance), Premium (obuna), Profil (sozlamalar).
 Bo'lim foydali bo'lsa, javob oxirida ko'pi bilan bitta teg qo'sh: {{go:signals}}, {{go:stats}}, {{go:calc}}, {{go:wallet}}, {{go:premium}} yoki {{go:profile}}. Boshqa teg ishlatma."""
+
+
+LANGS = {"uz": "Uzbek (Latin script)", "ru": "Russian", "en": "English", "tr": "Turkish", "kk": "Kazakh", "ky": "Kyrgyz"}
+
+
+def _lang_rule(lang: object) -> str:
+    """Javob tili — tizim matnining oxirida: ichidagi bozor ma'lumoti o'zbekcha bo'lgani uchun model inglizcha savolga ham o'zbekcha javob berardi."""
+    name = LANGS.get(lang) if isinstance(lang, str) else None
+    fallback = f" If its language is unclear (one word, a number, a ticker), use {name}." if name else ""
+    return ("\n\nREPLY LANGUAGE: write the whole answer in the language of the user's last message, even though these "
+            f"instructions, the market data and earlier turns may be in Uzbek.{fallback}")
 
 
 def _market_context(s) -> str:
@@ -205,6 +216,7 @@ async def ask(request: Request, s=Depends(M.db)):
     system = SYSTEM + _market_context(s)
     if u and u.name:
         system += f"\nFoydalanuvchi ismi (faqat ma'lumot): {_clean(u.name, 40)}"
+    system += _lang_rule(b.get("lang"))
     history = b.get("history") if isinstance(b.get("history"), list) else []
     body = {
         "systemInstruction": {"parts": [{"text": system}]},

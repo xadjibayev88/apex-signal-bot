@@ -1,9 +1,10 @@
-// Umumiy chat (egasi 2026-12-22): ilovaga kirganlar shu yerda yozishadi. Alohida to'liq ekranli bo'lim, burchakdagi
-// «pufak» maskotdan ochiladi. Yangi xabarlar chat ochiqligida 3 soniyada, yopiqligida 45 soniyada bir so'raladi.
-import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+// Umumiy chat (egasi 2026-12-22): ilovaga kirganlar shu yerda yozishadi. Alohida to'liq ekranli bo'lim, chetdan mo'ralab
+// turgan «pufak» maskotdan yoki bosh sahifa tepasidagi tugmadan ochiladi. Yangi xabarlar chat ochiqligida 3 soniyada, yopiqligida 45 soniyada bir so'raladi.
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
-import { confirmAction, haptic } from '../engine/tgui';
+import { confirmAction, failed, haptic } from '../engine/tgui';
+import { uiSound } from '../engine/uisound';
 import { tr } from '../i18n';
 import { accountApi, useAccount } from '../state/account';
 import { hueOf, lastId, merge, readHidden, readSeen, sameDay, startsGroup, writeHidden, writeSeen, type ChatMsg, type Feed } from './chat';
@@ -13,6 +14,11 @@ const POLL_MS = 3000;
 const UNREAD_MS = 45_000;
 const MAX = 500;
 export const CHAT_EVENT = 'apex:chat-open';
+
+/** Suhbat hali kichik bo'lsa — tepada tanishtiruv, pastda tayyor gaplar (bosilsa maydonga yoziladi, o'zi yuborilmaydi). */
+const QUIET = 12;
+const STARTERS = ['Salom hammaga!', 'BTC haqida nima deysiz?', "Bugun qaysi signalni ko'rdingiz?"];
+const RULES: [ComponentProps<typeof Ic>['name'], string][] = [['heart', 'Hurmat bilan'], ['mute', 'Reklamasiz'], ['shield', 'Maslahat emas, fikr']];
 
 const hhmm = (t: number) => new Date(t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
 function dayLabel(t: number): string {
@@ -25,12 +31,13 @@ function dayLabel(t: number): string {
 
 /** Suhbat pufagi ko'rinishidagi maskot. */
 function ChatPal() {
+  const id = useId(); // bir nechta nusxa: birinchisi yashirin sahifada bo'lsa, umumiy id bilan rang yo'qolardi
   return (
     <svg viewBox="0 0 56 56" aria-hidden="true">
       <defs>
-        <linearGradient id="ch-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7557F6" /><stop offset=".55" stopColor="#4F6BFF" /><stop offset="1" stopColor="#23B9F0" /></linearGradient>
+        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7557F6" /><stop offset=".55" stopColor="#4F6BFF" /><stop offset="1" stopColor="#23B9F0" /></linearGradient>
       </defs>
-      <path d="M28 5C14.7 5 4 14 4 25.4c0 6.3 3.3 12 8.6 15.700L11 50.500l10.400-5.500c2.100.5 4.300.7 6.600.7 13.300 0 24-9 24-20.300S41.300 5 28 5Z" fill="url(#ch-g)" />
+      <path d="M28 5C14.7 5 4 14 4 25.4c0 6.3 3.3 12 8.6 15.700L11 50.500l10.400-5.500c2.100.5 4.300.7 6.600.7 13.300 0 24-9 24-20.300S41.300 5 28 5Z" fill={`url(#${id})`} />
       <path d="M13 17c3.500-5 9-7.300 15-7.300" stroke="#fff" strokeOpacity=".55" strokeWidth="2.600" strokeLinecap="round" fill="none" />
       <g className="ch-eyes" fill="#fff"><ellipse cx="20.500" cy="24" rx="3.400" ry="4.400" /><ellipse cx="35.500" cy="24" rx="3.400" ry="4.400" /></g>
       <path d="M22.500 32.500c3 3.200 8 3.200 11 0" stroke="#fff" strokeWidth="2.600" strokeLinecap="round" fill="none" />
@@ -38,19 +45,34 @@ function ChatPal() {
   );
 }
 
-/** Burchakdagi tugma: o'qilmagan xabarlar soni bilan. Pastga aylantirilganda chetga chekinadi. */
+/** O'qilmagan xabarlar soni: bitta so'rov, uni burchakdagi maskot ham, bosh sahifadagi tugma ham ko'radi. */
+let unread = 0;
+const unreadSubs = new Set<() => void>();
+const setUnread = (n: number) => { if (n !== unread) { unread = n; unreadSubs.forEach((f) => f()); } };
+const useUnread = () => useSyncExternalStore((f) => { unreadSubs.add(f); return () => { unreadSubs.delete(f); }; }, () => unread);
+const Badge = ({ n }: { n: number }) => (n > 0 ? <b className="ch-badge">{n > 98 ? '99+' : n}</b> : null);
+const chatLabel = (n: number) => (n ? `Umumiy chat, ${n} ta yangi xabar` : 'Umumiy chat');
+
+/** Bosh sahifa tepasidagi chat tugmasi. */
+export const ChatEntry = memo(function ChatEntry() {
+  const n = useUnread();
+  return <button type="button" className="nx-top-ai ch-entry" onClick={() => window.dispatchEvent(new Event(CHAT_EVENT))} aria-label={chatLabel(n)}><ChatPal /><Badge n={n} /></button>;
+});
+
+const PEEK_MS = 4200;
+/** Chetdan mo'ralab turgan maskot: sahifa matnini yopmaydi, yangi xabar kelsa to'liq chiqib, keyin yana chetga qaytadi. */
 export const ChatButton = memo(function ChatButton({ onOpen, open }: { onOpen: () => void; open: boolean }) {
   const { me } = useAccount();
   const uid = me.user?.id;
-  const [n, setN] = useState(0);
-  const [away, setAway] = useState(false);
+  const n = useUnread();
+  const [out, setOut] = useState(false);
   useEffect(() => {
-    if (!uid || open) { setN(0); return; }
+    if (!uid || open) { setUnread(0); return; }
     let alive = true;
     const ask = async () => {
       if (document.hidden) return;
       const r = await accountApi<{ n?: number }>(`chat/unread?after=${readSeen()}`);
-      if (alive && r.ok) setN(r.body.n ?? 0);
+      if (alive && r.ok) setUnread(r.body.n ?? 0);
     };
     void ask();
     const t = window.setInterval(() => void ask(), UNREAD_MS);
@@ -58,23 +80,16 @@ export const ChatButton = memo(function ChatButton({ onOpen, open }: { onOpen: (
     return () => { alive = false; clearInterval(t); document.removeEventListener('visibilitychange', ask); };
   }, [uid, open]);
   useEffect(() => {
-    let last = window.scrollY, back = 0;
-    const on = () => {
-      const y = window.scrollY;
-      if (Math.abs(y - last) < 6) return;
-      setAway(y > last && y > 40);
-      last = y;
-      clearTimeout(back);
-      back = window.setTimeout(() => setAway(false), 900);
-    };
-    window.addEventListener('scroll', on, { passive: true });
-    return () => { clearTimeout(back); window.removeEventListener('scroll', on); };
-  }, []);
+    if (!n) { setOut(false); return; }
+    setOut(true);
+    const t = window.setTimeout(() => setOut(false), PEEK_MS);
+    return () => clearTimeout(t);
+  }, [n]);
   if (!uid) return null;
   return (
-    <button type="button" className={`ch-fab ${away ? 'away' : ''}`} data-no-ink onClick={() => { haptic('light'); onOpen(); }} aria-label={n ? `Umumiy chat, ${n} ta yangi xabar` : 'Umumiy chat'}>
+    <button type="button" className={`ch-fab ${out ? 'out' : ''}`} data-no-ink onClick={() => { haptic('light'); onOpen(); }} aria-label={chatLabel(n)}>
       <ChatPal />
-      {n > 0 && <b className="ch-badge">{n > 98 ? '99+' : n}</b>}
+      <Badge n={n} />
     </button>
   );
 });
@@ -254,7 +269,8 @@ export function Chat({ onClose }: { onClose: () => void }) {
     setBusy(true); setErr('');
     const r = await accountApi<ChatMsg & { message?: string }>('chat', { method: 'POST', body: JSON.stringify({ text: t, reply: reply?.id }) });
     setBusy(false);
-    if (!r.ok) { setErr(r.body.message ?? "Internet yo'q. Xabar yuborilmadi."); return; }
+    if (!r.ok) { failed(); setErr(r.body.message ?? "Internet yo'q. Xabar yuborilmadi."); return; }
+    uiSound('tab');
     setText(''); setReply(null);
     atEnd.current = true;
     apply([r.body]);
@@ -295,8 +311,13 @@ export function Chat({ onClose }: { onClose: () => void }) {
       )}
 
       <div className="ch-list" ref={list} onScroll={onScroll} role="log" aria-live="polite">
-        {info && !shown.length && (
-          <div className="ch-empty"><ChatPal /><h2>Birinchi bo‘lib yozing</h2><p>Signallar, bozor va tajribangiz haqida boshqa treyderlar bilan gaplashing.</p></div>
+        {info && !more && (
+          <div className="ch-hello">
+            <ChatPal />
+            <h2>{shown.length ? 'Treyderlar suhbati' : 'Birinchi bo‘lib yozing'}</h2>
+            <p>Signallar, bozor va tajribangiz haqida boshqa treyderlar bilan gaplashing.</p>
+            <ul>{RULES.map(([ic, l]) => <li key={l}><Ic name={ic} size={14} />{l}</li>)}</ul>
+          </div>
         )}
         {!info && <div className="page-loading" aria-busy="true" />}
         {shown.map((m, i) => (
@@ -311,6 +332,9 @@ export function Chat({ onClose }: { onClose: () => void }) {
         <div className="ch-foot">
           {err && <p className="ch-err" role="alert"><span>{err}</span><button type="button" onClick={() => setErr('')} aria-label="Yopish"><Ic name="close" size={14} /></button></p>}
           {reply && <p className="ch-re"><span data-no-i18n><b>{reply.nick}</b>{reply.text}</span><button type="button" onClick={() => setReply(null)} aria-label="Bekor qilish"><Ic name="close" size={14} /></button></p>}
+          {!muted && !text && shown.length < QUIET && (
+            <div className="nx-asks">{STARTERS.map((q) => <button key={q} type="button" onClick={() => { setText(tr(q)); input.current?.focus(); }}>{q}</button>)}</div>
+          )}
           {muted ? <p className="ch-muted">Sizga vaqtincha yozish yopilgan</p> : (
             <form className="nx-ai-input ch-in" onSubmit={(e) => { e.preventDefault(); void send(); }}>
               <textarea ref={input} rows={1} value={text} maxLength={MAX} placeholder="Xabar yozing…" aria-label="Xabar" onChange={(e) => { setText(e.target.value); if (err) setErr(''); }}

@@ -3,7 +3,7 @@ from app import applock, coins_market
 
 
 def test_scene_art_is_served_while_locked():
-    assert applock._is_open("/3d/dial-light.avif")
+    assert applock._is_open("/3d/dial-light.avif") and applock._is_open("/sfx/ui/correct.wav")
     assert not applock._is_open("/api/balance") and not applock._is_open("/api/virtual")
 
 

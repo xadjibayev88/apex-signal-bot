@@ -32,7 +32,7 @@ export function HoldBtn({ label, ask, onDone, disabled, busy, busyLabel, danger 
   const isKey = (k: string) => k === ' ' || k === 'Enter';
   return (
     <button
-      type="button" className={`nx-btn nx-hold ${danger ? 'danger' : ''} ${on ? 'on' : ''}`} disabled={off} style={{ '--hold': `${HOLD_MS}ms` } as CSSProperties}
+      type="button" data-sfx="off" className={`nx-btn nx-hold ${danger ? 'danger' : ''} ${on ? 'on' : ''}`} disabled={off} style={{ '--hold': `${HOLD_MS}ms` } as CSSProperties}
       onPointerDown={(e) => { if (e.button) return; e.currentTarget.setPointerCapture?.(e.pointerId); start(); }}
       onPointerUp={stop} onPointerCancel={stop} onBlur={stop}
       onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); if (on && (e.clientY < r.top - 24 || e.clientY > r.bottom + 24 || e.clientX < r.left - 24 || e.clientX > r.right + 24)) stop(); }}

@@ -9,6 +9,7 @@ import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from '
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
 import { CoinLogo } from '../components/CoinLogo';
+import { Art3D } from '../nx/Art3D';
 import { RollNumber } from '../components/fx60/RollNumber';
 import { reducedMotion } from '../engine/reduce-motion';
 import '../nx/market.css';
@@ -138,7 +139,8 @@ export function MarketPage() {
         <span className="nx-state on"><i />Jonli</span>
       </header>
 
-      <section className="nx-aurora nm-hero" aria-label="Bozor holati">
+      <section className="nx-aurora nx-lux nm-hero" aria-label="Bozor holati">
+        <Art3D kind="candles" size={104} light className="nx-hero-art" />
         <span className="nx-mono">Top 100 bozor qiymati</span>
         <div className="nm-hero-v">{coins ? fmtUsd(sum.total, true) : <span className="ao-skel nm-skel-v" aria-busy="true" />}</div>
         <span className="nm-hero-vol">24 soatlik hajm · <b>{coins ? fmtUsd(sum.vol, true) : '—'}</b></span>
