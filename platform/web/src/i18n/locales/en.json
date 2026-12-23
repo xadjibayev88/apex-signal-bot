@@ -1562,5 +1562,16 @@
  "Shartlarga rozilik bering": "Accept the terms",
  "real savdo uchun mamlakat va shartlar tasdiqlanmagan": "country and terms are not confirmed for real trading",
  "real savdo mamlakatingizda ochilmagan": "real trading is not available in your country",
- "real savdo hozircha faqat ilova egasi uchun ochiq": "real trading is open only to the app owner for now"
+ "real savdo hozircha faqat ilova egasi uchun ochiq": "real trading is open only to the app owner for now",
+ "Haqiqiy savdo ochish": "Open a real trade",
+ "Binance Futures'da bo'sh": "Free on Binance Futures",
+ "Binance hisobi o'qilmadi": "Could not read the Binance account",
+ "Binance javob bermadi, pozitsiya ko'rinmayapti. Qayta ochishdan oldin Binance'da tekshiring": "Binance did not respond and no position is visible. Check Binance before opening again",
+ "Bosib turing: haqiqiy pul bilan ochish": "Hold to open with real money",
+ "Bozor narxida ochiladi, stop va Take Profit signaldan qo'yiladi. Keskin harakatda zarar ko'rsatilgandan katta bo'lishi mumkin.": "Opens at market price; stop and Take Profit come from the signal. In a sharp move the loss can exceed the figure shown.",
+ "Bu tangada pozitsiya allaqachon ochiq": "A position in this coin is already open",
+ "Ilovadan buyurtma yuborish hozir yopiq": "Sending orders from the app is currently off",
+ "Pozitsiya Binance'da haqiqiy pul bilan ochilsinmi?": "Open the position on Binance with real money?",
+ "Pozitsiyani Natijalar → Nazorat bo'limida ko'rasiz va yopasiz.": "You can view and close the position in Results → Control.",
+ "Yelka 1 dan {0} gacha": "Leverage from 1 to {0}"
 }

@@ -644,6 +644,8 @@ def trade_submit(request: Request, symbol: str = Form(...), side: str = Form(...
     url = f"/trade?symbol={symbol.upper()}"
     if mode not in ("paper", "live") or (mode == "paper" and not eng.paper_enabled()):
         return back(request, url, "Rejim noto'g'ri", "err")
+    if mode == "live":                         # bu shaklda PIN yo'q va savdo kuzatilmaydi
+        return back(request, url, "Real savdo faqat ilovada, PIN bilan ochiladi", "err")
     try:
         t = eng.open_trade(s, user=user, symbol=symbol, side=side.upper(), leverage=leverage, stop=stop,
                            targets=_floats(targets), mode=mode, margin=margin)

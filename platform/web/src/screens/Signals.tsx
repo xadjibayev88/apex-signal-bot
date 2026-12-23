@@ -12,6 +12,7 @@ import { Dashboard } from '../components/Dashboard';
 import { ago, fmtPx, reloadAll, sign, useSignals, type Sig } from '../state/data';
 import { accountApi, useAccount } from '../state/account';
 import { Empty } from '../nx/Empty';
+import { RealOpen } from '../nx/RealOpen';
 import { VirtualOpen } from '../nx/Virtual';
 import '../nx/signals.css';
 
@@ -226,7 +227,7 @@ function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => v
         </>
       )}
 
-      {!g.closed && !g.locked && levels && <VirtualOpen g={g} />}
+      {!g.closed && !g.locked && levels && <><RealOpen g={g} /><VirtualOpen g={g} /></>}
       {!g.closed && <AdminClose id={g.id} />}
       {g.closed && <p className="px-quiet">{`#${g.id} · yopildi ${ago(g.closed)}. Natija marjaga nisbatan hisoblangan.`}</p>}
       </>}

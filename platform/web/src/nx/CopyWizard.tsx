@@ -208,7 +208,7 @@ const Blank = ({ title, text }: { title: string; text: string }) => <div classNa
 function Seg<T extends string>({ value, items, on, label }: { value: T; items: [T, string][]; on: (v: T) => void; label: string }) {
   return <div className="nx-seg px-seg" role="radiogroup" aria-label={label}>{items.map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={value === k} className={value === k ? 'on' : ''} onClick={() => { haptic(); on(k); }}>{l}</button>)}</div>;
 }
-function Slider({ label, value, min, max, unit, on, hint }: { label: string; value: number; min: number; max: number; unit: string; on: (v: number) => void; hint?: string }) {
+export function Slider({ label, value, min, max, unit, on, hint }: { label: string; value: number; min: number; max: number; unit: string; on: (v: number) => void; hint?: string }) {
   return (
     <label className="px-sl" style={{ '--v': (value - min) / (max - min || 1) } as CSSProperties}>
       <span className="px-sl-h"><span>{label}</span><b>{`${value}${unit}`}</b></span>

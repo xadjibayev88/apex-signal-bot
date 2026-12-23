@@ -1562,5 +1562,16 @@
  "Shartlarga rozilik bering": "Шарттармен келісіңіз",
  "real savdo uchun mamlakat va shartlar tasdiqlanmagan": "нақты сауда үшін ел мен шарттар расталмаған",
  "real savdo mamlakatingizda ochilmagan": "нақты сауда еліңізде ашылмаған",
- "real savdo hozircha faqat ilova egasi uchun ochiq": "нақты сауда әзірге тек қолданба иесіне ашық"
+ "real savdo hozircha faqat ilova egasi uchun ochiq": "нақты сауда әзірге тек қолданба иесіне ашық",
+ "Haqiqiy savdo ochish": "Нақты сауда ашу",
+ "Binance Futures'da bo'sh": "Binance Futures-те бос",
+ "Binance hisobi o'qilmadi": "Binance шоты оқылмады",
+ "Binance javob bermadi, pozitsiya ko'rinmayapti. Qayta ochishdan oldin Binance'da tekshiring": "Binance жауап бермеді, позиция көрінбейді. Қайта ашпас бұрын Binance-ті тексеріңіз",
+ "Bosib turing: haqiqiy pul bilan ochish": "Басып тұрыңыз: нақты ақшамен ашу",
+ "Bozor narxida ochiladi, stop va Take Profit signaldan qo'yiladi. Keskin harakatda zarar ko'rsatilgandan katta bo'lishi mumkin.": "Нарық бағасымен ашылады, стоп пен Take Profit сигналдан қойылады. Күрт қозғалыста шығын көрсетілгеннен көп болуы мүмкін.",
+ "Bu tangada pozitsiya allaqachon ochiq": "Бұл монетада позиция ашық тұр",
+ "Ilovadan buyurtma yuborish hozir yopiq": "Қолданбадан тапсырыс жіберу қазір жабық",
+ "Pozitsiya Binance'da haqiqiy pul bilan ochilsinmi?": "Позиция Binance-те нақты ақшамен ашылсын ба?",
+ "Pozitsiyani Natijalar → Nazorat bo'limida ko'rasiz va yopasiz.": "Позицияны Нәтижелер → Бақылау бөлімінде көріп, жаба аласыз.",
+ "Yelka 1 dan {0} gacha": "Иін 1-ден {0}-ге дейін"
 }

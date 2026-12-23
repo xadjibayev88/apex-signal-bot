@@ -1562,5 +1562,16 @@
  "Shartlarga rozilik bering": "Шарттарга макул болуңуз",
  "real savdo uchun mamlakat va shartlar tasdiqlanmagan": "чыныгы соода үчүн өлкө жана шарттар ырасталган эмес",
  "real savdo mamlakatingizda ochilmagan": "чыныгы соода өлкөңүздө ачылган эмес",
- "real savdo hozircha faqat ilova egasi uchun ochiq": "чыныгы соода азырынча колдонмонун ээсине гана ачык"
+ "real savdo hozircha faqat ilova egasi uchun ochiq": "чыныгы соода азырынча колдонмонун ээсине гана ачык",
+ "Haqiqiy savdo ochish": "Чыныгы соода ачуу",
+ "Binance Futures'da bo'sh": "Binance Futures'та бош",
+ "Binance hisobi o'qilmadi": "Binance эсеби окулган жок",
+ "Binance javob bermadi, pozitsiya ko'rinmayapti. Qayta ochishdan oldin Binance'da tekshiring": "Binance жооп берген жок, позиция көрүнбөйт. Кайра ачуудан мурун Binance'ти текшериңиз",
+ "Bosib turing: haqiqiy pul bilan ochish": "Басып туруңуз: чыныгы акча менен ачуу",
+ "Bozor narxida ochiladi, stop va Take Profit signaldan qo'yiladi. Keskin harakatda zarar ko'rsatilgandan katta bo'lishi mumkin.": "Рынок баасында ачылат, стоп жана Take Profit сигналдан коюлат. Кескин кыймылда чыгым көрсөтүлгөндөн көп болушу мүмкүн.",
+ "Bu tangada pozitsiya allaqachon ochiq": "Бул монетада позиция ачык турат",
+ "Ilovadan buyurtma yuborish hozir yopiq": "Колдонмодон буйрук жөнөтүү азыр жабык",
+ "Pozitsiya Binance'da haqiqiy pul bilan ochilsinmi?": "Позиция Binance'те чыныгы акча менен ачылсынбы?",
+ "Pozitsiyani Natijalar → Nazorat bo'limida ko'rasiz va yopasiz.": "Позицияны Жыйынтыктар → Көзөмөл бөлүмүндө көрүп, жаба аласыз.",
+ "Yelka 1 dan {0} gacha": "Плечо 1ден {0} чейин"
 }

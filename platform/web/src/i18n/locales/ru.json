@@ -1562,5 +1562,16 @@
  "Shartlarga rozilik bering": "Примите условия",
  "real savdo uchun mamlakat va shartlar tasdiqlanmagan": "для реальной торговли не подтверждены страна и условия",
  "real savdo mamlakatingizda ochilmagan": "реальная торговля недоступна в вашей стране",
- "real savdo hozircha faqat ilova egasi uchun ochiq": "реальная торговля пока доступна только владельцу приложения"
+ "real savdo hozircha faqat ilova egasi uchun ochiq": "реальная торговля пока доступна только владельцу приложения",
+ "Haqiqiy savdo ochish": "Открыть реальную сделку",
+ "Binance Futures'da bo'sh": "Свободно на Binance Futures",
+ "Binance hisobi o'qilmadi": "Не удалось прочитать счёт Binance",
+ "Binance javob bermadi, pozitsiya ko'rinmayapti. Qayta ochishdan oldin Binance'da tekshiring": "Binance не ответил, позиция не видна. Перед повторным открытием проверьте Binance",
+ "Bosib turing: haqiqiy pul bilan ochish": "Удерживайте: открыть на реальные деньги",
+ "Bozor narxida ochiladi, stop va Take Profit signaldan qo'yiladi. Keskin harakatda zarar ko'rsatilgandan katta bo'lishi mumkin.": "Открывается по рынку, стоп и Take Profit берутся из сигнала. При резком движении убыток может быть больше указанного.",
+ "Bu tangada pozitsiya allaqachon ochiq": "По этой монете позиция уже открыта",
+ "Ilovadan buyurtma yuborish hozir yopiq": "Отправка ордеров из приложения сейчас закрыта",
+ "Pozitsiya Binance'da haqiqiy pul bilan ochilsinmi?": "Открыть позицию на Binance на реальные деньги?",
+ "Pozitsiyani Natijalar → Nazorat bo'limida ko'rasiz va yopasiz.": "Посмотреть и закрыть позицию можно в разделе «Результаты → Контроль».",
+ "Yelka 1 dan {0} gacha": "Плечо от 1 до {0}"
 }

@@ -1562,5 +1562,16 @@
  "Shartlarga rozilik bering": "Koşulları kabul edin",
  "real savdo uchun mamlakat va shartlar tasdiqlanmagan": "gerçek işlem için ülke ve koşullar onaylanmadı",
  "real savdo mamlakatingizda ochilmagan": "gerçek işlem ülkenizde açık değil",
- "real savdo hozircha faqat ilova egasi uchun ochiq": "gerçek işlem şimdilik yalnızca uygulama sahibine açık"
+ "real savdo hozircha faqat ilova egasi uchun ochiq": "gerçek işlem şimdilik yalnızca uygulama sahibine açık",
+ "Haqiqiy savdo ochish": "Gerçek işlem aç",
+ "Binance Futures'da bo'sh": "Binance Futures'ta boş",
+ "Binance hisobi o'qilmadi": "Binance hesabı okunamadı",
+ "Binance javob bermadi, pozitsiya ko'rinmayapti. Qayta ochishdan oldin Binance'da tekshiring": "Binance yanıt vermedi, pozisyon görünmüyor. Yeniden açmadan önce Binance'i kontrol edin",
+ "Bosib turing: haqiqiy pul bilan ochish": "Basılı tutun: gerçek parayla aç",
+ "Bozor narxida ochiladi, stop va Take Profit signaldan qo'yiladi. Keskin harakatda zarar ko'rsatilgandan katta bo'lishi mumkin.": "Piyasa fiyatından açılır, stop ve Take Profit sinyalden alınır. Sert harekette zarar gösterilenden büyük olabilir.",
+ "Bu tangada pozitsiya allaqachon ochiq": "Bu coinde zaten açık pozisyon var",
+ "Ilovadan buyurtma yuborish hozir yopiq": "Uygulamadan emir gönderme şu an kapalı",
+ "Pozitsiya Binance'da haqiqiy pul bilan ochilsinmi?": "Pozisyon Binance'te gerçek parayla açılsın mı?",
+ "Pozitsiyani Natijalar → Nazorat bo'limida ko'rasiz va yopasiz.": "Pozisyonu Sonuçlar → Kontrol bölümünde görüp kapatabilirsiniz.",
+ "Yelka 1 dan {0} gacha": "Kaldıraç 1 ile {0} arası"
 }

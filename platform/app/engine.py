@@ -80,7 +80,7 @@ def validate(side: str, price: float, stop: float, targets: list[float], leverag
 def open_trade(s, *, user: User | None, symbol: str, side: str, leverage: int, stop: float,
                targets: list[float], mode: str, size_pct: float | None = None, margin: float | None = None,
                bot: Bot | None = None, signal: Signal | None = None, price: float | None = None,
-               risk_pct: float | None = None) -> Trade:
+               risk_pct: float | None = None, manual: bool = False) -> Trade:
     symbol = symbol.upper().strip()
     if not symbol.endswith("USDT"):
         symbol += "USDT"
@@ -118,7 +118,7 @@ def open_trade(s, *, user: User | None, symbol: str, side: str, leverage: int, s
         return t
 
     if mode == "live":
-        return _open_live(s, user, bot, common, size_pct, margin, price, risk_pct)
+        return _open_live(s, user, bot, common, size_pct, margin, price, risk_pct, manual)
     raise TradeError("noma'lum rejim")
 
 
@@ -155,7 +155,47 @@ def _flatten(x, symbol: str, close_side: str, qty: Decimal, tries: int = 3) -> b
     return done
 
 
-def _open_live(s, user, bot, common, size_pct, margin, price, risk_pct=None) -> Trade:
+UNKNOWN = ("NET", -1006, -1007, 500, 502, 503, 504)      # javob yo'q: buyurtma bajarilgan bo'lishi ham mumkin
+
+
+def _enter(x, symbol: str, side: str, qty: Decimal, price: float) -> tuple[Decimal, float]:
+    """Bozor buyrug'i. Javob kelmasa taxmin qilinmaydi: pozitsiya birjadan o'qiladi. Birja umuman o'qilmasa buyurtma
+    bajarilgan deb hisoblanadi — shunda keyingi qadam stop qo'yadi va savdo kuzatuvdan tushib qolmaydi."""
+    try:
+        res = x.market(symbol, side, qty)
+        return qty, float(res.get("avgPrice") or price) or price
+    except ExchangeError as e:
+        if e.code not in UNKNOWN:
+            raise
+        log.warning("ochish javobi kelmadi: %s %s", symbol, e.code)
+    seen = False
+    for _ in range(3):
+        time.sleep(1)
+        try:
+            pos = next((p for p in x.positions() if p["symbol"] == symbol), None)
+        except ExchangeError:
+            continue
+        seen = True
+        if pos:
+            return abs(d(pos["positionAmt"])), float(pos.get("entryPrice") or price) or price
+    if seen:
+        raise TradeError("Binance javob bermadi, pozitsiya ko'rinmayapti. Qayta ochishdan oldin Binance'da tekshiring")
+    return qty, price
+
+
+def _drop_exits(x, t: Trade) -> None:
+    """Pozitsiya yopildi: undan qolgan stop va TP buyurtmalari keyingi savdoga tegmasin."""
+    try:
+        for o in x.open_orders(t.symbol):
+            if o["side"] == guard.close_side(t.side) and o["type"] in guard.STOPS + guard.TAKES:
+                x.cancel_order(t.symbol, o["id"], o["algo"])
+    except ExchangeError as e:
+        log.warning("qolgan TP/SL olinmadi %s: %s", t.symbol, e.code)
+
+
+def _open_live(s, user, bot, common, size_pct, margin, price, risk_pct=None, manual=False) -> Trade:
+    """manual — foydalanuvchi ilovada o'zi ochdi (PIN bilan): summa uning tanlovi, avto-savdo pauzasi to'siq emas.
+    Kunlik zarar va umumiy hajm limitlari, stop majburiyligi ikkalasida ham bir xil."""
     if not live_enabled():
         raise TradeError("real savdo serverda o'chirilgan (LIVE_TRADING_ENABLED=0)")
     key = s.get(ApiKey, bot.api_key_id) if bot and bot.api_key_id else None
@@ -187,10 +227,10 @@ def _open_live(s, user, bot, common, size_pct, margin, price, risk_pct=None) -> 
             base = bal + sum(o.margin for o in s.scalars(select(Trade).where(Trade.bot_id == bot.id, Trade.status == "open")))
             if base > 0 and lost < 0 and -lost / (base - lost) * 100 >= cs["dailyLossPct"]:
                 raise TradeError(f"kunlik zarar limiti ({cs['dailyLossPct']:g}%)")
-            if margin is not None and margin > bal * copyset.MAX_PCT / 100:
+            if margin is not None and not manual and margin > bal * copyset.MAX_PCT / 100:
                 raise TradeError(f"summa bo'sh balansning {copyset.MAX_PCT}% idan katta ({bal:.2f} USDT)")
             sig = s.get(Signal, common["signal_id"]) if common["signal_id"] else None
-            late = copyset.late_reason(cs, sig, price) if sig else ""      # shu foydalanuvchi navbati kelgandagi yangi narx
+            late = copyset.late_reason(cs, sig, price) if sig and not manual else ""      # shu foydalanuvchi navbati kelgandagi yangi narx
             if late:
                 raise TradeError(late)
         limit = cs["dailyLossPct"] if cs else (bot.max_daily_loss_pct if bot else 0)
@@ -212,11 +252,10 @@ def _open_live(s, user, bot, common, size_pct, margin, price, risk_pct=None) -> 
         x.set_leverage(symbol, lev)
         if used_weight() > WEIGHT_CAP * 0.75:   # stop va yopish buyruqlari uchun zaxira qoladi
             raise TradeError("Binance so'rov limiti yaqin, xavfsizlik uchun savdo ochilmadi")
-        if bot and not s.scalar(select(Bot.active).where(Bot.id == bot.id)):    # tarqatish paytida to'xtatilgan bo'lishi mumkin
+        if bot and not manual and not s.scalar(select(Bot.active).where(Bot.id == bot.id)):    # tarqatish paytida to'xtatilgan bo'lishi mumkin
             raise TradeError("avto-savdo to'xtatildi")
         open_side, close_side = ("BUY", "SELL") if side == "LONG" else ("SELL", "BUY")
-        res = x.market(symbol, open_side, qty)
-        fill = float(res.get("avgPrice") or price) or price
+        qty, fill = _enter(x, symbol, open_side, qty, price)
         try:
             x.conditional(symbol, close_side, "STOP_MARKET", round_tick(d(common["stop"]), rules.tick), close_position=True)
         except ExchangeError as e:  # stopsiz pozitsiya qoldirilmaydi
@@ -519,6 +558,7 @@ def tick() -> None:
                     real = _fill(x, t, t.qty_open)
                     _close_part(s, t, t.qty_open, real or t.last_price)
                     t.note = (t.note + "; " if t.note else "") + "Binance'da yopildi" + ("" if real else " (natija taxminiy)")
+                    _drop_exits(x, t)
                     journal.add(s, t.user_id, "close", f"Binance'da yopildi, natija taxminan {t.pnl:+.2f} USDT", t.symbol)
                     continue
                 try:
