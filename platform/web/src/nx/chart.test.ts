@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { place, series, smooth } from './chart';
+import { place, series, smooth, sample } from './chart';
 import { estimate, fromBot, payload } from './copy';
 
 const now = Date.parse('2026-12-22T12:00:00Z');
@@ -40,5 +40,16 @@ describe('nusxa hisobi', () => {
   });
   it('serverga faqat ma’lum maydonlar ketadi', () => {
     expect(Object.keys(payload(c)).sort()).toEqual(['breakeven', 'dailyLossPct', 'fixedUsdt', 'leverage', 'margin', 'maxExposure', 'maxPositions', 'mode', 'sizePct', 'slipPct', 'sources', 'symbolMode', 'symbols']);
+  });
+});
+
+describe('sample', () => {
+  it('chekka nuqtalar saqlanadi, oraliq chiziqli', () => {
+    expect(sample([0, 10], 3)).toEqual([0, 5, 10]);
+    expect(sample([4, 8, 2], 3)).toEqual([4, 8, 2]);
+    const s = sample([1, 9, 3, 7], 48);
+    expect(s).toHaveLength(48);
+    expect([s[0], s[47]]).toEqual([1, 7]);
+    expect(Math.max(...s)).toBeLessThanOrEqual(9);
   });
 });

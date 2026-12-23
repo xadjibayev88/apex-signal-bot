@@ -411,7 +411,7 @@ function Chart({ pts, days }: { pts: number[][] | null; days: string }) {
           const x = i * step + step / 2, up = p[4] >= p[1];
           const top = Y(Math.max(p[1], p[4])), bot = Y(Math.min(p[1], p[4]));
           return (
-            <g key={p[0]} className={`nm-c ${up ? 'up' : 'down'} ${hover === i ? 'on' : ''}`}>
+            <g key={p[0]} className={`nm-c ${up ? 'up' : 'down'} ${hover === i ? 'on' : hover != null && i > hover ? 'later' : ''}`}>
               <line x1={x} x2={x} y1={Y(p[2])} y2={Y(p[3])} />
               <rect x={x - bw / 2} y={top} width={bw} height={Math.max(1, bot - top)} rx={Math.min(1.5, bw / 3)} />
             </g>

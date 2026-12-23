@@ -1498,5 +1498,12 @@
  "Xabar {0} belgidan oshmasin": "The message must be under {0} characters",
  "{0} kishi onlayn": "{0} online",
  "{0} shikoyat": "reports: {0}",
- "{0} ta yangi xabar": "New messages: {0}"
+ "{0} ta yangi xabar": "New messages: {0}",
+ "Bosib turing: {0}% yopish": "Hold to close {0}%",
+ "Bosib turing: hammasini yopish": "Hold to close all",
+ "Nusxa sozlamalari saqlansinmi?": "Save copy settings?",
+ "Oxirigacha bosib turing": "Hold until it fills",
+ "Pozitsiya hozir bozor narxida yopilsinmi?": "Close the position now at market price?",
+ "Qo'yib yubormang…": "Keep holding…",
+ "Saqlash uchun bosib turing": "Hold to save"
 }

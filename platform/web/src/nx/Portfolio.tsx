@@ -52,7 +52,7 @@ export const FuturesHero = memo(function FuturesHero({ b }: { b: Balance }) {
           {none ? (
             <div className="px-chart-none">Futures hamyonida USDT yo'q. Pul o'tkazilgach, grafik shu yerda chiqadi.</div>
           ) : pts.length > 1 ? (
-            <AreaChart key={span} pts={pts} up={(p?.net ?? pts[pts.length - 1].v - pts[0].v) >= 0} onPick={setHit} label={`Hisob grafigi, ${words}`} />
+            <AreaChart pts={pts} up={(p?.net ?? pts[pts.length - 1].v - pts[0].v) >= 0} onPick={setHit} label={`Hisob grafigi, ${words}`} />
           ) : (
             <div className={`px-chart-none ${pf ? '' : 'wait'}`}>
               {pf && (span === 'day' && pf.ok ? "Kunlik grafik soatiga bitta o'lchovdan yig'iladi. Birinchi soatlardan keyin shu yerda chiqadi." : pf.ok ? "Bu davr uchun hisob tarixi hali yo'q." : 'Binance daromad tarixini bermadi. Birozdan keyin qayta uriniladi.')}

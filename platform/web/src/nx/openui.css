@@ -1,0 +1,15 @@
+/* Bosib turib tasdiqlash va grafikda barmoq bilan ko'rish. Faqat transform va opacity. */
+.nx-hold { position: relative; overflow: hidden; isolation: isolate; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+.nx-hold-f { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(90deg, #0FA184, #22DDB8); opacity: 0; transform: translate3d(-101%, 0, 0); transition: transform .28s var(--nx-ease), opacity .28s; }
+.nx-hold.on .nx-hold-f { opacity: 1; transform: none; transition: transform var(--hold) linear, opacity .1s; }
+.nx-hold.on:active { filter: none; }
+.nx-hold.on { color: #04211B !important; }
+.nx-hold.danger .nx-hold-f { background: linear-gradient(90deg, #C22F55, #EE5E7B); }
+.nx-hold.danger.on, .nx-hold.danger.on .nx-btn-ic { color: #fff !important; }
+
+/* Barmoq turgan nuqtadan keyingi qism xiralashadi */
+.px-chart-later { opacity: .26; }
+.nm-c.later { opacity: .3; }
+.px-chart .px-chart-cut { animation: none !important; }
+/* Tasdiqlash qadamida bezak xavf ogohlantirishi matniga tegmasin */
+.px-wiz:has(.nx-hold) .s3d { opacity: 0; }

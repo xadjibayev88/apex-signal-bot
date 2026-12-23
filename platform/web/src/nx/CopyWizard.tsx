@@ -9,6 +9,7 @@ import { Ic } from '../components/Icons';
 import { accountApi } from '../state/account';
 import { useBalance, useStrategies, type StratId } from '../state/data';
 import { confirmAction, haptic } from '../engine/tgui';
+import { HoldBtn } from './HoldBtn';
 import { MAX_PCT, STRAT, estimate, fromBot, payload, type Bot, type CopySet } from './copy';
 import { money } from './Portfolio';
 
@@ -109,7 +110,7 @@ function Wizard({ only, onClose }: { only?: StratId; onClose: () => void }) {
         {(err || problem) && <p className="nx-err"><Ic name="warning" size={15} /> {err || problem}</p>}
         {done || bot === null ? <button type="button" className="nx-btn" onClick={() => { onClose(); if (done) location.hash = '#/profile'; else location.hash = '#/signals'; }}><span>{done ? 'Avto-savdo holatiga' : 'Asosiy sahifaga'}</span><span className="nx-btn-ic"><Ic name="arrow" size={16} /></span></button>
         : step < 4 ? <button type="button" className="nx-btn" disabled={!bot || !!problem} onClick={() => { haptic(); setStep(step + 1); }}><span>Davom etish</span><span className="nx-btn-ic"><Ic name="arrow" size={16} /></span></button>
-        : <button type="button" className="nx-btn" disabled={busy} onClick={() => void save()}><span>{busy ? 'Saqlanmoqda…' : 'Sozlamalarni saqlash'}</span><span className="nx-btn-ic"><Ic name="check" size={16} /></span></button>}
+        : <HoldBtn label="Saqlash uchun bosib turing" ask="Nusxa sozlamalari saqlansinmi?" busyLabel="Saqlanmoqda…" busy={busy} onDone={() => void save()} />}
       </footer>
     </div>, document.body);
 }

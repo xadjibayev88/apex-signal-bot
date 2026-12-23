@@ -16,6 +16,14 @@ export function series(p: Portfolio | undefined, span: PfSpan, now = Date.now())
   return equity.filter((x) => x.t >= now - LEN[span] * DAY);
 }
 
+/** Qatorni n ta teng oraliqdagi balandlikka keltiradi: davr almashganda ikki grafik shu balandliklar orasida oqib o'tadi. */
+export function sample(ys: readonly number[], n: number): number[] {
+  return Array.from({ length: n }, (_, i) => {
+    const x = (i / (n - 1)) * (ys.length - 1), a = Math.floor(x), b = Math.min(ys.length - 1, a + 1);
+    return ys[a] + (ys[b] - ys[a]) * (x - a);
+  });
+}
+
 /** Monoton kubik chiziq (Fritsch–Carlson): qiymatlardan oshib ketmaydi — grafik yo'q balansni ko'rsatmaydi. */
 export function smooth(pts: readonly (readonly [number, number])[]): string {
   const n = pts.length;

@@ -8,6 +8,7 @@ import { Ic } from '../components/Icons';
 import { CoinLogo } from '../components/CoinLogo';
 import { Art3D } from './Art3D';
 import { confirmAction, haptic } from '../engine/tgui';
+import { HoldBtn } from './HoldBtn';
 import { accountApi, useAccount } from '../state/account';
 import { ago, fmtPx, load, sign, useControl } from '../state/data';
 import { money } from './Portfolio';
@@ -199,7 +200,9 @@ function ActSheet({ mode, list, onClose }: { mode: 'close' | 'tpsl' | 'all'; lis
             <p className="px-quiet">{`Hozirgi narx ${fmtPx(p.mark)}. Bo'sh qoldirilgani o'zgarmaydi.`}{take != null && p.takes.length > 1 && <>{' '}<span>{`Oldingi ${p.takes.length} ta TP o'rniga bitta to'liq TP qo'yiladi.`}</span></>}</p></>}
           <label className="nx-input" htmlFor="ct-pin"><span className="ct-lb">Ilova PIN kodi</span><span className="nx-input-row"><input id="ct-pin" type="password" inputMode="numeric" maxLength={pinLen} autoComplete="off" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} placeholder={`${pinLen} ta raqam`} /></span></label>
           {(err || bad) && <p className="nx-err"><Ic name="warning" size={15} /> {err || bad}</p>}
-          <button type="button" className={`nx-btn ${mode === 'tpsl' ? '' : 'danger'}`} disabled={busy || !ready} onClick={() => void run()}><span>{busy ? 'Yuborilmoqda…' : mode === 'tpsl' ? 'Saqlash' : mode === 'all' ? 'Hammasini yopish' : `${pct}% yopish`}</span><span className="nx-btn-ic"><Ic name="check" size={16} /></span></button>
+          {mode === 'tpsl'
+            ? <button type="button" className="nx-btn" disabled={busy || !ready} onClick={() => void run()}><span>{busy ? 'Yuborilmoqda…' : 'Saqlash'}</span><span className="nx-btn-ic"><Ic name="check" size={16} /></span></button>
+            : <HoldBtn danger label={mode === 'all' ? 'Bosib turing: hammasini yopish' : `Bosib turing: ${pct}% yopish`} ask="Pozitsiya hozir bozor narxida yopilsinmi?" busyLabel="Yuborilmoqda…" busy={busy} disabled={!ready} onDone={() => void run()} />}
         </>}
         <button type="button" className="nx-text-btn" disabled={busy} onClick={onClose}>{done ? 'Yopish' : 'Bekor qilish'}</button>
       </div>

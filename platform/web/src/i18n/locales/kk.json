@@ -1498,5 +1498,12 @@
  "Xabar {0} belgidan oshmasin": "Хабар {0} таңбадан аспасын",
  "{0} kishi onlayn": "{0} адам онлайн",
  "{0} shikoyat": "{0} шағым",
- "{0} ta yangi xabar": "{0} жаңа хабар"
+ "{0} ta yangi xabar": "{0} жаңа хабар",
+ "Bosib turing: {0}% yopish": "Басып тұрыңыз: {0}% жабу",
+ "Bosib turing: hammasini yopish": "Басып тұрыңыз: бәрін жабу",
+ "Nusxa sozlamalari saqlansinmi?": "Көшіру баптаулары сақталсын ба?",
+ "Oxirigacha bosib turing": "Соңына дейін басып тұрыңыз",
+ "Pozitsiya hozir bozor narxida yopilsinmi?": "Позиция қазір нарық бағасымен жабылсын ба?",
+ "Qo'yib yubormang…": "Жібермеңіз…",
+ "Saqlash uchun bosib turing": "Сақтау үшін басып тұрыңыз"
 }

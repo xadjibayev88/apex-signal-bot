@@ -1498,5 +1498,12 @@
  "Xabar {0} belgidan oshmasin": "Сообщение не длиннее {0} символов",
  "{0} kishi onlayn": "{0} онлайн",
  "{0} shikoyat": "жалоб: {0}",
- "{0} ta yangi xabar": "Новых сообщений: {0}"
+ "{0} ta yangi xabar": "Новых сообщений: {0}",
+ "Bosib turing: {0}% yopish": "Удерживайте: закрыть {0}%",
+ "Bosib turing: hammasini yopish": "Удерживайте: закрыть все",
+ "Nusxa sozlamalari saqlansinmi?": "Сохранить настройки копирования?",
+ "Oxirigacha bosib turing": "Удерживайте до конца",
+ "Pozitsiya hozir bozor narxida yopilsinmi?": "Закрыть позицию сейчас по рыночной цене?",
+ "Qo'yib yubormang…": "Не отпускайте…",
+ "Saqlash uchun bosib turing": "Удерживайте, чтобы сохранить"
 }

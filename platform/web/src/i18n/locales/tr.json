@@ -1498,5 +1498,12 @@
  "Xabar {0} belgidan oshmasin": "Mesaj {0} karakteri geçmesin",
  "{0} kishi onlayn": "{0} kişi çevrimiçi",
  "{0} shikoyat": "{0} şikayet",
- "{0} ta yangi xabar": "{0} yeni mesaj"
+ "{0} ta yangi xabar": "{0} yeni mesaj",
+ "Bosib turing: {0}% yopish": "Basılı tutun: %{0} kapat",
+ "Bosib turing: hammasini yopish": "Basılı tutun: hepsini kapat",
+ "Nusxa sozlamalari saqlansinmi?": "Kopyalama ayarları kaydedilsin mi?",
+ "Oxirigacha bosib turing": "Sonuna kadar basılı tutun",
+ "Pozitsiya hozir bozor narxida yopilsinmi?": "Pozisyon şimdi piyasa fiyatından kapatılsın mı?",
+ "Qo'yib yubormang…": "Bırakmayın…",
+ "Saqlash uchun bosib turing": "Kaydetmek için basılı tutun"
 }
