@@ -129,3 +129,12 @@ html:not(.lite):not([data-motion='reduce']) .nx-asks button:nth-child(2) { anima
 .nx-mode small { color: var(--nx-muted); font-size: 12.5px; line-height: 1.4; }
 .nx-foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; margin-top: 4px; }
 .nx-foot-links a { display: inline-flex; align-items: center; min-height: 40px; }
+
+/* Telegram orqali tasdiqlash qutisi (SocialLogin.tsx): matn mavzu rangida, ikkala amal ham teng tugma */
+[data-skin][data-skin] body .tg-wait { grid-template-columns: 10px minmax(0, 1fr); gap: 12px; margin-top: 2px; padding: 16px; border-radius: 22px; color: var(--nx-text); font-size: 14.5px; line-height: 1.5; background: rgba(var(--c-cyan), .09); border: 1px solid rgba(var(--c-cyan), .28); }
+[data-skin][data-skin] body .tg-wait b, [data-skin][data-skin] body .tg-wait strong { font-weight: 700; color: var(--nx-text); }
+[data-skin][data-skin] body .tg-wait-dot { margin-top: 6px; }
+[data-skin][data-skin] body .tg-wait-row { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+[data-skin][data-skin] body .tg-wait-row > :is(a, .btn-link) { display: flex; align-items: center; justify-content: center; width: 100%; height: auto; min-height: 46px; padding: 6px 12px; border-radius: 16px; font-size: 14px; font-weight: 700; line-height: 1.25; text-align: center; text-decoration: none; }
+[data-skin][data-skin] body .tg-wait-row > a { color: #fff; background: #1B7FB4; }
+[data-skin][data-skin] body .tg-wait-row > .btn-link { color: var(--nx-text); background: var(--px-well); border: 1px solid var(--nx-hair2); }

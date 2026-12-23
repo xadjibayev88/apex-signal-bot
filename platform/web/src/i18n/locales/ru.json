@@ -1033,7 +1033,7 @@
  "Telegram signal xabarlari": "Уведомления о сигналах в Telegram",
  "Telegram xabarlari": "Сообщения в Telegram",
  "Telegram'da": "В Telegram",
- "Telegram'da **Start** → **✅ Tasdiqlash** ni bosing va shu yerga qayting — avtomatik kirasiz.": "В Telegram нажмите **Start** → **✅ Tasdiqlash** (Подтвердить) и вернитесь сюда — вход произойдёт автоматически.",
+ "Telegram'da **Start** → **✅ Tasdiqlash** ni bosing va shu yerga qayting — avtomatik kirasiz.": "В Telegram нажмите **Start**, затем кнопку **✅**, и вернитесь сюда. Вход произойдёт автоматически.",
  "Telegram'da tasdiqlang…": "Подтвердите в Telegram…",
  "Telegram'ga kod yuborib bo'lmadi. Botni ochib /start bosing va qayta urining.": "Не удалось отправить код в Telegram. Откройте бота, нажмите /start и повторите.",
  "Telegram, Google yoki email orqali": "Через Telegram, Google или email",

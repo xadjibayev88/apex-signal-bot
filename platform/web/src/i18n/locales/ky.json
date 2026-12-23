@@ -1033,7 +1033,7 @@
  "Telegram signal xabarlari": "Telegram сигнал билдирүүлөрү",
  "Telegram xabarlari": "Telegram билдирүүлөрү",
  "Telegram'da": "Telegram'да",
- "Telegram'da **Start** → **✅ Tasdiqlash** ni bosing va shu yerga qayting — avtomatik kirasiz.": "Telegram'да **Start** → **✅ Tasdiqlash** (Ырастоо) басып, бул жерге кайтыңыз — автоматтык түрдө киресиз.",
+ "Telegram'da **Start** → **✅ Tasdiqlash** ni bosing va shu yerga qayting — avtomatik kirasiz.": "Telegram'да **Start**, андан кийин **✅** баскычын басып, бул жерге кайтыңыз. Автоматтык түрдө киресиз.",
  "Telegram'da tasdiqlang…": "Telegram'да ырастаңыз…",
  "Telegram'ga kod yuborib bo'lmadi. Botni ochib /start bosing va qayta urining.": "Telegram'га код жөнөтүлгөн жок. Ботту ачып, /start басып, кайра аракет кылыңыз.",
  "Telegram, Google yoki email orqali": "Telegram, Google же email аркылуу",

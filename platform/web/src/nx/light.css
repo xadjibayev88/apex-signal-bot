@@ -118,7 +118,7 @@ html:root[data-skin='light'] {
 :root[data-skin='light'][data-skin] body .aur.aur .aur-field input::placeholder { color: #767D9B; }
 :root[data-skin='light'][data-skin] body .aur.aur .aur-submit { box-shadow: 0 14px 28px -12px rgba(82, 64, 230, .7), inset 0 1px 0 rgba(255, 255, 255, .3) !important; }
 :root[data-skin='light'][data-skin] body .aur.aur :is(.aur-or::before, .aur-or::after) { background: rgba(58, 66, 140, .14); }
-:root[data-skin='light'][data-skin] body .aur.aur .aur-social button, :root[data-skin='light'][data-skin] body .aur.aur .ga-social-btn { background: #fff !important; border-color: rgba(58, 66, 140, .16) !important; color: var(--zt) !important; }
+:root[data-skin='light'][data-skin] body .aur.aur .aur-social button:not(.btn-link), :root[data-skin='light'][data-skin] body .aur.aur .ga-social-btn { background: #fff !important; border-color: rgba(58, 66, 140, .16) !important; color: var(--zt) !important; }
 :root[data-skin='light'][data-skin] body .aur.aur .aur-switch button { color: #5237D6 !important; }
 :root[data-skin='light'][data-skin] body .aur.aur .aur-close { background: #fff !important; border-color: transparent !important; box-shadow: var(--px-lift) !important; }
 :root[data-skin='light'][data-skin] body .aur.aur .aur-error { color: #B3243F !important; background: rgba(232, 62, 98, .09) !important; }
