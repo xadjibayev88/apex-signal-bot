@@ -17,6 +17,7 @@ import os
 
 from sqlalchemy import func, select
 
+from . import compliance
 from .db import ApiKey, Bot, Trade, User, WalletReceipt, WalletTx, now  # noqa: F401
 
 log = logging.getLogger("apex.wallet")
@@ -100,7 +101,7 @@ def allocate(s, t: Trade, equity: float | None = None) -> int:
 
 
 def _on_closed(s, t: Trade) -> None:
-    if t.bot_id and t.mode == "live":
+    if t.bot_id and t.mode == "live" and not compliance.owner_only():      # faqat egasi rejimida savdo uning o'ziniki
         allocate(s, t)
 
 

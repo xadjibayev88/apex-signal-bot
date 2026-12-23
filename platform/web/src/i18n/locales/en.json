@@ -1561,5 +1561,6 @@
  "Mamlakatni tanlang": "Choose your country",
  "Shartlarga rozilik bering": "Accept the terms",
  "real savdo uchun mamlakat va shartlar tasdiqlanmagan": "country and terms are not confirmed for real trading",
- "real savdo mamlakatingizda ochilmagan": "real trading is not available in your country"
+ "real savdo mamlakatingizda ochilmagan": "real trading is not available in your country",
+ "real savdo hozircha faqat ilova egasi uchun ochiq": "real trading is open only to the app owner for now"
 }

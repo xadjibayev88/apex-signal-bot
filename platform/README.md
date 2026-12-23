@@ -26,6 +26,7 @@ Boshqa odamlar pulini boshqarish yoki pullik signal sotish litsenziya talab qili
 | `LIVE_TRADING_ENABLED` | `1` = real savdo yoqilgan |
 | `MAX_LEVERAGE` | standart 20 |
 | `TRADING_MODE` | `demo` (Docker'da standart) = Binance'ga hech qanday real buyurtma ketmaydi, boshqa sozlama yoqilgan bo'lsa ham. `live` = qulf ochiladi |
+| `LIVE_ACCESS` | `owner` = real savdo faqat `ADMIN_TELEGRAM_IDS` dagi egasining o'z Binance hisobida |
 | `LIVE_COUNTRIES` | real savdo ochiq mamlakatlar (`DE,FR`), yurist tasdiqlagach to'ldiriladi. Bo'sh = hech kimga |
 | `BLOCKED_COUNTRIES` | qo'shimcha taqiqlangan mamlakatlar |
 | `WALLET_DEPOSITS_ENABLED` | `0` = umumiy hisobni to'ldirish yopiq (yechish doim ochiq). Standart `1` |

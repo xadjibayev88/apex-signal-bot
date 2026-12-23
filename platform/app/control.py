@@ -20,7 +20,7 @@ from fastapi import APIRouter, Body, Depends, Request
 from fastapi.responses import JSONResponse, Response
 from sqlalchemy import func, select
 
-from . import applock, copyset, guard, journal
+from . import applock, compliance, copyset, guard, journal
 from . import auth as au
 from . import main as M
 from . import portfolio as pf
@@ -153,7 +153,7 @@ def control(request: Request, s=Depends(M.db)):
     uid, k = u.id, _key(s, u)
     bot = _bot(s, uid)
     cs = copyset.current(bot) if bot else None
-    live, manual = M.eng.live_enabled(), manual_enabled()
+    live, manual = compliance.live_for(s, u.id), manual_enabled()
     base = {"ok": True, "connected": bool(k), "live": live, "manual": manual, "notify": journal.prefs(u), "telegram": bool(u.telegram_id),
             "journal": journal.rows(s, uid, 40), "bot": None if not bot else {
                 "active": bool(bot.active and bot.api_key_id), "configured": bot.copy_set is not None,

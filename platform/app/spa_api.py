@@ -16,7 +16,7 @@ from . import auth as au
 from . import billing as bl
 from . import compliance, copyset, journal, keycheck, strategies
 from . import main as M
-from .binance import Binance, ExchangeError, writes_allowed
+from .binance import Binance, ExchangeError
 from .db import ApiKey, Bot, Order, PriceAlert, Receipt, Signal, Trade, User
 from .security import check_password, hash_password
 
@@ -93,7 +93,7 @@ def me(request: Request, s=Depends(M.db)):
     out = {"user": None, "plan": "free", "admin": False, "expiresAt": None,
            "googleClientId": au.GOOGLE_CLIENT_ID or None,
            "auth": {"appleClientId": None, "facebookAppId": None, "telegramBot": au.BOT_USERNAME or None},
-           "billing": _billing(), "mode": "live" if M.eng.live_enabled() and writes_allowed() else "virtual"}
+           "billing": _billing(), "mode": "live" if compliance.live_for(s, u.id if u else None) else "virtual"}
     if u:
         out["user"] = {"id": str(u.id), "email": None if u.email.endswith("@telegram.local") else u.email,
                        "name": u.name or u.email.split("@")[0], "avatar": u.avatar or None,
@@ -448,8 +448,8 @@ def _auto_bot(s, u: User, key: ApiKey | None = None) -> Bot | None:
     return bot
 
 
-def _bot_json(s, bot: Bot | None) -> dict:
-    live = M.eng.live_enabled()   # o'chiq bo'lsa bot Binance'ga real buyurtma yubormaydi — ilova buni aytadi
+def _bot_json(s, bot: Bot | None, uid: int | None = None) -> dict:
+    live = compliance.live_for(s, bot.user_id if bot else uid)   # o'chiq bo'lsa bot Binance'ga real buyurtma yubormaydi — ilova buni aytadi
     if not bot:
         return {"bot": None, "live": live}
     opened = s.scalar(select(M.func.count()).select_from(Trade).where(Trade.bot_id == bot.id, Trade.status == "open")) or 0
@@ -464,7 +464,7 @@ def autotrade(request: Request, s=Depends(M.db)):
     u = s.get(User, request.session.get("uid") or 0)
     if not u:
         return _err("Avval kiring", 401)
-    return _bot_json(s, s.scalar(select(Bot).where(Bot.user_id == u.id, Bot.name == AUTO_NAME)))
+    return _bot_json(s, s.scalar(select(Bot).where(Bot.user_id == u.id, Bot.name == AUTO_NAME)), u.id)
 
 
 @router.post("/autotrade")
@@ -549,7 +549,7 @@ def wallet_get(request: Request, s=Depends(M.db)):
         return _err("Avval kiring", 401)
     pend = s.scalars(select(wl.WalletTx).where(wl.WalletTx.user_id == u.id, wl.WalletTx.status == "review"))
     pdep = sum(x.amount for x in pend if x.kind == "deposit")
-    return {"live": M.eng.live_enabled(), "deposits": compliance.deposits_open(), "terms": u.wallet_terms_at is not None, "balance": round(wl.balance(s, u.id), 2),
+    return {"live": M.eng.live_enabled() and not compliance.owner_only(), "deposits": compliance.deposits_open(), "terms": u.wallet_terms_at is not None, "balance": round(wl.balance(s, u.id), 2),
             "pendingDeposit": round(pdep, 2), "pendingWithdraw": round(wl.pending_withdraw(s, u.id), 2),
             "premiumMin": wl.PREMIUM_MIN(), "minDeposit": wl.MIN_DEPOSIT(), "premium": bl.is_premium(s, u),
             "history": wl.history(s, u.id)}

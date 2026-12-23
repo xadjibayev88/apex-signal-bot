@@ -1561,5 +1561,6 @@
  "Mamlakatni tanlang": "Выберите страну",
  "Shartlarga rozilik bering": "Примите условия",
  "real savdo uchun mamlakat va shartlar tasdiqlanmagan": "для реальной торговли не подтверждены страна и условия",
- "real savdo mamlakatingizda ochilmagan": "реальная торговля недоступна в вашей стране"
+ "real savdo mamlakatingizda ochilmagan": "реальная торговля недоступна в вашей стране",
+ "real savdo hozircha faqat ilova egasi uchun ochiq": "реальная торговля пока доступна только владельцу приложения"
 }

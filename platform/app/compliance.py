@@ -37,8 +37,31 @@ def country_ok(code: str) -> bool:
     return code in _env_set("LIVE_COUNTRIES") and code not in BLOCKED | _env_set("BLOCKED_COUNTRIES")
 
 
+def owner_only() -> bool:
+    """LIVE_ACCESS=owner: real savdo faqat egasining (ADMIN_TELEGRAM_IDS) o'z hisobida. Boshqa hech kimda ochilmaydi va
+    natija umumiy hisobdagi balanslarga taqsimlanmaydi."""
+    return os.environ.get("LIVE_ACCESS", "").strip().lower() == "owner"
+
+
+def _is_owner(s, user_id: int | None) -> bool:
+    ids = {x.strip() for x in os.environ.get("ADMIN_TELEGRAM_IDS", "").split(",") if x.strip()}
+    u = s.get(User, user_id) if user_id else None
+    return bool(u and u.telegram_id and str(u.telegram_id) in ids)
+
+
+def live_for(s, user_id: int | None) -> bool:
+    """Shu foydalanuvchining Binance hisobida real savdo hozir ochiladimi (ilova holatni shundan ko'rsatadi)."""
+    from . import engine as eng
+    from .binance import writes_allowed
+    return bool(eng.live_enabled() and writes_allowed() and not refusal(s, user_id))
+
+
 def refusal(s, user_id: int | None) -> str:
     """Bo'sh satr — mumkin; aks holda sababi."""
+    if owner_only():
+        if _is_owner(s, user_id):
+            return ""
+        return "real savdo hozircha faqat ilova egasi uchun ochiq"
     if os.environ.get("LIVE_CONSENT_REQUIRED", "1") == "0":     # faqat avtomatik testlar uchun
         return ""
     c = s.get(Consent, user_id) if user_id else None
@@ -55,11 +78,9 @@ def deposits_open() -> bool:
 
 
 def _status(s, u: User) -> dict:
-    from . import engine as eng
-    from .binance import writes_allowed
     c, why = s.get(Consent, u.id), refusal(s, u.id)
     return {"version": TERMS_VERSION, "accepted": bool(c and c.version == TERMS_VERSION), "country": c.country if c else None,
-            "eligible": not why, "reason": why or None, "live": eng.live_enabled() and writes_allowed() and not why}
+            "eligible": not why, "reason": why or None, "live": live_for(s, u.id)}
 
 
 @router.get("/consent")
