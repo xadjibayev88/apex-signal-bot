@@ -1,5 +1,5 @@
 # Sayt tirikligini tekshiradi. Jadval faqat asosiy branchda (main) ishlaydi; yiqilsa GitHub repo egasiga email yuboradi.
-name: ApexTrader uptime
+name: Apexory uptime
 on:
   schedule:
     - cron: "7,37 * * * *"

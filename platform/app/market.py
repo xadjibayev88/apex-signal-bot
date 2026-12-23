@@ -20,7 +20,7 @@ import urllib.request
 from .binance import Binance, ExchangeError
 
 log = logging.getLogger("apex.market")
-UA = {"User-Agent": "Mozilla/5.0 (ApexTrader)", "Accept": "application/json"}
+UA = {"User-Agent": "Mozilla/5.0 (Apexory)", "Accept": "application/json"}
 TF_MS = {"1m": 60_000, "5m": 300_000, "15m": 900_000, "30m": 1_800_000, "1h": 3_600_000, "2h": 7_200_000, "4h": 14_400_000}
 STABLE = {"USDT", "USDC", "DAI", "FDUSD", "TUSD", "USDE", "PYUSD", "USDD", "BUSD", "USD1", "RLUSD", "USDS", "USDP", "GUSD",
           "FRAX", "LUSD", "USDX", "USDB", "EURC", "EURT", "USTC", "SUSDE", "USDY", "USD0", "BFUSD", "USDF", "USDG", "XAUT", "PAXG",

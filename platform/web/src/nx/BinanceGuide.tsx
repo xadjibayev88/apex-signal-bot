@@ -29,7 +29,7 @@ export const GUIDE: { t: string; why: string; do: string[]; warn?: string }[] = 
   },
   {
     t: 'API kalit yarating', why: 'Kalit ilovaga parolsiz, cheklangan ruxsat beradi.',
-    do: ['Qidiruvga «API» yozing va [[API Management]] ni oching', '[[Create API]], keyin [[System generated]]', 'Nom bering, masalan ApexTrader, va kod bilan tasdiqlang', '[[API Key]] va [[Secret Key]] ni nusxalang'],
+    do: ['Qidiruvga «API» yozing va [[API Management]] ni oching', '[[Create API]], keyin [[System generated]]', 'Nom bering, masalan Apexory, va kod bilan tasdiqlang', '[[API Key]] va [[Secret Key]] ni nusxalang'],
     warn: 'Secret Key odatda faqat bir marta ko\'rsatiladi. Uni hech kimga, hatto bizga ham yubormang: faqat shu ilovadagi maydonga qo\'ying, eslatma yoki chatda saqlamang.',
   },
   {

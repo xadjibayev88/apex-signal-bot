@@ -36,7 +36,7 @@ export function PinRecovery({ kind: initial, onDone, onCancel }: { kind: 'telegr
       {step === 'start' && (
         <form className="sc-form" onSubmit={(e) => { e.preventDefault(); void start(); }}>
           <h2>PIN kodni tiklash</h2>
-          {kind === 'telegram' && <p className="nx-note">ApexTrader boti Telegram'ingizga 6 raqamli kod yuboradi. Kod 10 daqiqa amal qiladi.</p>}
+          {kind === 'telegram' && <p className="nx-note">Apexory boti Telegram'ingizga 6 raqamli kod yuboradi. Kod 10 daqiqa amal qiladi.</p>}
           {kind === 'password' && (
             <>
               <p className="nx-note">Hisobingiz parolini kiriting, keyin yangi PIN qo'yasiz.</p>

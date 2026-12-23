@@ -34,10 +34,10 @@ def messages(now: int) -> list[tuple[str, int, int, str]]:
     at = bl.hike_at()
     return [
         ("hike-announce-2026-12", 0, at - DAY,
-         f"📢 Muhim e'lon: 25-dekabrdan ApexTrader Premium narxi 2 barobar oshadi!\n\nHozirgi narxda obuna bo'lib ulgurib qoling 👇\n\n"
+         f"📢 Muhim e'lon: 25-dekabrdan Apexory Premium narxi 2 barobar oshadi!\n\nHozirgi narxda obuna bo'lib ulgurib qoling 👇\n\n"
          f"{_prices(at)}\n\n⌛ Qoldi: {_left(at - now)}\n\nObuna bo'lganlar uchun narx muddati tugaguncha o'zgarmaydi."),
         ("hike-lastday-2026-12", at - DAY, at,
-         f"⏰ Oxirgi kun! Ertadan ApexTrader Premium narxi 2 barobar oshadi.\n\n{_prices(at)}\n\n⌛ Qoldi: {_left(at - now)}"),
+         f"⏰ Oxirgi kun! Ertadan Apexory Premium narxi 2 barobar oshadi.\n\n{_prices(at)}\n\n⌛ Qoldi: {_left(at - now)}"),
     ]
 
 

@@ -289,7 +289,7 @@ def export(request: Request, b: dict = Body(default={}), s=Depends(M.db)):
         rows, complete = pf.fetch_income(M._key_client(k), int(time.time() * 1000))
     except (ExchangeError, ValueError) as e:
         return _err(journal.explain(e), 502)
-    name = f"apextrader-{datetime.now(pf.TZ):%Y-%m-%d}.csv"
+    name = f"apexory-{datetime.now(pf.TZ):%Y-%m-%d}.csv"
     if to_tg:
         try:
             au._tg_file("sendDocument", "document", name, _csv(rows), "text/csv", chat_id=chat,

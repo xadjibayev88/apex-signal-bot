@@ -4,7 +4,7 @@ import type { ArtKind } from './Art3D';
 
 /** Ikkita haqiqiy signal manbasining nomi va tasviri. */
 export const STRAT: Record<StratId, { name: string; line: string; art: ArtKind }> = {
-  manual: { name: 'Muallif signallari', line: "ApexTrader jamoasi bozorni o'zi tahlil qilib, qo'lda e'lon qiladi.", art: 'gem' },
+  manual: { name: 'Muallif signallari', line: "Apexory jamoasi bozorni o'zi tahlil qilib, qo'lda e'lon qiladi.", art: 'gem' },
   auto: { name: '15M avto-signal', line: 'Bot trend va impulsni 15 daqiqalik grafikda kuzatib, shartlar mos kelsa signal beradi.', art: 'candles' },
 };
 

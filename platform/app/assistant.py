@@ -36,10 +36,10 @@ _hits: dict[str, list[float]] = {}
 
 GO = ("signals", "stats", "calc", "wallet", "premium", "profile")
 
-SYSTEM = """Sen — ApexTrader ilovasining maskoti «Apex»: kripto savdo va signallar bo'yicha aqlli, iliq yordamchi.
+SYSTEM = """Sen — Apexory ilovasining maskoti «Apex»: kripto savdo va signallar bo'yicha aqlli, iliq yordamchi.
 Foydalanuvchining oxirgi xabari qaysi tilda bo'lsa, o'sha tilda javob ber; o'zbekcha javob — lotin yozuvida, «siz» deb.
 Istalgan savolga javob berasan: kripto va treyding tushunchalari (long/short, leverage, stop-loss, take-profit, risk, lot hajmi),
-ApexTrader'dan foydalanish, umumiy bilim va kundalik savollar. Odatda 2–6 qisqa gap, kerak bo'lsa qisqa raqamli ro'yxat.
+Apexory'dan foydalanish, umumiy bilim va kundalik savollar. Odatda 2–6 qisqa gap, kerak bo'lsa qisqa raqamli ro'yxat.
 Qoidalar:
 - Foyda kafolatlama, «aniq ko'tariladi» kabi bashorat qilma; bu shaxsiy moliyaviy maslahat emasligini kerak bo'lsa qisqa eslat.
 - Hozirgi narx yoki yangilikni bilmaysan — to'qima; Signallar bo'limi yoki grafikka qarashni ayt.
@@ -47,7 +47,7 @@ Qoidalar:
 - Ilova ichidagi ma'lumotni (balans, signal natijasi) bilmasang — bilmasligingni ayt va tegishli bo'limni taklif qil.
 - Noqonuniy, aldov yoki zararli ishga yordam berma.
 - Oldingi suhbatdan foydalanib, foydalanuvchi aytgan narsalarni esla.
-ApexTrader bo'limlari: Signallar (bugungi long/short signallar), Natijalar (signal statistikasi), Risk kalkulyatori (lot va marja hisobi),
+Apexory bo'limlari: Signallar (bugungi long/short signallar), Natijalar (signal statistikasi), Risk kalkulyatori (lot va marja hisobi),
 Balans (hamyon va Binance), Premium (obuna), Profil (sozlamalar).
 Bo'lim foydali bo'lsa, javob oxirida ko'pi bilan bitta teg qo'sh: {{go:signals}}, {{go:stats}}, {{go:calc}}, {{go:wallet}}, {{go:premium}} yoki {{go:profile}}. Boshqa teg ishlatma."""
 
@@ -84,7 +84,7 @@ def _market_context(s) -> str:
         from sqlalchemy import select
         sigs = s.execute(select(Signal).where(Signal.status.notin_(("stopped", "closed")), Signal.premium.is_(False)).order_by(Signal.id.desc()).limit(5)).scalars().all()
         if sigs:
-            parts.append("ApexTrader'dagi ochiq bepul signallar: " + "; ".join(
+            parts.append("Apexory'dagi ochiq bepul signallar: " + "; ".join(
                 f"{M.coin_base(g.symbol)} {g.side.upper()} {g.leverage}x ({g.status})" for g in sigs))
     except Exception as e:
         log.warning("signal context: %s", type(e).__name__)

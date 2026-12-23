@@ -139,7 +139,7 @@ export function Profile(_: { onPremium?: () => void }) {
       )}
       {open === 'review' && (
         <ProfileSheet title="Fikr qoldirish" onClose={close}>
-          <div className="nx-group nx-review"><ReviewForm loggedIn={!!u} placeholder="ApexTrader haqida fikringiz…" /></div>
+          <div className="nx-group nx-review"><ReviewForm loggedIn={!!u} placeholder="Apexory haqida fikringiz…" /></div>
         </ProfileSheet>
       )}
       {open === 'auto' && u && (

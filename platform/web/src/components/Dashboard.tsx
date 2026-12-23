@@ -37,7 +37,7 @@ export const Dashboard = memo(function Dashboard() {
         <img src="./apex-mark.svg?v=4" alt="" width={36} height={36} className="nx-top-mark" />
         <span className="nx-top-t">
           <small className="nx-mono">{user ? 'Xush kelibsiz' : 'Futures signallari'}</small>
-          <b>{user && firstName ? firstName : 'ApexTrader'}</b>
+          <b>{user && firstName ? firstName : 'Apexory'}</b>
         </span>
         <a className="nx-icon-btn nx-top-mk" href="#/market" aria-label="Kripto bozor (Market)"><Ic name="market" size={19} /></a>
         {user && <ChatEntry />}

@@ -213,7 +213,7 @@ def _try_pin(request: Request, s, u: User, pin: str):
         s.commit()
     if cd:
         if now_fails == FREE_TRIES:
-            _alert(u, "⚠️ ApexTrader: PIN ketma-ket 5 marta noto'g'ri kiritildi. Bu siz bo'lmasangiz, ilovada "
+            _alert(u, "⚠️ Apexory: PIN ketma-ket 5 marta noto'g'ri kiritildi. Bu siz bo'lmasangiz, ilovada "
                       "Profil → Xavfsizlik bo'limida faol kirishlarni tekshiring.")
         return _err(f"Noto'g'ri PIN. {_wait_text(cd)} kuting.", 429, wait=cd)
     return _err(f"Noto'g'ri PIN. Yana {FREE_TRIES - now_fails} ta urinish qoldi.", 403)
@@ -329,7 +329,7 @@ def reset_start(request: Request, s=Depends(_db)):
         return _err(f"Kod yuborilgan. Yangisini {_wait_text(w)}dan keyin so'rang.", 429)
     try:
         au._tg("sendMessage", chat_id=u.telegram_id,
-               text=f"ApexTrader: PIN'ni tiklash kodi — {code}\n10 daqiqa amal qiladi. Kodni hech kimga bermang. "
+               text=f"Apexory: PIN'ni tiklash kodi — {code}\n10 daqiqa amal qiladi. Kodni hech kimga bermang. "
                     "Buni siz so'ramagan bo'lsangiz, ilovadagi faol kirishlarni tekshiring.")
     except Exception as e:
         log.warning("reset code: %s", type(e).__name__)
@@ -390,7 +390,7 @@ def reset_confirm(request: Request, b: dict = Body(default={}), s=Depends(_db)):
     s.execute(update(UserSession).where(UserSession.user_id == u.id, UserSession.sid != request.session.get("sid", ""))
               .values(revoked=True))   # tiklash — boshqa kirishlarga ishonmaymiz
     _unlock(request, s)
-    _alert(u, "🔐 ApexTrader: PIN kodingiz tiklandi. Boshqa qurilmalardagi kirishlar yopildi.")
+    _alert(u, "🔐 Apexory: PIN kodingiz tiklandi. Boshqa qurilmalardagi kirishlar yopildi.")
     return {"ok": True}
 
 
@@ -535,7 +535,7 @@ def bio_add(request: Request, b: dict = Body(default={}), s=Depends(_db)):
     except IntegrityError:
         s.rollback()
         return _err("Bu qurilma allaqachon qo'shilgan", 409)
-    _alert(u, "🔐 ApexTrader: hisobingizga barmoq izi / Face ID bilan ochish qo'shildi. Bu siz bo'lmasangiz, PIN kodni almashtiring.")
+    _alert(u, "🔐 Apexory: hisobingizga barmoq izi / Face ID bilan ochish qo'shildi. Bu siz bo'lmasangiz, PIN kodni almashtiring.")
     return {"ok": True}
 
 
@@ -566,7 +566,7 @@ def bio_tg_add(request: Request, b: dict = Body(default={}), s=Depends(_db)):
     cid, token = "tg:" + secrets.token_urlsafe(16), secrets.token_urlsafe(32)
     s.add(UserPasskey(user_id=u.id, cred_id=cid, public_key=_tg_hash(u.id, token), created=_now()))
     s.commit()
-    _alert(u, "🔐 ApexTrader: hisobingizga barmoq izi / Face ID bilan ochish qo'shildi. Bu siz bo'lmasangiz, PIN kodni almashtiring.")
+    _alert(u, "🔐 Apexory: hisobingizga barmoq izi / Face ID bilan ochish qo'shildi. Bu siz bo'lmasangiz, PIN kodni almashtiring.")
     return {"ok": True, "id": cid, "token": token}
 
 

@@ -118,7 +118,7 @@ def run_once(send=None) -> int:
     n = counts(unseal(blob, key))                        # ochilmaydigan nusxa yuborilmaydi
     if len(blob) > MAX_BYTES:
         raise RuntimeError(f"nusxa juda katta: {len(blob)} bayt")
-    name = datetime.now(timezone.utc).strftime("apextrader-%Y%m%d-%H%M.apexbak")
+    name = datetime.now(timezone.utc).strftime("apexory-%Y%m%d-%H%M.apexbak")
     (send or au._tg_file)("sendDocument", "document", name, blob, "application/octet-stream", chat_id=os.environ["BACKUP_CHAT_ID"],
                           caption=f"🗄 Baza nusxasi (shifrlangan): {n.get('users', 0)} foydalanuvchi, {sum(n.values())} qator")
     with D.Session() as s:

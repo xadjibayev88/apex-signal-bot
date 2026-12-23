@@ -74,7 +74,7 @@ export function WalletPage() {
         <section className="nx-aurora nx-lux nw-guest">
           <span className="nx-mono">Umumiy hisob · avto-savdo</span>
           <h2>Balansdan foydalanish uchun kiring</h2>
-          <p>USDT bilan to'ldirasiz, bot ApexTrader signallari bo'yicha savdo qiladi. Futures savdosi yuqori xavfli.</p>
+          <p>USDT bilan to'ldirasiz, bot Apexory signallari bo'yicha savdo qiladi. Futures savdosi yuqori xavfli.</p>
           <button type="button" className="nx-btn" onClick={() => setAuth(true)}>
             <span>Kirish</span><span className="nx-btn-ic"><Ic name="arrow" size={18} /></span>
           </button>
@@ -262,10 +262,10 @@ function Sim100() {
 }
 
 const TERMS = [
-  "Balans umumiy savdo hisobiga qo'shiladi va avto-bot uni ApexTrader signallari bo'yicha Binance futures'da (20x gacha yelka) savdo qiladi.",
+  "Balans umumiy savdo hisobiga qo'shiladi va avto-bot uni Apexory signallari bo'yicha Binance futures'da (20x gacha yelka) savdo qiladi.",
   "Futures savdosi yuqori xavfli: balansning bir qismi yoki hammasi yo'qolishi mumkin. Hech qanday foyda kafolatlanmaydi; o'tgan natijalar kelajakni anglatmaydi.",
   "Balansingizga faqat haqiqiy yopilgan savdolarning sof natijasi (foyda yoki zarar) ulushingizga qarab yoziladi.",
-  "ApexTrader litsenziyaga ega investitsiya kompaniyasi yoki bank emas; mablag'lar sug'urtalanmagan.",
+  "Apexory litsenziyaga ega investitsiya kompaniyasi yoki bank emas; mablag'lar sug'urtalanmagan.",
   "Yechib olish so'rovi admin tomonidan qo'lda bajariladi (odatda 24 soat ichida). Ochiq savdolar yopilguncha kechikishi mumkin.",
   "Faqat yo'qotishga tayyor bo'lgan summa bilan to'ldiring. To'ldirish orqali shu shartlarga o'z ixtiyoringiz bilan rozilik bildirasiz.",
 ];

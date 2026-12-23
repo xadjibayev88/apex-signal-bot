@@ -20,8 +20,8 @@ const loaders = import.meta.glob<Record<string, string>>('./locales/*.json', { i
 
 /** Standart til — English (egasi 2026-12-23). Til tanlanmagan qurilmada shu til ochiladi. */
 export const DEFAULT_LANG: Lang = 'en';
-const TITLE_UZ = "ApexTrader — kripto signallari";
-const TITLE = "ApexTrader — crypto signals";
+const TITLE_UZ = "Apexory — kripto signallari";
+const TITLE = "Apexory — crypto signals";
 /** Ilovadan avval foydalanilganini bildiradigan yozuv («apex.device» birinchi kirishdayoq yoziladi, shuning uchun settleLang main.tsx da eng birinchi chaqiriladi). */
 const USED = /^apex\./;
 

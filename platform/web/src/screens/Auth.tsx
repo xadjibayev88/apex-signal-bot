@@ -209,7 +209,7 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
     <div className={`aur ${done ? 'is-done' : ''} is-${phase}`} role="dialog" aria-modal="true" aria-label={login ? 'Kirish' : "Ro'yxatdan o'tish"}>
       <AuroraSky phase={phase} />
       <header className="aur-top">
-        <span className="aur-brand">ApexTrader</span>
+        <span className="aur-brand">Apexory</span>
         {onSkip && !done && (
           <button type="button" className="aur-close" onClick={onSkip} aria-label="Yopish">
             <Ic name="close" size={16} />

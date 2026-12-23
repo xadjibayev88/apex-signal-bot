@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070A1E">
-<title>{{ title }} · ApexTrader</title>{% if not approved %}<meta name="robots" content="noindex">{% endif %}
+<title>{{ title }} · Apexory</title>{% if not approved %}<meta name="robots" content="noindex">{% endif %}
 <link rel="icon" href="/static/brand/icon-192.png"><link rel="stylesheet" href="/static/launch/launch.css?v=2">
 </head>
 <body>
 <div class="wrap doc">
-<header><a class="brand" href="/welcome"><img src="/static/brand/icon-192.png" alt="" width="36" height="36">ApexTrader</a></header>
+<header><a class="brand" href="/welcome"><img src="/static/brand/icon-192.png" alt="" width="36" height="36">Apexory</a></header>
 {% if not approved %}<p class="draft"><b>Draft for legal review.</b> This document is not in force. Highlighted parts still need to be filled in or decided by counsel.</p>{% endif %}
 <main>{{ body | safe }}</main>
 <footer>{% for d, name in docs.items() %}{% if d != doc %}<a href="/legal/{{ d }}">{{ name }}</a>{% endif %}{% endfor %}<a href="{{ support }}">Support</a></footer>

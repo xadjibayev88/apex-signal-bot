@@ -1,4 +1,4 @@
-name: ApexTrader platform image
+name: Apexory platform image
 
 # platform/ o'zgarganda Docker image yig'ib, ghcr.io/xadjibayev88/apex-trader ga joylaydi (Railway shu image'dan deploy qiladi).
 on:
@@ -30,4 +30,4 @@ jobs:
             ghcr.io/xadjibayev88/apex-trader:${{ github.sha }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
-            org.opencontainers.image.description=ApexTrader web platform
+            org.opencontainers.image.description=Apexory web platform

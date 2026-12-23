@@ -12,7 +12,7 @@ import { reducedMotion } from '../../engine/reduce-motion';
 export type ZiyoMood = 'idle' | 'happy' | 'listen' | 'think' | 'oops';
 /** Maskot oilasi bitta (yuz, kayfiyat, harakat bir xil), ko'rinish ilova belgisiga moslanadi (egasi 2026-12-18):
  *  ziyo — umumiy (jingalak nur novdasi), safar — Safar AI logosidagi samolyot va aurora halqa,
- *  apex — ApexTrader logosidagi sham grafigi, to'q tana va pastdagi nur qanotlari. */
+ *  apex — Apexory logosidagi sham grafigi, to'q tana va pastdagi nur qanotlari. */
 export type ZiyoVariant = 'ziyo' | 'safar' | 'apex';
 
 type Props = {

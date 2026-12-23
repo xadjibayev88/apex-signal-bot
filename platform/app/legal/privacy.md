@@ -3,7 +3,7 @@
 Version: 2026-12-23 draft. Not in force until approved by legal counsel.
 
 ## 1. Who we are
-ApexTrader (the "Service") is operated by [LEGAL ENTITY NAME], [REGISTERED ADDRESS], [REGISTRATION NUMBER] ("we"). Privacy contact: [PRIVACY EMAIL], or the support chat in the Telegram bot @ApexTrade_Uz_bot. [EU/UK REPRESENTATIVE OR DPO, IF REQUIRED.]
+Apexory (the "Service") is operated by [LEGAL ENTITY NAME], [REGISTERED ADDRESS], [REGISTRATION NUMBER] ("we"). Privacy contact: [PRIVACY EMAIL], or the support chat in the Telegram bot @ApexTrade_Uz_bot. [EU/UK REPRESENTATIVE OR DPO, IF REQUIRED.]
 
 ## 2. What we collect
 - Account data: Telegram user ID, name, username and profile photo link supplied by Telegram when you open the Mini App; or your email address, name and a hashed password; or your Google account ID, email, name and photo link.

@@ -1,4 +1,4 @@
-"""ApexTrader Premium obunasi: Payme (Merchant API, JSON-RPC), Click (SHOP API prepare/complete),
+"""Apexory Premium obunasi: Payme (Merchant API, JSON-RPC), Click (SHOP API prepare/complete),
 Uzcard/Humo va Visa kartaga o'tkazma (chek + admin tasdig'i).
 
 Mantiq GoTopic billing modulidan (server/billing.ts) ko'chirilgan: protokol javoblari va xato kodlari o'sha.

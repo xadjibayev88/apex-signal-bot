@@ -128,7 +128,7 @@ function Export() {
         else {
           const url = URL.createObjectURL(await r.blob());
           const a = document.createElement('a');
-          a.href = url; a.download = r.headers.get('content-disposition')?.match(/filename="([^"]+)"/)?.[1] ?? 'apextrader.csv';
+          a.href = url; a.download = r.headers.get('content-disposition')?.match(/filename="([^"]+)"/)?.[1] ?? 'apexory.csv';
           a.click();
           window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
           setMsg([true, 'Fayl yuklab olindi']);

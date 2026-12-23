@@ -92,7 +92,7 @@ export function VelaPin({
     <div className={`vl-wrap vl-st-${stage}`}>
       <section className="vl-card">
         <span className="vl-logo" aria-hidden="true"><img src="./apex-badge.svg" alt="" width={22} height={22} /></span>
-        <h1>{stage === 'input' && !split ? 'ApexTrader’ga kirish' : 'PIN tasdiqlash'}</h1>
+        <h1>{stage === 'input' && !split ? 'Apexory’ga kirish' : 'PIN tasdiqlash'}</h1>
         <p className="vl-sub">{stage === 'ok' || stage === 'signing' ? 'Kod qabul qilindi.' : msg || 'Hisobingizni ochish uchun 4 xonali PIN kodni kiriting.'}</p>
         <div className="vl-label"><span>PIN kod</span>{topRight}</div>
         <div className={`vl-otp ${merged ? 'merged' : 'split'}`} role="group" aria-label="PIN kod">

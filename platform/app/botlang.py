@@ -41,7 +41,7 @@ P = {
     "📡 Signalni ilovada ko'rish": ("📡 View the signal in the app", "📡 Открыть сигнал в приложении"),
     "Menyudan tanlang": ("Choose from the menu", "Выберите в меню"),
     "👋 Salom, {0}!": ("👋 Hello, {0}!", "👋 Здравствуйте, {0}!"),
-    "⛰ ApexTrader — kripto futures signallari.": ("⛰ ApexTrader: crypto futures signals.", "⛰ ApexTrader: сигналы по криптофьючерсам."),
+    "⛰ Apexory — kripto futures signallari.": ("⛰ Apexory: crypto futures signals.", "⛰ Apexory: сигналы по криптофьючерсам."),
     "📲 Ilova Telegram ichida ochiladi — pastdagi menyudan tanlang:": ("📲 The app opens inside Telegram. Choose from the menu below:", "📲 Приложение открывается в Telegram. Выберите в меню ниже:"),
     "📡 Signallar · 💰 Balans · 📊 Natijalar · 👑 Premium": ("📡 Signals · 💰 Balance · 📊 Results · 👑 Premium", "📡 Сигналы · 💰 Баланс · 📊 Результаты · 👑 Premium"),
     "⚠️ Moliyaviy maslahat emas.": ("⚠️ Not financial advice.", "⚠️ Не является финансовой рекомендацией."),
@@ -51,7 +51,7 @@ P = {
     "⚠️ Hozir admin ulanmagan. Birozdan keyin qayta yozing.": ("⚠️ No admin is connected right now. Please write again later.", "⚠️ Сейчас администратор не подключён. Напишите немного позже."),
     "✉️ Admin javobi:": ("✉️ Reply from the admin:", "✉️ Ответ администратора:"),
     "⏱ Kirish havolasi eskirgan. Saytda qaytadan «Telegram orqali kirish» ni bosing.": ("⏱ This sign-in link has expired. Press “Sign in with Telegram” on the site again.", "⏱ Ссылка для входа устарела. Нажмите «Войти через Telegram» на сайте ещё раз."),
-    "🔐 ApexTrader hisobiga kirishni tasdiqlaysizmi?": ("🔐 Confirm signing in to ApexTrader?", "🔐 Подтвердить вход в ApexTrader?"),
+    "🔐 Apexory hisobiga kirishni tasdiqlaysizmi?": ("🔐 Confirm signing in to Apexory?", "🔐 Подтвердить вход в Apexory?"),
     "Faqat hozir o'zingiz «Kirish» ni bosgan bo'lsangiz tasdiqlang. Havolani sizga birov yuborgan bo'lsa, tugmani bosmang: u hisobingizga kirib oladi.": ("Only confirm if you just pressed “Sign in” yourself. If someone sent you this link, do not press the button: they would get into your account.",
                                                         "Подтверждайте, только если вы сами нажали «Войти». Если ссылку вам прислали, не нажимайте кнопку: отправитель получит доступ к вашему аккаунту."),
     "✅ Tasdiqlash va kirish": ("✅ Confirm and sign in", "✅ Подтвердить и войти"),
@@ -85,7 +85,7 @@ P = {
     "✅ {0} yechib olindi va o'tkazildi. Balans: {1}.": ("✅ {0} was withdrawn and sent. Balance: {1}.", "✅ {0} выведено и отправлено. Баланс: {1}."),
     "❌ To'ldirish cheki tasdiqlanmadi. Savol bo'lsa — shu botga yozing": ("❌ The deposit receipt was not confirmed. If you have a question, write to this bot.", "❌ Чек пополнения не подтверждён. Если есть вопрос, напишите в этот бот."),
     "❌ Yechib olish so'rovi rad etildi. Savol bo'lsa — shu botga yozing": ("❌ The withdrawal request was declined. If you have a question, write to this bot.", "❌ Запрос на вывод отклонён. Если есть вопрос, напишите в этот бот."),
-    "ApexTrader: PIN'ni tiklash kodi — {0}": ("ApexTrader: your PIN reset code is {0}", "ApexTrader: код сброса PIN: {0}"),
+    "Apexory: PIN'ni tiklash kodi — {0}": ("Apexory: your PIN reset code is {0}", "Apexory: код сброса PIN: {0}"),
     "10 daqiqa amal qiladi. Kodni hech kimga bermang. Buni siz so'ramagan bo'lsangiz, ilovadagi faol kirishlarni tekshiring.": ("Valid for 10 minutes. Do not share it with anyone. If you did not request it, check the active sessions in the app.", "Действует 10 минут. Никому его не сообщайте. Если вы его не запрашивали, проверьте активные сеансы в приложении."),
 }
 MENU_KEYS = ("🚀 Ilovani ochish", "📡 Signallar", "💰 Balans", "📊 Natijalar", "👑 Premium", "⚙️ Sozlamalar", "💬 Aloqa", "📈 Dashboard")

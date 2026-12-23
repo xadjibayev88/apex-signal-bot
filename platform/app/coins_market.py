@@ -25,7 +25,7 @@ ID_RE = re.compile(r"^[a-z0-9-]{1,80}$")
 
 
 def _get(url: str, timeout: float = 8.0):
-    req = urllib.request.Request(url, headers={"accept": "application/json", "user-agent": "ApexTrader/1.0"})
+    req = urllib.request.Request(url, headers={"accept": "application/json", "user-agent": "Apexory/1.0"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read().decode())
 

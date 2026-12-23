@@ -1,4 +1,4 @@
-// ApexTrader — Voila ilovasining qobig'i (yuqori panel, sahifalar, pastki menyu, PIN, Liquid Glass) 1:1,
+// Apexory — Voila ilovasining qobig'i (yuqori panel, sahifalar, pastki menyu, PIN, Liquid Glass) 1:1,
 // ichi signal botga moslangan: Signallar · Natijalar · Premium · Profil.
 import { GlassRefraction, useLiquidGlassOn } from './components/LiquidGlass';
 import { BoltIcon } from './components/TopBarIcons';
@@ -189,7 +189,7 @@ export function App() {
     <div className="shell">
       <nav className="sidebar">
         <div className="logo">
-          <img src="./apex-mark.svg?v=4" alt="" width={38} height={38} className="logo-cat" style={{ borderRadius: 11 }} /> ApexTrader
+          <img src="./apex-mark.svg?v=4" alt="" width={38} height={38} className="logo-cat" style={{ borderRadius: 11 }} /> Apexory
         </div>
         {TABS.map((t) => (
           <button key={t.id} type="button" className={`nav-item ${navTab === t.id ? 'active' : ''}`} onClick={() => goStable(t.id)}>
@@ -268,7 +268,7 @@ function TopBar({ onGo }: { onGo: (t: Tab) => void }) {
   return (
     <header className={`topbar ${compact ? 'compact' : ''} ${glass ? 'lg-on' : ''}`}>
       {glass && <GlassRefraction radius={30} />}
-      <button type="button" className="stat flag apex-brand" title="ApexTrader" aria-label="Profil" onClick={() => onGo('profile')}>
+      <button type="button" className="stat flag apex-brand" title="Apexory" aria-label="Profil" onClick={() => onGo('profile')}>
         <img src="./apex-mark.svg?v=4" alt="" width={26} height={26} />
       </button>
       <span className="topbar-gap" />

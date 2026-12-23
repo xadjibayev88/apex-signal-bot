@@ -1,4 +1,4 @@
-// Egasining maskotlari (2026-12-19): GoTopic — oq mushukcha, ApexTrader — grafikli «tomchi»,
+// Egasining maskotlari (2026-12-19): GoTopic — oq mushukcha, Apexory — grafikli «tomchi»,
 // Safar AI — uchuvchi qalpoqli yumaloq «Puf», Voilà — beretli yumaloq «Pufik».
 // SVG'da chizilgan: ko'z, qosh, og'iz, qo'llar, qizarish va tana shakli hissiyotga qarab o'zgaradi.
 import { useId, type CSSProperties } from 'react';

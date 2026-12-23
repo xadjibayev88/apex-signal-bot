@@ -3,7 +3,7 @@
 Version: 2026-12-23 draft. Not in force until approved by legal counsel.
 
 ## 1. The Service
-ApexTrader, operated by [LEGAL ENTITY NAME] ("we"), provides crypto futures signals, market information, statistics, a virtual account and optional tools that connect to your own exchange account. This is a beta: features can change, stop working or be withdrawn.
+Apexory, operated by [LEGAL ENTITY NAME] ("we"), provides crypto futures signals, market information, statistics, a virtual account and optional tools that connect to your own exchange account. This is a beta: features can change, stop working or be withdrawn.
 
 ## 2. Who may use it
 You must be at least 18, able to enter a contract, and not prohibited from using the Service by the law of the place where you live or by sanctions. We may restrict features by country. You must not hide your location to get around a restriction.

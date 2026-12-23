@@ -13,7 +13,7 @@
 <body>
 <div class="wrap">
 <header>
-  <a class="brand" href="/welcome{{ '' if lang == 'en' else '?lang=' ~ lang }}"><img src="/static/brand/icon-192.png" alt="" width="36" height="36">ApexTrader</a>
+  <a class="brand" href="/welcome{{ '' if lang == 'en' else '?lang=' ~ lang }}"><img src="/static/brand/icon-192.png" alt="" width="36" height="36">Apexory</a>
   <nav class="langs" aria-label="Language">{% for l in langs %}<a href="/welcome?lang={{ l }}" lang="{{ l }}" hreflang="{{ l }}"{% if l == lang %} aria-current="true"{% endif %}>{{ {'en': 'EN', 'uz': "O'z", 'ru': 'Рус'}[l] }}</a>{% endfor %}</nav>
 </header>
 <main>

@@ -36,7 +36,7 @@ visitFile(join(SRC, 'main.tsx'));
 const TEXT_ATTRS = new Set(['title', 'aria-label', 'placeholder', 'alt', 'label', 'summary', 'sub', 'subtitle', 'text', 'message', 'note', 'cancelText', 'holdingLabel', 'busyLabel', 'doneLabel', 's']);
 // Bu chaqiruvlarga berilgan satrlar ekranga chiqmaydi.
 const CODE_CALLS = new Set(['querySelector', 'querySelectorAll', 'closest', 'matches', 'matchMedia', 'getItem', 'setItem', 'removeItem', 'addEventListener', 'removeEventListener', 'getElementById', 'setProperty', 'getPropertyValue', 'toLocaleString', 'toLocaleTimeString', 'toLocaleDateString', 'createElement', 'createElementNS', 'setAttribute', 'getAttribute', 'removeAttribute', 'split', 'startsWith', 'endsWith', 'includes', 'indexOf', 'RegExp', 'Event', 'CustomEvent', 'fetch', 'accountApi', 'call', 'warn', 'info', 'debug', 'log', 'getContext', 'animate', 'test', 'replace']);
-const KEEP = new Set(['ApexTrader', 'Apex AI', 'Binance', 'Telegram', 'Google', 'USDT', 'Bitcoin', 'Ethereum', 'Apex Trade', 'noopener noreferrer']); // atoqli nomlar
+const KEEP = new Set(['Apexory', 'Apex AI', 'Binance', 'Telegram', 'Google', 'USDT', 'Bitcoin', 'Ethereum', 'Apex Trade', 'noopener noreferrer']); // atoqli nomlar
 const CODE = new Set(['reduce', 'system', 'auto', 'dark', 'light', 'all', 'error', 'skip', 'trade', 'copy', 'liq', 'acc', 'sig', 'closed', 'open', 'close', 'order', 'tp']); // holat kalitlari
 // Satrlarga birikib keladigan yolg'iz so'zlar (yig'uvchi ularni kalitdan ajrata olmaydi).
 const EXTRA = ['bugun', 'stop', 'equity', 'umumiy hajm {0}x', '{0}% yopildi', 'hozirgina', '{0} daqiqa', '{0} soat', '{0} kun', '{0} soniya', '{0} oy', '{0}/oy', '{0} ta', 'Premium signallar — birinchi bo‘lib.', '{0} / {1} foyda',

@@ -35,7 +35,7 @@ const KEY = 'voila.tabMotion';
 const EVENT = 'voila:tab-motion';
 
 export function readTabMotion(): TabMotion {
-  return 'pill';   // ApexTrader: faqat sirpanuvchi tabletka
+  return 'pill';   // Apexory: faqat sirpanuvchi tabletka
 }
 
 export function saveTabMotion(m: TabMotion) {

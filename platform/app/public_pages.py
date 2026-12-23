@@ -22,7 +22,7 @@ CACHE = {"Cache-Control": "public, max-age=300"}
 
 T = {
     "en": {
-        "title": "ApexTrader: crypto futures signals in Telegram", "desc": "Crypto futures signals with entry, take profit and stop loss, inside Telegram. Practise on a $100 virtual account.",
+        "title": "Apexory: crypto futures signals in Telegram", "desc": "Crypto futures signals with entry, take profit and stop loss, inside Telegram. Practise on a $100 virtual account.",
         "beta": "International beta", "h1": "Crypto futures signals, inside Telegram",
         "lead": "See the entry, targets and stop for every signal. Try it on a $100 virtual account before you think about real money.",
         "open": "Open in Telegram", "help": "Contact support", "risk": "Futures trading is high risk. You can lose your whole position. Signals are not financial advice.",
@@ -37,7 +37,7 @@ T = {
         "h_sup": "Questions?", "sup": "Write to the bot and the reply arrives in the same chat.",
         "legal": "Legal", "docs": {"privacy": "Privacy", "terms": "Terms", "risk": "Risk disclosure"}, "foot": "Not affiliated with Telegram or Binance."},
     "uz": {
-        "title": "ApexTrader: Telegram ichida kripto futures signallari", "desc": "Kirish, take profit va stop loss ko'rsatilgan kripto futures signallari Telegram ichida. $100 virtual hisobda mashq qiling.",
+        "title": "Apexory: Telegram ichida kripto futures signallari", "desc": "Kirish, take profit va stop loss ko'rsatilgan kripto futures signallari Telegram ichida. $100 virtual hisobda mashq qiling.",
         "beta": "Xalqaro beta", "h1": "Kripto futures signallari Telegram ichida",
         "lead": "Har signalda kirish narxi, targetlar va stop ko'rinadi. Haqiqiy pul haqida o'ylashdan oldin $100 virtual hisobda sinab ko'ring.",
         "open": "Telegram'da ochish", "help": "Yordamga yozish", "risk": "Futures savdosi yuqori xavfli: pozitsiyaga qo'yilgan pulning hammasini yo'qotish mumkin. Signallar moliyaviy maslahat emas.",
@@ -52,7 +52,7 @@ T = {
         "h_sup": "Savolingiz bormi?", "sup": "Botga yozing, javob shu chatga keladi.",
         "legal": "Huquqiy hujjatlar", "docs": {"privacy": "Maxfiylik", "terms": "Shartlar", "risk": "Xavflar haqida"}, "foot": "Telegram va Binance bilan bog'liq emas."},
     "ru": {
-        "title": "ApexTrader: сигналы по криптофьючерсам в Telegram", "desc": "Сигналы по криптофьючерсам со входом, take profit и stop loss внутри Telegram. Практика на виртуальном счёте $100.",
+        "title": "Apexory: сигналы по криптофьючерсам в Telegram", "desc": "Сигналы по криптофьючерсам со входом, take profit и stop loss внутри Telegram. Практика на виртуальном счёте $100.",
         "beta": "Международная бета-версия", "h1": "Сигналы по криптофьючерсам внутри Telegram",
         "lead": "В каждом сигнале видны вход, цели и стоп. Попробуйте на виртуальном счёте $100, прежде чем думать о реальных деньгах.",
         "open": "Открыть в Telegram", "help": "Написать в поддержку", "risk": "Торговля фьючерсами связана с высоким риском: можно потерять всю позицию. Сигналы не являются финансовой рекомендацией.",

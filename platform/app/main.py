@@ -1,4 +1,4 @@
-"""ApexTrader — veb ilova (FastAPI + server tomonda chiziladigan sahifalar)."""
+"""Apexory — veb ilova (FastAPI + server tomonda chiziladigan sahifalar)."""
 from __future__ import annotations
 
 import logging
@@ -39,7 +39,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 BASE = Path(__file__).parent
 ADMIN_TG_IDS = {int(x) for x in os.environ.get("ADMIN_TELEGRAM_IDS", "").replace(" ", "").split(",") if x.isdigit()}
 ADMIN_EMAILS = {e.strip().lower() for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip()}
-APP_NAME = os.environ.get("APP_NAME", "ApexTrader")
+APP_NAME = os.environ.get("APP_NAME", "Apexory")
 
 
 def purge_signals_window() -> int:
@@ -1211,7 +1211,7 @@ def signal_close(request: Request, sid: int, user=Depends(require_admin), s=Depe
 
 @app.get("/admin/dashboard", response_class=HTMLResponse)
 def admin_dashboard_page():
-    """Uch ilova (ApexTrader, Voila, Go Topic) statistikasi. Sahifada ma'lumot yo'q — u faqat admin uchun ochiq
+    """Uch ilova (Apexory, Voila, Go Topic) statistikasi. Sahifada ma'lumot yo'q — u faqat admin uchun ochiq
     /api/admin/dashboard'dan olinadi (sessiya yoki Telegram Mini App initData). Shuning uchun sahifa o'zi ochiq:
     bot ichida (sessiyasiz) ham yuklanadi."""
     return HTMLResponse((BASE / "templates" / "admin_dashboard.html").read_text(encoding="utf-8"), headers={"Cache-Control": "no-cache"})

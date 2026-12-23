@@ -197,7 +197,7 @@ export function LockScreen({ onUnlock, verify, onForgot, onSignOut, bio, length 
   bio?: BioKey;
 }) {
   return (
-    <VaultScreen label="Ilova qulfi" top={<b>APEXTRADER</b>}>
+    <VaultScreen label="Ilova qulfi" top={<b>APEXORY</b>}>
       <PinPad
         length={length}
         title="PIN kodni kiriting"

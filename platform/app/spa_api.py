@@ -637,7 +637,7 @@ async def review_post(request: Request, s=Depends(M.db)):
     if au.BOT_TOKEN:
         import threading
         who = u.name or u.email.split("@")[0]
-        msg = f"💬 Yangi fikr (ApexTrader)\n{'★' * rating}{'☆' * (5 - rating)} — {who}\n\n{text}"
+        msg = f"💬 Yangi fikr (Apexory)\n{'★' * rating}{'☆' * (5 - rating)} — {who}\n\n{text}"
         ids = M._admin_tg_ids(s)
 
         def run():

@@ -45,7 +45,7 @@ def telegram_enabled() -> bool:
 # ------------------------------------------------------------------ Google
 def _http_json(url: str, data: dict | None = None, timeout: float = 10) -> dict:
     body = urllib.parse.urlencode(data).encode() if data is not None else None
-    req = urllib.request.Request(url, data=body, headers={"User-Agent": "apextrader/1"})
+    req = urllib.request.Request(url, data=body, headers={"User-Agent": "apexory/1"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read().decode())
 
@@ -299,7 +299,7 @@ def handle_update(upd: dict, send=None) -> None:
                 send("sendMessage", chat_id=chat, text="⏱ Kirish havolasi eskirgan. Saytda qaytadan «Telegram orqali kirish» ni bosing.")
                 return
             send("sendMessage", chat_id=chat,
-                 text="🔐 ApexTrader hisobiga kirishni tasdiqlaysizmi?\n\nFaqat hozir o'zingiz «Kirish» ni bosgan bo'lsangiz tasdiqlang. Havolani sizga birov yuborgan bo'lsa, tugmani bosmang: u hisobingizga kirib oladi.",
+                 text="🔐 Apexory hisobiga kirishni tasdiqlaysizmi?\n\nFaqat hozir o'zingiz «Kirish» ni bosgan bo'lsangiz tasdiqlang. Havolani sizga birov yuborgan bo'lsa, tugmani bosmang: u hisobingizga kirib oladi.",
                  reply_markup={"inline_keyboard": [[{"text": "✅ Tasdiqlash va kirish", "callback_data": "tgl:" + code}]]})
         else:
             on_notify(int(msg["from"]["id"]), True)
@@ -310,7 +310,7 @@ def handle_update(upd: dict, send=None) -> None:
                 kb = menu_keyboard(is_admin_tg(int(msg["from"]["id"]))) or app_keyboard()
             send("sendMessage", chat_id=chat, reply_markup=kb, text=(
                 f"👋 Salom, {name}!\n\n"
-                "⛰ ApexTrader — kripto futures signallari.\n"
+                "⛰ Apexory — kripto futures signallari.\n"
                 "📲 Ilova Telegram ichida ochiladi — pastdagi menyudan tanlang:\n"
                 "📡 Signallar · 💰 Balans · 📊 Natijalar · 👑 Premium\n\n"
                 "⚠️ Moliyaviy maslahat emas."))
@@ -324,7 +324,7 @@ def handle_update(upd: dict, send=None) -> None:
         return
     if msg and text0 == MENU["dash"]:
         if is_admin_tg(int((msg.get("from") or {}).get("id", 0))) and PUBLIC_URL:
-            send("sendMessage", chat_id=msg["chat"]["id"], text="📊 ApexTrader boshqaruv paneli — onlayn, ro'yxatdan o'tganlar, obunalar va savdo faolligi.",
+            send("sendMessage", chat_id=msg["chat"]["id"], text="📊 Apexory boshqaruv paneli — onlayn, ro'yxatdan o'tganlar, obunalar va savdo faolligi.",
                  reply_markup=dashboard_keyboard())
         return
     cmd = str((msg or {}).get("text", "")).strip().split("@")[0].lower()
@@ -347,7 +347,7 @@ def handle_update(upd: dict, send=None) -> None:
         return
     if msg and str(msg.get("text", "")).strip() in ("/dashboard", "/panel"):
         if is_admin_tg(int((msg.get("from") or {}).get("id", 0))) and PUBLIC_URL:
-            send("sendMessage", chat_id=msg["chat"]["id"], text="📊 ApexTrader boshqaruv paneli — onlayn, ro'yxatdan o'tganlar, obunalar va savdo faolligi.",
+            send("sendMessage", chat_id=msg["chat"]["id"], text="📊 Apexory boshqaruv paneli — onlayn, ro'yxatdan o'tganlar, obunalar va savdo faolligi.",
                  reply_markup=dashboard_keyboard())
         return
     if msg and str(msg.get("text", "")).strip() in ("/settings", "/sozlamalar"):
@@ -512,7 +512,7 @@ def _send_settings(send, chat, tg_id: int, edit: int | None = None) -> None:
 
 
 def dashboard_keyboard() -> dict:
-    """Admin paneli — bot ichida Mini App bo'lib ochiladi (faqat ApexTrader bo'limi)."""
+    """Admin paneli — bot ichida Mini App bo'lib ochiladi (faqat Apexory bo'limi)."""
     return {"inline_keyboard": [[{"text": "📊 Dashboard", "web_app": {"url": PUBLIC_URL + "/admin/dashboard?only=apex"}}]]}
 
 
@@ -579,13 +579,13 @@ COMMANDS = (("start", "Open the app", "Ilovani ochish", "Открыть прил
             ("start_signals", "Turn signal messages on", "Signal xabarlarini yoqish", "Включить сообщения о сигналах"),
             ("stop", "Turn signal messages off", "Signal xabarlarini o'chirish", "Выключить сообщения о сигналах"),
             ("support", "Help and support", "Yordam va aloqa", "Помощь и поддержка"))
-SHORT = ("ApexTrader: crypto futures signals. High risk. Not financial advice.", "ApexTrader — kripto futures signallari. Yuqori xavfli. Moliyaviy maslahat emas.",
-         "ApexTrader: сигналы по криптофьючерсам. Высокий риск. Не финансовая рекомендация.")
-ABOUT = ("⛰ ApexTrader: crypto futures signals inside Telegram.\n\n📡 Every signal shows entry, take profit and stop loss\n📊 Closed results are public, losses included\n"
+SHORT = ("Apexory: crypto futures signals. High risk. Not financial advice.", "Apexory — kripto futures signallari. Yuqori xavfli. Moliyaviy maslahat emas.",
+         "Apexory: сигналы по криптофьючерсам. Высокий риск. Не финансовая рекомендация.")
+ABOUT = ("⛰ Apexory: crypto futures signals inside Telegram.\n\n📡 Every signal shows entry, take profit and stop loss\n📊 Closed results are public, losses included\n"
          "🧪 Practise with a $100 virtual account\n\n⚠️ Futures trading is high risk. Not financial advice. Press “Start” 👇",
-         "⛰ ApexTrader — kripto futures signallari Telegram ichida.\n\n📡 Har signalda kirish, TP va SL bor\n📊 Yopilgan natijalar ochiq, zararlari ham\n"
+         "⛰ Apexory — kripto futures signallari Telegram ichida.\n\n📡 Har signalda kirish, TP va SL bor\n📊 Yopilgan natijalar ochiq, zararlari ham\n"
          "🧪 $100 virtual hisobda mashq qiling\n\n⚠️ Futures savdosi yuqori xavfli. Moliyaviy maslahat emas. «Start» ni bosing 👇",
-         "⛰ ApexTrader: сигналы по криптофьючерсам в Telegram.\n\n📡 В каждом сигнале есть вход, TP и SL\n📊 Закрытые результаты открыты, включая убытки\n"
+         "⛰ Apexory: сигналы по криптофьючерсам в Telegram.\n\n📡 В каждом сигнале есть вход, TP и SL\n📊 Закрытые результаты открыты, включая убытки\n"
          "🧪 Практика на виртуальном счёте $100\n\n⚠️ Торговля фьючерсами связана с высоким риском. Не финансовая рекомендация. Нажмите «Start» 👇")
 
 
@@ -613,12 +613,16 @@ def setup_bot() -> None:
             log.warning("Main Mini App yoqilmagan: @BotFather → Bot Settings → Configure Mini App. Havolalar hozircha botni ochadi.")
         for method, params in bot_profile():
             _tg(method, **params)
+        # Bot nomi (username emas — uni faqat @BotFather o'zgartiradi). Telegram kunlik chegara qo'yadi, shuning uchun faqat farq bo'lsa.
+        if _tg("getMyName").get("result", {}).get("name") != BOT_NAME:
+            _tg("setMyName", name=BOT_NAME)
         log.info("login bot: @%s", BOT_USERNAME)
     except Exception as e:
         log.warning("bot setup: %s", e)
 
 
 HAS_MAIN_APP = False
+BOT_NAME = "Apexory"
 START_PAGES = ("signals", "market", "wallet", "stats", "profile")
 
 
