@@ -189,7 +189,7 @@ export function App() {
     <div className="shell">
       <nav className="sidebar">
         <div className="logo">
-          <img src="./apex-mark.svg?v=4" alt="" width={38} height={38} className="logo-cat" style={{ borderRadius: 11 }} /> Apexory
+          <img src="./apex-mark.svg?v=5" alt="" width={38} height={38} className="logo-cat" style={{ borderRadius: 11 }} /> Apexory
         </div>
         {TABS.map((t) => (
           <button key={t.id} type="button" className={`nav-item ${navTab === t.id ? 'active' : ''}`} onClick={() => goStable(t.id)}>
@@ -269,7 +269,7 @@ function TopBar({ onGo }: { onGo: (t: Tab) => void }) {
     <header className={`topbar ${compact ? 'compact' : ''} ${glass ? 'lg-on' : ''}`}>
       {glass && <GlassRefraction radius={30} />}
       <button type="button" className="stat flag apex-brand" title="Apexory" aria-label="Profil" onClick={() => onGo('profile')}>
-        <img src="./apex-mark.svg?v=4" alt="" width={26} height={26} />
+        <img src="./apex-mark.svg?v=5" alt="" width={26} height={26} />
       </button>
       <span className="topbar-gap" />
       <button type="button" className="stat streak on" title="Ochiq signallar" onClick={() => onGo('signals')}>

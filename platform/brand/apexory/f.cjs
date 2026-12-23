@@ -1,0 +1,5 @@
+const { chromium } = require('playwright');const D=__dirname+'/';const fs=require('fs');(async()=>{const b=await chromium.launch();
+const png=async(svg,n,out)=>{const p=await b.newPage({viewport:{width:n,height:n}});await p.setContent('<style>body{margin:0}svg{display:block;width:100vw;height:100vh}</style>'+fs.readFileSync(D+svg));await p.screenshot({path:D+out,omitBackground:true});await p.close()};
+await Promise.all([...[180,192,512,1024].map(n=>png('icon.svg',n,`icon-${n}.png`)),png('maskable.svg',512,'icon-maskable.png'),png('maskable.svg',640,'telegram-avatar-640.png'),png('icon-round.svg',1024,'icon-round-1024.png')]);
+for(const f of ['l-dark','l-light']){const p=await b.newPage({viewport:{width:1100,height:400},deviceScaleFactor:2});await p.goto('file://'+D+f+'.html');await p.waitForTimeout(200);await p.locator('body').screenshot({path:D+f.replace('l-','apexory-logo-')+'.png',omitBackground:true});}
+const p=await b.newPage({viewport:{width:1080,height:1080},deviceScaleFactor:2});await p.goto('file://'+D+'show.html');await p.waitForTimeout(200);await p.screenshot({path:D+'show.png'});await b.close()})()

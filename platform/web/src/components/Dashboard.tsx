@@ -34,7 +34,7 @@ export const Dashboard = memo(function Dashboard() {
   return (
     <section className={`nx-home ${first ? 'nx-first' : ''}`} aria-label="Asosiy">
       <header className="nx-top">
-        <img src="./apex-mark.svg?v=4" alt="" width={36} height={36} className="nx-top-mark" />
+        <img src="./apex-mark.svg?v=5" alt="" width={36} height={36} className="nx-top-mark" />
         <span className="nx-top-t">
           <small className="nx-mono">{user ? 'Xush kelibsiz' : 'Futures signallari'}</small>
           <b>{user && firstName ? firstName : 'Apexory'}</b>

@@ -39,7 +39,7 @@ function layer(): HTMLDivElement {
   el.innerHTML =
     '<div class="pt-wave"><svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 30 C 60 0 120 0 200 28 S 340 60 400 26 V60 H0 Z"/></svg><div class="pt-fill"></div><svg class="pt-bot" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 30 C 60 60 120 60 200 32 S 340 0 400 34 V0 H0 Z"/></svg></div>' +
     '<div class="pt-diag"><i></i></div>' +
-    '<div class="pt-logo"><b></b><img src="./apex-mark.svg?v=4" alt="" width="64" height="64"></div>';
+    '<div class="pt-logo"><b></b><img src="./apex-mark.svg?v=5" alt="" width="64" height="64"></div>';
   document.body.appendChild(el);
   return el;
 }
