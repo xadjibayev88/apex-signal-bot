@@ -72,7 +72,7 @@ def status() -> dict:
         me = _call(token, "getMe", {})
         m = _call(token, "getChatMember", {"chat_id": chat, "user_id": me["id"]})
         ok = m.get("status") == "creator" or bool(m.get("status") == "administrator" and m.get("can_post_messages"))
-        return {"ok": ok, "bot": me.get("username"), "reason": "" if ok else f"bot kanalda: {m.get('status')}"}
+        return {"ok": ok, "bot": me.get("username"), "edit": m.get("status") == "creator" or bool(m.get("can_edit_messages")), "reason": "" if ok else f"bot kanalda: {m.get('status')}"}
     except urllib.error.HTTPError as e:
         return {"ok": False, "reason": f"{e.code} {_why(e)}"}
     except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError) as e:
