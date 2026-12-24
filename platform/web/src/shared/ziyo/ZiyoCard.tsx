@@ -1,5 +1,5 @@
 // Ziyo yordamchi kartasi: ekran burchagidagi maskot tugmasi → «Salom» kartasi → chips, matn va mikrofonli panel.
-// Ilovaga bog'liq emas: chips, matnlar va nima bo'lishi props orqali beriladi (Safar AI, ApexTrader va boshqalar).
+// Ilovaga bog'liq emas: chips, matnlar va nima bo'lishi props orqali beriladi (Safar AI, Apexory va boshqalar).
 // «Aql va xotira» (egasi 2026-12-18): `ask` berilsa, yozilgan har qanday savolga maskot kartaning o'zida javob beradi.
 // Suhbat qurilmada saqlanadi (oxirgi 40 xabar) va har savolda tarix sifatida yuboriladi — maskot avvalgi gaplarni eslaydi.
 // Javob oxiridagi {{go:id}} teglari kartada «bo'limni ochish» tugmasiga aylanadi (id — `actions` dagi kalit).

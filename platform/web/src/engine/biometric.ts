@@ -161,7 +161,7 @@ export async function verifyBio(alive: () => boolean = () => true): Promise<true
       if (!alive()) return '';   // shu orada PIN bilan ochildi: ortiqcha barmoq izi oynasi chiqmasin
       if (!m) return 'Telegram barmoq izi bilan bog‘lanmadi. PIN bilan kiring yoki belgini qayta bosing.';
       if (!m.isAccessGranted) return 'Telegram bot sozlamalarida biometriyaga ruxsat bering.';
-      const token = await new Promise<string | null>((res) => m.authenticate({ reason: tr('ApexTrader ilovasini ochish') }, (ok, t) => res(ok ? t ?? '' : null)));
+      const token = await new Promise<string | null>((res) => m.authenticate({ reason: tr('Apexory ilovasini ochish') }, (ok, t) => res(ok ? t ?? '' : null)));
       if (token === null) return 'Bekor qilindi. PIN bilan kiring yoki qayta urining.';
       if (!alive()) return '';
       const v = await post('bio/verify', { id: r.id, token });

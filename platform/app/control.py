@@ -20,14 +20,15 @@ from fastapi import APIRouter, Body, Depends, Request
 from fastapi.responses import JSONResponse, Response
 from sqlalchemy import func, select
 
-from . import applock, copyset, guard, journal
+from . import applock, compliance, copyset, guard, journal
 from . import auth as au
 from . import main as M
 from . import portfolio as pf
+from .billing import is_premium
 from .binance import WEIGHT_CAP, ExchangeError, used_weight
-from .db import ApiKey, Bot, Session, Trade, User
+from .db import ApiKey, Bot, Session, Signal, Trade, User
 from .sizing import d, floor_step, round_tick
-from .spa_api import AUTO_NAME, _err
+from .spa_api import AUTO_NAME, _auto_bot, _err
 
 log = logging.getLogger("apex.control")
 router = APIRouter(prefix="/api")
@@ -43,6 +44,11 @@ _lock = threading.Lock()
 
 def manual_enabled() -> bool:
     return os.environ.get("MANUAL_ORDERS_ENABLED", "0") == "1"
+
+
+def manual_for(s, uid: int) -> bool:
+    """Shu foydalanuvchi ilovadan buyurtma yubora oladimi («faqat egasi» rejimida — faqat egasi)."""
+    return manual_enabled() and (not compliance.owner_only() or not compliance.refusal(s, uid))
 
 
 def _get(key: tuple, ttl: float):
@@ -153,8 +159,8 @@ def control(request: Request, s=Depends(M.db)):
     uid, k = u.id, _key(s, u)
     bot = _bot(s, uid)
     cs = copyset.current(bot) if bot else None
-    live, manual = M.eng.live_enabled(), manual_enabled()
-    base = {"ok": True, "connected": bool(k), "live": live, "manual": manual, "notify": journal.prefs(u), "telegram": bool(u.telegram_id),
+    live, manual = compliance.live_for(s, u.id), manual_for(s, u.id)
+    base = {"ok": True, "connected": bool(k), "live": live, "manual": manual, "feePct": M.eng.FEE * 100, "maxLeverage": M.eng.MAX_LEVERAGE, "notify": journal.prefs(u), "telegram": bool(u.telegram_id),
             "journal": journal.rows(s, uid, 40), "bot": None if not bot else {
                 "active": bool(bot.active and bot.api_key_id), "configured": bot.copy_set is not None,
                 "open": s.scalar(select(func.count()).select_from(Trade).where(Trade.bot_id == bot.id, Trade.status == "open")) or 0,
@@ -283,7 +289,7 @@ def export(request: Request, b: dict = Body(default={}), s=Depends(M.db)):
         rows, complete = pf.fetch_income(M._key_client(k), int(time.time() * 1000))
     except (ExchangeError, ValueError) as e:
         return _err(journal.explain(e), 502)
-    name = f"apextrader-{datetime.now(pf.TZ):%Y-%m-%d}.csv"
+    name = f"apexory-{datetime.now(pf.TZ):%Y-%m-%d}.csv"
     if to_tg:
         try:
             au._tg_file("sendDocument", "document", name, _csv(rows), "text/csv", chat_id=chat,
@@ -310,7 +316,7 @@ def _ready(request: Request, s, b: dict) -> tuple[User, object]:
     u = _user(request, s)
     if not u:
         raise Refuse(_err("Avval kiring", 401))
-    if not manual_enabled():
+    if not manual_for(s, u.id):
         raise Refuse(_err(OFF, 403))
     k = _key(s, u)
     if not k:
@@ -388,6 +394,54 @@ def _act(request: Request, s, b: dict, fn):
             for key in [k for k in list(_cache) if k[0] in ("acct", "day") and k[1] == uid]:
                 _cache.pop(key, None)
         M._bal_cache.pop(uid, None)
+
+
+MIN_OPEN = 1.0                    # USDT; tanga bo'yicha eng kichik hajmni birja qoidasi (engine) tekshiradi
+
+
+@router.post("/control/open")
+def open_position(request: Request, b: dict = Body(default={}), s=Depends(M.db)):
+    """Signal bo'yicha foydalanuvchining Binance Futures balansidan real pozitsiya: summa va yelka uning tanlovi, stop va TP signaldan."""
+    def run(u, x):
+        try:
+            amount, lev, sid = float(b.get("amount")), int(b.get("leverage")), int(b.get("signal"))
+        except (TypeError, ValueError, OverflowError):
+            return _err("Summa noto'g'ri")
+        if not math.isfinite(amount) or amount < MIN_OPEN:
+            return _err(f"Kamida ${MIN_OPEN:g}")
+        sig = s.get(Signal, sid)
+        if not sig:
+            return _err("Signal topilmadi", 404)
+        if sig.premium and not is_premium(s, u):
+            return _err("Bu Premium signal", 403)
+        if sig.closed is not None:
+            return _err("Signal allaqachon yopilgan", 409)
+        if sig.status != "open":
+            return _err("Signal birinchi targetga yetgan, endi kirish kech", 409)
+        if not 1 <= lev <= min(sig.leverage, M.eng.MAX_LEVERAGE):
+            return _err(f"Yelka 1 dan {min(sig.leverage, M.eng.MAX_LEVERAGE)} gacha")
+        fresh = _bot(s, u.id) is None
+        bot = _auto_bot(s, u)
+        if fresh:                               # qo'lda ochish avto-savdoni o'zi yoqib qo'ymaydi
+            bot.active = False
+        s.flush()
+        try:
+            t = M.eng.open_trade(s, user=u, bot=bot, signal=sig, symbol=sig.symbol, side=sig.side, leverage=lev, stop=sig.stop,
+                                 targets=list(sig.targets), mode="live", margin=math.floor(amount * 100 + 1e-6) / 100, manual=True)
+        except M.eng.TradeError as e:
+            return _err(journal.explain(e), 409)
+        s.flush()
+        naked = t.note.startswith(M.eng.NO_STOP)
+        if t.status != "open" or naked:
+            why = journal.explain(t.note)
+            journal.add(s, u.id, "error", why, t.symbol)
+            s.commit()
+            return _err(why, 502 if naked else 409)
+        msg = f"{t.side} {t.leverage}x ochildi, kirish {t.entry_price:.8g}, marja {t.margin:.2f} USDT, stop {t.stop:.8g}"
+        journal.add(s, u.id, "open", f"Siz ochdingiz: {msg}" + (f". {t.note}" if t.note else ""), t.symbol)
+        s.commit()
+        return {"ok": True, "message": msg + (f". {t.note}" if t.note else "")}
+    return _act(request, s, b, run)
 
 
 @router.post("/control/close")

@@ -1,6 +1,6 @@
 {
-  "name": "ApexTrader",
-  "short_name": "ApexTrader",
+  "name": "Apexory",
+  "short_name": "Apexory",
   "description": "Crypto futures signals",
   "start_url": "./#/signals",
   "scope": "./",

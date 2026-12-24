@@ -1,6 +1,6 @@
-"""Admin dashboard: ApexTrader + Voila + Go Topic statistikasi bitta sahifada.
+"""Admin dashboard: Apexory + Voila + Go Topic statistikasi bitta sahifada.
 
-ApexTrader o'z bazasidan hisoblaydi; Voila va Go Topic'ning /api/stats/peer manzilidan Ed25519 bilan imzolangan
+Apexory o'z bazasidan hisoblaydi; Voila va Go Topic'ning /api/stats/peer manzilidan Ed25519 bilan imzolangan
 so'rov orqali oladi (maxfiy kalit faqat shu serverda — DASH_SIGN_KEY, ular faqat ochiq kalitni saqlaydi).
 Hech qayerda email yoki telefon ko'rsatilmaydi: faqat ism, kirish usuli va vaqt.
 """
@@ -111,7 +111,7 @@ def collect_own(now: datetime | None = None) -> dict:
                   for r in sorted(users, key=lambda x: _utc(x.created) or now, reverse=True)[:12]]
         paid_today = select(Order).where(Order.status == "paid", Order.paid_at >= start)
         return {
-            "app": "ApexTrader",
+            "app": "Apexory",
             "at": int(now.timestamp() * 1000),
             "online": n(select(func.count(func.distinct(Visit.device))).where(Visit.last_at > now - timedelta(minutes=5))),
             "visitorsToday": int(vis.get(_day(now), 0)),
@@ -132,7 +132,7 @@ def collect_own(now: datetime | None = None) -> dict:
             "signups14": signups14,
             "visitors14": [int(vis.get(d, 0)) for d in days14],
             "recent": recent,
-            # ApexTrader'ga xos: savdo faolligi
+            # Apexory'ga xos: savdo faolligi
             "binanceUsers": n(select(func.count(func.distinct(ApiKey.user_id)))),
             "botsActive": n(select(func.count()).select_from(Bot).where(Bot.active.is_(True))),
             "tradesToday": n(select(func.count()).select_from(Trade).where(Trade.mode != "reference", Trade.created >= start)),
@@ -182,7 +182,7 @@ def fetch_peer(url: str, key_b64: str | None = None, opener=urllib.request.urlop
         return None
     path = urllib.parse.urlparse(url).path
     try:
-        req = urllib.request.Request(url, headers={"x-apex-dash": _sign_header(path, key_b64), "User-Agent": "apextrader-dashboard/1"})
+        req = urllib.request.Request(url, headers={"x-apex-dash": _sign_header(path, key_b64), "User-Agent": "apexory-dashboard/1"})
         with opener(req, timeout=8) as r:
             data = json.loads(r.read().decode())
         return data if isinstance(data.get("users"), int) else None

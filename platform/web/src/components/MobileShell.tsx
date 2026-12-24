@@ -74,7 +74,7 @@ export function SideDrawer<T extends string>({ open, items, active, onSelect, on
           ))}
         </nav>
         <div className="sd-theme"><span>Ko'rinish</span><GlassThemeToggle /></div>
-        <p className="sd-foot">ApexTrader</p>
+        <p className="sd-foot">Apexory</p>
       </aside>
     </div>,
     document.body,

@@ -90,7 +90,7 @@ export function SecurityCenter() {
           }}
         />
       )}
-      {offer && <BioOffer label={bioLabel()} face={bioFace()} enable={() => enableBio('ApexTrader', fresh.current)} onClose={() => { fresh.current = ''; setOffer(false); }} />}
+      {offer && <BioOffer label={bioLabel()} face={bioFace()} enable={() => enableBio('Apexory', fresh.current)} onClose={() => { fresh.current = ''; setOffer(false); }} />}
       {list && <SessionsSheet onClose={() => setList(false)} />}
     </>
   );
@@ -122,7 +122,7 @@ function BioSetting({ len }: { len?: number }) {
       {ask && createPortal(
         <VaultScreen label="PIN bilan tasdiqlash" onCancel={() => setAsk(false)}>
           <PinPad length={len} title="PIN kodni kiriting" subtitle={`${bioLabel()} ni yoqish uchun tasdiqlang.`} successTitle="Yoqildi"
-            onSubmit={(pin) => enableBio('ApexTrader', pin)} onSuccess={() => { setAsk(false); setBio(true); }} />
+            onSubmit={(pin) => enableBio('Apexory', pin)} onSuccess={() => { setAsk(false); setBio(true); }} />
         </VaultScreen>,
         document.body,
       )}

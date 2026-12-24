@@ -95,7 +95,7 @@ def test_json_login_and_email_check(env):
                headers={"Accept": "application/json"}).json()
     assert r["ok"] and r["redirect"] == "/signals"
     c.post("/logout")
-    assert c.get("/api/auth/email?email=a@b.uz").json() == {"valid": True, "exists": True, "name": "Ali"}
+    assert c.get("/api/auth/email?email=a@b.uz").json() == {"valid": True, "exists": True}
     bad = c.post("/login", data={"email": "a@b.uz", "password": "nope"}, headers={"Accept": "application/json"})
     assert bad.status_code == 400 and not bad.json()["ok"]
     assert c.post("/login", data={"email": "a@b.uz", "password": "12345678"},

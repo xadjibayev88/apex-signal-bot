@@ -9,7 +9,7 @@ ROOT = Path(os.environ.get("APEXBOT_HOME", Path(__file__).resolve().parent.paren
 LIVE_PHRASE = "ROZIMAN"
 
 DEFAULTS = {
-    "channels": ["@Apex_Trader_Uz"],
+    "channels": ["@Apexory_AI"],
     "mode": "dry",               # dry | live
     "live_confirm": "",          # real rejim uchun aynan "ROZIMAN" yozilishi shart
     "testnet": False,

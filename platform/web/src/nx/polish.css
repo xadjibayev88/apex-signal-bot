@@ -38,6 +38,9 @@
 .nx-lux .nx-btn.ghost, [data-skin='light'] .nx-lux .nx-btn.ghost { color: #fff; background: rgba(255, 255, 255, .13); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .1); }
 .nx-lux .nx-btn.ghost .nx-btn-ic, [data-skin='light'] .nx-lux .nx-btn.ghost .nx-btn-ic { background: rgba(255, 255, 255, .14); color: #fff; }
 .nx-lux .nx-btn:disabled { opacity: 1; color: rgba(255, 255, 255, .62); } .nx-lux .nx-btn:disabled .nx-btn-ic { opacity: .6; }
+/* O'chiq asosiy tugma: oq fon qolsa, och matn ko'rinmay qoladi (egasi 2026-12-23, «To'ldirish») */
+.nx-lux .nx-btn:disabled:not(.ghost) { color: rgba(255, 255, 255, .72); background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
+.nx-lux .nx-btn:disabled:not(.ghost) .nx-btn-ic { background: rgba(255, 255, 255, .12); color: #fff; }
 .nx-lux.nw-hero { padding: 20px 20px 20px; } .nx-lux .nw-bal { margin-top: 20px; } .nx-lux .nw-acts { margin-top: 18px; }
 
 .nx-lux .ao-money-dec, [data-skin='light'] .nx-lux .ao-money-dec { color: rgba(255, 255, 255, .72) !important; }
@@ -118,3 +121,20 @@ html:not(.lite):not([data-motion='reduce']) .nx-asks button:nth-child(2) { anima
 [data-skin][data-skin] body .avatar-sheet.avatar-sheet { max-height: min(86vh, 86dvh); } .avatar-sheet .avatar-actions { display: grid; gap: 8px; margin: 4px 0 6px; } [data-skin][data-skin] body .avatar-sheet .avatar-actions { justify-content: stretch; } [data-skin][data-skin] body .avatar-sheet .avatar-actions .nx-btn { width: 100%; padding: 0 20px; justify-content: center; text-align: center; gap: 8px; }
 [data-skin][data-skin] body .avatar-sheet .avatar-grid { gap: 9px; margin: 0; } [data-skin][data-skin] body .avatar-sheet .avatar-opt { border: 1px solid rgba(var(--ink), .09); border-radius: 18px; background: var(--px-well); }
 [data-skin][data-skin] body .avatar-sheet .avatar-opt.on { border-color: transparent; box-shadow: 0 0 0 2.5px var(--nx-violet, #6E57F6); }
+
+/* Savdo rejimi belgisi (ModeStrip.tsx) */
+.nx-mode { background: var(--nx-glass); display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--nx-hair2); color: var(--nx-cyan); }
+.nx-mode svg { flex: none; }
+.nx-mode b { color: var(--nx-text, inherit); font-weight: 700; font-size: 13.5px; }
+.nx-mode small { color: var(--nx-muted); font-size: 12.5px; line-height: 1.4; }
+.nx-foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; margin-top: 4px; }
+.nx-foot-links a { display: inline-flex; align-items: center; min-height: 40px; }
+
+/* Telegram orqali tasdiqlash qutisi (SocialLogin.tsx): matn mavzu rangida, ikkala amal ham teng tugma */
+[data-skin][data-skin] body .tg-wait { grid-template-columns: 10px minmax(0, 1fr); gap: 12px; margin-top: 2px; padding: 16px; border-radius: 22px; color: var(--nx-text); font-size: 14.5px; line-height: 1.5; background: rgba(var(--c-cyan), .09); border: 1px solid rgba(var(--c-cyan), .28); }
+[data-skin][data-skin] body .tg-wait b, [data-skin][data-skin] body .tg-wait strong { font-weight: 700; color: var(--nx-text); }
+[data-skin][data-skin] body .tg-wait-dot { margin-top: 6px; }
+[data-skin][data-skin] body .tg-wait-row { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+[data-skin][data-skin] body .tg-wait-row > :is(a, .btn-link) { display: flex; align-items: center; justify-content: center; width: 100%; height: auto; min-height: 46px; padding: 6px 12px; border-radius: 16px; font-size: 14px; font-weight: 700; line-height: 1.25; text-align: center; text-decoration: none; }
+[data-skin][data-skin] body .tg-wait-row > a { color: #fff; background: #1B7FB4; }
+[data-skin][data-skin] body .tg-wait-row > .btn-link { color: var(--nx-text); background: var(--px-well); border: 1px solid var(--nx-hair2); }

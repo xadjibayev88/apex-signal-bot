@@ -10,9 +10,7 @@ html:is([data-theme], :not([data-theme])) body .aur {
 }
 html:is([data-theme], :not([data-theme])) body .aur .aur-top { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top) + 14px) 18px 0; animation: zap-down .6s cubic-bezier(.2, .9, .25, 1) both; }
 html:is([data-theme], :not([data-theme])) body .aur .aur-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: .16em; color: var(--zt) !important; }
-html:is([data-theme], :not([data-theme])) body .aur .aur-brand::before { content: ''; width: 22px; height: 22px; border-radius: 7px; background: linear-gradient(135deg, var(--zv2), var(--zv3)); box-shadow: 0 0 18px rgba(147, 18, 255, .7);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h7l-1 8 9-12h-7z'/%3E%3C/svg%3E") center/16px no-repeat, linear-gradient(#000, #000);
-  -webkit-mask-composite: xor; mask-composite: exclude; }
+html:is([data-theme], :not([data-theme])) body .aur .aur-brand::before { content: ''; width: 30px; height: 30px; border-radius: 9px; background: url('/static/brand/mark.svg?v=5') center / cover; }
 html:is([data-theme], :not([data-theme])) body .aur .aur-close { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .14) !important; background: rgba(255, 255, 255, .06) !important; color: var(--zt) !important; display: grid; place-items: center; }
 html:is([data-theme], :not([data-theme])) body .aur .aur-stage { position: relative; z-index: 2; flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 22px; padding: 12vh 16px calc(env(safe-area-inset-bottom) + 18px); }
 
@@ -49,7 +47,7 @@ html:is([data-theme], :not([data-theme])) body .aur .aur-error { color: #FF8A7A 
 html:is([data-theme], :not([data-theme])) body .aur .aur-or { display: flex; align-items: center; gap: 10px; margin: 14px 0 10px; color: var(--zm) !important; font-size: 12px; }
 html:is([data-theme], :not([data-theme])) body .aur .aur-or::before, html:is([data-theme], :not([data-theme])) body .aur .aur-or::after { content: ''; flex: 1; height: 1px; background: rgba(255, 255, 255, .1); }
 html:is([data-theme], :not([data-theme])) body .aur .aur-social { display: grid; gap: 8px; }
-html:is([data-theme], :not([data-theme])) body .aur .aur-social button, html:is([data-theme], :not([data-theme])) body .aur .ga-social-btn { height: 46px; border-radius: 999px !important; background: #121018 !important; color: var(--zt) !important; border: 1px solid rgba(255, 255, 255, .12) !important; box-shadow: none !important; }
+html:is([data-theme], :not([data-theme])) body .aur .aur-social button:not(.btn-link), html:is([data-theme], :not([data-theme])) body .aur .ga-social-btn { height: 46px; border-radius: 999px !important; background: #121018 !important; color: var(--zt) !important; border: 1px solid rgba(255, 255, 255, .12) !important; box-shadow: none !important; }
 html:is([data-theme], :not([data-theme])) body .aur .aur-switch { margin: 14px 0 0; text-align: center; font-size: 13px; color: var(--zm) !important; }
 html:is([data-theme], :not([data-theme])) body .aur .aur-switch button { background: none; border: 0; color: #C77DFF !important; font: inherit; font-weight: 700; cursor: pointer; }
 html:is([data-theme], :not([data-theme])) body .aur .aur-welcome { position: relative; z-index: 2; text-align: center; animation: zap-rise .6s cubic-bezier(.16, 1, .3, 1) both; }

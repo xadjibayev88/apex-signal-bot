@@ -1,4 +1,4 @@
-/* ApexTrader UI effektlari: Odometer Roll, Skeleton Loading, Pull to Refresh, Swipe to Delete, Confetti Burst. */
+/* Apexory UI effektlari: Odometer Roll, Skeleton Loading, Pull to Refresh, Swipe to Delete, Confetti Burst. */
 (() => {
   const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;

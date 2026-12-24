@@ -36,7 +36,7 @@ function Dial({ progress, phase }: { progress: number; phase: Phase }) {
         <circle cx="22" cy="22" r={R} className="pr-track" />
         <circle cx="22" cy="22" r={R} className="pr-arc" stroke="url(#pr-g)" strokeDasharray={LEN} strokeDashoffset={LEN * (1 - arc)} opacity={arc > 0.02 ? 1 : 0} />
       </svg>
-      <span className="pr-logo"><img src="./apex-mark.svg?v=4" alt="" width={34} height={34} draggable={false} /></span>
+      <span className="pr-logo"><img src="./apex-mark.svg?v=5" alt="" width={34} height={34} draggable={false} /></span>
       <svg viewBox="0 0 24 24" className="pr-mark">{phase === 'failed' ? <path d="M12 6.5v7M12 17.4v.1" /> : <path d="M6.5 12.6l3.7 3.7 7.4-8" />}</svg>
     </span>
   );

@@ -7,6 +7,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import os
 import time
 import urllib.error
 import urllib.parse
@@ -33,6 +34,12 @@ class ExchangeError(RuntimeError):
         self.code = code
 
 
+def writes_allowed() -> bool:
+    """Demo rejim qulfi: TRADING_MODE=demo bo'lsa haqiqiy birjaga hech qanday buyurtma, bekor qilish yoki sozlama so'rovi ketmaydi —
+    LIVE_TRADING_ENABLED yoki MANUAL_ORDERS_ENABLED adashib yoqilgan bo'lsa ham. Testnet va o'qish so'rovlari ochiq."""
+    return os.environ.get("TRADING_MODE", "").strip().lower() != "demo"
+
+
 class Binance:
     def __init__(self, key: str = "", secret: str = "", testnet: bool = False, timeout: int = 15):
         self._key, self._secret = key, secret.encode()
@@ -43,6 +50,8 @@ class Binance:
 
     # ---- past daraja
     def _request(self, method: str, path: str, params: dict | None = None, signed: bool = False, base: str | None = None):
+        if method != "GET" and (base or self.base) != TEST_URL and not writes_allowed():
+            raise ExchangeError("DEMO", "virtual rejim: real buyurtma yuborilmadi")
         params = {k: v for k, v in (params or {}).items() if v is not None}
         if signed:
             params["timestamp"] = int(time.time() * 1000) + self._offset

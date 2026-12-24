@@ -36,14 +36,14 @@ export function PinRecovery({ kind: initial, onDone, onCancel }: { kind: 'telegr
       {step === 'start' && (
         <form className="sc-form" onSubmit={(e) => { e.preventDefault(); void start(); }}>
           <h2>PIN kodni tiklash</h2>
-          {kind === 'telegram' && <p className="nx-note">ApexTrader boti Telegram'ingizga 6 raqamli kod yuboradi. Kod 10 daqiqa amal qiladi.</p>}
+          {kind === 'telegram' && <p className="nx-note">Apexory boti Telegram'ingizga 6 raqamli kod yuboradi. Kod 10 daqiqa amal qiladi.</p>}
           {kind === 'password' && (
             <>
               <p className="nx-note">Hisobingiz parolini kiriting, keyin yangi PIN qo'yasiz.</p>
               <input type="password" autoComplete="current-password" aria-label="Hisob paroli" placeholder="Hisob paroli" value={password} onChange={(e) => setPassword(e.target.value)} />
             </>
           )}
-          {!kind && <p className="nx-note"><T s="Bu hisobga Telegram ulanmagan, shuning uchun kod yuborib bo'lmaydi. Yordam uchun {0} ga yozing." v={[<a href="https://t.me/ApexTrade_Uz_bot?start=aloqa" target="_blank" rel="noreferrer">@ApexTrade_Uz_bot</a>]} /></p>}
+          {!kind && <p className="nx-note"><T s="Bu hisobga Telegram ulanmagan, shuning uchun kod yuborib bo'lmaydi. Yordam uchun {0} ga yozing." v={[<a href="https://t.me/Apexory_bot?start=aloqa" target="_blank" rel="noreferrer">@Apexory_bot</a>]} /></p>}
           {err && <p className="nx-err" role="alert">{err}</p>}
           {kind && <button type="submit" className="nx-btn" disabled={busy}><span>{busy ? 'Yuborilmoqda…' : kind === 'telegram' ? 'Kod yuborish' : 'Davom etish'}</span></button>}
           {kind === 'telegram' && err && <button type="button" className="nx-text-btn" onClick={() => go('code')}>Kodim bor</button>}

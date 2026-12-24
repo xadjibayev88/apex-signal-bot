@@ -22,7 +22,7 @@ import { fileToDataUrl } from './Super';
 import '../nx/wallet.css';
 
 type Tx = { id: number; kind: 'deposit' | 'withdraw' | 'pnl'; method: string; amount: number; status: string; note: string; created: number };
-type W = { live?: boolean; terms: boolean; balance: number; pendingDeposit: number; pendingWithdraw: number; premiumMin: number; minDeposit: number; premium: boolean; history: Tx[] };
+type W = { live?: boolean; deposits?: boolean; terms: boolean; balance: number; pendingDeposit: number; pendingWithdraw: number; premiumMin: number; minDeposit: number; premium: boolean; history: Tx[] };
 // Egasi (2026-12-19): faqat kripto — USDT (TRC20 / BEP20) va Binance orqali.
 type Method = 'usdt_trc20' | 'usdt_bep20';
 type TxFilter = 'all' | 'deposit' | 'withdraw' | 'pnl';
@@ -74,7 +74,7 @@ export function WalletPage() {
         <section className="nx-aurora nx-lux nw-guest">
           <span className="nx-mono">Umumiy hisob · avto-savdo</span>
           <h2>Balansdan foydalanish uchun kiring</h2>
-          <p>USDT bilan to'ldirasiz, bot ApexTrader signallari bo'yicha savdo qiladi. Futures savdosi yuqori xavfli.</p>
+          <p>USDT bilan to'ldirasiz, bot Apexory signallari bo'yicha savdo qiladi. Futures savdosi yuqori xavfli.</p>
           <button type="button" className="nx-btn" onClick={() => setAuth(true)}>
             <span>Kirish</span><span className="nx-btn-ic"><Ic name="arrow" size={18} /></span>
           </button>
@@ -101,6 +101,7 @@ export function WalletPage() {
 
   const day = todayPnl(w.history);
   const off = w.live === false; // serverda real savdo o'chiq — «faol» deb ko'rsatilmaydi
+  const own = me.mode === 'live';       // egasining o'z Binance hisobida real savdo ochiq
   const active = w.balance > 0 && !off;
   return (
     <div className={`page nw ${first ? 'nw-first' : ''}`}>
@@ -110,7 +111,7 @@ export function WalletPage() {
         <Art3D kind="coin" size={112} light className="nx-hero-art low" />
         <div className="nw-hero-top">
           <span className="nx-mono">Umumiy balans · USDT</span>
-          <span className={`nx-state ${active ? 'on' : ''}`}><i />{off ? "Real savdo o'chiq" : active ? 'Avto-savdo faol' : 'Kutilmoqda'}</span>
+          <span className={`nx-state ${active || own ? 'on' : ''}`}><i />{own ? 'Real savdo yoniq' : off ? "Real savdo o'chiq" : active ? 'Avto-savdo faol' : 'Kutilmoqda'}</span>
         </div>
         <div className="nx-big nw-bal">
           {hidden ? (
@@ -122,10 +123,12 @@ export function WalletPage() {
           {w.pendingDeposit > 0 && <span className="nx-pill"><Ic name="clock" size={12} />&nbsp;{`+${usd(w.pendingDeposit)} tekshirilmoqda`}</span>}
           {w.pendingWithdraw > 0 && <span className="nx-pill"><Ic name="clock" size={12} />&nbsp;{`−${usd(w.pendingWithdraw)} so'rovda`}</span>}
         </div>
-        {off && <p className="nw-hint">Hozir serverda real savdo o'chirilgan: umumiy hisobda yangi savdolar ochilmayapti.</p>}
+        {own && <p className="nw-hint">Real savdo Binance Futures balansingizdan ochiladi. Bu yerdagi balans alohida hisob.</p>}
+        {off && !own && <p className="nw-hint">Hozir serverda real savdo o'chirilgan: umumiy hisobda yangi savdolar ochilmayapti.</p>}
         {!off && !active && <p className="nw-hint">Balans to'ldirilib, admin tasdiqlagach avto-savdo shu hisob bilan ishlaydi.</p>}
+        {w.deposits === false && <p className="nw-hint">To'ldirish vaqtincha to'xtatilgan. Yechib olish ishlaydi.</p>}
         <div className="nw-acts">
-          <button type="button" className="nx-btn" onClick={() => setSheet('deposit')}>
+          <button type="button" className="nx-btn" onClick={() => setSheet('deposit')} disabled={w.deposits === false}>
             <span>To'ldirish</span><span className="nx-btn-ic"><Ic name="plus" size={18} /></span>
           </button>
           <button type="button" className="nx-btn ghost" onClick={() => setSheet('withdraw')} disabled={w.balance <= 0}>
@@ -134,7 +137,7 @@ export function WalletPage() {
         </div>
       </section>
 
-      <History rows={w.history} onTop={() => setSheet('deposit')} />
+      <History rows={w.history} onTop={() => w.deposits !== false && setSheet('deposit')} />
       <Sim100 />
       <How />
 
@@ -259,10 +262,10 @@ function Sim100() {
 }
 
 const TERMS = [
-  "Balans umumiy savdo hisobiga qo'shiladi va avto-bot uni ApexTrader signallari bo'yicha Binance futures'da (20x gacha yelka) savdo qiladi.",
+  "Balans umumiy savdo hisobiga qo'shiladi va avto-bot uni Apexory signallari bo'yicha Binance futures'da (20x gacha yelka) savdo qiladi.",
   "Futures savdosi yuqori xavfli: balansning bir qismi yoki hammasi yo'qolishi mumkin. Hech qanday foyda kafolatlanmaydi; o'tgan natijalar kelajakni anglatmaydi.",
   "Balansingizga faqat haqiqiy yopilgan savdolarning sof natijasi (foyda yoki zarar) ulushingizga qarab yoziladi.",
-  "ApexTrader litsenziyaga ega investitsiya kompaniyasi yoki bank emas; mablag'lar sug'urtalanmagan.",
+  "Apexory litsenziyaga ega investitsiya kompaniyasi yoki bank emas; mablag'lar sug'urtalanmagan.",
   "Yechib olish so'rovi admin tomonidan qo'lda bajariladi (odatda 24 soat ichida). Ochiq savdolar yopilguncha kechikishi mumkin.",
   "Faqat yo'qotishga tayyor bo'lgan summa bilan to'ldiring. To'ldirish orqali shu shartlarga o'z ixtiyoringiz bilan rozilik bildirasiz.",
 ];

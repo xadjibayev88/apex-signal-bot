@@ -34,10 +34,19 @@ const MENU: [Section, ComponentProps<typeof Ic>['name'], string, string][] = [
 
 /** t.me havolasi: Telegram ichida — Telegram'ning o'zida, brauzerda — yangi oynada. */
 function openTg(e: React.MouseEvent<HTMLAnchorElement>) {
-  const tg = (window as unknown as { Telegram?: { WebApp?: { initData?: string; openTelegramLink?: (u: string) => void } } }).Telegram?.WebApp;
+  const w = window as unknown as {
+    Telegram?: { WebApp?: { initData?: string; openTelegramLink?: (u: string) => void } };
+    TelegramWebviewProxy?: { postEvent: (type: string, data: string) => void };
+  };
+  const tg = w.Telegram?.WebApp;
+  const url = new URL(e.currentTarget.href);
   if (tg?.initData && tg.openTelegramLink) {
     e.preventDefault();
-    tg.openTelegramLink(e.currentTarget.href);
+    tg.openTelegramLink(url.href);
+  } else if (w.TelegramWebviewProxy) {
+    // Telegram skripti hali yuklanmagan: WebView oddiy yangi oynani ochmaydi, ilovaning o'z ko'prigi ishlaydi.
+    e.preventDefault();
+    w.TelegramWebviewProxy.postEvent('web_app_open_tg_link', JSON.stringify({ path_full: url.pathname + url.search }));
   }
 }
 
@@ -139,7 +148,7 @@ export function Profile(_: { onPremium?: () => void }) {
       )}
       {open === 'review' && (
         <ProfileSheet title="Fikr qoldirish" onClose={close}>
-          <div className="nx-group nx-review"><ReviewForm loggedIn={!!u} placeholder="ApexTrader haqida fikringiz…" /></div>
+          <div className="nx-group nx-review"><ReviewForm loggedIn={!!u} placeholder="Apexory haqida fikringiz…" /></div>
         </ProfileSheet>
       )}
       {open === 'auto' && u && (
@@ -156,8 +165,14 @@ export function Profile(_: { onPremium?: () => void }) {
         </ProfileSheet>
       )}
       <p className="nx-foot">
-        Aloqa: <a href="https://t.me/ApexTrade_Uz_bot?start=aloqa" target="_blank" rel="noreferrer" onClick={openTg}>@ApexTrade_Uz_bot</a>
+        Aloqa: <a href="https://t.me/Apexory_bot?start=aloqa" target="_blank" rel="noreferrer" onClick={openTg}>@Apexory_bot</a>
         <br />Futures savdosi yuqori xavfli. Signallar moliyaviy maslahat emas.
+        <span className="nx-foot-links">
+          <a href="/legal/terms" target="_blank" rel="noreferrer">Foydalanish shartlari</a>
+          <a href="/legal/privacy" target="_blank" rel="noreferrer">Maxfiylik</a>
+          <a href="/legal/risk" target="_blank" rel="noreferrer">Xavflar haqida</a>
+          <a href={`https://t.me/share/url?url=${encodeURIComponent(`${location.origin}/open`)}&text=Apexory`} target="_blank" rel="noreferrer" onClick={openTg}>Ilovani ulashish</a>
+        </span>
       </p>
       {auth && <AuthScreen initial="login" onDone={() => setAuth(false)} onSkip={() => setAuth(false)} />}
     </div>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070A1E">
+<title>{{ t.title }}</title><meta name="description" content="{{ t.desc }}">
+<link rel="canonical" href="{{ base }}/welcome{{ '' if lang == 'en' else '?lang=' ~ lang }}">
+{% for l in langs %}<link rel="alternate" hreflang="{{ l }}" href="{{ base }}/welcome{{ '' if l == 'en' else '?lang=' ~ l }}">{% endfor %}
+<meta property="og:type" content="website"><meta property="og:title" content="{{ t.title }}"><meta property="og:description" content="{{ t.desc }}">
+<meta property="og:image" content="{{ base }}/static/launch/og.jpg?v=2"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/static/brand/icon-192.png?v=5"><link rel="stylesheet" href="/static/launch/launch.css?v=2">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="brand" href="/welcome{{ '' if lang == 'en' else '?lang=' ~ lang }}"><img src="/static/brand/icon-192.png?v=5" alt="" width="36" height="36">Apexory</a>
+  <nav class="langs" aria-label="Language">{% for l in langs %}<a href="/welcome?lang={{ l }}" lang="{{ l }}" hreflang="{{ l }}"{% if l == lang %} aria-current="true"{% endif %}>{{ {'en': 'EN', 'uz': "O'z", 'ru': 'Рус'}[l] }}</a>{% endfor %}</nav>
+</header>
+<main>
+<div class="hero">
+  <div>
+    <p class="beta">{{ t.beta }}</p>
+    <h1>{{ t.h1 }}</h1>
+    <p class="lead">{{ t.lead }}</p>
+    <div class="cta"><a class="btn main" href="/open">{{ t.open }}</a><a class="btn" href="{{ support }}">{{ t.help }}</a></div>
+    <p class="risk">{{ t.risk }} <a href="/legal/risk">{{ t.docs.risk }}</a></p>
+  </div>
+  <figure class="phone"><div>{% if video %}<video src="/static/launch/demo.mp4?v=2" poster="/static/launch/poster.jpg?v=2" width="390" height="844" controls muted loop playsinline preload="metadata" aria-label="{{ t.video }}"></video>{% endif %}</div>
+  <figcaption>{{ t.video }}</figcaption></figure>
+</div>
+<section><h2>{{ t.h_sig }}</h2><dl class="sig">{% for a, b in t.sig %}<div><dt>{{ a }}</dt><dd>{{ b }}</dd></div>{% endfor %}</dl></section>
+<section><h2>{{ t.h_mode }}</h2>
+<table><thead><tr><td></td><th scope="col">{{ t.virtual }}</th><th scope="col">{{ t.real }}</th></tr></thead>
+<tbody>{% for h, v, r in t.mode %}<tr><th scope="row">{{ h }}</th><td data-h="{{ t.virtual }}">{{ v }}</td><td data-h="{{ t.real }}">{{ r }}</td></tr>{% endfor %}</tbody></table></section>
+<section class="sup" id="support"><div><h2>{{ t.h_sup }}</h2><p>{{ t.sup }}</p></div><a class="btn" href="{{ support }}">{{ t.help }}</a></section>
+</main>
+<footer>{% for d in docs %}<a href="/legal/{{ d }}">{{ t.docs[d] }}</a>{% endfor %}<p>{{ t.foot }}</p></footer>
+</div>
+</body></html>

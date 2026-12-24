@@ -1,6 +1,7 @@
 // Hisob holati: foydalanuvchi, obuna (Super), Google sozlamasi va progressni server bilan sinxronlash.
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { tgInitData, tgWebApp } from '../engine/telegram';
+import { tgUserId } from '../engine/launch';
 import { clearPrivate } from './data';
 
 export interface AccountUser {
@@ -37,7 +38,9 @@ interface Me {
   googleClientId: string | null;
   auth?: { appleClientId: string | null; facebookAppId: string | null; telegramBot: string | null; telegramBotId?: number | null };
   billing: BillingInfo;
-  telegram?: { linked: boolean; notify: boolean };
+  telegram?: { id?: number | null; linked: boolean; notify: boolean };
+  /** virtual — server birjaga real buyurtma yubormaydi. */
+  mode?: 'virtual' | 'live';
   /** Serverdagi ilova qulfi. */
   pin?: { set: boolean; len?: number; locked: boolean; recovery: 'telegram' | 'password' | null };
 }
@@ -110,9 +113,15 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         const t = window.setInterval(() => (sdk() || ++n > 40) && clearInterval(t), 250);
       }
       const me0 = await api<Me>('me');
-      if (me0.ok && !me0.body.user) {
+      // Bitta telefonda ikkita Telegram hisobi bo'lsa cookie umumiy: ochgan odam boshqasining hisobini ko'rib qolmasin.
+      const mine = tgUserId(initData), linked = me0.body.telegram?.id;
+      const other = !!me0.body.user && !!mine && !!linked && linked !== mine;
+      if (other) { clearPrivate(); setMe(EMPTY); }
+      if (me0.ok && (!me0.body.user || other)) {
         const r = await api('auth/telegram', { method: 'POST', body: JSON.stringify({ initData }) });
-        if (r.ok) await refresh();
+        // Almashganda sahifa qaytadan ochiladi: yo'lda qolgan so'rovlar eski cookie'ni qaytarib qo'ymasin, ekranda begona ma'lumot qolmasin.
+        if (r.ok && other) { location.reload(); return; }
+        if (r.ok || other) await refresh();
       }
     })();
   }, [refresh]);

@@ -244,7 +244,7 @@ export function AppLockGate({ children }: { children: ReactNode }) {
         />
       )}
       {user && !closed && next === 'bio' && (
-        <BioOffer label={bioLabel()} face={bioFace()} enable={() => enableBio('ApexTrader', typed.current)}
+        <BioOffer label={bioLabel()} face={bioFace()} enable={() => enableBio('Apexory', typed.current)}
           onClose={() => { try { localStorage.setItem(ASKED, '1'); } catch { /* bloklangan */ } typed.current = ''; setNext(null); }} />
       )}
     </>

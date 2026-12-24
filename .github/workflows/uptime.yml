@@ -1,0 +1,28 @@
+# Sayt tirikligini tekshiradi. Jadval faqat asosiy branchda (main) ishlaydi; yiqilsa GitHub repo egasiga email yuboradi.
+name: Apexory uptime
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: uptime
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      URL: https://apexory.up.railway.app
+    steps:
+      - name: Tayyorlik (baza va savdo kuzatuvchisi)
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -m 20 -o body -w '%{http_code}' "$URL/health/ready" || true)
+            # yangi versiya hali chiqarilmagan bo'lsa /health/ready yo'q: eski manzil tekshiriladi
+            [ "$code" = 404 ] && code=$(curl -s -m 20 -o body -w '%{http_code}' "$URL/health" || true)
+            echo "urinish $i: $code"
+            [ "$code" = 200 ] && exit 0
+            sleep 30
+          done
+          head -c 300 body || true
+          exit 1

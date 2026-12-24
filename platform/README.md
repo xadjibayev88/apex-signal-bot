@@ -25,6 +25,16 @@ Boshqa odamlar pulini boshqarish yoki pullik signal sotish litsenziya talab qili
 | `ADMIN_EMAILS` | vergul bilan admin emaillar (ixtiyoriy) |
 | `LIVE_TRADING_ENABLED` | `1` = real savdo yoqilgan |
 | `MAX_LEVERAGE` | standart 20 |
+| `TRADING_MODE` | `demo` (Docker'da standart) = Binance'ga hech qanday real buyurtma ketmaydi, boshqa sozlama yoqilgan bo'lsa ham. `live` = qulf ochiladi |
+| `MANUAL_ORDERS_ENABLED` | `1` = ilovadan PIN bilan pozitsiya ochish, yopish va TP/SL o'zgartirish |
+| `LIVE_ACCESS` | `owner` = real savdo faqat egasining (admin hisobi yoki `ADMIN_TELEGRAM_IDS`) o'z Binance hisobida |
+| `LIVE_COUNTRIES` | real savdo ochiq mamlakatlar (`DE,FR`), yurist tasdiqlagach to'ldiriladi. Bo'sh = hech kimga |
+| `BLOCKED_COUNTRIES` | qo'shimcha taqiqlangan mamlakatlar |
+| `WALLET_DEPOSITS_ENABLED` | `0` = umumiy hisobni to'ldirish yopiq (yechish doim ochiq). Standart `1` |
+| `BACKUP_KEY`, `BACKUP_CHAT_ID` | kunlik shifrlangan zaxira nusxa (`python -m app.backup key` kalit yaratadi) |
+| `ERROR_ALERTS` | `0` = xatolar admin Telegram'iga yuborilmaydi |
+| `LEGAL_APPROVED` | `1` = huquqiy sahifalardan «Draft» belgisi olinadi (faqat yurist tasdiqlagach) |
+| `BOT_DEFAULT_LANG` | bot tili aniqlanmaganda: `en` (standart), `uz`, `ru` |
 
 Server Binance ruxsat beradigan regionda bo'lishi kerak (AQSh IP'lari 451 qaytaradi). Tekshirish: `/health/binance`.
 
@@ -72,7 +82,7 @@ Ilova o'zi signal beradi, o'zi yopadi va natijani Telegram kanalga ham yozadi:
 | O'zgaruvchi | Ma'nosi | Standart |
 |---|---|---|
 | `AUTOSIG_ENABLED` | `1` = avto-signal yoqilgan | `0` |
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHANNEL` | kanalga yozish (bot kanalda admin bo'lsin; `@kanal` yoki `-100…`) | — |
+| `LOGIN_BOT_TOKEN`, `TELEGRAM_CHANNEL` | kanalga ilova boti yozadi, bo'lmasa `TELEGRAM_BOT_TOKEN` (bot kanalda admin bo'lsin, tekshirish: `/health/telegram`; `@kanal` yoki `-100…`) | — |
 | `APP_URL` | kanal xabarlaridagi ilova havolasi | — |
 | `AUTOSIG_SYMBOLS` | vergul bilan juftliklar | BTC, ETH, SOL, BNB, XRP, DOGE, TON, LINK, AVAX, SUI |
 | `AUTOSIG_TIMEFRAME` | `5m` `15m` `30m` `1h` `2h` `4h` | `15m` |

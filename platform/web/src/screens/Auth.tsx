@@ -1,4 +1,5 @@
 // Kirish / ro'yxatdan o'tish: Google, email + parol, yoki mehmon sifatida davom etish.
+import { currentLang } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { useAccount } from '../state/account';
 import { SocialLogin } from '../components/SocialLogin';
@@ -164,7 +165,7 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
             else finish();
           },
         });
-        window.google.accounts.id.renderButton(gBtn.current, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: Math.min(360, gBtn.current.clientWidth || 320), locale: 'uz' });
+        window.google.accounts.id.renderButton(gBtn.current, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: Math.min(360, gBtn.current.clientWidth || 320), locale: currentLang() });
       })
       .catch(() => alive && setGFail(true));
     return () => {
@@ -209,7 +210,7 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
     <div className={`aur ${done ? 'is-done' : ''} is-${phase}`} role="dialog" aria-modal="true" aria-label={login ? 'Kirish' : "Ro'yxatdan o'tish"}>
       <AuroraSky phase={phase} />
       <header className="aur-top">
-        <span className="aur-brand">ApexTrader</span>
+        <span className="aur-brand">Apexory</span>
         {onSkip && !done && (
           <button type="button" className="aur-close" onClick={onSkip} aria-label="Yopish">
             <Ic name="close" size={16} />
@@ -291,6 +292,7 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
               </>
             )}
 
+            <p className="aur-legal">Davom etish bilan 18 yoshdan katta ekaningizni tasdiqlaysiz. <a href="/legal/terms" target="_blank" rel="noreferrer">Foydalanish shartlari</a> · <a href="/legal/privacy" target="_blank" rel="noreferrer">Maxfiylik</a> · <a href="/legal/risk" target="_blank" rel="noreferrer">Xavflar haqida</a></p>
             {onSkip && <p className="aur-switch"><button type="button" onClick={onSkip}>Keyinroq</button></p>}
           </section>
         </div>

@@ -10,7 +10,7 @@ export interface Pos {
 export type EvKind = 'open' | 'skip' | 'close' | 'tp' | 'error' | 'pause' | 'resume' | 'stop' | 'order';
 export interface Ev { id: number; kind: EvKind; symbol: string; text: string; at: number }
 export interface Control {
-  ok: boolean; connected: boolean; live: boolean; manual: boolean; telegram: boolean; error?: string;
+  ok: boolean; connected: boolean; live: boolean; manual: boolean; feePct: number; maxLeverage: number; telegram: boolean; error?: string;
   notify: { copy: boolean; liq: boolean };
   journal: Ev[];
   bot: { active: boolean; configured: boolean; open: number; maxPositions: number; dailyLossPct: number; maxExposure: number } | null;
@@ -58,7 +58,7 @@ export const left = (ms: number, now = Date.now()) => {
 
 export interface ActRes { ok?: boolean; message?: string; paused?: boolean; closed?: string[] }
 /** Buyruq yuborish: har urinish yangi bir martalik raqam bilan (ikki marta bosish ikkita buyurtma bo'lmaydi). */
-export const act = (path: 'close' | 'tpsl' | 'stop', body: Record<string, unknown>, rid: string) =>
+export const act = (path: 'open' | 'close' | 'tpsl' | 'stop', body: Record<string, unknown>, rid: string) =>
   accountApi<ActRes>(`control/${path}`, { method: 'POST', body: JSON.stringify({ ...body, rid }) });
 export const newRid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
 

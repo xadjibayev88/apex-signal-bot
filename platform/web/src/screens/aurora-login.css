@@ -80,7 +80,6 @@ html body .aur-social .btn-social, html body .aur-social .ga-social-btn {
   background: rgba(255,255,255,.08) !important; color: #fff !important; border: 1px solid rgba(255,255,255,.16) !important; box-shadow: none !important; font-size: 13px;
 }
 .aur-social .gis-wrap { display: flex; justify-content: center; }
-.aur-social .tg-wait { color: rgba(255,255,255,.8); font-size: 12px; }
 
 .aur-switch { margin: 16px 0 0; text-align: center; font-size: 12px; color: rgba(255,255,255,.55); }
 html body .aur-switch button { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: #A5ABFF; }

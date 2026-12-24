@@ -1,4 +1,4 @@
-/* ApexTrader ekranlari — Voila dizayn tokenlari (--surface, --primary, --grad, --r-card) ustida. */
+/* Apexory ekranlari — Voila dizayn tokenlari (--surface, --primary, --grad, --r-card) ustida. */
 .pos { color: var(--success-text, #C9CCFF); }
 .neg { color: var(--danger, #FF5A3D); }
 html[data-theme='light'] .pos { color: #5A63F0; }

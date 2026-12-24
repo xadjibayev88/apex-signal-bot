@@ -302,15 +302,20 @@ def sync_posts(s, cfg: dict, send=telegram.send) -> int:
             else:
                 p.closed_posted = True   # eski yoki kanalga chiqarilmaydigan signal: keyingi xabarlar ham yo'q
             continue
-        if p.msg_id is None:
+        if p.msg_id is None:             # yuborilmay qolgan: signal hali yangi bo'lsa qayta uriniladi
+            if not p.closed_posted and not sig.closed and _aware(sig.created) >= fresh and (p.auto or cfg["post_manual"]):
+                p.msg_id = send(signal_text(sig, cfg))
+                sent += p.msg_id is not None
             continue
         n = tp_count(sig)
         while p.tp_posted < n:
+            if send(tp_text(sig, p.tp_posted + 1), p.msg_id) is None:
+                break                    # ketmadi: keyingi aylanishda shu joydan davom etadi
             p.tp_posted += 1
-            sent += send(tp_text(sig, p.tp_posted), p.msg_id) is not None
-        if sig.closed and not p.closed_posted:
+            sent += 1
+        if sig.closed and not p.closed_posted and p.tp_posted >= n and send(close_text(sig), p.msg_id) is not None:
             p.closed_posted = True
-            sent += send(close_text(sig), p.msg_id) is not None
+            sent += 1
     return sent
 
 

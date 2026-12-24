@@ -1,4 +1,4 @@
-# ApexTrader — «Aurora Obsidian» to'liq qayta dizayn rejasi
+# Apexory — «Aurora Obsidian» to'liq qayta dizayn rejasi
 
 Sana: 2026-12-22 · Tarmoq: `feature/aurora-mobile-redesign` · Serverga avtomatik chiqarilmaydi.
 
@@ -69,7 +69,7 @@ komponentlar** bilan noldan yoziladi. Ular eski klasslarni ishlatmaydi, shuning 
 ## 4. Ekranlar
 
 ### 4.1 Asosiy (bosh sahifa) — yangi kompozitsiya
-1. **Yuqori qator:** logotip, «ApexTrader», jonli holat nuqtasi, AI tugmasi.
+1. **Yuqori qator:** logotip, «Apexory», jonli holat nuqtasi, AI tugmasi.
 2. **Futures kartasi** (aurora):
    - Equity katta raqamda;
    - ostida ikki ustun: Bo'sh mablag' · Ochiq PnL;

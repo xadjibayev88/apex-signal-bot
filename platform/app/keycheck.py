@@ -15,7 +15,7 @@ from sqlalchemy import select
 from . import journal
 from .binance import ExchangeError
 from .db import ApiKey
-from .security import decrypt, encrypt
+from .security import decrypt, encrypt, keys_persistent
 
 TRIES, WINDOW = 12, 10 * 60          # bitta hisobdan 10 daqiqada shuncha tekshiruv: Binance serverimizni bloklab qo'ymasin
 _tries: dict[int, deque] = {}
@@ -33,6 +33,9 @@ WITHDRAW = "Bu kalitda PUL YECHISH ruxsati yoqilgan. Binance'da faqat Â«FuturesÂ
 NO_FUTURES_ACCOUNT = ("Kalit to'g'ri, lekin Futures hisobi ochilmagan yoki kalit undan oldin yaratilgan. Binance'da Futures hisobini "
                       "oching, keyin yangi kalit yarating.")
 TOO_MANY = "Urinishlar ko'payib ketdi. 10 daqiqadan keyin qayta urining."
+
+
+NOT_READY = "Serverda kalitlarni saqlash hali sozlanmagan. Birozdan keyin qayta urining."
 
 
 class Refused(ValueError):
@@ -67,6 +70,8 @@ def verify(client, uid: int, key: str, secret: str, testnet: bool = False) -> di
         raise Refused(BAD_FORMAT)
     if key == secret:
         raise Refused(SAME)
+    if not keys_persistent():        # shifr kaliti vaqtinchalik: restartdan keyin saqlangan kalit ochilmay qolardi
+        raise Refused(NOT_READY)
     _limit(uid)
     x = client(key, secret, testnet=testnet)
     perm: dict = {}

@@ -19,6 +19,11 @@ def _fernet() -> Fernet:
     return Fernet(key.encode())
 
 
+def keys_persistent() -> bool:
+    """Server qayta ishga tushsa ham shifrlangan kalitlar ochiladimi. Yo'q bo'lsa birja kaliti qabul qilinmaydi."""
+    return bool(os.environ.get("ENCRYPTION_KEY") or os.environ.get("SECRET_KEY")) or not os.environ.get("RAILWAY_ENVIRONMENT")
+
+
 def encrypt(text: str) -> str:
     return _fernet().encrypt(text.encode()).decode()
 

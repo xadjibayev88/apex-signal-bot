@@ -1,4 +1,4 @@
-// ApexTrader'dagi «Apex» yordamchi (umumiy Ziyo maskoti, ilovada nomi «Apex» — egasi 2026-12-18): ekran burchagidagi maskot → signallar, natijalar, risk kalkulyatori, balans.
+// Apexory'dagi «Apex» yordamchi (umumiy Ziyo maskoti, ilovada nomi «Apex» — egasi 2026-12-18): ekran burchagidagi maskot → signallar, natijalar, risk kalkulyatori, balans.
 // Maskot va karta umumiy modul — src/shared/ziyo (Xojibayev Islomjon ilovalarining yagona maskoti, Safar AI bilan bir xil).
 // Aql va xotira (egasi 2026-12-18): yozilgan har qanday savolga karta ichida javob beradi (server: /api/assistant/ask, Gemini).
 // Suhbat qurilmada saqlanadi va har savolda tarix bo'lib boradi. Serverda AI kaliti bo'lmasa — so'rov kalit so'zlar

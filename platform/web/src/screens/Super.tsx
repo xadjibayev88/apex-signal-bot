@@ -3,7 +3,7 @@ import { T } from '../i18n/T';
 import { DaysRing, useSeq } from '../components/fx/Watch';
 import { BorderBeam } from '../components/fx/Fx';
 import { Ic } from '../components/Icons';
-// ApexTrader Premium (Voila Super 1:1): obuna sahifasi — taqqoslash narxi, tariflar (chegirma bilan), to'lov usullari:
+// Apexory Premium (Voila Super 1:1): obuna sahifasi — taqqoslash narxi, tariflar (chegirma bilan), to'lov usullari:
 // Payme / Click (avtomatik) va karta orqali o'tkazma (chek yuklanadi, admin tasdiqlaydi).
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
