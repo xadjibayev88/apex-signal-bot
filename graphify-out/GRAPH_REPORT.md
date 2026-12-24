@@ -1,7 +1,7 @@
-# Graph Report - apex-signal-bot  (2026-12-23)
+# Graph Report - apex-signal-bot  (2026-12-24)
 
 ## Corpus Check
-- 580 files · ~917,779 words
+- 580 files · ~917,845 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 395 file(s) not represented in the graph (top: .woff2 284, .jsonl 40, .woff 26)
 - WARNING: 395 of 1565 files seen (25%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
@@ -12,7 +12,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7e07423c`
+- Built from commit: `1cf913c5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -420,23 +420,23 @@
 ## Surprising Connections (you probably didn't know these)
 - `Ilova ko'rinishi, tugma va ovoz (2026-12-23)` --references--> `succeeded()`  [INFERRED]
   CLAUDE.md → platform/web/src/engine/tgui.ts
-- `Ilova ko'rinishi, tugma va ovoz (2026-12-23)` --references--> `failed()`  [INFERRED]
-  CLAUDE.md → platform/web/src/engine/tgui.ts
 - `What it reads and writes` --references--> `sec_user_agent()`  [INFERRED]
   .claude/skills/trader-news/SKILL.md → .claude/skills/trader-news/news.py
-- `run()` --indirect_call--> `msg()`  [INFERRED]
-  platform/app/spa_api.py → tests/test_forwarder.py
+- `Ilova ko'rinishi, tugma va ovoz (2026-12-23)` --references--> `failed()`  [INFERRED]
+  CLAUDE.md → platform/web/src/engine/tgui.ts
 - `FakeX` --uses--> `ExchangeError`  [INFERRED]
   tests/test_bot.py → apexbot/exchange.py
+- `test_inconsistent_signal_raises()` --uses--> `SignalError`  [INFERRED]
+  tests/test_bot.py → apexbot/parser.py
 
 ## Import Cycles
-- 2-file cycle: `platform/app/control.py -> platform/app/main.py -> platform/app/control.py`
+- 2-file cycle: `platform/app/ludo.py -> platform/app/main.py -> platform/app/ludo.py`
 - 2-file cycle: `platform/app/main.py -> platform/app/spa_api.py -> platform/app/main.py`
 - 2-file cycle: `platform/app/main.py -> platform/app/virtual.py -> platform/app/main.py`
 - 2-file cycle: `platform/app/engine.py -> platform/app/virtual.py -> platform/app/engine.py`
 - 2-file cycle: `platform/app/assistant.py -> platform/app/main.py -> platform/app/assistant.py`
 - 2-file cycle: `platform/app/chat.py -> platform/app/main.py -> platform/app/chat.py`
-- 2-file cycle: `platform/app/ludo.py -> platform/app/main.py -> platform/app/ludo.py`
+- 2-file cycle: `platform/app/control.py -> platform/app/main.py -> platform/app/control.py`
 - 3-file cycle: `platform/app/control.py -> platform/app/spa_api.py -> platform/app/main.py -> platform/app/control.py`
 - 3-file cycle: `platform/app/engine.py -> platform/app/virtual.py -> platform/app/main.py -> platform/app/engine.py`
 - 4-file cycle: `platform/app/autosig/service.py -> platform/app/engine.py -> platform/app/virtual.py -> platform/app/main.py -> platform/app/autosig/service.py`
@@ -1722,16 +1722,16 @@ Nodes (4): ja(), Mc(), Oc(), Vb()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `react` connect `main.tsx` to `package.json`, `SecurityCenter.tsx`, `Virtual.tsx`, `SafeMount`, `Ic`, `reducedMotion`, `App.tsx`, `Stats.tsx`, `account.tsx`, `uiMotionAllowed`, `pin.ts`, `ImagePop.tsx`, `Profile.tsx`, `Celebrate.tsx`, `react`, `CardsSheet.tsx`, `HomeScreenButton.tsx`, `Clay.tsx`, `TabBar.tsx`, `AppLockGate.tsx`, `VelaPin.tsx`, `ZiyoMascot.tsx`, `PalWatcher.tsx`, `Wallet.tsx`, `PinLock.tsx`, `Pal.tsx`, `PullToRefresh.tsx`, `ThemeToggle.tsx`, `Fx.tsx`, `Chat.tsx`, `tgui.ts`, `Ludo.tsx`, `SignalTools.tsx`, `tgui.ts`, `react`, `StripeFx.tsx`, `ZiyoCard.tsx`, `store.tsx`?**
-  _High betweenness centrality (0.023) - this node is a cross-community bridge._
+  _High betweenness centrality (0.015) - this node is a cross-community bridge._
 - **Are the 22 inferred relationships involving `ExchangeError` (e.g. with `expire()` and `_publish()`) actually correct?**
   _`ExchangeError` has 22 INFERRED edges - model-reasoned connections that need verification._
 - **Should `entry.py` be split into smaller, more focused modules?**
   _Cohesion score 0.059466848940533154 - nodes in this community are weakly interconnected._
-- **Why does `Ic()` connect `Ic` to `main.tsx`, `SecurityCenter.tsx`, `Virtual.tsx`, `reducedMotion`, `App.tsx`, `Stats.tsx`, `Profile.tsx`, `react`, `CardsSheet.tsx`, `HomeScreenButton.tsx`, `Wallet.tsx`, `PinLock.tsx`, `Chat.tsx`, `tgui.ts`, `SignalTools.tsx`, `tgui.ts`, `react`, `StripeFx.tsx`, `ZiyoCard.tsx`?**
+- **Why does `ExchangeError` connect `ExchangeError` to `main.py`, `Xavfsizlik va shifrlash`, `Binance futures mijozi`, `virtual.py`, `test_manual.py`, `FakeX`, `db.py`, `Request`, `test_keycheck.py`, `test_control.py`, `Desk`, `env`, `control.py`, `engine.py`, `User`, `service.py`, `binance.py`, `http_json`, `test_stage3.py`?**
   _High betweenness centrality (0.008) - this node is a cross-community bridge._
 - **Should `Termux kanal nusxalovchi` be split into smaller, more focused modules?**
   _Cohesion score 0.14260249554367202 - nodes in this community are weakly interconnected._
-- **Why does `react-dom` connect `Profile.tsx` to `react`, `package.json`, `Celebrate.tsx`, `react`, `Chat.tsx`, `main.tsx`, `SecurityCenter.tsx`, `Virtual.tsx`, `CardsSheet.tsx`, `Ludo.tsx`, `Ic`, `SignalTools.tsx`, `App.tsx`, `AppLockGate.tsx`, `PalWatcher.tsx`, `Wallet.tsx`, `PinLock.tsx`?**
+- **Why does `Ic()` connect `Ic` to `main.tsx`, `SecurityCenter.tsx`, `Virtual.tsx`, `reducedMotion`, `App.tsx`, `Stats.tsx`, `Profile.tsx`, `react`, `CardsSheet.tsx`, `HomeScreenButton.tsx`, `Wallet.tsx`, `PinLock.tsx`, `Chat.tsx`, `tgui.ts`, `SignalTools.tsx`, `tgui.ts`, `react`, `StripeFx.tsx`, `ZiyoCard.tsx`?**
   _High betweenness centrality (0.007) - this node is a cross-community bridge._
 - **Should `Billing va to'lovlar` be split into smaller, more focused modules?**
   _Cohesion score 0.059720869847452125 - nodes in this community are weakly interconnected._

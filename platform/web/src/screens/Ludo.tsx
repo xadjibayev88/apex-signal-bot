@@ -312,7 +312,10 @@ function Lobby({ snap, colors, act, error }: { snap: Snap; colors: string[]; act
   const share = async () => {
     const text = `Ludo o'ynaymiz! Xona kodi: ${snap.code}`;
     try {
-      if (navigator.share) await navigator.share({ text, url: location.origin });
+      // Telegram ichida brauzerning ulashish oynasi yo'q — chat tanlash oynasi ochiladi.
+      const tg = (window as unknown as { Telegram?: { WebApp?: { initData?: string; openTelegramLink?: (u: string) => void } } }).Telegram?.WebApp;
+      if (tg?.initData && tg.openTelegramLink) tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(location.origin)}&text=${encodeURIComponent(text)}`);
+      else if (navigator.share) await navigator.share({ text, url: location.origin });
       else {
         await navigator.clipboard.writeText(`${text}\n${location.origin}`);
         setCopied(true);
