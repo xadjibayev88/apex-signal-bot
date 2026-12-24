@@ -63,3 +63,15 @@ def test_missed_results_are_sent_later():
     assert sv.sync_posts(s, {"post_manual": True}, send=lambda *a: None) == 0
     assert (post.tp_posted, post.closed_posted) == (0, False)
     assert sv.sync_posts(s, {"post_manual": True}, send=lambda *a: 7) >= 2 and post.closed_posted is True
+
+
+def test_repost_is_once(monkeypatch):
+    from types import SimpleNamespace as NS
+
+    from app.autosig import service as sv
+    monkeypatch.setenv("REPOST_RESULTS", "74, x")
+    p, state = NS(msg_id=9, tp_posted=1, closed_posted=True), {}
+    s = NS(get=lambda m, k: p if m is sv.SignalPost else state.get(k), add=lambda o: state.update({o.key: o}))
+    assert sv.repost_results(s) == 1 and (p.tp_posted, p.closed_posted) == (0, False)
+    p.tp_posted, p.closed_posted = 1, True
+    assert sv.repost_results(s) == 0 and p.closed_posted is True

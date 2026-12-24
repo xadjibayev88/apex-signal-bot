@@ -284,6 +284,22 @@ def close_text(sig: Signal) -> str:
     return f"{icon} #{sig.id} ${t} {sig.side} yopildi\n{why}\nNatija: {r:+.2f}% ({sig.leverage}x, marjaga nisbatan)\nDavomiyligi: {dur}"
 
 
+def repost_results(s) -> int:
+    """REPOST_RESULTS=74,75 — uzilish paytida kanalga chiqmay qolgan natijalar. Har signal faqat bir marta qayta navbatga qo'yiladi,
+    o'zgaruvchi serverda qolib ketsa ham takrorlanmaydi. Yuborishni sync_posts bajaradi."""
+    n = 0
+    for x in _env("REPOST_RESULTS", "").split(","):
+        if not x.strip().isdigit():
+            continue
+        key, p = f"repost:{int(x)}", s.get(SignalPost, int(x))
+        if p is None or p.msg_id is None or s.get(AutoState, key):
+            continue
+        p.tp_posted, p.closed_posted = 0, False
+        s.add(AutoState(key=key, value="1"))
+        n += 1
+    return n
+
+
 def sync_posts(s, cfg: dict, send=telegram.send) -> int:
     """Yangi signallarni, TP va yopilishlarni kanalga chiqaradi. Yuborilgan xabarlar soni qaytadi."""
     sent = 0
@@ -381,6 +397,7 @@ def step(cfg: dict | None = None) -> None:
                 log.info("Skaner: %s ta juftlik, %s ta yangi signal (manba %s)", len(symbols(cfg)), n, eng.public.source)
             s.commit()
         if telegram.configured():
+            repost_results(s)
             sync_posts(s, cfg)
             text = due_report(s, cfg) if cfg["enabled"] else None
             s.commit()
