@@ -82,7 +82,7 @@ Ilova o'zi signal beradi, o'zi yopadi va natijani Telegram kanalga ham yozadi:
 | O'zgaruvchi | Ma'nosi | Standart |
 |---|---|---|
 | `AUTOSIG_ENABLED` | `1` = avto-signal yoqilgan | `0` |
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHANNEL` | kanalga yozish (bot kanalda admin bo'lsin; `@kanal` yoki `-100…`) | — |
+| `LOGIN_BOT_TOKEN`, `TELEGRAM_CHANNEL` | kanalga ilova boti yozadi, bo'lmasa `TELEGRAM_BOT_TOKEN` (bot kanalda admin bo'lsin, tekshirish: `/health/telegram`; `@kanal` yoki `-100…`) | — |
 | `APP_URL` | kanal xabarlaridagi ilova havolasi | — |
 | `AUTOSIG_SYMBOLS` | vergul bilan juftliklar | BTC, ETH, SOL, BNB, XRP, DOGE, TON, LINK, AVAX, SUI |
 | `AUTOSIG_TIMEFRAME` | `5m` `15m` `30m` `1h` `2h` `4h` | `15m` |

@@ -274,6 +274,18 @@ def health():
     return {"ok": True}
 
 
+_tg_health: dict = {"t": 0.0, "data": None}
+
+
+@app.get("/health/telegram")
+def health_telegram():
+    """Kanalga xabar chiqadimi: bot huquqi tekshiriladi, xabar yuborilmaydi. Bir daqiqa keshlanadi."""
+    if time.time() - _tg_health["t"] > 60:
+        _tg_health.update(t=time.time(), data=autosig.telegram.status())
+    d = _tg_health["data"]
+    return JSONResponse(d, status_code=200 if d and d["ok"] else 503)
+
+
 @app.get("/health/binance")
 @app.get("/health/market")
 def health_binance():
