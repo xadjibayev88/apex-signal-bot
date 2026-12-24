@@ -17,7 +17,7 @@ from .. import engine as eng
 from ..binance import ExchangeError
 from ..db import Session, Signal, Trade, now
 from ..sizing import d, round_tick
-from . import telegram
+from . import relink, telegram
 from .models import AutoState, SignalPost
 from .strategy import Candle, find_signal
 
@@ -420,5 +420,7 @@ def start() -> threading.Event | None:
         return None
     stop = threading.Event()
     threading.Thread(target=_loop, args=(stop,), daemon=True, name="autosig").start()
+    if _env("FIX_CHANNEL_LINKS", "") == "1":
+        threading.Thread(target=relink.run, args=(stop, config()["app_url"]), daemon=True, name="relink").start()
     log.info("Avto-signal xizmati ishga tushdi (signal: %s, kanal: %s)", config()["enabled"], telegram.configured())
     return stop

@@ -132,9 +132,9 @@
     "semantic_hash": "d9c41f1a0894e254d428754738a58847"
   },
   "platform/app/autosig/service.py": {
-    "mtime": 1798078490.1113107,
-    "seen": 1798078751.0720713,
-    "ast_hash": "5d89ec6d8a7f77bf77fa5479ff0bd043",
+    "mtime": 1798079232.880193,
+    "seen": 1798079251.4782572,
+    "ast_hash": "9660ebcb6934e5f72d1f9f9d9eb28137",
     "semantic_hash": ""
   },
   "platform/app/autosig/strategy.py": {
@@ -144,9 +144,9 @@
     "semantic_hash": "b1f62a7565a82c3ba57c6cfccb5d1f93"
   },
   "platform/app/autosig/telegram.py": {
-    "mtime": 1798072445.788472,
-    "seen": 1798078751.0720758,
-    "ast_hash": "5146feb61b48c8f51924fa6837f22cbd",
+    "mtime": 1798079232.879435,
+    "seen": 1798079251.4782615,
+    "ast_hash": "4299adf5e90a06ea1c403bad0285446f",
     "semantic_hash": ""
   },
   "platform/app/billing.py": {
@@ -7182,9 +7182,21 @@
     "semantic_hash": ""
   },
   "platform/tests/test_channel.py": {
-    "mtime": 1798078490.1113107,
-    "seen": 1798078751.0722113,
-    "ast_hash": "ee43c40f6aa278a2be5826d8842287f6",
+    "mtime": 1798079232.8806055,
+    "seen": 1798079251.4784029,
+    "ast_hash": "5a41911004ecafc5336b5dc828a78d62",
+    "semantic_hash": ""
+  },
+  "platform/app/autosig/old_links.json": {
+    "mtime": 1798079232.8785262,
+    "seen": 1798079251.47825,
+    "ast_hash": "11d4e94bb464e11e70d96972efbe1b0c",
+    "semantic_hash": ""
+  },
+  "platform/app/autosig/relink.py": {
+    "mtime": 1798079232.8854716,
+    "seen": 1798079251.4782526,
+    "ast_hash": "a6827bc33b14af6e7da54af771691954",
     "semantic_hash": ""
   },
   "platform/web/package-lock.json": {

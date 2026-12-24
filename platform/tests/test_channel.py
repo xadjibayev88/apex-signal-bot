@@ -48,7 +48,7 @@ def test_status_needs_post_right(monkeypatch):
     monkeypatch.setattr(tg, "_call", lambda t, method, b: {"id": 1, "username": "b"} if method == "getMe" else m)
     assert tg.status()["ok"] is False
     m["can_post_messages"] = True
-    assert tg.status() == {"ok": True, "bot": "b", "reason": ""}
+    assert tg.status() == {"ok": True, "bot": "b", "edit": False, "reason": ""}
 
 
 def test_missed_results_are_sent_later():
@@ -75,3 +75,31 @@ def test_repost_is_once(monkeypatch):
     assert sv.repost_results(s) == 1 and (p.tp_posted, p.closed_posted) == (0, False)
     p.tp_posted, p.closed_posted = 1, True
     assert sv.repost_results(s) == 0 and p.closed_posted is True
+
+
+def test_old_links_are_replaced_once(tmp_path, monkeypatch):
+    import threading
+    from contextlib import nullcontext
+    from types import SimpleNamespace as NS
+
+    from app.autosig import relink
+    state, sent = {}, []
+    s = NS(get=lambda m, k: state.get(k), add=lambda o: state.update({o.key: o}), commit=lambda: None)
+    monkeypatch.setattr(relink, "Session", lambda: nullcontext(s))
+    monkeypatch.setattr(relink, "PACE", 0)
+
+    def call(token, method, body):
+        if body["message_id"] == 926:                       # bitta xabar tahrirlanmadi: qolganlari davom etadi
+            raise urllib.error.HTTPError("u", 400, "x", {}, io.BytesIO(b'{"description":"Bad Request: message can\'t be edited"}'))
+        sent.append(body)
+        return {}
+    monkeypatch.setattr(relink.telegram, "_call", call)
+    n = len(json.loads(relink.FILE.read_text("utf-8")))
+    assert relink.run(threading.Event(), "https://new.app") == n - 1
+    assert all("https://new.app/signals" in b["text"] and "{app}" not in b["text"] for b in sent)
+    assert relink.run(threading.Event(), "https://new.app") == 0 and len(sent) == n - 1
+
+    state.clear()
+    monkeypatch.setattr(relink.telegram, "_call", lambda *a: (_ for _ in ()).throw(
+        urllib.error.HTTPError("u", 400, "x", {}, io.BytesIO(b'{"description":"Bad Request: not enough rights to edit"}'))))
+    assert relink.run(threading.Event(), "https://new.app") == 0 and state == {}      # huquq yo'q: to'xtaydi, keyin qayta uriniladi
