@@ -3,7 +3,7 @@
 // Tanga bosilsa — to'liq sahifa: narx, sham grafigi (barmoq bilan yurgizish), o'zgarishlar, statistika, tavsif.
 // API o'zgarmagan: /api/market va /api/market/{id}?days=&sym= (server CoinGecko'dan oladi va keshlaydi).
 // Bu savdo maslahati emas.
-import { currentLang, locale, monthShort } from '../i18n';
+import { locale } from '../i18n';
 import '../nx/control.css';
 import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
@@ -12,6 +12,8 @@ import { CoinLogo } from '../components/CoinLogo';
 import { Art3D } from '../nx/Art3D';
 import { RollNumber } from '../components/fx60/RollNumber';
 import { reducedMotion } from '../engine/reduce-motion';
+import { ProChart } from '../nx/ProChart';
+import { useLivePrice } from '../nx/livePrice';
 import '../nx/market.css';
 
 export type Coin = {
@@ -288,7 +290,8 @@ function CoinPage({ coin, fav, onFav, onClose }: { coin: Coin; fav: boolean; onF
     window.addEventListener('keydown', onKey);
     return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey); };
   }, []);
-  const price = info?.price ?? coin.price;
+  const spot = useLivePrice(coin.sym);
+  const price = spot ?? info?.price ?? coin.price;
   const rangeCh = pts && pts.length > 1 ? ((pts[pts.length - 1][4] - pts[0][1]) / pts[0][1]) * 100 : coin.ch24 ?? 0;
   const S = coin.sym.toUpperCase();
   const stats: [string, string][] = [
@@ -319,7 +322,7 @@ function CoinPage({ coin, fav, onFav, onClose }: { coin: Coin; fav: boolean; onF
           </span>
           <div className="nm-cp-price"><RollNumber value={price} decimals={decOf(price)} prefix="$" /></div>
           <span className={`nx-pill ${tone(rangeCh)}`}>{pct(rangeCh)} · {RANGE_LABEL[days]}</span>
-          <Chart pts={pts} days={days} />
+          <ProChart rows={pts} live={spot} fit daily={days === '365'} height={248} fmt={(n) => fmtUsd(n)} decimals={decOf(price)} label={`${coin.name} grafigi`} />
           <div className="nx-seg nm-range" role="tablist" aria-label="Davr">
             {RANGES.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={days === k} className={days === k ? 'on' : ''} onClick={() => setDays(k)}>{l}</button>)}
           </div>
@@ -367,61 +370,5 @@ function CoinPage({ coin, fav, onFav, onClose }: { coin: Coin; fav: boolean; onF
       </div>
     </div>,
     document.body,
-  );
-}
-
-function Chart({ pts, days }: { pts: number[][] | null; days: string }) {
-  const box = useRef<SVGSVGElement>(null);
-  const [hover, setHover] = useState<number | null>(null);
-  const W = 340, H = 168;
-  if (!pts) return <div className="nm-chart skel" aria-hidden="true" />;
-  if (pts.length < 2) return <div className="nm-chart empty">Grafik hozircha yo'q</div>;
-  const lo = Math.min(...pts.map((p) => p[3])), hi = Math.max(...pts.map((p) => p[2])), r = hi - lo || 1;
-  const Y = (v: number) => 6 + (1 - (v - lo) / r) * (H - 12);
-  const step = W / pts.length, bw = Math.max(1.6, step * 0.62);
-  const pick = (clientX: number) => {
-    const b = box.current?.getBoundingClientRect();
-    if (!b) return;
-    setHover(Math.max(0, Math.min(pts.length - 1, Math.floor(((clientX - b.left) / b.width) * pts.length))));
-  };
-  const h = hover != null ? pts[hover] : null;
-  const ohlc = currentLang() === 'uz' ? ['O', 'Y', 'P', 'Yo'] : ['O', 'H', 'L', 'C'];
-  const when = (t: number) => {
-    const d = new Date(t);
-    if (days === '1') return d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
-    return `${d.getDate()}${currentLang() === 'uz' ? '-' : ' '}${monthShort(d.getMonth())}${days === '365' ? ` ${d.getFullYear()}` : ''}`;
-  };
-  return (
-    <div className="nm-chart">
-      <div className={`nm-tip ${h ? 'on' : ''}`} aria-live="polite">
-        {h ? (
-          <>
-            <span className="nx-mono">{when(h[0])}</span>
-            <span>{ohlc[0]} <b>{fmtUsd(h[1])}</b></span><span>{ohlc[1]} <b>{fmtUsd(h[2])}</b></span>
-            <span>{ohlc[2]} <b>{fmtUsd(h[3])}</b></span><span>{ohlc[3]} <b className={h[4] >= h[1] ? 'pos' : 'neg'}>{fmtUsd(h[4])}</b></span>
-          </>
-        ) : (
-          <span className="nx-mono">Grafikni barmoq bilan suring</span>
-        )}
-      </div>
-      <svg ref={box} key={`${days}-${pts.length}`} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none"
-        onPointerDown={(e) => { (e.target as Element).setPointerCapture?.(e.pointerId); pick(e.clientX); }}
-        onPointerMove={(e) => (e.buttons || e.pointerType === 'mouse') && pick(e.clientX)}
-        onPointerUp={() => setHover(null)} onPointerLeave={() => setHover(null)}>
-        {[0.25, 0.5, 0.75].map((g) => <line key={g} x1="0" x2={W} y1={H * g} y2={H * g} className="nm-grid" />)}
-        {pts.map((p, i) => {
-          const x = i * step + step / 2, up = p[4] >= p[1];
-          const top = Y(Math.max(p[1], p[4])), bot = Y(Math.min(p[1], p[4]));
-          return (
-            <g key={p[0]} className={`nm-c ${up ? 'up' : 'down'} ${hover === i ? 'on' : hover != null && i > hover ? 'later' : ''}`}>
-              <line x1={x} x2={x} y1={Y(p[2])} y2={Y(p[3])} />
-              <rect x={x - bw / 2} y={top} width={bw} height={Math.max(1, bot - top)} rx={Math.min(1.5, bw / 3)} />
-            </g>
-          );
-        })}
-        {h && hover != null && <line x1={hover * step + step / 2} x2={hover * step + step / 2} y1="0" y2={H} className="nm-cross" />}
-      </svg>
-      <div className="nm-axis nx-mono" aria-hidden="true"><span>{fmtUsd(hi)}</span><span>{fmtUsd(lo)}</span></div>
-    </div>
   );
 }

@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))      # qaysi papkad
 os.environ.setdefault("BOT_DEFAULT_LANG", "uz")
 os.environ.setdefault("LIVE_CONSENT_REQUIRED", "0")
 os.environ.setdefault("ERROR_ALERTS", "0")
+os.environ.setdefault("PRICE_HIKE_AT", "2099-01-01T00:00:00+05:00")      # asosiy narxlar sinovi sanaga bog'liq bo'lmasin
 
 
 @pytest.fixture(autouse=True)

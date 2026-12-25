@@ -1575,5 +1575,11 @@
  "Pozitsiyani Natijalar → Nazorat bo'limida ko'rasiz va yopasiz.": "Посмотреть и закрыть позицию можно в разделе «Результаты → Контроль».",
  "Yelka 1 dan {0} gacha": "Плечо от 1 до {0}",
  "Real savdo yoniq": "Реальная торговля включена",
- "Real savdo Binance Futures balansingizdan ochiladi. Bu yerdagi balans alohida hisob.": "Реальные сделки открываются с вашего баланса Binance Futures. Баланс здесь — отдельный счёт."
+ "Real savdo Binance Futures balansingizdan ochiladi. Bu yerdagi balans alohida hisob.": "Реальные сделки открываются с вашего баланса Binance Futures. Баланс здесь — отдельный счёт.",
+ "{0} grafigi": "График {0}",
+ "15 daqiqa": "15 мин",
+ "1 soat": "1 час",
+ "4 soat": "4 часа",
+ "Sham oralig'i": "Интервал свечи",
+ "TradingView Lightweight Charts™": "TradingView Lightweight Charts™"
 }

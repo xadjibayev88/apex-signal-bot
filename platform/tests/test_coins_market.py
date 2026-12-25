@@ -55,15 +55,15 @@ def test_coin_detail_candles_from_binance(c, monkeypatch):
 
     def fake(url, timeout=8.0):
         if "klines" in url:
-            assert "SOLUSDT" in url and "interval=2h" in url
-            return [[1000 * i, "1", "2", "0.5", str(1.5 + i)] + [0] * 7 for i in range(84)]
+            assert "SOLUSDT" in url and "interval=1h" in url
+            return [[1000 * i, "1", "2", "0.5", str(1.5 + i)] + [0] * 7 for i in range(168)]
         return {"id": "solana", "symbol": "sol", "name": "Solana", "image": {"large": "L"}, "market_cap_rank": 7,
                 "description": {"en": "<b>Solana</b> is fast."}, "links": {"homepage": ["", "https://solana.com"]},
                 "market_data": {"current_price": {"usd": 60.0}}}
     monkeypatch.setattr(m, "_get", fake)
     d = cl.get("/api/market/solana?days=7&sym=sol").json()
     assert d["info"]["desc"] == "Solana is fast." and d["info"]["home"] == "https://solana.com"
-    assert len(d["candles"]) == 84 and d["candles"][-1] == [83000, 1.0, 2.0, 0.5, 84.5]
+    assert len(d["candles"]) == 168 and d["candles"][-1][:5] == [167000, 1.0, 2.0, 0.5, 168.5]
 
 
 def test_coin_page_survives_info_rate_limit(c, monkeypatch):

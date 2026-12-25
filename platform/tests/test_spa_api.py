@@ -211,3 +211,24 @@ def test_stats_sim_100(c):
     assert abs(sim["value"] - round(exp, 2)) < 0.01
     assert sim["since"] == int(t0.timestamp() * 1000)
     assert sim["low"] == 100.0
+
+
+def test_candles_endpoint_ohlcv_cached_and_stale(monkeypatch):
+    """TradingView grafigi: hajm bilan 6 ustun, 30 s kesh, birja uzilsa oxirgi ko'rinish qaytadi."""
+    from app import main as M
+    from app import spa_api as sp
+    sp._CANDLES.clear()
+    calls = []
+
+    def klines(sym, tf, n):
+        calls.append((sym, tf, n))
+        if len(calls) > 1:
+            raise OSError("down")
+        return [[1000, "1", "3", "0.5", "2", "10", 1999]]
+    monkeypatch.setattr(M.eng.public, "klines", klines, raising=False)
+    d = sp.candles("btc", "1h")
+    assert d == {"symbol": "BTCUSDT", "tf": "1h", "k": [[1000, 1.0, 3.0, 0.5, 2.0, 10.0]]} and calls == [("BTCUSDT", "1h", 300)]
+    assert sp.candles("BTC", "1h") is d and len(calls) == 1                     # keshdan
+    sp._CANDLES[("BTCUSDT", "1h")] = (0, d)
+    assert sp.candles("BTC", "1h") is d and len(calls) == 2                     # eskirgan bo'lsa ham bo'sh qolmaydi
+    assert sp.candles("eth", "7m").status_code == 503 and calls[-1] == ("ETHUSDT", "15m", 300)

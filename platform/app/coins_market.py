@@ -71,12 +71,12 @@ def top100() -> list[dict]:
 
 
 BINANCE = ("https://data-api.binance.vision", "https://api.binance.com")
-KLINE = {1: ("15m", 96), 7: ("2h", 84), 30: ("8h", 90), 365: ("1w", 53)}
+KLINE = {1: ("15m", 96), 7: ("1h", 168), 30: ("4h", 180), 365: ("1d", 365)}
 SYM_RE = re.compile(r"^[a-z0-9]{1,15}$")
 
 
 def candles(coin: str, sym: str, days: int) -> list[list[float]]:
-    """Sham grafik [vaqt, ochilish, eng yuqori, eng past, yopilish]: avval Binance (SYMUSDT), bo'lmasa CoinGecko OHLC."""
+    """Sham grafik [vaqt, ochilish, eng yuqori, eng past, yopilish, hajm]: avval Binance (SYMUSDT), bo'lmasa CoinGecko OHLC."""
     def fetch():
         iv, n = KLINE[days]
         if sym and sym != "usdt" and SYM_RE.match(sym):
@@ -84,7 +84,7 @@ def candles(coin: str, sym: str, days: int) -> list[list[float]]:
                 try:
                     rows = _get(f"{host}/api/v3/klines?symbol={sym.upper()}USDT&interval={iv}&limit={n}", timeout=6.0)
                     if isinstance(rows, list) and rows:
-                        return [[int(r[0]), float(r[1]), float(r[2]), float(r[3]), float(r[4])] for r in rows]
+                        return [[int(r[0]), *(float(x) for x in r[1:6])] for r in rows]      # 6-qiymat — hajm
                 except Exception:
                     continue
         rows = _get(f"{CG}/coins/{coin}/ohlc?vs_currency=usd&days={days}")

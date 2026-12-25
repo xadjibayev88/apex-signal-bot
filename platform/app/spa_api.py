@@ -327,6 +327,31 @@ def spark(symbol: str, tf: str = "15m"):
     return out
 
 
+_CANDLES: dict[tuple[str, str], tuple[float, dict]] = {}
+_CANDLE_TF = {"5m": 288, "15m": 300, "1h": 300, "4h": 300, "1d": 300}
+
+
+@router.get("/candles/{symbol}")
+def candles(symbol: str, tf: str = "15m"):
+    """TradingView grafigi uchun shamlar: [vaqt ms, ochilish, yuqori, past, yopilish, hajm]. 30 soniya keshlanadi."""
+    import time as _t
+    base = "".join(ch for ch in symbol.upper() if ch.isalnum())[:20]
+    sym = base if base.endswith("USDT") else base + "USDT"
+    tf = tf if tf in _CANDLE_TF else "15m"
+    hit = _CANDLES.get((sym, tf))
+    if hit and _t.time() - hit[0] < 30:
+        return hit[1]
+    try:
+        rows = M.eng.public.klines(sym, tf, _CANDLE_TF[tf])
+        out = {"symbol": sym, "tf": tf, "k": [[int(r[0]), *(float(x) for x in r[1:6])] for r in rows]}
+    except Exception:
+        return hit[1] if hit else _err("Grafik hozir ochilmadi", 503)      # birja javob bermasa — oxirgi ko'rinish
+    if len(_CANDLES) > 300:
+        _CANDLES.clear()
+    _CANDLES[(sym, tf)] = (_t.time(), out)
+    return out
+
+
 # ------------------------------------------------------------------ narx ogohlantirishlari
 def _alert(a: PriceAlert) -> dict:
     return {"id": a.id, "symbol": a.symbol, "base": M.coin_base(a.symbol), "above": a.above, "price": a.price,

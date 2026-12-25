@@ -4,7 +4,6 @@
 // Ma'lumot va API o'zgarmagan: /api/signals, signals/{id}/close.
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { T } from '../i18n/T';
-import { SignalChart } from '../components/SignalChart';
 import { RollNum, SwipeConfirm } from '../components/fx/Watch';
 import { Ic } from '../components/Icons';
 import { CoinLogo } from '../components/CoinLogo';
@@ -13,6 +12,7 @@ import { ago, fmtPx, reloadAll, sign, useSignals, type Sig } from '../state/data
 import { accountApi, useAccount } from '../state/account';
 import { Empty } from '../nx/Empty';
 import { RealOpen } from '../nx/RealOpen';
+import { SignalCandles } from '../nx/SignalCandles';
 import { VirtualOpen } from '../nx/Virtual';
 import '../nx/signals.css';
 
@@ -218,7 +218,7 @@ function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => v
         <>
           {!g.closed && levels && (
             <div className="nx-sig-chart">
-              <SignalChart base={g.base} entry={g.entry!} stop={g.stop!} targets={g.targets!} hit={g.tp} long={long} />
+              <SignalCandles g={g} />
             </div>
           )}
           {levels ? <Ladder g={g} long={long} /> : (
