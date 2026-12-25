@@ -18,6 +18,7 @@ import { Dock, AI_EVENT } from './nx/Dock';
 import { CopyWizardHost } from './nx/CopyWizard';
 import { Chat, ChatButton, CHAT_EVENT } from './nx/Chat';
 import './components/page-fx.css';
+import { PaneGuard } from './nx/PaneGuard';
 
 const loaders = {
   Market: () => import('./screens/Market').then((m) => ({ default: m.MarketPage })),
@@ -75,14 +76,14 @@ function readTab(): Tab {
 
 const PaneBody = memo(function PaneBody({ id, go }: { id: Tab; go: (t: Tab) => void }) {
   return (
-    <Suspense fallback={<Loading />}>
+    <PaneGuard><Suspense fallback={<Loading />}>
       {id === 'signals' && <Signals onPremium={() => go('wallet')} />}
       {id === 'market' && <MarketPage />}
       {id === 'stats' && <StatsPage />}
       {id === 'wallet' && <WalletPage />}
       {id === 'premium' && <Premium onStats={() => go('stats')} />}
       {id === 'profile' && <Profile onPremium={() => go('wallet')} />}
-    </Suspense>
+    </Suspense></PaneGuard>
   );
 });
 

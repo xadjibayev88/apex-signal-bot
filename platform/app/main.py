@@ -8,7 +8,9 @@ import secrets
 import threading
 import time
 from contextlib import asynccontextmanager
+from functools import lru_cache
 from pathlib import Path
+from types import SimpleNamespace
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
@@ -30,6 +32,7 @@ from . import journal
 from . import keycheck
 from .binance import Binance, ExchangeError
 from . import portfolio as pf
+from . import sigcard
 from .db import ApiKey, Bot, EquitySnap, Order, Receipt, Session, Signal, Trade, User, UserPasskey, UserSecurity, UserSession, init_db
 from . import applock, backup, compliance, monitor, netguard, public_pages
 from .security import keys_persistent
@@ -940,7 +943,10 @@ def _tg_signal(s, sig: Signal) -> None:
     text = autosig.signal_text(sig, autosig.config())
     # Botda havola o'rniga Mini App tugmasi chiqadi (send_many qo'shadi).
     text = "\n".join(ln for ln in text.split("\n") if not ln.startswith("📲 http")).rstrip()
-    au.send_many(ids, text + "\n\n🔕 O'chirish: /stop")
+    # Rasm oqimda chiziladi: baza obyekti o'rniga nusxa beriladi (sessiya yopilgan bo'lishi mumkin).
+    snap = SimpleNamespace(**{k: getattr(sig, k) for k in ("id", "symbol", "side", "entry", "targets", "stop", "leverage", "note", "premium", "status", "result_pct", "created", "closed")})
+    card = lru_cache(maxsize=4)(lambda lang: sigcard.make(snap, lang, auto=snap.note.startswith(autosig.AUTO_MARK)))
+    au.send_many(ids, text + "\n\n🔕 O'chirish: /stop", card=card)
 
 
 def _tg_notify(tg_id: int, on: bool) -> None:

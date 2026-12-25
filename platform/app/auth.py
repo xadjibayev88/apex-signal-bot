@@ -583,18 +583,41 @@ def on_notify(tg_id: int, on: bool) -> None:  # main.py almashtiradi (bazaga yoz
     pass
 
 
-def send_many(chat_ids: list[int], text: str) -> None:
-    """Signal xabarini fon oqimida yuboradi (Telegram limiti: ~25 xabar/soniya)."""
+def _send_card(card, ids: dict, lang: str, p: dict) -> bool:
+    """Xabarni rasm bilan yuboradi: rasm har til uchun bir marta yuklanadi, keyin file_id ishlatiladi.
+    False — rasm chizilmadi yoki Telegram rad etdi (masalan, yangi botda Start bosilmagan): chaqiruvchi matn yuboradi."""
+    if len(p["text"]) > 1024 or ids.get(lang) == "":
+        return False
+    body = {**{k: v for k, v in p.items() if k != "text" and v is not None}, "caption": p["text"]}
+    try:
+        if ids.get(lang):
+            _tg("sendPhoto", photo=ids[lang], **body)
+            return True
+        blob = card(lang)
+        if not blob:
+            ids[lang] = ""
+            return False
+        ids[lang] = _tg_upload(_token(), "sendPhoto", "photo", "signal.png", blob, "image/png", body)["result"]["photo"][-1]["file_id"]
+        return True
+    except (urllib.error.HTTPError, KeyError, IndexError):
+        return False
+
+
+def send_many(chat_ids: list[int], text: str, card=None) -> None:
+    """Signal xabarini fon oqimida yuboradi (Telegram limiti: ~25 xabar/soniya). card(til) → PNG yoki None."""
     if not BOT_TOKEN or not chat_ids:
         return
     langs = langs_of(chat_ids)
+    photos: dict[str, str] = {}
 
     def run():
         for cid in chat_ids:
             try:
+                lang = langs.get(cid, "uz")
                 kb = {"inline_keyboard": [[page_button("signals", "📡 Signalni ilovada ko'rish")]]} if app_keyboard() else None
-                _tg("sendMessage", disable_web_page_preview="true",
-                    **bl.params({"chat_id": cid, "text": text, "reply_markup": kb}, langs.get(cid, "uz")))
+                p = bl.params({"chat_id": cid, "text": text, "reply_markup": kb}, lang)
+                if not (card and _send_card(card, photos, lang, p)):
+                    _tg("sendMessage", disable_web_page_preview="true", **p)
             except Exception as e:
                 log.info("tg send %s: %s", cid, e)
             time.sleep(0.05)

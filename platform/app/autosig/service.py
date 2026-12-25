@@ -17,6 +17,7 @@ from .. import engine as eng
 from ..binance import ExchangeError
 from ..db import Session, Signal, Trade, now
 from ..sizing import d, round_tick
+from .. import sigcard
 from . import relink, telegram
 from .models import AutoState, SignalPost
 from .strategy import Candle, find_signal
@@ -300,6 +301,14 @@ def repost_results(s) -> int:
     return n
 
 
+def _post(send, text: str, sig: Signal, reply_to: int | None = None, closed: bool = False) -> int | None:
+    """Signal va natija kanalga sham grafikli rasm bilan chiqadi; rasm chizilmasa — avvalgidek matn."""
+    blob = sigcard.make(sig, "uz", closed, sig.note.startswith(AUTO_MARK)) if send is telegram.send and telegram.configured() else None
+    if blob:
+        return send(text, reply_to, photo=blob)
+    return send(text, reply_to) if reply_to else send(text)
+
+
 def sync_posts(s, cfg: dict, send=telegram.send) -> int:
     """Yangi signallarni, TP va yopilishlarni kanalga chiqaradi. Yuborilgan xabarlar soni qaytadi."""
     sent = 0
@@ -313,14 +322,14 @@ def sync_posts(s, cfg: dict, send=telegram.send) -> int:
             p = SignalPost(signal_id=sig.id, auto=auto, tp_posted=0, closed_posted=False)
             s.add(p)
             if _aware(sig.created) >= fresh and (auto or cfg["post_manual"]):
-                p.msg_id = send(signal_text(sig, cfg))
+                p.msg_id = _post(send, signal_text(sig, cfg), sig)
                 sent += p.msg_id is not None
             else:
                 p.closed_posted = True   # eski yoki kanalga chiqarilmaydigan signal: keyingi xabarlar ham yo'q
             continue
         if p.msg_id is None:             # yuborilmay qolgan: signal hali yangi bo'lsa qayta uriniladi
             if not p.closed_posted and not sig.closed and _aware(sig.created) >= fresh and (p.auto or cfg["post_manual"]):
-                p.msg_id = send(signal_text(sig, cfg))
+                p.msg_id = _post(send, signal_text(sig, cfg), sig)
                 sent += p.msg_id is not None
             continue
         n = tp_count(sig)
@@ -329,7 +338,7 @@ def sync_posts(s, cfg: dict, send=telegram.send) -> int:
                 break                    # ketmadi: keyingi aylanishda shu joydan davom etadi
             p.tp_posted += 1
             sent += 1
-        if sig.closed and not p.closed_posted and p.tp_posted >= n and send(close_text(sig), p.msg_id) is not None:
+        if sig.closed and not p.closed_posted and p.tp_posted >= n and _post(send, close_text(sig), sig, p.msg_id, closed=True) is not None:
             p.closed_posted = True
             sent += 1
     return sent

@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import secrets
 import time
 import urllib.error
 import urllib.request
@@ -33,6 +34,17 @@ def _call(token: str, method: str, body: dict) -> dict:
         return json.loads(r.read().decode())["result"]
 
 
+def _call_photo(token: str, blob: bytes, body: dict) -> dict:
+    """Rasm + izoh (multipart). Matn «caption» bo'lib ketadi."""
+    bnd = "apx" + secrets.token_hex(12)
+    fields = {**{k: v for k, v in body.items() if k not in ("text", "disable_web_page_preview")}, "caption": body["text"]}
+    head = "".join(f'--{bnd}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{json.dumps(v) if isinstance(v, dict) else v}\r\n' for k, v in fields.items())
+    data = (head + f'--{bnd}\r\nContent-Disposition: form-data; name="photo"; filename="signal.png"\r\nContent-Type: image/png\r\n\r\n').encode() + blob + f"\r\n--{bnd}--\r\n".encode()
+    req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendPhoto", data=data, headers={"Content-Type": f"multipart/form-data; boundary={bnd}"})
+    with urllib.request.urlopen(req, timeout=40) as r:
+        return json.loads(r.read().decode())["result"]
+
+
 def _why(e: urllib.error.HTTPError) -> str:
     try:
         return str(json.loads(e.read().decode()).get("description", ""))[:150]
@@ -40,8 +52,8 @@ def _why(e: urllib.error.HTTPError) -> str:
         return ""
 
 
-def send(text: str, reply_to: int | None = None) -> int | None:
-    """Xabar ID sini qaytaradi; sozlanmagan yoki xato bo'lsa None (signal mantig'i to'xtamaydi)."""
+def send(text: str, reply_to: int | None = None, photo: bytes | None = None) -> int | None:
+    """Xabar ID sini qaytaradi (rasm bo'lsa — rasm ostidagi izoh, 1024 belgigacha); sozlanmagan yoki xato bo'lsa None (signal mantig'i to'xtamaydi)."""
     if not configured() or time.time() < _state["until"]:
         return None
     body = {"chat_id": os.environ["TELEGRAM_CHANNEL"], "text": text, "disable_web_page_preview": True}
@@ -50,6 +62,11 @@ def send(text: str, reply_to: int | None = None) -> int | None:
     first = ""
     for token in tokens():
         try:
+            if photo and len(text) <= 1024:
+                try:
+                    return int(_call_photo(token, photo, body)["message_id"])
+                except urllib.error.HTTPError as e:
+                    log.warning("signal rasmi ketmadi (%s %s), matn yuboriladi", e.code, _why(e))
             return int(_call(token, "sendMessage", body)["message_id"])
         except urllib.error.HTTPError as e:
             first = first or f"{e.code} {_why(e)}"
