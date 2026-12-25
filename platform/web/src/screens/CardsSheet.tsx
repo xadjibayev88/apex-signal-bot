@@ -9,7 +9,7 @@ import './cards-sheet.css';
 
 export function BrandMark({ brand }: { brand: Brand }) {
   if (brand === 'visa') return <span className="bm bm-visa">VISA</span>;
-  if (brand === 'mastercard') return <span className="bm bm-mc" aria-label="Mastercard"><i /><i /></span>;
+  if (brand === 'mastercard') return <span className="bm bm-mc" role="img" aria-label="Mastercard"><i /><i /></span>;
   if (brand === 'humo') return <span className="bm bm-humo">HUMO</span>;
   if (brand === 'uzcard') return <span className="bm bm-uz">UZCARD</span>;
   if (brand === 'unionpay') return <span className="bm bm-up">UnionPay</span>;

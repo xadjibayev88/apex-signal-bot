@@ -193,7 +193,7 @@ export function RollNumber({ value, format }: { value: number; format: (n: numbe
   const chars = text.split('');
   // Raqamlar o'ngdan hisoblanadi: uzunlik o'zgarganda ham birliklar joyida qoladi.
   return (
-    <span className="roll" aria-label={text}>
+    <span className="roll" role="img" aria-label={text}>
       {chars.map((c, i) => {
         const fromRight = chars.length - i;
         if (!/\d/.test(c)) return <span key={`s${fromRight}`} className="roll-sep" aria-hidden="true">{c}</span>;

@@ -62,6 +62,7 @@
 .px-acct .nx-hero-art.eq { right: 0; top: 42px; }
 .nx-id .nx-hero-art.id { right: -12px; top: -14px; width: 86px; height: 86px; opacity: .9; }
 .nx-lux:is(.ns-hero, .nm-hero) .nx-hero-art { right: 14px; top: 12px; }
+.nx-lux.ns-hero .ns-sub { max-width: calc(100% - 92px); } /* matn 3D strelka ostiga kirmasin */
 
 /* Profil: kartadagi ism, dumaloq avatar */
 .nx-id.nx-lux { padding: 22px 18px; margin-bottom: 14px; border-radius: 28px; }

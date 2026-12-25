@@ -1,0 +1,4 @@
+// Serverdagi tanga belgilari ro'yxati (app/static/coins). Yangi SVG qo'shilganda shu ro'yxat ham yangilanadi: tests/test_coins.py tekshiradi.
+export const LOCAL_COINS: ReadonlySet<string> = new Set((
+  '1inch aave ach ada agix algo ankr ape apt ar arb atom audio avax axs bal band bat bch blur bnb btc celo celr cfx chz ckb comp coti crv ctsi dash doge dot dydx egld enj eos etc eth fet fil flow ftm gala gmt gmx grt hbar hook hot icp icx id imx inj iost iota jasmy jup kas kava ksm ldo link lrc ltc luna lunc mana mask matic meme mina mkr mnt near neo ocean om omg one ont op ordi paxg pendle people pepe pixel pol popcat portal pyth qnt qtum ray rdnt rndr rose rpl rsr rune rvn sand sei shib skl snx sol spx ssv storj strax strk stx sui sushi sxp tao theta tia ton trb trx uma uni ustc vet waves xem xlm xrp xtz yfi zec zen zil zrx'
+).split(' '));

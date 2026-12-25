@@ -241,8 +241,10 @@ def current_user(request: Request, s=Depends(db)) -> User | None:
     return s.get(User, uid) if uid else None
 
 
-def require_user(user: User | None = Depends(current_user)) -> User:
+def require_user(request: Request, user: User | None = Depends(current_user)) -> User:
     if user is None:
+        if request.url.path.startswith("/api/"):      # ilova JSON kutadi: kirish sahifasini (HTML) bekorga yuklamasin
+            raise HTTPException(status_code=401, detail="Avval hisobga kiring")
         raise HTTPException(status_code=303, headers={"Location": "/login"})
     return user
 
@@ -1456,6 +1458,7 @@ async def forbidden(request: Request, exc):
 
 
 # ------------------------------------------------------------------ Voila uslubidagi ilova (SPA)
+from .precompressed import PrecompressedFiles  # noqa: E402
 from .spa_api import router as _spa_router  # noqa: E402
 
 app.include_router(_spa_router)
@@ -1480,7 +1483,7 @@ from .coins_market import icon_router as _icon_router  # noqa: E402  asl kripto 
 
 app.include_router(_icon_router)
 if (SPA_DIR / "assets").exists():
-    app.mount("/assets", StaticFiles(directory=SPA_DIR / "assets"), name="spa-assets")
+    app.mount("/assets", PrecompressedFiles(directory=SPA_DIR / "assets"), name="spa-assets")
 if (SPA_DIR / "3d").exists():
     app.mount("/3d", StaticFiles(directory=SPA_DIR / "3d"), name="spa-3d")   # orqa fondagi 3D halqalar (Scene3D.tsx)
 if (SPA_DIR / "sfx").exists():

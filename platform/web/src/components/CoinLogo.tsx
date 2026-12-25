@@ -1,7 +1,8 @@
 // Kripto logotipi: avval serverdagi asl SVG (/static/coins), bo'lmasa tashqi rasm (Market),
 import './fx60/fx60.css';
 // u ham bo'lmasa harfli doira. USDT logotipi shu yerda chizilgan.
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
+import { LOCAL_COINS } from '../state/coin-list';
 
 const USDT = (
   <svg viewBox="0 0 32 32" aria-hidden="true">
@@ -10,17 +11,34 @@ const USDT = (
   </svg>
 );
 
+/** Belgisi yo'q tanga uchun rang: har tanga doim o'z rangida turadi (aurora oralig'i: binafsha → moviy → yashil). */
+export function coinTint(sym: string): { from: string; to: string } {
+  let h = 0;
+  for (const ch of sym) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const hue = 150 + (h % 130);
+  return { from: `hsl(${hue} 62% 32%)`, to: `hsl(${hue + 34} 66% 25%)` };
+}
+
+type Source = 'local' | 'remote';
+/** Qaysi rasm qaysi tartibda sinaladi. Bizda yo'q belgi so'ralmaydi: har ochilishda bekorga 404 bo'lardi. */
+export function logoSources(coin: string, hasSrc: boolean, remoteFirst: boolean): Source[] {
+  const local: Source[] = LOCAL_COINS.has(coin) ? ['local'] : [];
+  const remote: Source[] = hasSrc ? ['remote'] : [];
+  return remoteFirst ? [...remote, ...local] : [...local, ...remote];
+}
+
 export function CoinLogo({ sym, src, size, className = '', remoteFirst = false }: { sym: string; src?: string; size?: number; className?: string; remoteFirst?: boolean }) {
   const s = sym.toLowerCase().replace(/^1000+(?=[a-z])/, ''); // Binance: 1000PEPE — belgisi PEPE'niki
-  const [stage, setStage] = useState(remoteFirst && src ? 1 : 0); // 0 — mahalliy, 1 — tashqi, 2 — harf
-  const st = size ? { width: size, height: size } : undefined;
+  const [failed, setFailed] = useState(0);
+  const st: CSSProperties | undefined = size ? { width: size, height: size } : undefined;
   if (s === 'usdt') return <span className={`coin-logo ${className}`} style={st}>{USDT}</span>;
-  const url = stage === 0 || stage === 0.5 ? `/static/coins/${s}.svg` : src;
-  if (stage >= 2 || !url) {
-    return <span className={`coin-logo letter ${className}`} style={st}>{s.slice(0, 3).toUpperCase()}</span>;
+  const from = logoSources(s, Boolean(src), remoteFirst)[failed];
+  if (!from) {
+    const c = coinTint(s);
+    return <span className={`coin-logo letter ${className}`} style={{ ...st, background: `linear-gradient(135deg, ${c.from}, ${c.to})` }}>{s.slice(0, 3).toUpperCase()}</span>;
   }
   return (
-    <img className={`coin-logo ${className}`} style={st} src={url} alt="" loading="lazy" decoding="async"
-      onError={() => setStage((x) => (x === 0 && src ? 1 : x === 1 && remoteFirst ? 0.5 : 2))} />
+    <img key={from} className={`coin-logo ${className}`} style={st} src={from === 'local' ? `/static/coins/${s}.svg` : src} alt="" loading="lazy" decoding="async"
+      onError={() => setFailed((n) => n + 1)} />
   );
 }

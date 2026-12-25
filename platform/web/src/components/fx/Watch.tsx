@@ -7,7 +7,7 @@ import './watch.css';
 export function RollNum({ text }: { text: string }) {
   const chars = text.split('');
   return (
-    <span className="rn" aria-label={text}>
+    <span className="rn" role="img" aria-label={text}>
       {chars.map((c, i) => {
         const key = chars.length - i; // o'ngdan sanaladi — ustunlar joyida qoladi
         if (c < '0' || c > '9') return <span key={`s${key}`} className="rn-c" aria-hidden="true">{c === ' ' ? '\u00a0' : c}</span>;

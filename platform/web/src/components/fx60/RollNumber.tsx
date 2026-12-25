@@ -22,7 +22,7 @@ export function RollNumber({ value, decimals = 2, prefix = '', suffix = '', grou
     return () => { clearTimeout(t0); clearTimeout(t1); };
   }, [signed]);
   return (
-    <span className={`rn ${spin ? 'spin' : ''} ${className}`} aria-label={signed}>
+    <span className={`rn ${spin ? 'spin' : ''} ${className}`} role="img" aria-label={signed}>
       {shown.split('').map((ch, i) => {
         const d = DIGITS.indexOf(ch);
         if (d < 0) return <span key={`s${i}`} className="rn-s" aria-hidden="true">{ch}</span>;

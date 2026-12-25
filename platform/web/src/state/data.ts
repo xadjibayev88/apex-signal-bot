@@ -120,7 +120,7 @@ export function load(k: Key): Promise<boolean> {
   const p: Promise<boolean> = (inflight[k] ??= fetch(URL[k], { credentials: 'include', headers: { accept: 'application/json' } })
     .then(async (r) => {
       const j = await r.json().catch(() => null);
-      if (mine !== era || r.status === 423) return true;   // qulf javobi keshga yozilmasin
+      if (mine !== era || r.status === 423 || r.status === 401) return true;   // qulf va «kirilmagan» javobi keshga yozilmasin
       if (k === 'portfolio' && !r.ok) window.setTimeout(() => void load('portfolio'), 65_000);
       if (j && !r.redirected && (r.ok || k === 'balance' || (k === 'portfolio' && !cache.portfolio))) {
         cache[k] = j;

@@ -108,7 +108,7 @@ export function Odometer({ value, decimals = 0, prefix = '', suffix = '', signed
   }, [armed]);
   let k = 0;
   return (
-    <span ref={ref} className="odo" aria-label={text}>
+    <span ref={ref} className="odo" role="img" aria-label={text}>
       {[...text].map((ch, i) => {
         if (!/\d/.test(ch)) return <span key={`c${i}`} className="odo-ch" aria-hidden="true">{ch}</span>;
         const d = armed ? Number(ch) : 0;
