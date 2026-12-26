@@ -13,10 +13,19 @@
         h.dataset.skin = p === 'dark' || (p === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
         var tun = h.dataset.skin === 'dark';
         if (tun) document.querySelector('meta[name="theme-color"]').content = '#2A447F';
-        // fon rasmi ilova kodi bilan birga yuklana boshlaydi (birinchi ko'rinish — shu)
-        var l = document.createElement('link');
-        l.rel = 'preload'; l.as = 'image'; l.href = './ui/fon-' + (tun ? 'tun' : 'kun') + '.webp'; l.fetchPriority = 'high';
-        document.head.appendChild(l);
+        // Birinchi ekranga kerak narsalar ilova kodi bilan birga yuklana boshlaydi: fon, til fayli, shrift, shisha qirrasi (nomlar: vite.config.ts)
+        var first = /*FIRST*/ {}, lang = null, keys = [], add = function (rel, href, o) {
+          if (!href) return;
+          var l = document.createElement('link'); l.rel = rel; for (var k in o) l[k] = o[k]; l.href = href; document.head.appendChild(l);
+        };
+        try { lang = localStorage.getItem('voila.lang') || 'en'; keys = Object.keys(localStorage); } catch (e) {}
+        var skin = (tun ? 'tun' : 'kun') + '.webp', img = { as: 'image' }, font = { as: 'font', type: 'font/woff2', crossOrigin: '' };
+        add('preload', './ui/fon-' + skin, { as: 'image', fetchPriority: 'high' });
+        if (first.lang) add('modulepreload', first.lang[lang]);
+        if (first.font) { add('preload', first.font.latin, font); if (/^(ru|kk|ky)$/.test(lang)) add('preload', first.font.cyrillic, font); }
+        add('preload', './ui/qirra-' + skin, img);
+        // yangi mehmon bosh sahifani ko'radi: undagi asosiy rasm ham
+        if (/^(#\/?(signals)?)?$/.test(location.hash) && !keys.some(function (k) { return /^apex\.h\./.test(k); })) add('preload', './ui/art/candles-' + skin, img);
       })(document.documentElement);
     </script>
     <meta name="description" content="Apexory — crypto futures signals. Futures trading is high risk; signals are not financial advice." />

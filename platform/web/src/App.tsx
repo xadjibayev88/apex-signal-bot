@@ -11,6 +11,9 @@ import { Dock, AI_EVENT, type DockItem } from './nx/Dock';
 import { CopyWizardHost } from './nx/CopyWizard';
 import { Chat, ChatButton, CHAT_EVENT } from './nx/Chat';
 import { PaneGuard } from './nx/PaneGuard';
+import { whenCalm } from './engine/calm';
+
+const WARM_GAP_MS = 250;
 
 const loaders = {
   Market: () => import('./screens/Market').then((m) => ({ default: m.MarketPage })),
@@ -23,10 +26,7 @@ const MarketPage = lazy(loaders.Market);
 const StatsPage = lazy(loaders.Stats);
 const WalletPage = lazy(loaders.Wallet);
 const Profile = lazy(loaders.Profile);
-if (typeof window !== 'undefined') {
-  const idle = (window as Window & { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1200));
-  idle(() => Object.values(loaders).forEach((l) => void l().catch(() => undefined)));
-}
+whenCalm(() => Object.values(loaders).forEach((l) => void l().catch(() => undefined)));
 
 function useMedia(q: string): boolean {
   return useSyncExternalStore(
@@ -89,28 +89,19 @@ export function App() {
   const [tab, setTab] = useState<Tab>(readTab);
   const [visited, setVisited] = useState<Tab[]>(() => [readTab()]);
   useEffect(() => setVisited((v) => (v.includes(tab) ? v : [...v, tab])), [tab]);
-  // Boshqa sahifalarni ham fonda (yashirin) oldindan tayyorlab qo'yamiz: birinchi o'tishda bo'sh ekran lipillamaydi.
+  // Birinchi ekran tinchigach qolgan bo'limlar bittalab, yashirin chizib qo'yiladi — keyin o'tish bir zumda, bo'sh ekran lipillamaydi.
   useEffect(() => {
-    const all = TABS.map((t) => t.id);
-    const id = window.setTimeout(() => setVisited((v) => [...v, ...all.filter((t) => !v.includes(t))]), 1200);
-    return () => window.clearTimeout(id);
-  }, []);
-  // Bo'sh paytda qolgan bo'limlar yashirin chizib qo'yiladi — keyin o'tish bir zumda.
-  useEffect(() => {
-    const order: Tab[] = ['stats', 'wallet', 'profile', 'signals'];
-    const idle = (window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 200));
-    let i = 0;
     let timer = 0;
+    let gone = false;
+    const rest = TABS.map((t) => t.id);
     const step = () => {
-      const next = order[i++];
-      if (!next) return;
-      idle(() => {
-        setVisited((v) => (v.includes(next) ? v : [...v, next]));
-        timer = window.setTimeout(step, 600);
-      }, { timeout: 3000 });
+      const next = rest.shift();
+      if (!next || gone) return;
+      setVisited((v) => (v.includes(next) ? v : [...v, next]));
+      timer = window.setTimeout(step, WARM_GAP_MS);
     };
-    timer = window.setTimeout(step, 1800);
-    return () => clearTimeout(timer);
+    whenCalm(step);
+    return () => { gone = true; window.clearTimeout(timer); };
   }, []);
   useLayoutEffect(() => { window.scrollTo(0, 0); document.documentElement.dataset.tab = tab; }, [tab]);   // har bo'lim tepadan ochiladi, fon sekin suriladi
   useEffect(() => {

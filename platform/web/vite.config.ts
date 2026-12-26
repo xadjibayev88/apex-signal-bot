@@ -20,6 +20,24 @@ export default defineConfig({
       },
     },
     {
+      // Birinchi ekranga kerak til fayli va shrift HTML'ning o'zidan yuklana boshlaydi; nomlari faqat build'da ma'lum (index.html dagi FIRST)
+      name: 'apex-first-files',
+      transformIndexHtml: {
+        order: 'post' as const,
+        handler(html: string, ctx: { bundle?: Record<string, { type: string; fileName: string; facadeModuleId?: string | null }> }) {
+          const lang: Record<string, string> = {};
+          const font: Record<string, string> = {};
+          for (const f of Object.values(ctx.bundle ?? {})) {
+            const l = /locales\/(\w+)\.json$/.exec(f.facadeModuleId ?? '');
+            const w = /onest-(latin|cyrillic)-wght-normal-[\w-]+\.woff2$/.exec(f.fileName);
+            if (l) lang[l[1]] = `./${f.fileName}`;
+            if (w) font[w[1]] = `./${f.fileName}`;
+          }
+          return html.replace('/*FIRST*/ {}', () => JSON.stringify({ lang, font }));
+        },
+      },
+    },
+    {
       // Matnli fayllar shu yerda bir marta siqiladi (x.js.br); server tayyorini beradi: app/precompressed.py
       name: 'apex-brotli',
       writeBundle(o: { dir?: string }) {

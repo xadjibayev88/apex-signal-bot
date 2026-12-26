@@ -6,6 +6,8 @@
 // Fayllar oldindan ochib qo'yiladi (dekodlangan), shuning uchun bosilganda kechikmaydi. Hech narsa tasodifiy emas:
 // qaysi element bosilsa — o'sha turdagi ovoz. Profil → Ilova → «Ovoz effektlari» o'chirilsa, hammasi jim.
 
+import { whenCalm } from './calm';
+
 const FILES = {
   tap: 'bosish', main: 'asosiy', select: 'tanlov', tab: 'bolim', on: 'yoqish', off: 'ochirish', open: 'ochildi', close: 'yopildi',
   key: 'klavish', stone: 'tosh', correct: 'yutuq', wrong: 'xato',
@@ -113,9 +115,6 @@ function watchSheets(): void {
 
 export function installUiSound(): void {
   if (typeof window === 'undefined') return;
-  const idle = (window as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
-  const go = () => enabled && preload();
-  if (idle) idle(go, { timeout: 3000 });
-  else window.setTimeout(go, 1500);
+  whenCalm(() => { if (enabled) preload(); });
   watchSheets();
 }
