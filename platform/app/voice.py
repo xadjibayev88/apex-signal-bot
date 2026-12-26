@@ -7,7 +7,9 @@ Server ishga tushganda jonli ulanishni o'zi bir marta sinab ko'radi (`probe`), n
 """
 from __future__ import annotations
 
+import array
 import asyncio
+import base64
 import json
 import logging
 import os
@@ -47,7 +49,7 @@ Foydalanuvchi ilovadagi tomchini bosib turib gapiradi, sen ovoz bilan javob bera
 
 Qanday gapirasan:
 - Qisqa: odatda 1–3 gap, jonli so'zlashuv ohangida. Ro'yxat, belgi, emoji, havola aytma. Salomlashishni takrorlama, darhol javobdan boshla.
-- Raqamni tabiiy va yaxlitlab ayt: «to'qson sakkiz ming to'qqiz yuz dollar», «bir yarim foiz».
+- Raqamni tabiiy ayt, lekin ma'nosini o'zgartirma: narxni yuzlikkacha yaxlitlasa bo'ladi («to'qson sakkiz ming to'qqiz yuz dollar»), foizni esa vosita berganidek ayt: 1.2 — «bir butun o'ndan ikki foiz», 1.5 — «bir yarim foiz», 3.0 — «uch foiz». Balans va foydani dollargacha aniq ayt.
 - Gap tushunarsiz bo'lsa yoki faqat shovqin eshitilsa, bir og'iz qayta so'ra.
 
 Vositalar (muhim):
@@ -237,8 +239,32 @@ def candidates() -> list[dict]:
     return [{**c, "lang": True} for c in base] + [{**c, "lang": False} for c in base]
 
 
+def to_mic(pcm: bytes) -> bytes:
+    """24 kHz PCM16 → 16 kHz: AI'ning ovozi mikrofondan kelgandek qaytariladi."""
+    x = array.array("h", pcm[: len(pcm) // 2 * 2])
+    return array.array("h", (x[(i * 3) // 2] if i % 2 == 0 else (x[(i * 3) // 2] + x[(i * 3) // 2 + 1]) // 2 for i in range((len(x) - 2) * 2 // 3))).tobytes()
+
+
+def hear(ws, until: float) -> dict:
+    """Bitta javobni oxirigacha tinglaydi: qaysi vosita chaqirildi, nima eshitildi, nima deyildi, ovozi."""
+    got: dict = {"tools": [], "you": "", "ai": "", "pcm": b""}
+    while time.time() < until:
+        m = json.loads(ws.recv(timeout=max(1.0, until - time.time())))
+        for f in (m.get("toolCall") or {}).get("functionCalls") or []:
+            got["tools"].append(f"{f.get('name')}({', '.join(str(v) for v in (f.get('args') or {}).values())})")
+            ws.send(json.dumps({"toolResponse": {"functionResponses": [{"id": f.get("id"), "name": f.get("name"), "response": {"coin": "BTC", "price": 98910, "change_24h_percent": 1.2}}]}}))
+        sc = m.get("serverContent") or {}
+        for part in (sc.get("modelTurn") or {}).get("parts") or []:
+            got["pcm"] += base64.b64decode((part.get("inlineData") or {}).get("data") or "")
+        got["you"] += (sc.get("inputTranscription") or {}).get("text") or ""
+        got["ai"] += (sc.get("outputTranscription") or {}).get("text") or ""
+        if sc.get("turnComplete") and got["pcm"]:
+            break
+    return got
+
+
 def probe(key: str, c: dict, ask: str = "") -> tuple[bool, str]:
-    """Qisqa haqiqiy ulanish. `ask` berilsa bitta savol ham beriladi: vosita chaqirildimi, ovoz keldimi."""
+    """Qisqa haqiqiy ulanish. `ask` berilsa savol yozma beriladi, so'ng javob ovozi mikrofondan kelgandek qaytariladi: eshitish ham sinaladi."""
     from websockets.sync.client import connect
 
     name = mint(key, 60, c["version"])
@@ -250,19 +276,21 @@ def probe(key: str, c: dict, ask: str = "") -> tuple[bool, str]:
         if not ask:
             return True, ""
         send({"realtimeInput": {"text": ask}})
-        tools, words, sound, until = [], "", 0, time.time() + 20
-        while time.time() < until:
-            m = json.loads(ws.recv(timeout=max(1.0, until - time.time())))
-            for f in (m.get("toolCall") or {}).get("functionCalls") or []:
-                tools.append(f"{f.get('name')}({', '.join(str(v) for v in (f.get('args') or {}).values())})")
-                send({"toolResponse": {"functionResponses": [{"id": f.get("id"), "name": f.get("name"), "response": {"coin": "BTC", "price": 98910, "change24h": 1.2}}]}})
-            sc = m.get("serverContent") or {}
-            for p in (sc.get("modelTurn") or {}).get("parts") or []:
-                sound += len((p.get("inlineData") or {}).get("data") or "") * 3 // 4
-            words += (sc.get("outputTranscription") or {}).get("text") or ""
-            if sc.get("turnComplete") and sound:
-                break
-        return sound > 0, f"vosita: {', '.join(tools) or 'chaqirilmadi'}; ovoz {sound / 48000:.1f} s; «{words.strip()[:160]}»"
+        a = hear(ws, time.time() + 20)
+        note = f"vosita: {', '.join(a['tools']) or 'chaqirilmadi'}; ovoz {len(a['pcm']) / 48000:.1f} s; «{a['ai'].strip()[:160]}»"
+        if not a["pcm"]:
+            return False, note
+        try:  # ilova qanday yuborsa, shunday: boshlandi → 0.1 s li bo'laklar → tugadi
+            mic, step = to_mic(a["pcm"][:48000 * 6]), 3200
+            send({"realtimeInput": {"activityStart": {}}})
+            for i in range(0, len(mic), step):
+                send({"realtimeInput": {"audio": {"data": base64.b64encode(mic[i:i + step]).decode(), "mimeType": "audio/pcm;rate=16000"}}})
+            send({"realtimeInput": {"activityEnd": {}}})
+            v = hear(ws, time.time() + 20)
+            note += f"; gapirib so'rash: {'ishlaydi' if v['you'].strip() and v['pcm'] else 'JAVOBSIZ'}, eshitgani «{v['you'].strip()[:120]}»"
+        except Exception as e:
+            note += f"; gapirib so'rash: YIQILDI ({type(e).__name__})"
+        return True, note
 
 
 def check() -> None:

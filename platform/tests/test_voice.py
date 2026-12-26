@@ -100,3 +100,28 @@ def test_self_check_picks_a_working_model(c, monkeypatch, caplog):
     live.check()
     assert live.now_live["model"] == "gemini-3.8-live" and live.now_live["lang"] is True
     assert "MAXFIY-KALIT" not in caplog.text and "ishlaydi" in caplog.text
+
+
+def test_self_check_speaks_back_what_it_heard(c):
+    """Serverning o'z sinovi: yozma savol, vosita, so'ng o'sha javob ovozi 16 kHz qilib mikrofondan kelgandek qaytariladi."""
+    import array
+    import base64
+    import json
+
+    _, live = c
+    pcm = array.array("h", [1000 * (i % 7) for i in range(2400)]).tobytes()
+    say = lambda **k: json.dumps({"serverContent": {"modelTurn": {"parts": [{"inlineData": {"data": base64.b64encode(pcm).decode()}}]}, "turnComplete": True, **k}})  # noqa: E731
+
+    class Ws:
+        sent, replies = [], [json.dumps({"toolCall": {"functionCalls": [{"id": "1", "name": "price", "args": {"coin": "BTC"}}]}}), say(outputTranscription={"text": "Salom"})]
+
+        def recv(self, timeout): return self.replies.pop(0)
+
+        def send(self, m): self.sent.append(json.loads(m))
+
+    ws = Ws()
+    got = live.hear(ws, live.time.time() + 5)
+    assert got["tools"] == ["price(BTC)"] and got["ai"] == "Salom" and got["pcm"] == pcm
+    assert ws.sent[0]["toolResponse"]["functionResponses"][0]["id"] == "1"
+    mic = array.array("h", live.to_mic(pcm))
+    assert abs(len(mic) - 1600) <= 2 and max(mic) <= 6000 and mic[0] == 0
