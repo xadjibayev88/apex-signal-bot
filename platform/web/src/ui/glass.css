@@ -1,6 +1,6 @@
 /* Material. Karta = shisha tana (oq jilo) + yengil rang + yorug' qirra: blur yo'q, bir marta chiziladi.
    Qo'zg'almas narsalar (.bar, .nx-dock, .sheet…) orqasini xiralashtiradi va chetida haqiqatan sindiradi (ui/lens.ts). */
-.gl, .nx-card, .px-panel, .panel, .nx-group, .nx-tile, .ns-tile, .folder, .nw-hist, .ct-pos, .nm-hero, .nm-lead > *, .nm-list, .vt, .bn-card, .nx-msg.bot .nx-bubble, .ch-b, .nx-mode, .aur-card, .px-est, .ct-journal, .nw-terms, .nw-how {
+.gl, .nx-card, .px-panel, .panel, .nx-group, .nx-tile, .ns-tile, .folder, .nw-hist, .ct-pos, .nm-hero, .nm-lead > *, .nm-list, .vt, .bn-card, .ch-b, .nx-mode, .aur-card, .px-est, .ct-journal, .nw-terms, .nw-how {
   position: relative; color: var(--t1); background: var(--body), var(--card); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--fall);
 }
 .nx-card, .px-panel, .panel, .nx-group, .folder, .aur-card { border-radius: var(--r); }

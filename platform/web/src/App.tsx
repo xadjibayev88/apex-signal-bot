@@ -7,7 +7,7 @@ import { Signals } from './screens/Signals';
 import { reloadAll, useStats } from './state/data';
 import { PullToRefresh } from './components/PullToRefresh';
 import { useTelegramChrome } from './engine/tgui';
-import { Dock, AI_EVENT, type DockItem } from './nx/Dock';
+import { Dock, type DockItem } from './nx/Dock';
 import { CopyWizardHost } from './nx/CopyWizard';
 import { Chat, ChatButton, CHAT_EVENT } from './nx/Chat';
 import { loadVoice, VOICE_EVENT, type VoiceOpen } from './voice/open';
@@ -22,7 +22,6 @@ const loaders = {
   Wallet: () => import('./screens/Wallet').then((m) => ({ default: m.WalletPage })),
   Profile: () => import('./screens/Profile').then((m) => ({ default: m.Profile })),
 };
-const ApexAI = lazy(() => import('./nx/ApexAI').then((m) => ({ default: m.ApexAI })));
 const VoiceScene = lazy(loadVoice);
 const CalcSheet = lazy(() => import('./screens/SignalTools').then((m) => ({ default: m.CalcSheet })));
 const MarketPage = lazy(loaders.Market);
@@ -147,21 +146,13 @@ export function App() {
   };
   openRef.current = open;
   const [goStable] = useState(() => (t: Tab) => go.current(t));
-  const [ai, setAi] = useState(false);
-  useEffect(() => {
-    const on = () => setAi(true);
-    window.addEventListener(AI_EVENT, on);
-    return () => window.removeEventListener(AI_EVENT, on);
-  }, []);
-  const [closeAi] = useState(() => () => setAi(false));
   const [voice, setVoice] = useState<VoiceOpen | null>(null);
   useEffect(() => {
-    const on = (e: Event) => { setVoice((v) => v ?? (e as CustomEvent<VoiceOpen>).detail); setAi(false); };
+    const on = (e: Event) => setVoice((v) => v ?? (e as CustomEvent<VoiceOpen>).detail);
     window.addEventListener(VOICE_EVENT, on);
     return () => window.removeEventListener(VOICE_EVENT, on);
   }, []);
   const [closeVoice] = useState(() => () => setVoice(null));
-  const [voiceToText] = useState(() => () => { setVoice(null); setAi(true); });
   const [calc, setCalc] = useState(false);
   const [chat, setChat] = useState(false);
   const [openChat] = useState(() => () => setChat(true));
@@ -172,9 +163,9 @@ export function App() {
   }, [openChat]);
   useLayoutEffect(() => { // AI yoki chat ochilsa menyu pastga cho'kadi, fon yaqinlashadi
     const d = document.documentElement.dataset;
-    if (ai || chat || voice) d.over = chat ? 'chat' : 'ai'; else delete d.over;
-  }, [ai, chat, voice]);
-  useTelegramChrome(ai || chat || !!voice || tab !== 'signals', () => (!window.dispatchEvent(new Event('apex:back', { cancelable: true })) ? undefined : voice ? setVoice(null) : ai ? setAi(false) : chat ? setChat(false) : goStable('signals')));
+    if (chat || voice) d.over = chat ? 'chat' : 'ai'; else delete d.over;
+  }, [chat, voice]);
+  useTelegramChrome(chat || !!voice || tab !== 'signals', () => (!window.dispatchEvent(new Event('apex:back', { cancelable: true })) ? undefined : voice ? setVoice(null) : chat ? setChat(false) : goStable('signals')));
 
   return (
     <div className="shell">
@@ -202,18 +193,13 @@ export function App() {
       )}
 
       <CopyWizardHost />
-      <Dock items={NAV_TABS} active={navTab} onSelect={goStable} aiOpen={ai || !!voice} />
+      <Dock items={NAV_TABS} active={navTab} onSelect={goStable} aiOpen={!!voice} />
       {voice && (
         <Suspense fallback={null}>
-          <VoiceScene from={voice} onClose={closeVoice} onText={voiceToText} onGo={(p) => { setVoice(null); if (p === 'calc') setCalc(true); else if (p === 'chat') setChat(true); else goStable(p); }} />
+          <VoiceScene from={voice} onClose={closeVoice} onGo={(p) => { setVoice(null); if (p === 'calc') setCalc(true); else if (p === 'chat') setChat(true); else goStable(p); }} />
         </Suspense>
       )}
       {calc && <Suspense fallback={null}><CalcSheet onClose={() => setCalc(false)} /></Suspense>}
-      {ai && (
-        <Suspense fallback={null}>
-          <ApexAI onClose={closeAi} onGo={(t) => goStable(t === 'premium' ? 'wallet' : (t as Tab))} />
-        </Suspense>
-      )}
       <ChatButton onOpen={openChat} open={chat} home={navTab === 'signals'} />
       {chat && <Chat onClose={closeChat} />}
       <PullToRefresh onRefresh={refreshAll} />

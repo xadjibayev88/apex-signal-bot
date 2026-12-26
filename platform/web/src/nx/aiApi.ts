@@ -30,6 +30,10 @@ export function routeAsk(text: string): Go | 'calc' | null {
   return null;
 }
 
+/** Javobdagi bo'lim tugmalari. */
+export const GO_LABEL: Record<string, string> = {
+  signals: 'Signallarni ochish', stats: 'Natijalarni ochish', wallet: 'Balansni ochish', profile: 'Profil', calc: 'Risk kalkulyatori',
+};
 export const GO_IDS = ['signals', 'stats', 'calc', 'wallet', 'premium', 'profile'] as const;
 
 /** Serverdagi aql javob bera olmasa (kalit yo'q) — kalit so'z bo'yicha bo'lim taklif qilinadi. */

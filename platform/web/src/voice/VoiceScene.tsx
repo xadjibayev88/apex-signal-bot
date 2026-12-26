@@ -1,6 +1,7 @@
-// Ovozli Apex AI sahnasi (egasi 2026-12-26, namuna videodagidek): chetni aylanib oqadigan yorug'lik, jonli yozilayotgan gap,
-// ovoz bilan birga ochiladigan javob va tepada ishlayotgan kartalar. Pastda jonli tomchi: bosib turib gapiriladi, qo'yib yuborilsa javob keladi;
-// bir marta tez bosilsa — «qo'lsiz» tinglaydi. Dvigatel — talk.ts, yorug'lik — aura.ts, uslub — ui/voice.css.
+// Ovozli Apex AI (egasi 2026-12-26): ilovadagi yagona AI oynasi. Chetni aylanib oqadigan yorug'lik, jonli yozilayotgan gap, ovoz bilan birga
+// ochiladigan javob va tepada ishlayotgan kartalar. Pastda jonli tomchi: bir marta bosilsa jonli suhbat (o'zi tinglaydi va javobdan keyin davom etadi),
+// bosib turilsa savol qo'yib yuborilganda tugaydi. Qalam tugmasi shu oynaning o'zida yozish qatorini ochadi.
+// Dvigatel — talk.ts, mikrofon — mic.ts, yorug'lik — aura.ts, uslub — ui/voice.css.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as RPointer } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
@@ -8,6 +9,7 @@ import { haptic } from '../engine/tgui';
 import { reducedMotion } from '../engine/reduce-motion';
 import { uiSound } from '../engine/uisound';
 import { tr } from '../i18n';
+import { GO_LABEL } from '../nx/aiApi';
 import { useSkin } from '../nx/useSkin';
 import { LiveDrop } from '../ui/Drop';
 import { Aura } from './aura';
@@ -19,21 +21,24 @@ import { Talk, type Phase, type Trouble } from './talk';
 import type { Page } from './tools';
 import '../ui/voice.css';
 
-/** Shundan qisqa bosish — «qo'lsiz» rejim. */
+/** Shundan qisqa bosish — jonli suhbat, uzog'i — bosib turib gapirish. */
 const TAP_MS = 280;
 /** Menyuda bosgan barmoq ko'tarilganda ostiga tushib qolgan tugma bosilib ketmasin. */
 const ARM_MS = 350;
-const HINT: Record<Phase, string> = { idle: 'Bosib turib gapiring', listen: "Qo'yib yuborsangiz, javob beraman", think: "O'ylayapman", speak: "Bo'lish uchun bosib turing" };
+const HINT: Record<Phase, string> = { idle: 'Gapirish uchun bosing', listen: "Qo'yib yuborsangiz, javob beraman", think: "O'ylayapman", speak: "Bo'lish uchun bosing" };
 const LATCHED = "Gapiring, jim bo'lsangiz javob beraman", WARMING = 'Mikrofon yoqilyapti';
 const TROUBLE: Record<Trouble, string> = {
-  denied: 'Mikrofonga ruxsat berilmagan. Telefon sozlamalarida shu ilova uchun mikrofonni yoqing.',
+  denied: "Mikrofonga ruxsat berilmadi. Yana bosib ruxsat bering. So'ralmasa, uni telefon sozlamalaridan yoqing.",
   nomic: 'Mikrofon ochilmadi. Uni boshqa ilova band qilgan bo\'lishi mumkin.',
   limit: 'Bu soatdagi ovozli vaqt tugadi. Savolingizni yozib yuborishingiz mumkin.',
-  net: 'Aloqa uzildi. Yana bir marta bosib turib gapiring.',
+  net: 'Aloqa uzildi. Yana bir marta bosib gapiring.',
   off: 'Ovozli suhbat hali ulanmagan. Savolingizni yozib yuborishingiz mumkin.',
   quiet: 'Ovozingiz eshitilmadi. Telefonga yaqinroq gapiring.',
 };
-const ASK = ['Bitkoin narxi qancha?', 'Ochiq signallar qanday?', 'Bu haftalik natija qanday?'];
+/** Ovoz bilan davom etib bo'lmaydi: yozish qatori o'zi ochiladi. */
+const TYPE_FOR: readonly (Trouble | null)[] = ['denied', 'nomic', 'limit', 'off'];
+const ASK = ['Bitkoin narxi qancha?', 'Ochiq signallar qanday?', 'Bu haftalik natija qanday?', 'Avto-savdo qanday ishlaydi?'];
+const BYE_MS = 240;
 
 /** Matn bo'yi o'zgarganda qatorlar sakramaydi, yangi joyiga sirg'alib chiqadi. */
 function useGlide(dep: unknown) {
@@ -52,14 +57,45 @@ function You({ text, live }: { text: string; live: boolean }) {
 }
 function Answer({ text, said }: { text: string; said: number }) {
   const ref = useGlide(text);
+  useEffect(() => { // uzun javob: aytilayotgan so'z doim ko'rinib turadi
+    const on = ref.current?.querySelectorAll<HTMLElement>('.w.on'), w = on?.[on.length - 1], box = ref.current?.closest<HTMLElement>('.vs-words');
+    if (!w || !box || box.scrollHeight - box.clientHeight < 4) return;
+    const y = w.getBoundingClientRect().bottom - box.getBoundingClientRect().top - box.clientHeight * 0.64;
+    if (y > 8) box.scrollBy({ top: y, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }, [said, ref]);
   return <p className="vs-ai" ref={ref}>{words(text).map((w) => <span className={`w ${w.at < said ? 'on' : ''}`} key={w.at}>{w.w} </span>)}</p>;
 }
 
-export function VoiceScene({ from, onClose, onGo, onText }: { from: VoiceOpen; onClose: () => void; onGo: (p: Page) => void; onText: () => void }) {
-  const talk = useMemo(() => new Talk(), []);
+/** Yozish qatori: ovozli oynaning o'zida ochiladi. Bo'sh turganda o'ngdagi tugma — mikrofon. */
+function Typing({ focus, onSend, onMic, onClose }: { focus: boolean; onSend: (q: string) => void; onMic: () => void; onClose: () => void }) {
+  const [text, setText] = useState('');
+  const send = () => {
+    const q = text.trim();
+    if (!q) return;
+    haptic('light');
+    setText('');
+    onSend(q);
+  };
+  return (
+    <form className="vs-type" onSubmit={(e) => { e.preventDefault(); send(); }}>
+      <button type="button" className="nx-icon-btn" onClick={onClose} data-sfx="close" aria-label="Yopish"><Ic name="close" size={22} /></button>
+      <div className="nx-ai-input">
+        <textarea rows={1} value={text} maxLength={500} placeholder="Savolingizni yozing" autoFocus={focus} onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }} />
+        {text.trim()
+          ? <button type="submit" className="nx-send" onPointerDown={(e) => e.preventDefault()} aria-label="Yuborish"><Ic name="up" size={24} /></button>
+          : <button type="button" className="nx-send" onClick={onMic} data-sfx="off" aria-label="Ovoz bilan so'rash"><Ic name="mic" size={24} /></button>}
+      </div>
+    </form>
+  );
+}
+
+export function VoiceScene({ from, onClose, onGo }: { from: VoiceOpen; onClose: () => void; onGo: (p: Page) => void }) {
+  const talk = useMemo(() => { const t = new Talk(); t.mute = !agreed(); return t; }, []);
   const s = useSyncExternalStore(talk.sub, talk.get);
   const [consent, setConsent] = useState(() => !agreed());
   const [asking, setAsking] = useState(false);
+  const [typing, setTyping] = useState<'' | 'open' | 'focus'>('');
   const [plain, setPlain] = useState(false);
   const cv = useRef<HTMLCanvasElement>(null), skin = useSkin(), day = useRef(skin === 'light');
   day.current = skin === 'light';
@@ -68,31 +104,34 @@ export function VoiceScene({ from, onClose, onGo, onText }: { from: VoiceOpen; o
   talk.onGo = useCallback((p: Page) => go.current(p), []);
   const level = useCallback(() => talk.level, [talk]);
 
-  // Barmoq ko'tarildi: uzoq bosilgan bo'lsa — savol tugadi, tez bosilgan bo'lsa — «qo'lsiz» tinglash
-  const held = useRef(0), armed = useRef(!finger.down);
+  // Tomchi: tez bosish — jonli suhbat (tinglab turgan bo'lsa yuboradi yoki to'xtatadi), uzoq bosish — savol qo'yib yuborilganda tugaydi
+  const held = useRef(0), before = useRef<'' | 'quiet' | 'spoke'>(''), armed = useRef(!finger.down);
   const release = useCallback(() => {
     if (!armed.current) window.setTimeout(() => { armed.current = true; }, ARM_MS);
     if (!held.current) return;
-    const ms = performance.now() - held.current;
+    const tap = performance.now() - held.current < TAP_MS;
     held.current = 0;
-    if (ms < TAP_MS) return talk.latch();
+    if (tap && !before.current) return talk.latch();
     if (talk.snap.phase === 'listen') { uiSound('off'); haptic('light'); }
-    talk.stop();
+    if (tap && before.current === 'quiet') talk.pause(); else talk.stop();
   }, [talk]);
   const press = useCallback(() => {
     held.current = performance.now();
-    if (talk.snap.phase === 'listen') { held.current = 0; uiSound('off'); talk.stop(); return; } // «qo'lsiz» rejimda ikkinchi bosish — yuborish
+    before.current = talk.snap.phase !== 'listen' ? '' : talk.snap.spoke ? 'spoke' : 'quiet';
     haptic('medium');
+    if (before.current) return talk.hold();
     uiSound('on');
     markVoice();
     talk.start();
   }, [talk]);
+  const converse = useCallback(() => { markVoice(); talk.start(true); }, [talk]);
 
   useEffect(() => {
     if (consent) return;
-    if (from.hold && finger.down) { press(); held.current -= TAP_MS; } else { markVoice(); talk.start(true); } // menyuda allaqachon bosib turilgan
+    if (from.hold && finger.down) { press(); held.current -= TAP_MS; } else converse(); // menyuda allaqachon bosib turilgan
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => { if (!consent && TYPE_FOR.includes(s.trouble)) setTyping((t) => t || 'open'); }, [s.trouble, consent]);
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     const prev = document.body.style.overflow;
@@ -122,8 +161,18 @@ export function VoiceScene({ from, onClose, onGo, onText }: { from: VoiceOpen; o
     talk.warn(bad);
     if (bad) return;
     agree();
+    talk.mute = false;
     setConsent(false);
     haptic('light');
+    converse();
+  };
+  const write = () => { talk.pause(); talk.warn(null); setConsent(false); setTyping('focus'); };
+  const speak = () => {
+    setTyping('');
+    if (!agreed()) return setConsent(true);
+    haptic('medium');
+    uiSound('on');
+    converse();
   };
   const down = (e: RPointer) => { if (e.isPrimary && !e.button) press(); };
   const key = (e: React.KeyboardEvent, on: boolean) => {
@@ -132,7 +181,14 @@ export function VoiceScene({ from, onClose, onGo, onText }: { from: VoiceOpen; o
     if (on) { if (!e.repeat) press(); } else release();
   };
 
-  const fresh = !consent && s.phase === 'idle' && !s.trouble && !s.ai && !s.cards.length;
+  // Tayyor savollar gap boshlanguncha turadi
+  const fresh = !consent && !s.trouble && !s.ai && !s.cards.length && (s.phase === 'idle' || (s.phase === 'listen' && s.latched && !s.spoke));
+  const [hello, setHello] = useState(fresh);
+  useEffect(() => {
+    if (fresh) return setHello(true);
+    const t = window.setTimeout(() => setHello(false), BYE_MS);
+    return () => window.clearTimeout(t);
+  }, [fresh]);
   const note = s.trouble ? s.note || TROUBLE[s.trouble] : '';
   return createPortal(
     <div className={`vs ${s.phase} ${plain ? 'plain' : ''} ${consent ? 'ask' : ''}`} role="dialog" aria-modal="true" aria-label="Apex bilan ovozli suhbat"
@@ -145,35 +201,43 @@ export function VoiceScene({ from, onClose, onGo, onText }: { from: VoiceOpen; o
           <h1>Apex bilan gaplashing</h1>
           <p>Bozor, signallar va hisobingiz haqida so'rang, Apex ovoz bilan javob beradi va kerakli raqamni ko'rsatadi.</p>
           <ul>
-            <li><Ic name="mic" size={20} /><span>Mikrofon faqat tomchini bosib turganingizda yoqiladi</span></li>
+            <li><Ic name="mic" size={20} /><span>Mikrofon faqat shu oyna ochiq paytda yoqiladi</span></li>
             <li><Ic name="shield" size={20} /><span>Ovozingiz javob berish uchun Google Gemini'ga yuboriladi, biz uni saqlamaymiz</span></li>
           </ul>
           {note && <p className="neg" role="alert">{note}</p>}
           <button type="button" className="nx-btn" onClick={() => void allow()} disabled={asking}>Roziman, mikrofonni yoqish</button>
-          <button type="button" className="nx-btn ghost" onClick={onText}>Yozib so'rash</button>
-        </div>
-      ) : fresh ? (
-        <div className="vs-mid vs-fresh">
-          <h1>Nimani bilmoqchisiz?</h1>
-          {ASK.map((q) => <button key={q} type="button" onClick={() => { haptic('light'); talk.ask(tr(q)); }}>{q}</button>)}
+          <button type="button" className="nx-btn ghost" onClick={write}>Yozib so'rash</button>
         </div>
       ) : (
-        <div className="vs-words">
-          {note ? <p className="vs-note" role="alert"><Ic name="warning" size={22} /><span>{note}</span></p> : (
-            <div data-no-i18n="" className={s.ai ? 'has-ai' : ''}>
-              <div className={s.ai ? 'out' : ''} key={`y${s.turn}`}><You text={s.you} live={s.phase === 'listen' && s.hot} /></div>
-              {s.ai && <Answer key={`a${s.turn}`} text={s.ai} said={s.said} />}
+        <>
+          {(fresh || hello) && (
+            <div className={`vs-mid vs-fresh ${fresh ? '' : 'bye'}`} aria-hidden={!fresh}>
+              <h1>Nimani bilmoqchisiz?</h1>
+              {ASK.map((q) => <button key={q} type="button" tabIndex={fresh ? 0 : -1} onClick={() => { haptic('light'); if (typing) talk.write(tr(q)); else talk.ask(tr(q)); }}>{q}</button>)}
             </div>
           )}
-        </div>
+          {!fresh && (
+            <div className="vs-words">
+              {note ? <p className="vs-note" role="alert"><Ic name="warning" size={22} /><span>{note}</span></p> : (
+                <div data-no-i18n="" className={s.ai ? 'has-ai' : ''}>
+                  <div className={s.ai ? 'out' : ''} key={`y${s.turn}`}><You text={s.you} live={s.phase === 'listen' && s.hot} /></div>
+                  {s.ai && <Answer key={`a${s.turn}`} text={s.ai} said={s.said} />}
+                </div>
+              )}
+              {s.phase === 'idle' && s.go.some((g) => GO_LABEL[g]) && (
+                <p className="vs-go">{s.go.filter((g) => GO_LABEL[g]).map((g) => <button key={g} type="button" onClick={() => onGo(g as Page)}>{GO_LABEL[g]} <Ic name="arrow" size={16} /></button>)}</p>
+              )}
+            </div>
+          )}
+        </>
       )}
       <p className="sr-only" aria-live="polite" data-no-i18n="">{s.phase === 'idle' ? s.ai : ''}</p>
 
-      {!consent && (
+      {!consent && (typing ? <Typing focus={typing === 'focus'} onSend={(q) => talk.write(q)} onMic={speak} onClose={onClose} /> : (
         <div className="vs-bar">
-          <button type="button" className="nx-icon-btn" onClick={onText} aria-label="Yozib so'rash"><Ic name="pencil" size={22} /></button>
+          <button type="button" className="nx-icon-btn" onClick={write} aria-label="Yozib so'rash"><Ic name="pencil" size={22} /></button>
           <button
-            type="button" className="vs-drop" data-no-press="" data-sfx="off" aria-label={s.phase === 'listen' ? 'Savolni yuborish' : 'Bosib turib gapiring'} aria-pressed={s.phase === 'listen'}
+            type="button" className="vs-drop" data-no-press="" data-sfx="off" aria-label={s.phase === 'listen' ? 'Savolni yuborish' : 'Gapirish uchun bosing'} aria-pressed={s.phase === 'listen'}
             onPointerDown={down} onKeyDown={(e) => key(e, true)} onKeyUp={(e) => key(e, false)} onContextMenu={(e) => e.preventDefault()}
           >
             <LiveDrop size={108} rich think={s.phase === 'think'} beat={s.turn} level={level} />
@@ -181,7 +245,7 @@ export function VoiceScene({ from, onClose, onGo, onText }: { from: VoiceOpen; o
           <button type="button" className="nx-icon-btn" onClick={onClose} data-sfx="close" aria-label="Yopish"><Ic name="close" size={24} /></button>
           <p className="vs-hint" key={s.phase + s.latched + s.hot}>{s.phase !== 'listen' ? HINT[s.phase] : !s.hot ? WARMING : s.latched ? LATCHED : HINT.listen}</p>
         </div>
-      )}
+      ))}
       {consent && <button type="button" className="nx-icon-btn vs-x" onClick={onClose} data-sfx="close" aria-label="Yopish"><Ic name="close" size={22} /></button>}
     </div>,
     document.body,

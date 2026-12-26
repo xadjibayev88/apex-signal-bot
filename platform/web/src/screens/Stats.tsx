@@ -69,7 +69,7 @@ export function StatsPage() {
       </div>
 
       <section className={`nx-card ns-hero ${sum < 0 ? 'dn' : ''}`} aria-label="Signallar natijasi">
-        <Art3D key={sum < 0 ? 'b' : 'a'} kind={sum < 0 ? 'bear' : 'arrow'} size={118} />
+        <Art3D key={sum < 0 ? 'b' : 'a'} kind={sum < 0 ? 'bear' : 'bull'} size={118} />
         <span className="nx-mono"><span>Signallar natijasi</span>, {tr(LBL[p]).toLowerCase()}</span>
         {st ? <GlassNum className="ns-big" text={`${val < 0 ? '−' : val > 0 ? '+' : ''}${Math.abs(val).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`} tone={val < 0 ? 'neg' : 'pos'} quick={!!hit} /> : <span className="ao-skel ns-skel" aria-busy="true" />}
         <span className="ns-sub">{`${d?.n ?? 0} ta yopilgan signal · marjaga nisbatan, yig'indi`}</span>

@@ -1638,5 +1638,13 @@
  "Summa, USD": "Сумма, USD",
  "Tushunarli": "Понятно",
  "Umumiy balans, USDT": "Общий баланс, USDT",
- "USDT, kripto tarmoq orqali": "USDT, через криптосеть"
+ "USDT, kripto tarmoq orqali": "USDT, через криптосеть",
+ "Aloqa uzildi. Yana bir marta bosib gapiring.": "Связь прервалась. Нажмите и скажите ещё раз.",
+ "Apex AI bilan ovozli suhbat": "Голосовой разговор с Apex AI",
+ "Bo'lish uchun bosing": "Нажмите, чтобы перебить",
+ "Bosing va gapiring": "Нажмите и говорите",
+ "Gapirish uchun bosing": "Нажмите, чтобы говорить",
+ "Mikrofon faqat shu oyna ochiq paytda yoqiladi": "Микрофон работает, только пока открыто это окно",
+ "Mikrofonga ruxsat berilmadi. Yana bosib ruxsat bering. So'ralmasa, uni telefon sozlamalaridan yoqing.": "Нет доступа к микрофону. Нажмите ещё раз и разрешите. Если запрос не появляется, включите микрофон в настройках телефона.",
+ "Savolingizni yozing": "Напишите вопрос"
 }

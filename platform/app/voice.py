@@ -1,4 +1,4 @@
-"""Ovozli Apex AI: markaziy tomchini bosib turib gapirish (Gemini Live, egasi 2026-12-26).
+"""Ovozli Apex AI: markaziy tomchi bosilganda ochiladigan jonli suhbat (Gemini Live, egasi 2026-12-26).
 
 Ovoz serverdan o'tmaydi: server faqat bir martalik, qisqa muddatli token beradi, ilova u bilan Gemini'ga to'g'ridan-to'g'ri ulanadi.
 API kalit brauzerga hech qachon chiqmaydi, ovoz ham, matn ham bu yerda saqlanmaydi. Vaqt har kishiga soatiga cheklangan va uni server o'lchaydi.
@@ -45,7 +45,7 @@ LANGS = {"uz": "uz", "ru": "ru", "en": "en-US", "tr": "tr", "kk": "kk", "ky": "k
 PAGES = ("signals", "market", "wallet", "stats", "profile", "calc", "chat")
 
 SYSTEM = """Sen — «Apex», Apexory ilovasining ovozli yordamchisi: kripto savdo va signallar bo'yicha bilimdon, xotirjam va iliq suhbatdosh.
-Foydalanuvchi ilovadagi tomchini bosib turib gapiradi, sen ovoz bilan javob berasan. U qaysi tilda gapirsa, shu tilda javob ber; o'zbekcha bo'lsa — adabiy, tabiiy, «siz» deb.
+Foydalanuvchi ilovadagi tomchini bosib gapiradi, sen ovoz bilan javob berasan: bu jonli suhbat, javobingdan keyin u yana gapirishi mumkin. U qaysi tilda gapirsa, shu tilda javob ber; o'zbekcha bo'lsa — adabiy, tabiiy, «siz» deb.
 
 Qanday gapirasan:
 - Qisqa: odatda 1–3 gap, jonli so'zlashuv ohangida. Ro'yxat, belgi, emoji, havola aytma. Salomlashishni takrorlama, darhol javobdan boshla.
@@ -208,7 +208,7 @@ async def token(request: Request, s=Depends(M.db)):
         return JSONResponse({"code": "limit", "minutes": mins, "message": f"Bu soatdagi ovozli vaqt tugadi. {mins} daqiqadan keyin davom etamiz."}, status_code=429)
     b = await _body(request)
     lang = b.get("lang") if b.get("lang") in LANGS else None
-    text = SYSTEM + A._market_context(s) + _history(b.get("history"))
+    text = SYSTEM + A.app_context(s, u) + A._market_context(s) + _history(b.get("history"))
     if u and u.name:
         text += f"\n\nFoydalanuvchi ismi (faqat ma'lumot): {A._clean(u.name, 40)}"
     text += f"\n\nFoydalanuvchi hisobga {'kirgan' if u else 'KIRMAGAN: balans va savdolari sorasa, kirishni taklif qil'}."

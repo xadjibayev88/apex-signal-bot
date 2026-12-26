@@ -1,14 +1,17 @@
 // Ovozli suhbat dvigateli (Gemini Live): mikrofon → AI → ovoz va kartalar.
-//  · Tomchi bosib turilganda yoziladi, qo'yib yuborilganda javob keladi; tez bosib qo'yib yuborilsa — «qo'lsiz»: jim bo'lganda o'zi yuboradi.
+//  · Tomchi bir marta bosilsa — jonli suhbat: gap tugaganini o'zi biladi, javobdan keyin yana tinglaydi. Bosib turilsa — qo'yib yuborilganda javob keladi.
+//  · Gapirilmaguncha hech narsa yuborilmaydi: jimlik telefonda qoladi, oldingi javob ham ekranda turadi.
 //  · Ulanish kechiksa gap yo'qolmaydi: ovoz yig'ib boriladi va aloqa ochilgan zahoti ketadi. Uzilsa javobsiz savol bir marta o'zi qaytariladi.
 //  · AI gapirayotganda bosilsa — darhol jim bo'ladi. 25 soniya jimlikdan keyin aloqa yopiladi: vaqt bekorga sarflanmaydi.
+//  · Ovozga rozilik berilmagan yoki soatlik vaqt tugagan bo'lsa (`mute`), yozma savolga server matn bilan javob beradi (nx/aiApi.ts).
 // Ekran — VoiceScene.tsx, server tomoni — app/voice.py.
 import { currentLang, tr } from '../i18n';
 import { audioCtx } from '../engine/uisound';
 import { loadTurns, saveTurns } from '../nx/aiStore';
+import { askApex, splitAnswer } from '../nx/aiApi';
 import { fromBase64, loudness, OUT_RATE, rms, toBase64, toPcm16 } from './pcm';
 import { clean, Pace, words } from './pace';
-import { openMic, type Mic } from './mic';
+import { asking, closeMic, openMic, warm, type Mic } from './mic';
 import { KIND, runTool, symOf, type CardData, type Kind, type Page } from './tools';
 
 export type Phase = 'idle' | 'listen' | 'think' | 'speak';
@@ -20,14 +23,16 @@ export interface Snap {
   /** Foydalanuvchi gapi va AI javobi; `said` — javobning nechta belgisi aytilgan. */
   you: string; ai: string; said: number;
   cards: Card[]; trouble: Trouble | null; note: string; latched: boolean; turn: number;
-  /** Mikrofon yozyapti: shundan keyin gapirsa bo'ladi. */
-  hot: boolean;
+  /** Mikrofon yozyapti: shundan keyin gapirsa bo'ladi. `spoke` — gap eshitildi. */
+  hot: boolean; spoke: boolean;
+  /** Yozma javobdagi bo'limlar: tugma bo'lib chiqadi. */
+  go: string[];
 }
 
 interface Turn {
   id: number; at: number; pcm: Uint8Array[]; sent: number; begun: boolean; ended: boolean; closed: boolean;
   /** Yozma savol (tayyor savollar): ovoz o'rniga matn ketadi. */
-  text: string; spoke: boolean; quiet: number; ms: number; retried: boolean; pace: Pace; tools: number; heard: boolean; wall: number; done: boolean; page: Page | null;
+  text: string; plain: boolean; spoke: boolean; loud: number; quiet: number; ms: number; retried: boolean; pace: Pace; tools: number; heard: boolean; wall: number; done: boolean; page: Page | null;
 }
 type Token = { token?: string; url?: string; setup?: unknown; session?: string; seconds?: number; code?: string; message?: string };
 type Call = { id?: string; name: string; args?: Record<string, unknown> };
@@ -45,14 +50,22 @@ const LINK_MS = 12_000, REPLY_MS = 11_000, IDLE_MS = 25_000;
 /** Barmoq qo'yib yuborilgach ham oxirgi bo'g'in kesilmasin. */
 const TAIL_MS = 170;
 const MAX_TURN_MS = 45_000;
-/** «Qo'lsiz» rejim: gapdan keyin shuncha jimlik — savol tugadi; umuman gapirilmasa — bekor. */
-const QUIET_MS = 1150, SILENT_MS = 7000;
+/** Jonli suhbat: gapdan keyin shuncha jimlik — savol tugadi; umuman gapirilmasa — tinglash to'xtaydi. */
+const QUIET_MS = 1150, SILENT_MS = 9000;
+/** Shuncha ovoz — gap (qisqa taqillash yoki yo'tal emas); gap boshidan oldingi shuncha bo'lak ham saqlanadi. */
+const SPEECH_MS = 120, LEAD = 14;
+/** Javobdan keyin shuncha o'tib yana tinglaydi: karnaydagi oxirgi so'z mikrofonga tushmasin. */
+const NEXT_MS = 320;
+/** Ovozsiz javob o'qish tezligida ochiladi, soniyasiga belgi. */
+const READ_CPS = 70;
 /** Karta «ishlayapti» holatida kamida shuncha turadi: ko'z ilg'asin. */
 const WORK_MS = 520;
 const KEEP_FOLDED = 2;
 
 export class Talk {
-  snap: Snap = { phase: 'idle', you: '', ai: '', said: 0, cards: [], trouble: null, note: '', latched: false, turn: 0, hot: false };
+  snap: Snap = { phase: 'idle', you: '', ai: '', said: 0, cards: [], trouble: null, note: '', latched: false, turn: 0, hot: false, spoke: false, go: [] };
+  /** Ovozli aloqa ishlatilmaydi: yozma savolga matn keladi. */
+  mute = false;
   /** Ovoz balandligi 0…1 (o'zingizniki yoki AI'niki): yorug'lik va tomchi shunga qarab harakat qiladi. */
   level = 0;
   onGo?: (p: Page) => void;
@@ -78,11 +91,16 @@ export class Talk {
   private next = 0;
   private seen = 0;
   private cardNo = 0;
+  private no = 0;
+  /** Jonli suhbat: javobdan keyin o'zi yana tinglaydi. */
+  private free = false;
+  private reader: AbortController | null = null;
   private raf = 0;
   private dead = false;
   private linkTimer = 0;
   private replyTimer = 0;
   private idleTimer = 0;
+  private nextTimer = 0;
 
   sub = (f: () => void) => { this.subs.add(f); return () => void this.subs.delete(f); };
   get = () => this.snap;
@@ -95,16 +113,21 @@ export class Talk {
   }
 
   // ---------- Gapirish ----------
-  start(latched = false, text = ''): void {
+  /** `keep` — suhbat davomi: gap boshlanguncha oldingi javob ekranda turadi. */
+  start(latched = false, text = '', keep = false): void {
     if (this.dead || this.snap.phase === 'listen') return;
     audioCtx();
     this.cut();
-    const t: Turn = { id: this.snap.turn + 1, at: performance.now(), pcm: [], sent: 0, begun: false, ended: !!text, closed: false, text, spoke: false, quiet: 0, ms: 0, retried: false, pace: new Pace(), tools: 0, heard: false, wall: 0, done: false, page: null };
+    clearTimeout(this.idleTimer);
+    clearTimeout(this.nextTimer);
+    if (latched) this.free = true;
+    const plain = !!text && this.mute;
+    const t: Turn = { id: ++this.no, at: performance.now(), pcm: [], sent: 0, begun: false, ended: !!text, closed: false, text, plain, spoke: false, loud: 0, quiet: 0, ms: 0, retried: false, pace: new Pace(), tools: 0, heard: false, wall: 0, done: false, page: null };
     this.turn = t;
     this.seen = 0;
-    clearTimeout(this.idleTimer);
-    const cards = this.snap.cards.filter((c) => c.state === 'done').slice(-KEEP_FOLDED).map((c) => ({ ...c, folded: true }));
-    this.set({ phase: text ? 'think' : 'listen', you: text, ai: '', said: 0, trouble: null, note: '', latched, turn: t.id, hot: false, cards });
+    if (keep) this.set({ phase: 'listen', trouble: null, note: '', latched, hot: warm(), spoke: false });
+    else this.show(t, { phase: text ? 'think' : 'listen', latched, hot: warm() });
+    if (plain) return void this.read(t);
     if (!text) void openMic((x, rate) => this.hear(t, x, rate), () => this.turn === t && !t.ended && !this.dead).then((m) => {
       if (typeof m === 'string') { if (this.turn === t) this.fail(m); } else if (m) this.mic = m;
     });
@@ -112,14 +135,37 @@ export class Talk {
     if (this.ready) this.pump(); else if (!this.linking) void this.link();
   }
 
+  /** Ekran yangi savolga bo'shaydi, oldingi kartalar yig'iladi. */
+  private show(t: Turn, p: Partial<Snap>) {
+    const cards = this.snap.cards.filter((c) => c.state === 'done').slice(-KEEP_FOLDED).map((c) => ({ ...c, folded: true }));
+    this.set({ you: t.text, ai: '', said: 0, trouble: null, note: '', turn: t.id, hot: false, spoke: false, go: [], cards, ...p });
+  }
+
   /** Muammoni ekranda aytadi (ruxsat berilmadi va hokazo). */
   warn(trouble: Trouble | null): void { this.set({ trouble, note: '' }); }
 
   /** Tayyor savolni yuboradi: javob ovoz bilan keladi. */
-  ask(text: string): void { if (this.snap.phase !== 'listen') this.start(false, text); }
+  ask(text: string): void { this.quit(); this.start(false, text); }
+
+  /** Yozilgan savol: javobdan keyin mikrofon o'zi yoqilmaydi. */
+  write(text: string): void { this.pause(); this.ask(text); }
+
+  /** Jonli suhbat tugadi: tinglash to'xtaydi, AI boshlagan gapini aytib bo'ladi. */
+  pause(): void { this.free = false; this.quit(); }
 
   /** Tez bosib qo'yib yuborildi: tinglash davom etadi, jim bo'lganda o'zi yuboradi. */
-  latch(): void { if (this.snap.phase === 'listen') this.set({ latched: true }); }
+  latch(): void { this.free = true; if (this.snap.phase === 'listen') this.set({ latched: true }); }
+
+  /** Tinglab turganda bosib turildi: endi savol qo'yib yuborilganda tugaydi. */
+  hold(): void {
+    const t = this.turn;
+    if (!t || this.snap.phase !== 'listen') return;
+    if (!t.spoke) t.ms = 0;
+    this.set({ latched: false });
+  }
+
+  /** Tinglashni to'xtatadi, aytilgani yuborilmaydi. */
+  quit(): void { clearTimeout(this.nextTimer); if (this.snap.phase === 'listen') this.scrap(null); }
 
   stop(): void {
     const t = this.turn;
@@ -127,6 +173,7 @@ export class Talk {
     audioCtx(); // barmoq ko'tarildi — brauzer endi ovoz chalishga aniq ruxsat beradi
     if (t.ms < 250) return this.latch(); // mikrofon kech ochildi: savol yo'qolmasin, tinglashda davom etadi
     if (!t.spoke && t.ms < 1500) return this.scrap('quiet');
+    if (this.snap.turn !== t.id) this.show(t, {});
     this.set({ phase: 'think', latched: false });
     window.setTimeout(() => { t.ended = true; if (this.turn === t) { this.hush(); this.pump(); } }, TAIL_MS);
   }
@@ -138,23 +185,29 @@ export class Talk {
     const loud = v > Math.max(0.011, this.floor * 2.8);
     this.micLevel = loudness(v);
     t.ms += ms;
-    if (!this.snap.hot) this.set({ hot: true });
+    t.loud = loud ? t.loud + ms : Math.max(0, t.loud - ms);
     t.quiet = loud ? 0 : t.quiet + ms;
-    if (loud) t.spoke = true;
     t.pcm.push(toPcm16(x, rate));
+    if (!this.snap.hot) this.set({ hot: true });
+    if (!t.spoke && t.loud >= SPEECH_MS) {
+      t.spoke = true;
+      if (this.snap.turn !== t.id) this.show(t, { hot: true, spoke: true }); else this.set({ spoke: true });
+    }
+    if (this.snap.latched && !t.spoke && !t.begun && t.pcm.length > LEAD) t.pcm.shift();
     this.pump();
     if (this.snap.phase !== 'listen') return;
     if (t.ms > MAX_TURN_MS || (this.snap.latched && t.spoke && t.quiet > QUIET_MS)) this.stop();
-    else if (this.snap.latched && !t.spoke && t.ms > SILENT_MS) this.scrap('quiet');
+    else if (this.snap.latched && !t.spoke && t.ms > SILENT_MS) this.scrap(null);
   }
 
-  /** Mikrofonni yopadi. */
+  /** Mikrofonni o'chirib qo'yadi (oqim oyna yopilguncha ochiq turadi: voice/mic.ts). */
   private hush() { this.mic?.stop(); this.mic = null; this.micLevel = 0; }
 
   /** Navbatdagi ovozni yuboradi. Qayta ulanganda `sent` nolga tushadi — savol boshidan ketadi. */
   private pump() {
     const t = this.turn;
-    if (!t || !this.ready || t.closed) return;
+    if (!t || !this.ready || t.closed || t.plain) return;
+    if (!t.begun && !t.spoke && !t.ended) return; // jimlik yuborilmaydi
     if (t.text) { this.send({ realtimeInput: { text: t.text } }); t.begun = t.closed = true; this.awaitReply(true); return; }
     if (!t.begun) { this.send({ realtimeInput: { activityStart: {} } }); t.begun = true; }
     while (t.sent < t.pcm.length) this.send({ realtimeInput: { audio: { data: toBase64(t.pcm[t.sent++]), mimeType: 'audio/pcm;rate=16000' } } });
@@ -219,7 +272,7 @@ export class Talk {
   private lost() {
     this.unlink();
     const t = this.turn, { phase } = this.snap;
-    if (!t || phase === 'idle') return;
+    if (!t || phase === 'idle' || t.plain) return;
     if (phase === 'speak') { t.pace.end(); t.done = true; return; } // kelgan joyigacha aytib tugatadi
     if (phase === 'think' ? t.retried : this.breaks++ > 1) return this.fail('net');
     if (phase === 'think') t.retried = true;
@@ -234,7 +287,7 @@ export class Talk {
   }
 
   private receive(m: Msg) {
-    if (m.setupComplete) { clearTimeout(this.linkTimer); this.ready = true; this.linking = false; this.pump(); return; }
+    if (m.setupComplete) { clearTimeout(this.linkTimer); this.ready = true; this.linking = this.mute = false; this.pump(); return; }
     if (m.goAway) { this.leaving = true; return; } // shu javobdan keyin yangi aloqa ochiladi
     if (m.toolCall?.functionCalls) { if (!this.stale) m.toolCall.functionCalls.forEach((f) => void this.tool(f)); return; }
     const sc = m.serverContent, t = this.turn;
@@ -327,15 +380,43 @@ export class Talk {
     this.turn = null;
     this.silence();
     this.set({ phase: 'idle', said: this.snap.ai.length });
+    this.nap();
+    if (t?.page) return this.onGo?.(t.page);
+    if (this.free) this.nextTimer = window.setTimeout(() => this.start(true, '', true), NEXT_MS);
+  }
+
+  /** Jim turilsa aloqa yopiladi. */
+  private nap() {
     clearTimeout(this.idleTimer);
     this.idleTimer = window.setTimeout(() => this.unlink(), this.leaving ? 0 : IDLE_MS);
-    if (t?.page) this.onGo?.(t.page);
+  }
+
+  /** Yozma savolga matnli javob: ovozli aloqa ishlatilmaydi. */
+  private async read(t: Turn): Promise<void> {
+    const ctl = new AbortController();
+    this.reader = ctl;
+    let raw = '';
+    try {
+      await askApex(t.text, loadTurns(), (d) => { raw += d; }, ctl.signal);
+    } catch (e) {
+      if (this.turn === t) this.fail('net', (e as Error).message);
+      return;
+    }
+    if (this.turn !== t) return;
+    const { text, go } = splitAnswer(raw);
+    t.pace.add(clean(text).trim());
+    t.pace.sound(t.pace.text.length / READ_CPS);
+    t.pace.end();
+    t.heard = t.done = true;
+    t.wall = performance.now();
+    this.set({ phase: 'speak', ai: t.pace.text, go });
   }
 
   /** Yangi savol boshlandi: AI jim bo'ladi, aytib ulgurgani suhbatda qoladi. */
   private cut() {
     const t = this.turn;
     if (t?.closed && !t.done) this.stale = true;
+    this.reader?.abort();
     if (t && this.snap.phase === 'speak') this.keep(`${this.snap.ai.slice(0, this.snap.said).trimEnd()}…`);
     clearTimeout(this.replyTimer);
     this.silence();
@@ -352,20 +433,32 @@ export class Talk {
     this.turn = null;
     this.hush();
     this.silence();
-    this.set({ phase: 'idle', trouble, latched: false });
+    this.set({ phase: 'idle', trouble, latched: false, spoke: false });
+    if (this.ready) this.nap();
   }
   private fail(trouble: Trouble, note = '') {
+    const t = this.turn;
+    if (trouble === 'limit' || trouble === 'off') this.mute = true;
+    if (this.mute && t?.text && !t.plain) { this.unlink(); t.plain = true; return void this.read(t); } // ovozli vaqt tugagan: savol yo'qolmaydi
     this.scrap(trouble);
     this.unlink();
     this.set({ note });
   }
 
-  private hidden = () => { if (document.hidden) this.halt(); };
+  private hidden = () => {
+    if (!document.hidden) return;
+    const p = asking(); // telefonning ruxsat oynasi ham ilovani bir lahza orqaga o'tkazadi
+    if (!p) return this.halt();
+    void p.then(() => window.setTimeout(() => { if (document.hidden) this.halt(); }, 1500));
+  };
   private gone = () => this.halt();
   private halt() {
     if (this.snap.phase === 'speak') this.cut();
+    clearTimeout(this.nextTimer);
+    this.reader?.abort();
     this.scrap(null);
     this.unlink();
+    closeMic();
   }
   close(): void {
     if (this.dead) return;

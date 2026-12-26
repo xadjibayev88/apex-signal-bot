@@ -1,6 +1,6 @@
-// Ovozli suhbatni ochish: menyudagi tomchini bosib turish, AI oynasidagi mikrofon.
+// Ovozli Apex AI'ni ochish: menyudagi tomchi. Bir marta bosilsa — jonli suhbat, bosib turilsa — qo'yib yuborilguncha gapiriladi.
 export const VOICE_EVENT = 'apex:voice';
-/** `hold` — barmoq hali ekranda (qo'yib yuborilganda savol tugaydi), aks holda «qo'lsiz» tinglash boshlanadi. */
+/** `hold` — barmoq hali ekranda (qo'yib yuborilganda savol tugaydi), aks holda jonli suhbat boshlanadi. */
 export interface VoiceOpen { hold: boolean }
 /** Barmoq hali ekrandami: sahna ochilib ulgurmasdan qo'yib yuborilgan bo'lsa ham bilinadi. */
 export const finger = { down: false };

@@ -11,16 +11,13 @@ import { loadVoice, openVoice, takeTip } from '../voice/open';
 
 export type DockItem<T extends string> = { id: T; label: string; icon: IconName };
 
-/** AI tugmasini istalgan joydan ochish uchun hodisa. */
-export const AI_EVENT = 'apex:ai-open';
-export const openAi = () => window.dispatchEvent(new Event(AI_EVENT));
 const AI_SLOT = 2;
 const PAD = 5;
 /** Shuncha piksel yonga surilsa — bosish emas, tomchini sudrash. */
 const DRAG_PX = 9;
-/** Tomchi shuncha bosib turilsa — ovozli suhbat (tez bosilsa yozma suhbat). */
+/** Tomchi bir marta bosilsa — jonli ovozli suhbat; shuncha bosib turilsa — savol qo'yib yuborilganda tugaydi. */
 const HOLD_MS = 260;
-/** «Bosib turib gapiring» eslatmasi: birinchi ekran tinchigach chiqadi, o'zi ketadi. */
+/** «Bosing va gapiring» eslatmasi: birinchi ekran tinchigach chiqadi, o'zi ketadi. */
 const TIP_AFTER_MS = 2400, TIP_MS = 5200;
 
 function DockInner<T extends string>({ items, active, onSelect, aiOpen }: { items: readonly DockItem<T>[]; active: T; onSelect: (id: T) => void; aiOpen: boolean }) {
@@ -59,7 +56,7 @@ function DockInner<T extends string>({ items, active, onSelect, aiOpen }: { item
     hold.current = window.setTimeout(() => {
       letGo();
       grab.current = null;
-      swallow.current = true; // barmoq ko'tarilganda yozma suhbat ochilib ketmasin
+      swallow.current = true; // barmoq ko'tarilganda yana bir marta bosilgan hisoblanmasin
       const free = () => { window.setTimeout(() => { swallow.current = false; }, 60); };
       window.addEventListener('pointerup', free, { once: true });
       window.addEventListener('pointercancel', free, { once: true });
@@ -115,7 +112,7 @@ function DockInner<T extends string>({ items, active, onSelect, aiOpen }: { item
     window.setTimeout(() => { swallow.current = false; }, 60);
     const to = e.type === 'pointercancel' ? idx : Math.round(g.at);
     el.style.translate = '';
-    if (to === AI_SLOT) { settle(el, g.at); openAi(); return; }
+    if (to === AI_SLOT) { settle(el, g.at); openVoice(false); return; }
     if (to === idx) return settle(el, g.at);
     el.dataset.from = String(g.at);
     onSelect(slots[to]!.id);
@@ -130,7 +127,7 @@ function DockInner<T extends string>({ items, active, onSelect, aiOpen }: { item
       onClickCapture={(e) => { if (swallow.current) { e.stopPropagation(); e.preventDefault(); } }}
     >
       <span ref={drop} className={`nx-dock-ind ${idx < 0 ? 'none' : ''}`} aria-hidden="true" />
-      {tip && <span className="nx-tip" role="status">Bosib turib gapiring</span>}
+      {tip && <span className="nx-tip" role="status">Bosing va gapiring</span>}
       {slots.map((s) =>
         s ? (
           <button
@@ -142,8 +139,8 @@ function DockInner<T extends string>({ items, active, onSelect, aiOpen }: { item
           </button>
         ) : (
           <button
-            key="ai" type="button" className={`nx-dock-ai ${aiOpen ? 'on' : ''} ${swell ? 'swell' : ''}`} aria-label="Apex AI yordamchisi. Gapirish uchun bosib turing"
-            onPointerDown={pressAi} onContextMenu={(e) => e.preventDefault()} onClick={() => { haptic('light'); openAi(); }}
+            key="ai" type="button" className={`nx-dock-ai ${aiOpen ? 'on' : ''} ${swell ? 'swell' : ''}`} aria-label="Apex AI bilan ovozli suhbat"
+            onPointerDown={pressAi} onContextMenu={(e) => e.preventDefault()} onClick={() => { haptic('light'); openVoice(false); }}
           >
             <img src="./ui/tomchi-sm.webp" alt="" width={62} height={62} draggable={false} />
             <span className="nx-dock-l">Apex AI</span>

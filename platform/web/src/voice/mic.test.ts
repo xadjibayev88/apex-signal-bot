@@ -1,0 +1,84 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+/** Soxta ovoz tuguni: ulangan-uzilgani ko'rinadi. */
+const node = () => ({ on: false, gain: { value: 1 }, connect(x: unknown) { this.on = true; return x; }, disconnect() { this.on = false; } });
+let src: ReturnType<typeof node>, proc: ReturnType<typeof node> & { onaudioprocess?: (e: unknown) => void };
+const ctx = {
+  sampleRate: 48000, destination: {},
+  createMediaStreamSource: () => (src = node()), createGain: node, createScriptProcessor: () => (proc = node()),
+};
+vi.mock('../engine/uisound', () => ({ audioCtx: () => ctx }));
+
+const track = () => { const f: Record<string, () => void> = {}; return { enabled: true, stopped: false, stop() { this.stopped = true; }, addEventListener: (k: string, x: () => void) => { f[k] = x; }, fire: (k: string) => f[k]?.() }; };
+let tracks: ReturnType<typeof track>[], ask: ReturnType<typeof vi.fn>;
+const sound = () => proc.onaudioprocess?.({ inputBuffer: { getChannelData: () => Float32Array.of(0.1, 0.2) } });
+
+describe('mikrofon: bitta oyna — bitta ruxsat', () => {
+  let m: typeof import('./mic');
+  beforeEach(async () => {
+    vi.resetModules();
+    tracks = [];
+    ask = vi.fn(async () => { const t = track(); tracks.push(t); return { getTracks: () => [t] }; });
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: ask } });
+    m = await import('./mic');
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('savollar orasida ruxsat qayta so\'ralmaydi, tinglanmayotganda ovoz olinmaydi', async () => {
+    const hear = vi.fn();
+    for (let i = 0; i < 3; i++) {
+      const mic = await m.openMic(hear, () => true);
+      if (!mic || typeof mic === 'string') throw new Error('ochilmadi');
+      expect(tracks[0].enabled).toBe(true);
+      sound();
+      mic.stop();
+      sound(); // o'chirilgan: hech kimga bormaydi
+      expect(tracks[0].enabled).toBe(false);
+      expect(src.on).toBe(false);
+    }
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(hear).toHaveBeenCalledTimes(3);
+  });
+
+  it('ruxsat so\'ralgach birinchi savol ham o\'sha oqimda ketadi', async () => {
+    expect(await m.askMic()).toBeNull();
+    expect(tracks[0].enabled).toBe(false); // hali tinglanmayapti
+    await m.openMic(() => undefined, () => true);
+    expect(ask).toHaveBeenCalledTimes(1);
+  });
+
+  it('oyna yopilsa mikrofon butunlay yopiladi, keyin qayta ochiladi', async () => {
+    await m.askMic();
+    m.closeMic();
+    expect(tracks[0].stopped).toBe(true);
+    expect(m.warm()).toBe(false);
+    await m.askMic();
+    expect(ask).toHaveBeenCalledTimes(2);
+  });
+
+  it('ruxsat oynasi turganda ekran yopilsa, kelgan oqim darhol yopiladi va keyingi ochilishga xalaqit bermaydi', async () => {
+    let give = () => undefined as void;
+    const late = track();
+    ask.mockImplementationOnce(() => new Promise((ok) => { give = () => ok({ getTracks: () => [late] }); }));
+    const first = m.openMic(() => undefined, () => false);
+    expect(m.asking()).not.toBeNull();
+    m.closeMic();
+    expect(await m.askMic()).toBeNull(); // yangi oyna: o'z so'rovi bilan
+    give();
+    expect(await first).toBeNull();
+    expect(late.stopped).toBe(true);
+    expect(m.warm()).toBe(true);
+  });
+
+  it('rad etilsa sababi aytiladi va yana so\'rash mumkin', async () => {
+    ask.mockImplementationOnce(async () => { throw Object.assign(new Error('yo\'q'), { name: 'NotAllowedError' }); });
+    expect(await m.askMic()).toBe('denied');
+    expect(await m.askMic()).toBeNull();
+  });
+
+  it('qo\'ng\'iroq mikrofonni olsa, keyingi savol yangi oqim ochadi', async () => {
+    await m.askMic();
+    tracks[0].fire('ended');
+    expect(m.warm()).toBe(false);
+  });
+});
