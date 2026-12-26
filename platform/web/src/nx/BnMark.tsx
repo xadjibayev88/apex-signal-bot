@@ -1,4 +1,3 @@
-import './control.css';
 
 /** Binance belgisi (hamkor birjani ko'rsatish uchun): sariq plitkada besh romb. */
 export function BnMark({ size = 34, className = '' }: { size?: number; className?: string }) {

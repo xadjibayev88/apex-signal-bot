@@ -1,18 +1,19 @@
 // Virtual hisob (egasi 2026-12-22): har foydalanuvchiga $100 virtual mablag'. Signal kartasidan ochiladi, natija haqiqiy bozor
 // narxidan hisoblanadi, birjaga hech narsa yuborilmaydi. Raqam yonida «Virtual» yozuvi HAR DOIM turadi — olib tashlanmasin.
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { dateText, tr } from '../i18n';
 import { CoinLogo } from '../components/CoinLogo';
+import { Art3D } from './Art3D';
 import { Ic } from '../components/Icons';
 import { Money } from '../components/ao/Money';
+import { useKeep } from '../engine/keep';
 import { confirmAction, failed, haptic, succeeded } from '../engine/tgui';
 import { accountApi, useAccount } from '../state/account';
 import { fmtPx, put, useVirtual, useVirtualPeek, type Sig, type Virtual, type VTrade } from '../state/data';
 import { AreaChart } from './AreaChart';
 import { money } from './Portfolio';
 import { blocked, levOf, maxAmount, stopLoss } from './vmath';
-import './virtual.css';
 
 const tone = (v: number) => (v > 0.004 ? 'pos' : v < -0.004 ? 'neg' : '');
 const VTag = () => <span className="vt-tag">Virtual</span>;
@@ -21,12 +22,14 @@ const VTag = () => <span className="vt-tag">Virtual</span>;
 export function VirtualCard() {
   const v = useVirtual();
   const [all, setAll] = useState(false);
-  if (!v) return <div className="nx-card nx-skel-card" aria-busy="true" />;
+  const box = useRef<HTMLElement>(null);
+  const kept = useKeep('virtual', box, !!v);
+  if (!v) return <div className="nx-card nx-skel-card" style={kept ? { minHeight: kept } : undefined} aria-busy="true" />;
   const res = v.equity - v.start;
   const nOpen = v.trades.filter((t) => t.open).length;
   const pts = v.curve.length ? [...v.curve, { t: Date.now(), v: v.equity }] : [];
   return (
-    <section className="nx-card vt" aria-label="Virtual hisob">
+    <section ref={box} className="nx-card vt" aria-label="Virtual hisob">
       <header className="nx-card-h"><b>Virtual hisob</b>
         {v.trades.length > 0 && <button type="button" className="nx-link vt-all" onClick={() => setAll(true)}>Savdolar <Ic name="arrow" size={14} /></button>}
       </header>
@@ -82,7 +85,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
     <div className="modal-back nx-back" onClick={onClose}>
       <div className="sheet nx-sheet vt-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={title}>
         <span className="nx-grab" aria-hidden="true" />
-        <header className="vt-sheet-h"><h3>{title}</h3><button type="button" className="nx-icon-btn" onClick={onClose} aria-label="Yopish"><Ic name="close" size={18} /></button></header>
+        <header className="vt-sheet-h"><h3>{title}</h3><button type="button" className="nx-icon-btn" onClick={onClose} aria-label="Yopish"><Ic name="close" size={22} /></button></header>
         {children}
       </div>
     </div>,
@@ -169,7 +172,7 @@ function OpenSheet({ g, v, onClose }: { g: Sig; v: Virtual; onClose: () => void 
     <Sheet title="Virtual hisobda ochish" onClose={onClose}>
       <p className="vt-pair"><b>{g.base}/USDT</b> <em className={g.side === 'LONG' ? 'pos' : 'neg'}>{g.side === 'LONG' ? 'Long' : 'Short'} {lev}x</em><VTag /></p>
       <label className="vt-amt">
-        <span>Summa</span>
+        <span>Summa</span><Art3D kind={g.side === 'LONG' ? 'bull' : 'bear'} size={96} className="vt-beast" />
         <span className="vt-amt-in"><i>$</i><input inputMode="decimal" value={amount} aria-invalid={!!bad} onChange={(e) => { setErr(''); setAmount(e.target.value.replace(',', '.').replace(/[^\d.]/g, '')); }} /></span>
       </label>
       <div className="nx-seg" role="group" aria-label="Bo'sh mablag' ulushi">

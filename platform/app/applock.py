@@ -50,7 +50,7 @@ CHALLENGE_TTL = 2 * 60
 OPEN_EXACT = {"/", "/health", "/health/binance", "/health/market", "/logout", "/api/me", "/api/ping", "/api/auth/logout",
               "/api/markets", "/api/chart", "/api/pin/verify", "/api/pin/lock", "/api/pin/reset", "/api/pin/reset/confirm",
               "/api/bio/challenge", "/api/bio/verify", "/api/client-error", "/health/ready", "/welcome", "/open"}
-OPEN_PREFIX = ("/assets/", "/static/", "/3d/", "/sfx/", "/api/price/", "/api/spark/", "/legal/")
+OPEN_PREFIX = ("/assets/", "/static/", "/3d/", "/ui/", "/sfx/", "/api/price/", "/api/spark/", "/legal/")
 QUIET = {"/api/me", "/api/ping", "/api/portfolio", "/api/strategies", "/api/control", "/api/chat/feed", "/api/chat/unread"}                # fon so'rovlari: qulf muddatini uzaytirmaydi
 
 
@@ -141,7 +141,7 @@ class SessionGuard:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or not scope.get("session", {}).get("uid") or scope["path"].startswith(("/assets/", "/static/", "/3d/", "/sfx/")):
+        if scope["type"] != "http" or not scope.get("session", {}).get("uid") or scope["path"].startswith(("/assets/", "/static/", "/3d/", "/ui/", "/sfx/")):
             return await self.app(scope, receive, send)
         res = await run_in_threadpool(_check, scope["session"], scope["path"])
         if res == "gone":

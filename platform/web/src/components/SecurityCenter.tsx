@@ -9,7 +9,6 @@ import { alertUser, confirmAction } from '../engine/tgui';
 import { accountApi, useAccount } from '../state/account';
 import { Ic } from './Icons';
 import { BioOffer, FaceIcon, FingerIcon, PinPad, PinSetupSheet, VaultScreen } from './PinLock';
-import '../nx/security.css';
 
 export function SecurityCenter() {
   const { me, refresh, signOut } = useAccount();
@@ -22,7 +21,7 @@ export function SecurityCenter() {
   if (!me.user) {
     return (
       <div className="setting pin-setting sx-row">
-        <span><Ic name="lock" size={18} /> PIN kod<br /><small className="muted">{oldPin ? 'Eski 4 raqamli PIN shu qurilmada yoqilgan.' : "PIN qo'yish uchun hisobingizga kiring."}</small></span>
+        <span><Ic name="lock" size={20} /> PIN kod<br /><small className="muted">{oldPin ? 'Eski 4 raqamli PIN shu qurilmada yoqilgan.' : "PIN qo'yish uchun hisobingizga kiring."}</small></span>
         {oldPin && (
           <button type="button" className="sx-chip danger" onClick={async () => {
             if (!(await confirmAction("Shu qurilmadagi PIN o'chirilsinmi?"))) return;
@@ -42,7 +41,7 @@ export function SecurityCenter() {
     <>
       <div className="setting pin-setting sx-row">
         <span>
-          <Ic name="lock" size={18} /> PIN kod
+          <Ic name="lock" size={20} /> PIN kod
           <br /><small className="muted">{on ? me.pin?.len === 6 ? "Eski 6 raqamli. 4 raqamliga o'tish uchun almashtiring" : '5 daqiqa ishlatilmasa ilova qulflanadi' : "Balans va sozlamalarni 4 raqamli PIN bilan himoyalang"}</small>
         </span>
         {on ? (
@@ -56,12 +55,12 @@ export function SecurityCenter() {
       </div>
       {on && <BioSetting key={`${sheet}${offer}`} len={me.pin?.len} />}
       <button type="button" className="nx-group-row" onClick={() => setList(true)}>
-        <span className="nx-row-ic"><Ic name="shield" size={18} /></span>
+        <span className="nx-row-ic"><Ic name="shield" size={23} /></span>
         <span className="nx-row-t"><b>Faol kirishlar</b><small>Hisobingiz ochiq turgan qurilmalar</small></span>
-        <Ic name="arrow" size={16} />
+        <Ic name="caret" size={20} />
       </button>
       <button type="button" className="nx-group-row sc-out" onClick={() => void logout()}>
-        <span className="nx-row-ic"><Ic name="user" size={18} /></span>
+        <span className="nx-row-ic"><Ic name="logout" size={23} /></span>
         <span className="nx-row-t"><b>Hisobdan chiqish</b><small>Faqat shu qurilmada</small></span>
       </button>
 
@@ -104,7 +103,7 @@ function BioSetting({ len }: { len?: number }) {
   const [msg, setMsg] = useState('');
   useEffect(() => { void bioAvailable().then(setCan); }, []);
   if (!can) return (
-    <div className="setting pin-setting sx-row"><span><FingerIcon size={18} /> Barmoq izi / Face ID<br /><small className="muted">Bu qurilmada topilmadi. Telefon sozlamalarida barmoq izi yoki yuz qo'shilganini va Telegram yangilanganini tekshiring.</small></span></div>
+    <div className="setting pin-setting sx-row"><span><FingerIcon size={20} /> Barmoq izi / Face ID<br /><small className="muted">Bu qurilmada topilmadi. Telefon sozlamalarida barmoq izi yoki yuz qo'shilganini va Telegram yangilanganini tekshiring.</small></span></div>
   );
   const toggle = () => {
     setMsg('');
@@ -115,7 +114,7 @@ function BioSetting({ len }: { len?: number }) {
   return (
     <div className="setting pin-setting sx-row">
       <span>
-        {bioFace() ? <FaceIcon size={18} /> : <FingerIcon size={18} />} {`${bioLabel()} bilan ochish`}
+        {bioFace() ? <FaceIcon size={20} /> : <FingerIcon size={20} />} {`${bioLabel()} bilan ochish`}
         <br /><small className="muted">{msg || (bio ? 'Yoqilgan. PIN zaxira usul bo‘lib qoladi.' : 'PIN o‘rniga barmoq izi yoki yuz bilan oching.')}</small>
       </span>
       <button type="button" className={`sx-chip ${bio ? 'danger' : ''}`} onClick={toggle}>{bio ? "O'chirish" : 'Yoqish'}</button>

@@ -1,4 +1,4 @@
-// Profil (Aurora Obsidian, 2026-12-22): ixcham shaxs bloki, hisob holati plitalari, menyu.
+// Profil — shisha (2026-12-26): katta dumaloq avatar, ism, hisob holati, menyu.
 // Hisob, Xavfsizlik, Ilova, Fikr va Avto-savdo — har biri alohida ochiladigan oynada (egasi 2026-12-22). Avto-savdo oxirgi qatorda.
 import { Folder } from '../components/Folder';
 import { Ic } from '../components/Icons';
@@ -7,7 +7,7 @@ import { useStore } from '../state/store';
 import { AccountCard } from '../components/AccountCard';
 import { SecurityCenter } from '../components/SecurityCenter';
 import { ReviewForm } from '../components/ReviewForm';
-import { Avatar, AvatarPicker } from '../components/Avatar';
+import { Ava, AvatarPicker } from '../components/Avatar';
 import { accountApi, useAccount } from '../state/account';
 import { useBalance } from '../state/data';
 import { AuthScreen } from './Auth';
@@ -16,7 +16,6 @@ import { chooseLanguage } from '../i18n/choose';
 import { ThemeSetting } from '../components/ThemeSetting';
 import { MotionSetting } from '../components/MotionSetting';
 import { SoundSetting } from '../components/SoundSetting';
-import { Art3D } from '../nx/Art3D';
 import { AutoTradePanel } from '../nx/Futures';
 import { openControl } from './Stats';
 import { BnMark } from '../nx/BnMark';
@@ -66,36 +65,30 @@ export function Profile(_: { onPremium?: () => void }) {
   };
   return (
     <div className="page profile nx-profile">
-      <header className="nx-aurora nx-lux nx-id">
-        <Art3D kind="gem" size={96} light className="nx-hero-art id" />
+      <header className="nx-id">
         <button type="button" className="nx-id-ava" onClick={() => setPicking(true)} aria-label="Avatarni tanlash">
-          <Avatar value={state.avatar || u?.avatar || '📈'} size={64} />
-          <span className="nx-id-edit" aria-hidden="true"><Ic name="pencil" size={12} /></span>
+          <Ava value={state.avatar || u?.avatar} name={u?.name} size={104} />
+          <span className="nx-id-edit" aria-hidden="true"><Ic name="pencil" size={18} /></span>
         </button>
-        <div className="nx-id-t">
-          <span className="nx-mono">{u ? `${via} orqali kirilgan` : 'Mehmon rejimi'}</span>
-          <h1>{u?.name ?? 'Mehmon'}</h1>
-          <div className="nx-badges">
-            {me.admin && <span className="nx-badge violet"><Ic name="shield" size={12} /> Admin</span>}
-            {u && <span className={`nx-badge ${premium ? 'mint' : ''}`}><Ic name="crown" size={12} /> {premium ? 'Premium' : 'Free'}</span>}
-          </div>
-        </div>
+        <h1>{u?.name ?? 'Mehmon'}</h1>
+        <span className="nx-mono">{u ? `${via} orqali kirilgan` : 'Mehmon rejimi'}</span>
+        {me.admin && <span className="nx-badges"><span className="nx-badge violet"><Ic name="shield" size={16} /> Admin</span></span>}
       </header>
       {picking && <AvatarPicker value={state.avatar} googlePhoto={u?.avatar} onPick={(v) => update((s) => ({ ...s, avatar: v }))} onClose={() => setPicking(false)} />}
 
-      <div className="nx-tiles">
+      <div className="nx-card nx-tiles">
         <button type="button" className="nx-tile" onClick={() => (location.hash = '#/wallet')}>
-          <span className="nx-tile-ic mint"><Ic name="crown" size={18} /></span>
+          <span className="nx-tile-ic"><Ic name="crown" size={24} /></span>
           <span className="nx-mono">Tarif</span>
           <b>{u ? (premium ? 'Premium' : 'Free') : '—'}</b>
         </button>
         <div className="nx-tile">
-          <span className="nx-tile-ic cyan"><Ic name="bell" size={18} /></span>
+          <span className="nx-tile-ic"><Ic name="bell" size={24} /></span>
           <span className="nx-mono">Telegram</span>
           <b>{me.telegram?.linked ? (me.telegram.notify ? 'Yoqiq' : 'Ulangan') : 'Ulanmagan'}</b>
         </div>
         <button type="button" className="nx-tile" onClick={toFutures}>
-          <span className="nx-tile-ic violet"><BnMark size={28} /></span>
+          <span className="nx-tile-ic"><BnMark size={30} /></span>
           <span className="nx-mono">Binance</span>
           <b>{bal?.connected ? (bal.testnet ? 'Testnet' : 'Ulangan') : 'Ulanmagan'}</b>
         </button>
@@ -104,9 +97,9 @@ export function Profile(_: { onPremium?: () => void }) {
       <div className="nx-group pf-menu">
         {MENU.map(([k, icon, title, sub]) => (k === 'auto' && !u ? null : (
           <button key={k} type="button" className="nx-group-row" aria-haspopup="dialog" onClick={() => { haptic(); setOpen(k); }}>
-            <span className={`nx-row-ic hue-${k}`}><Ic name={icon} size={19} /></span>
+            <span className={`nx-row-ic hue-${k}`}><Ic name={icon} size={23} /></span>
             <span className="nx-row-t"><b>{title}</b><small>{sub}</small></span>
-            <Ic name="arrow" size={16} />
+            <Ic name="caret" size={20} />
           </button>
         )))}
       </div>
@@ -118,23 +111,23 @@ export function Profile(_: { onPremium?: () => void }) {
             {u && <TelegramSetting />}
             {!u && (
               <button type="button" className="nx-group-row" onClick={() => { close(); setAuth(true); }}>
-                <span className="nx-row-ic"><Ic name="user" size={18} /></span>
+                <span className="nx-row-ic"><Ic name="user" size={23} /></span>
                 <span className="nx-row-t"><b>Kirish yoki ro'yxatdan o'tish</b><small>Telegram, Google yoki email orqali</small></span>
-                <Ic name="arrow" size={16} />
+                <Ic name="caret" size={20} />
               </button>
             )}
             {u && (
               <button type="button" className="nx-group-row" onClick={() => { close(); openControl(); }}>
-                <span className="nx-row-ic"><Ic name="shield" size={18} /></span>
+                <span className="nx-row-ic"><Ic name="shield" size={23} /></span>
                 <span className="nx-row-t"><b>Nazorat</b><small>Limitlar, nusxa jurnali, kalit holati va xabarlar</small></span>
-                <Ic name="arrow" size={16} />
+                <Ic name="caret" size={20} />
               </button>
             )}
             {me.admin && (
               <a className="nx-group-row" href="/admin/dashboard">
-                <span className="nx-row-ic"><Ic name="shield" size={18} /></span>
+                <span className="nx-row-ic"><Ic name="shield" size={23} /></span>
                 <span className="nx-row-t"><b>Admin paneli</b><small>Foydalanuvchilar va statistika</small></span>
-                <Ic name="arrow" size={16} />
+                <Ic name="caret" size={20} />
               </a>
             )}
           </div>
@@ -156,9 +149,9 @@ export function Profile(_: { onPremium?: () => void }) {
           {bal?.connected ? <div className="nx-profile-at"><AutoTradePanel /></div> : (
             <div className="nx-group">
               <button type="button" className="nx-group-row" onClick={() => { close(); toFutures(); }}>
-                <span className="nx-row-ic"><BnMark size={26} /></span>
+                <span className="nx-row-ic"><BnMark size={28} /></span>
                 <span className="nx-row-t"><b>Binance Futures'ni ulash</b><small>Avto-savdo uchun avval hisobni ulang</small></span>
-                <Ic name="arrow" size={16} />
+                <Ic name="caret" size={20} />
               </button>
             </div>
           )}
@@ -208,7 +201,7 @@ function TelegramSetting() {
     <div className="settings">
       {t?.linked ? null : (
         <div className="setting">
-          <span><Ic name="bell" size={18} /> Telegramni ulash<br /><small className="muted">{wait ? 'Botda «Tasdiqlash» ni bosing…' : 'Signallar botga darhol keladi'}</small></span>
+          <span><Ic name="bell" size={20} /> Telegramni ulash<br /><small className="muted">{wait ? 'Botda «Tasdiqlash» ni bosing…' : 'Signallar botga darhol keladi'}</small></span>
           <button type="button" className="btn btn-primary small" disabled={wait} onClick={() => void link()}>Ulash</button>
         </div>
       )}
@@ -225,12 +218,12 @@ function LanguageSetting() {
   }, []);
   const cur = LANGUAGES.find((l) => l.id === lang) ?? LANGUAGES[0];
   return (
-    <Folder className="setting-folder lang-folder" icon={<Ic name="globe" size={22} />} title="Ilova tili" summary={<span data-no-i18n>{cur.flag} {cur.name}</span>}>
+    <Folder className="setting-folder lang-folder" icon={<Ic name="globe" size={22} />} title="Ilova tili" summary={<span data-no-i18n>{cur.name}</span>}>
       {LANGUAGES.map((l) => (
         <button key={l.id} type="button" role="radio" aria-checked={lang === l.id} className={`lang-chip ${lang === l.id ? 'on' : ''}`} onClick={() => void chooseLanguage(l.id)} data-no-i18n>
           <span className="lang-flag">{l.flag}</span>
           <b>{l.name}</b>
-          {lang === l.id && <span className="lang-tick">✓</span>}
+          {lang === l.id && <span className="lang-tick"><Ic name="check" size={20} /></span>}
         </button>
       ))}
     </Folder>

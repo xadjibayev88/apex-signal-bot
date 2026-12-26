@@ -61,11 +61,11 @@ export function PinRecovery({ kind: initial, onDone, onCancel }: { kind: 'telegr
         <PinPad key={`r${round}`} title="PINni takrorlang" subtitle="Tasdiqlash uchun yangi PINni yana kiriting." successTitle="PIN almashtirildi"
           onSubmit={async (v) => {
             if (v !== first.current) {
-              window.setTimeout(() => go('new'), 900);
+              window.setTimeout(() => go('new'), 1900);
               return 'PINlar mos kelmadi — qaytadan boshlaymiz.';
             }
             const r = await resetPin(v, kind === 'telegram' ? { code: code.current } : { password });
-            if (r !== true) window.setTimeout(() => go(kind === 'telegram' ? 'code' : 'start'), 1800);
+            if (r !== true) window.setTimeout(() => go(kind === 'telegram' ? 'code' : 'start'), 2500);
             return r;
           }}
           onSuccess={onDone} />

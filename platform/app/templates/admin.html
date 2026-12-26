@@ -1,23 +1,55 @@
-{% extends "base.html" %}{% block content %}
-<h1 class="reveal" data-scramble>Admin <span class="gtext">panel</span></h1>
-<div class="grid g2m g4">
-<div class="card stat reveal"><div class="k">Foydalanuvchilar</div><div class="v num">{{ counts.users }}</div><div class="ln"></div></div>
-<div class="card stat s2 reveal"><div class="k">Faol botlar</div><div class="v num">{{ counts.bots }}</div><div class="ln"></div></div>
-<div class="card stat s3 reveal"><div class="k">Ochiq pozitsiyalar</div><div class="v num">{{ counts.open }}</div><div class="ln"></div></div>
-<div class="card stat reveal"><div class="k">★ Premium obunachilar</div><div class="v num">{{ counts.premium }}</div><div class="ln"></div></div>
-<div class="card stat s2 reveal"><div class="k">Tushum</div><div class="v num">${{ '%g'|format(counts.revenue) }}</div><div class="ln"></div></div>
-<div class="card stat s4 reveal"><div class="k">Real savdo</div><div class="v">{{ 'YOQIQ' if live_enabled() else 'o\'chiq' }}</div><div class="ln"></div></div></div>
-<div class="head"><h2>Tekshiriladigan cheklar <span class="muted">{{ review|length }}</span></h2></div>
-<div class="card list reveal" style="padding:0">{% for o in review %}<div class="item" style="flex-wrap:wrap">
-<div class="name"><b>#{{ o.id }} · {{ plans[o.plan].label }} · ${{ '%g'|format(o.amount_usd) }}</b><div class="s">{{ o.user.email }} · {{ {'card':'Uzcard/Humo','visa':'Visa (USD)','visauzs':'Visa (so\'m)'}.get(o.provider, o.provider) }} · {{ '{:,}'.format(o.amount_uzs).replace(',', ' ') }} so'm · {{ o.created|ago }}</div></div>
-<a class="btn ghost sm" href="/admin/receipts/{{ o.id }}" target="_blank" rel="noopener">Chek</a>
-<form class="inline" method="post" action="/admin/orders/{{ o.id }}/approve"><button class="btn sm">Tasdiqlash</button></form>
-<form class="inline" method="post" action="/admin/orders/{{ o.id }}/reject"><button class="btn ghost sm">Rad etish</button></form></div>
-{% else %}<div class="empty">Tekshiriladigan chek yo'q.</div>{% endfor %}</div>
-{% if paid %}<div class="head"><h2>So'nggi to'lovlar</h2></div>
-<div class="card list reveal" style="padding:0">{% for o in paid %}<div class="item"><div class="name"><b>#{{ o.id }} · {{ plans[o.plan].label }}</b><div class="s">{{ o.user.email }} · {{ o.provider }} · {{ o.paid_at|ago }}</div></div><span class="pill win">${{ '%g'|format(o.amount_usd) }}</span></div>{% endfor %}</div>{% endif %}
-<div class="head"><h2>Foydalanuvchilar</h2><a href="/signals">Signal e'lon qilish →</a></div>
-<div class="card list reveal" style="padding:0">{% for u in users %}<div class="item"><span class="avatar" style="width:36px;height:36px;font-size:14px">{{ (u.name or u.email)[:1]|upper }}</span>
-<div class="name"><b>{{ u.name or u.email }}</b><div class="s">{{ u.email }} · {{ u.created.strftime('%d.%m.%Y') }}</div></div>
-{% if u.is_admin %}<span class="pill paper">admin</span>{% endif %}</div>{% endfor %}</div>
-{% endblock %}
+<!doctype html>
+<html lang="uz" data-skin="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#EEF0FD">
+<title>Buyurtmalar · Apexory</title>
+<link rel="icon" href="/apex-mark.svg?v=5" type="image/svg+xml">
+<script>
+  /* Ko'rinish ilova sozlamasidan (web/src/engine/theme.ts) */
+  (function () {
+    var p = null, h = document.documentElement;
+    try { p = localStorage.getItem('apex.skin'); } catch (e) {}
+    h.dataset.skin = p === 'dark' || (p === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    document.querySelector('meta[name="theme-color"]').content = h.dataset.skin === 'dark' ? '#0B0C22' : '#EEF0FD';
+  })();
+</script>
+<link rel="stylesheet" href="/static/shisha.css?v=1">
+<link rel="stylesheet" href="/static/panel.css?v=1">
+</head>
+<body>
+<main>
+  <header class="top">
+    <a class="round" href="/" aria-label="Ilovaga qaytish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <img src="/apex-mark.svg?v=5" alt="" width="46" height="46">
+    <div><h1>Buyurtmalar</h1><p>Cheklar va foydalanuvchilar</p></div>
+    <a class="round" href="/admin/dashboard" aria-label="Statistika"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg></a>
+  </header>
+  {% if flash %}<div class="note {{ 'err' if flash.kind == 'err' else 'ok' }}" role="status">{{ flash.msg }}</div>{% endif %}
+  <div class="app in">
+    <div class="kpis six">
+      {% for v, k in [(counts.users, 'Foydalanuvchi'), (counts.bots, 'Faol bot'), (counts.open, 'Ochiq pozitsiya'), (counts.premium, 'Premium obunachi'), ('$%g'|format(counts.revenue), 'Tushum'), ('Yoqiq' if live_enabled() else "O'chiq", 'Real savdo')] %}<div class="card kpi"><span class="v">{{ v }}</span><span class="k">{{ k }}</span></div>{% endfor %}
+    </div>
+    <section class="card full">
+      <div class="card-h"><h3>Tekshiriladigan cheklar</h3><span>{{ review|length }} ta</span></div>
+      {% for o in review %}<div class="rec wrap">
+        <div><b>#{{ o.id }}, {{ plans[o.plan].label }}, ${{ '%g'|format(o.amount_usd) }}</b><small>{{ o.user.email }}</small><small>{{ {'card':'Uzcard/Humo','visa':'Visa (USD)','visauzs':'Visa (so\'m)'}.get(o.provider, o.provider) }}, {{ '{:,}'.format(o.amount_uzs).replace(',', ' ') }} so'm, {{ o.created|ago }}</small></div>
+        <a class="btn sm" href="/admin/receipts/{{ o.id }}" target="_blank" rel="noopener">Chek</a>
+        <form method="post" action="/admin/orders/{{ o.id }}/approve"><button class="btn sm main">Tasdiqlash</button></form>
+        <form method="post" action="/admin/orders/{{ o.id }}/reject"><button class="btn sm bad">Rad etish</button></form>
+      </div>{% else %}<p class="hero-s">Tekshiriladigan chek yo'q.</p>{% endfor %}
+    </section>
+    {% if paid %}<section class="card full">
+      <div class="card-h"><h3>So'nggi to'lovlar</h3></div>
+      {% for o in paid %}<div class="rec"><div><b>#{{ o.id }}, {{ plans[o.plan].label }}</b><small>{{ o.user.email }}, {{ o.provider }}, {{ o.paid_at|ago }}</small></div><span class="tag good">${{ '%g'|format(o.amount_usd) }}</span></div>{% endfor %}
+    </section>{% endif %}
+    <section class="card full">
+      <div class="card-h"><h3>Foydalanuvchilar</h3><a href="/signals">Signal e'lon qilish</a></div>
+      {% for u in users %}<div class="rec"><span class="av">{{ (u.name or u.email)[:1]|upper }}</span><div><b>{{ u.name or u.email }}</b><small>{{ u.email }}, {{ u.created.strftime('%d.%m.%Y') }}</small></div>{% if u.is_admin %}<span class="tag">admin</span>{% endif %}</div>{% endfor %}
+    </section>
+  </div>
+</main>
+</body>
+</html>

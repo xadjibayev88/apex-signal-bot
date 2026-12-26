@@ -1,0 +1,12 @@
+/* Keng ekran (kompyuter): chapda shisha ustun, o'ngda ma'lumot; pastki menyu yashirinadi */
+.sidebar, .rightbar { display: none; }
+@media (min-width: 1180px) {
+  .nx-dock, .ch-fab { display: none !important; }
+  .shell { display: grid; grid-template-columns: 236px minmax(0, 620px) 296px; justify-content: center; gap: 28px; padding: 0 24px; }
+  .main { max-width: none; margin: 0; padding-bottom: 40px; }
+  .sidebar { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 4px; align-self: start; margin-top: 20px; padding: 16px 12px; border-radius: 28px; background: var(--body), var(--card); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--fall); }
+  .sidebar .logo { display: flex; align-items: center; gap: 10px; padding: 4px 10px 14px; font-size: 20px; font-weight: 600; letter-spacing: -.03em; }
+  .nav-item { display: flex; align-items: center; gap: 13px; min-height: 48px; padding: 0 16px; border-radius: 24px; font-weight: 500; text-align: left; color: var(--t2); transition: color .2s; } .nav-item.on { color: var(--t1); background: var(--drop); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--drop-fall); animation: dlg-in .42s var(--jelly); }
+  .rightbar { position: sticky; top: 20px; display: grid; gap: 12px; align-self: start; margin-top: 20px; } .rightbar .panel { display: block; width: 100%; margin: 0; padding: 16px 18px; text-align: left; } .panel-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 15px; color: var(--t2); } .panel-big { display: block; margin-top: 6px; font-size: 27px; font-weight: 500; letter-spacing: -.03em; }
+}
+@media (hover: hover) and (pointer: fine) { .nav-item:hover { color: var(--t1); background: var(--pill); } }

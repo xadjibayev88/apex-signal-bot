@@ -1,5 +1,6 @@
 """Signal rasmi: chiziladi, premium darajalarni ochmaydi, xatoda matnga qaytadi, har til uchun bir marta yuklanadi."""
 import io
+import re
 import time
 import urllib.error
 from datetime import datetime, timedelta, timezone
@@ -28,7 +29,7 @@ def sig(**k):
     (sig(status="stopped", result_pct=-27.0, closed=datetime.now(timezone.utc)), True, ["−27.0%", "Stop urildi"]),
 ])
 def test_card_draws_levels_and_result(s, closed, words):
-    x = c.svg(s, ROWS, "uz", closed)
+    x = re.sub(r"base64,[^\"]+", "", c.svg(s, ROWS, "uz", closed))              # rasm ma'lumotida har xil harf uchraydi
     assert all(w in x for w in words) and "nan" not in x.lower()
     b = c.make(s, "uz", closed, klines=lambda *a: ROWS)
     assert b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 40_000

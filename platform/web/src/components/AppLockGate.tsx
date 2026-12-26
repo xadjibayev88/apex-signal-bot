@@ -9,12 +9,13 @@ import { clearPin as clearOldPin, hasPin as hasOldPin, lockedForMs, PIN_LENGTH a
 import { bioAvailable, bioEnabled, bioFace, bioLabel, disableBio, enableBio, forgetBio, verifyBio } from '../engine/biometric';
 import { readNext } from '../engine/next';
 import { PIN_LEN, lockNow, pinProblem, savePin, verifyPin } from '../engine/pin';
+import { currentSkin } from '../engine/theme';
 import { alertUser, confirmAction, tg } from '../engine/tgui';
 import { useAccount } from '../state/account';
 import { useStore } from '../state/store';
 import { BioOffer, LockScreen, PinSetupSheet, VaultScreen } from './PinLock';
 import { PinRecovery } from './PinRecovery';
-import '../nx/security.css';
+import { warmPin } from '../ui/pinStage';
 
 const ASKED = 'apex.bio.asked'; // Face ID taklifi shu qurilmada bir marta
 const HINT = 'apex.pin.set'; // faqat «PIN bor» belgisi: holat kelguncha ilova ko'rinib qolmasin
@@ -47,6 +48,8 @@ function hint(set?: boolean): boolean {
     return false;
   }
 }
+
+if (hint()) warmPin(currentSkin()); // PIN bor: toshlar rasmi ekran ochilguncha kelib tursin
 
 async function checkOld(pin: string): Promise<true | string> {
   const wait = lockedForMs();

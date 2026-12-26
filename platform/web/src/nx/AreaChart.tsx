@@ -1,4 +1,5 @@
-// Hisob grafigi: maydonli chiziq, barmoq (yoki strelka tugmalari) bilan nuqtani ko'rish.
+// Hisob grafigi: maydonli chiziq, barmoq (yoki strelka tugmalari) bilan nuqtani ko'rish. Birinchi chiqishda shisha munchoq
+// chiziq bo'ylab yugurib uni chizadi (bir marta).
 import { memo, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { haptic } from '../engine/tgui';
 import { place, sample, smooth, type Pt } from './chart';
@@ -30,12 +31,44 @@ function useMorph(d: string, ys: number[]): string {
   return frame?.to === d ? frame.d : d;
 }
 
-export const AreaChart = memo(function AreaChart({ pts, height = 150, up = true, label, onPick }: { pts: Pt[]; height?: number; up?: boolean; label: string; onPick?: (p: Pt | null) => void }) {
+const DRAW = { duration: 1100, easing: 'cubic-bezier(.45, 0, .2, 1)' };
+
+const FILL = { duration: 1300, easing: 'cubic-bezier(.23, 1, .32, 1)' };
+const SLOSH = { duration: 900, easing: 'ease-out' };
+
+/** Chiziq chapdan ochiladi, munchoq o'sha tezlikda uning uchida yuradi: ikkalasi bitta vaqt o'qida.
+ *  Suyuq grafik esa idishdagidek pastdan to'ladi, davr almashganda bir chayqaladi. */
+function useDraw(box: { current: HTMLDivElement | null }, ys: number[], ok: boolean, liquid: boolean, d: string) {
+  const done = useRef(false);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!ok || done.current || !el || !uiMotionAllowed() || !el.getClientRects().length) return;
+    done.current = true;
+    const w = el.clientWidth, y = sample(ys, N), end = y[N - 1];
+    if (liquid) {
+      el.querySelector('svg')!.animate([{ transform: 'scaleY(.04)' }, { transform: 'scaleY(1.09)', offset: 0.5 }, { transform: 'scaleY(.97)', offset: 0.72 }, { transform: 'none' }], FILL);
+      el.querySelector('.px-chart-dot')!.animate([{ opacity: 0, transform: 'translateY(60px) scale(.4)' }, { opacity: 0, transform: 'translateY(30px) scale(.4)', offset: 0.45 }, { opacity: 1, transform: 'none' }], FILL);
+      return;
+    }
+    el.querySelector('svg')!.animate([{ clipPath: 'inset(-20px 100% -20px -4px)' }, { clipPath: 'inset(-20px -20px -20px -4px)' }], DRAW);
+    el.querySelector('.px-chart-dot')!.animate(y.map((v, i) => ({ transform: `translate(${(i / (N - 1) - 1) * w}px, ${v - end}px)` })), DRAW);
+  }, [ok]); // eslint-disable-line react-hooks/exhaustive-deps
+  const last = useRef(d);
+  useLayoutEffect(() => {
+    if (last.current === d) return;
+    last.current = d;
+    if (liquid && uiMotionAllowed()) box.current?.querySelector('svg')?.animate([{ transform: 'none' }, { transform: 'skewY(-3.4deg)', offset: 0.22 }, { transform: 'skewY(2.2deg)', offset: 0.5 }, { transform: 'skewY(-1deg)', offset: 0.76 }, { transform: 'none' }], SLOSH);
+  }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+export const AreaChart = memo(function AreaChart({ pts, height = 150, up = true, label, onPick, liquid = false, fmt = (v) => `$${v.toFixed(2)}` }: { pts: Pt[]; height?: number; up?: boolean; label: string; onPick?: (p: Pt | null) => void; /** Chiziq emas, idishdagi suyuqlik. */ liquid?: boolean; fmt?: (v: number) => string }) {
   const id = useId().replace(/:/g, '');
   const box = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<number | null>(null);
   const xy = pts.length < 2 ? [] : place(pts.map((p) => p.v), W, height, 14);
-  const d = useMorph(smooth(xy), xy.map((p) => p[1]));
+  const to = smooth(xy);
+  const d = useMorph(to, xy.map((p) => p[1]));
+  useDraw(box, xy.map((p) => p[1]), xy.length > 1, liquid, to);
   if (pts.length < 2) return null;
   const pick = (i: number | null) => {
     if (i === at) return;
@@ -57,18 +90,21 @@ export const AreaChart = memo(function AreaChart({ pts, height = 150, up = true,
   const cut = `inset(-20px ${100 - (xy[i][0] / W) * 100}% -20px -20px)`;
   return (
     <div
-      ref={box} className={`px-chart ${up ? 'up' : 'dn'} ${at != null ? 'pick' : ''}`} style={{ height }} role="slider" tabIndex={0} aria-label={label}
-      aria-valuemin={0} aria-valuemax={pts.length - 1} aria-valuenow={i} aria-valuetext={`$${pts[i].v.toFixed(2)}`}
+      ref={box} className={`px-chart ${liquid ? 'tank' : ''} ${up ? 'up' : 'dn'} ${at != null ? 'pick' : ''}`} style={{ height }} role="slider" tabIndex={0} aria-label={label}
+      aria-valuemin={0} aria-valuemax={pts.length - 1} aria-valuenow={i} aria-valuetext={fmt(pts[i].v)}
       onPointerDown={move} onPointerMove={(e) => (e.pointerType !== 'mouse' || e.buttons || at != null ? move(e) : undefined)}
       onPointerUp={() => pick(null)} onPointerLeave={() => pick(null)} onPointerCancel={() => pick(null)} onKeyDown={key} onBlur={() => pick(null)}
     >
       <svg viewBox={`0 0 ${W} ${height}`} preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id={`a${id}`} x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stopColor="var(--c)" stopOpacity=".34" /><stop offset=".55" stopColor="var(--c)" stopOpacity=".09" /><stop offset="1" stopColor="var(--c)" stopOpacity="0" />
+            <stop offset="0" stopColor="var(--c-top)" /><stop offset="1" stopColor="var(--c-top)" stopOpacity="0" />
           </linearGradient>
+          {liquid && <linearGradient id={`l${id}`} x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#16D6B0" /><stop offset=".36" stopColor="#35C6FF" /><stop offset=".7" stopColor="#5C6CFF" /><stop offset="1" stopColor="#9A78FF" /></linearGradient>}
         </defs>
-        <path className={`px-chart-fill ${at != null ? 'px-chart-later' : ''}`} d={`${d} L${W} ${height} L0 ${height}Z`} fill={`url(#a${id})`} />
+        {liquid && <path className={`px-chart-liq ${at != null ? 'px-chart-later' : ''}`} d={`${d} L${W} ${height + 30} L0 ${height + 30}Z`} style={{ fill: `url(#l${id})` }} />}
+        <path className={`px-chart-fill ${at != null ? 'px-chart-later' : ''}`} d={`${d} L${W} ${height} L0 ${height}Z`} style={{ fill: `url(#a${id})` }} />
+        <path className={`px-chart-under ${at != null ? 'px-chart-later' : ''}`} d={d} />
         <path className={`px-chart-line ${at != null ? 'px-chart-later' : ''}`} d={d} />
       </svg>
       {at != null && <svg viewBox={`0 0 ${W} ${height}`} preserveAspectRatio="none" className="px-chart-cut" aria-hidden="true" style={{ clipPath: cut }}><path className="px-chart-line px-chart-now" d={d} /></svg>}

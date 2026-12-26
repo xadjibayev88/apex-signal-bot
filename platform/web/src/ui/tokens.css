@@ -1,0 +1,92 @@
+/* ==========================================================
+   Apexory — «AURORA SHISHA» (egasi 2026-12-26). Yagona dizayn tizimi: rang, shakl, harakat.
+   Tuzilish: tokens → base → glass → controls → shell → icons → ekranlar (home, signals, wallet…) → wide.
+   Material: TINIQ suyuq shisha. Orqada Blender'da chizilgan shisha tasmalar (public/ui/fon-*.webp), har bir tugma va
+   karta o'rtasi ochiq, chetini oldindan hisoblangan qirra (public/ui/qirra-*.webp, 9 bo'lakli) beradi: sinish, yorug'
+   chiziq, pastda to'plangan nur. Kartada blur YO'Q (aylantirish silliq bo'lsin), jonli sinish (ui/lens.ts) faqat
+   qo'zg'almas narsalarda va asosiy tugmada. Burchak radiusi 28px dan boshqa bo'lsa elementga --gr yoziladi.
+   ========================================================== */
+@font-face { font-family: 'Onest V'; font-display: swap; font-weight: 100 900; src: url('@fontsource-variable/onest/files/onest-latin-wght-normal.woff2') format('woff2-variations'); unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Onest V'; font-display: swap; font-weight: 100 900; src: url('@fontsource-variable/onest/files/onest-latin-ext-wght-normal.woff2') format('woff2-variations'); unicode-range: U+100-130, U+132-151, U+154-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+1E00-1EFF, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: 'Onest V'; font-display: swap; font-weight: 100 900; src: url('@fontsource-variable/onest/files/onest-cyrillic-wght-normal.woff2') format('woff2-variations'); unicode-range: U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116; }
+@font-face { font-family: 'Onest V'; font-display: swap; font-weight: 100 900; src: url('@fontsource-variable/onest/files/onest-cyrillic-ext-wght-normal.woff2') format('woff2-variations'); unicode-range: U+460-48F, U+492-4AF, U+4B2-52F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+
+@property --gr { syntax: '<length>'; inherits: false; initial-value: 28px; }
+:root {
+  /* harakat */
+  --ease: cubic-bezier(.23, 1, .32, 1);
+  --ease-io: cubic-bezier(.77, 0, .175, 1);
+  --drawer: cubic-bezier(.32, .72, 0, 1);
+  --jelly: cubic-bezier(.3, 1.5, .5, 1);
+  /* o'lcham */
+  --safe-t: max(env(safe-area-inset-top, 0px), calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)));
+  --safe-b: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
+  --dock: 72px; --gut: 16px; --r: 28px;
+  --f: 'Onest V', 'Onest Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root { --jelly: linear(0, .36 12%, .86 26%, 1.06 38%, 1.085 46%, 1.03 62%, .995 78%, 1); }
+}
+@font-face { font-family: 'Onest Fallback'; src: local('Arial'), local('Roboto'); size-adjust: 104%; ascent-override: 94%; descent-override: 26%; line-gap-override: 0%; }
+
+/* ---------- Tun ---------- */
+:root, :root[data-skin='dark'] {
+  color-scheme: dark;
+  --bg: #0B0C22; --t1: #FFFFFF; --t2: rgba(236, 239, 255, .87); --t3: rgba(228, 233, 255, .82);
+  --ink: 255, 255, 255; --deep: 8, 9, 32;
+  --pos: #8DF7D0; --neg: #FFB6C7; --gold: #FFDB94; --sky: #9CE4FF; --lilac: #E0D9FF;
+  --line: rgba(255, 255, 255, .15); --line2: rgba(255, 255, 255, .26);
+  /* shisha */
+  --tint: rgba(14, 14, 54, .26);
+  --body: linear-gradient(165deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .02) 46%, rgba(255, 255, 255, .07));
+  --qirra: url('/ui/qirra-tun.webp'); --card: rgba(13, 13, 50, .36);
+  --fall: 0 14px 26px -14px rgba(4, 4, 30, .55);
+  --bar: rgba(16, 15, 58, .44); --bb: 7px; --bs: 1.5; --bl: .84;
+  --pane: rgba(20, 19, 66, .66); --pane-blur: blur(26px) saturate(1.5) brightness(.78);
+  /* tomchi: tanlangan joy */
+  --drop: linear-gradient(155deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .04) 55%, rgba(255, 255, 255, .12));
+  --drop-fall: 0 6px 14px -5px rgba(4, 4, 34, .5);
+  /* chuqurcha: naycha, maydon */
+  --well: rgba(7, 7, 34, .42);
+  --well-edge: inset 0 2px 5px rgba(3, 3, 24, .55), inset 0 0 0 .8px rgba(255, 255, 255, .24), inset 0 -2px 2px -1px rgba(255, 255, 255, .28);
+  /* asosiy tugma */
+  --pill: rgba(255, 255, 255, .10); --pill-edge: inset 0 0 0 .8px rgba(255, 255, 255, .17);
+  --main: linear-gradient(178deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 38%), linear-gradient(100deg, rgba(84, 50, 224, .86), rgba(48, 68, 230, .84) 52%, rgba(18, 94, 208, .88));
+  --main-ink: #FFFFFF;
+  --main-fall: 0 16px 28px -14px rgba(30, 26, 160, .8);
+  --bad: linear-gradient(150deg, rgba(255, 126, 160, .40), rgba(255, 90, 130, .14) 50%, rgba(255, 126, 160, .28));
+  /* suyuqlik */
+  --liq-up: linear-gradient(90deg, #11AE95, #6BF5D4); --liq-dn: linear-gradient(90deg, #C93D67, #FFA3B7);
+  --liq: linear-gradient(90deg, #16D6B0, #35C6FF 36%, #5C6CFF 70%, #9A78FF);
+  --gloss: linear-gradient(180deg, rgba(255, 255, 255, .78) 0, rgba(255, 255, 255, .12) 34%, transparent 60%);
+  --curve: #FFFFFF; --curve-under: rgba(8, 8, 50, .40); --curve-a: rgba(255, 255, 255, .26);
+  --scrim: rgba(5, 5, 26, .46); --focus: #BFE9FF;
+  --ripple: rgba(255, 255, 255, .55);
+}
+
+/* ---------- Kun ---------- */
+:root[data-skin='light'] {
+  color-scheme: light;
+  --bg: #EEF0FD; --t1: #14183A; --t2: rgba(20, 24, 58, .84); --t3: rgba(20, 24, 58, .74);
+  --ink: 24, 26, 78; --deep: 255, 255, 255;
+  --pos: #00634A; --neg: #AE1843; --gold: #6F4700; --sky: #1746B8; --lilac: #4529C4;
+  --line: rgba(52, 58, 150, .13); --line2: rgba(52, 58, 150, .22);
+  --tint: rgba(255, 255, 255, .16);
+  --body: linear-gradient(165deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .08) 46%, rgba(255, 255, 255, .22));
+  --qirra: url('/ui/qirra-kun.webp'); --card: rgba(255, 255, 255, .38);
+  --fall: 0 16px 28px -18px rgba(66, 66, 176, .42);
+  --bar: rgba(255, 255, 255, .32); --bb: 7px; --bs: 1.6; --bl: 1.04;
+  --pane: rgba(246, 247, 255, .74); --pane-blur: blur(26px) saturate(1.7) brightness(1.08);
+  --drop: linear-gradient(155deg, rgba(255, 255, 255, .80), rgba(255, 255, 255, .38) 55%, rgba(255, 255, 255, .64));
+  --drop-fall: 0 8px 16px -8px rgba(66, 66, 176, .45);
+  --well: rgba(72, 80, 190, .10);
+  --well-edge: inset 0 2px 5px rgba(52, 56, 150, .20), inset 0 0 0 .8px rgba(82, 90, 200, .12), inset 0 -2px 2px -1px rgba(255, 255, 255, .95);
+  --pill: rgba(96, 104, 246, .11); --pill-edge: inset 0 0 0 .8px rgba(96, 104, 246, .16);
+  --main: linear-gradient(178deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 38%), linear-gradient(100deg, rgba(76, 42, 214, .94), rgba(38, 56, 220, .94) 52%, rgba(8, 80, 198, .94));
+  --main-fall: 0 16px 26px -14px rgba(72, 72, 226, .72);
+  --bad: linear-gradient(150deg, rgba(255, 214, 224, .92), rgba(255, 196, 212, .50) 50%, rgba(255, 220, 228, .80));
+  --liq-up: linear-gradient(90deg, #0FAE93, #4FE6C4); --liq-dn: linear-gradient(90deg, #D6386A, #FF93AC);
+  --curve: #4656EE; --curve-under: rgba(255, 255, 255, .75); --curve-a: rgba(90, 104, 255, .24);
+  --scrim: rgba(40, 42, 110, .30); --focus: #4A5FF2;
+  --ripple: rgba(255, 255, 255, .9);
+}

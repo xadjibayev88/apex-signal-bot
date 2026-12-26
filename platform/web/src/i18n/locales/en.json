@@ -1583,5 +1583,14 @@
  "Sham oralig'i": "Candle interval",
  "TradingView Lightweight Charts™": "TradingView Lightweight Charts™",
  "Bu sahifa ochilmadi": "This page didn't open",
- "Internetni tekshirib, qayta urinib ko'ring.": "Check your internet and try again."
+ "Internetni tekshirib, qayta urinib ko'ring.": "Check your internet and try again.",
+ "{0}-kun{1}": "Day {0}{1}",
+ "24 soatlik hajm": "24h volume",
+ "Ha": "Yes",
+ "Kunlik natijalar": "Daily results",
+ "Signal chiqadi, bot o'zi savdo qiladi": "A signal comes out, the bot places the trade",
+ "Summa, USD": "Amount, USD",
+ "Tushunarli": "Got it",
+ "Umumiy balans, USDT": "Total balance, USDT",
+ "USDT, kripto tarmoq orqali": "USDT, over a crypto network"
 }

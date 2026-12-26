@@ -2,6 +2,7 @@
 // Haqiqiy pul: summa, yelka va stop zarari ko'rsatiladi, PIN so'raladi, tugma bosib turiladi.
 import { useState } from 'react';
 import { tr } from '../i18n';
+import { Art3D } from './Art3D';
 import { Ic } from '../components/Icons';
 import { failed, haptic, succeeded } from '../engine/tgui';
 import { useAccount } from '../state/account';
@@ -12,7 +13,6 @@ import { HoldBtn } from './HoldBtn';
 import { money } from './Portfolio';
 import { Sheet } from './Virtual';
 import { late, maxAmount, stopLoss } from './vmath';
-import './control.css';
 
 const START_LEV = 5, START_USDT = 10, MIN = 1;
 
@@ -60,7 +60,7 @@ function RealSheet({ g, onClose }: { g: Sig; onClose: () => void }) {
         <p className="nx-note">Pozitsiyani Natijalar → Nazorat bo'limida ko'rasiz va yopasiz.</p>
       </> : !d ? <div className="nx-skel-card" aria-busy="true" /> : <>
         <label className="vt-amt">
-          <span>Summa</span>
+          <span>Summa</span><Art3D kind={g.side === 'LONG' ? 'bull' : 'bear'} size={96} className="vt-beast" />
           <span className="vt-amt-in"><i>$</i><input inputMode="decimal" value={amount} aria-invalid={!!bad} onChange={(e) => { setErr(''); setAmount(e.target.value.replace(',', '.').replace(/[^\d.]/g, '')); }} /></span>
         </label>
         {cap > 1 && <Slider label="Yelka" value={lev} min={1} max={cap} unit="x" on={setLev} />}

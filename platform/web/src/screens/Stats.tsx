@@ -1,4 +1,4 @@
-// Natijalar — Aurora Obsidian (egasi 2026-12-22, noldan qayta qurildi): davr tanlovi, signallar natijasi (egri chiziq,
+// Natijalar — shisha (egasi 2026-12-26): davr tanlovi, signallar natijasi (idishdagi suyuqlik — jamlangan natija,
 // foydali/stop nisbati), ko'rsatkichlar, o'z savdolaringiz, oylar, signallar qayerda yopilgani va so'nggi natijalar.
 // Hamma raqam /api/stats dan; hisob-kitob o'zgarmagan.
 import { dateText, monthShort, tr } from '../i18n';
@@ -6,8 +6,10 @@ import { T } from '../i18n/T';
 import { months, weeks, type Bar } from '../nx/weeks';
 import { Art3D } from '../nx/Art3D';
 import { useMemo, useState, type CSSProperties } from 'react';
-import { RollNumber } from '../components/fx60/RollNumber';
-import { AuroraLine, cumulative, fromSpark } from '../components/ao/AuroraLine';
+import { GlassNum } from '../ui/GlassNum';
+import { AreaChart } from '../nx/AreaChart';
+import type { Pt } from '../nx/chart';
+import { cumulative, fromSpark } from '../components/ao/AuroraLine';
 import { CoinLogo } from '../components/CoinLogo';
 import { Ic } from '../components/Icons';
 import { ago, sign, useStats, type Stats } from '../state/data';
@@ -15,7 +17,6 @@ import { AccountDays } from '../nx/Portfolio';
 import { StrategiesView } from '../nx/Strategies';
 import { ControlView } from '../nx/Control';
 import { TradeStats } from '../nx/TradeStats';
-import '../nx/stats.css';
 
 type P = 'day' | 'week' | 'month' | 'all';
 const LBL: Record<P, string> = { day: 'Kun', week: 'Hafta', month: 'Oy', all: 'Hammasi' };
@@ -45,13 +46,15 @@ export function StatsPage() {
   const d = st?.periods[p];
   const streak = useMemo(() => { let n = 0; for (const g of st?.recent ?? []) { if (g.result > 0) n += 1; else break; } return n; }, [st]);
   const be = d ? Math.max(0, d.n - d.w - d.l) : 0;
+  const pts = useMemo<Pt[]>(() => curveFor(p, st).map((v, i) => ({ t: i, v })), [p, st]);
+  const [hit, setHit] = useState<Pt | null>(null);     // grafikda ushlab turilgan nuqta
+  const sum = d?.sum ?? 0;
+  const val = hit && p !== 'all' ? hit.v : sum;         // «Hammasi» egri chizig'i o'lchovsiz (server chizmasi)
   return (
     <div className={`page ns ${first ? 'ns-first' : ''}`}>
       <header className="ns-top">
-        <span className="ns-top-t">
-          <b>{view === 'res' ? 'Natijalar' : view === 'str' ? 'Strategiyalar' : 'Nazorat'}</b>
-        </span>
-        {view === 'res' && streak >= 2 && <span className="ns-streak" role="status"><Ic name="flame" size={14} />{`${streak} ketma-ket foyda`}</span>}
+        <h1>{view === 'res' ? 'Natijalar' : view === 'str' ? 'Strategiyalar' : 'Nazorat'}</h1>
+        {view === 'res' && streak >= 2 && <span className="ns-streak" role="status"><Ic name="flame" size={18} />{`${streak} ketma-ket foyda`}</span>}
       </header>
 
       <div className="nx-seg px-view" role="tablist" aria-label="Bo'lim">
@@ -65,16 +68,12 @@ export function StatsPage() {
         ))}
       </div>
 
-      <section className="nx-aurora nx-lux ns-hero" key={p} aria-label="Signallar natijasi">
-        <Art3D kind="arrow" size={104} light className="nx-hero-art" />
-        <span className="nx-mono"><span>Signallar natijasi</span> · {tr(LBL[p]).toLowerCase()}</span>
-        {st ? (
-          <div className={`nx-big ns-big ${d && d.sum < 0 ? 'neg' : 'pos'}`}>
-            <RollNumber value={d?.sum ?? 0} decimals={1} prefix={(d?.sum ?? 0) >= 0 ? '+' : ''} suffix="%" />
-          </div>
-        ) : <span className="ao-skel ns-skel" aria-busy="true" />}
+      <section className={`nx-card ns-hero ${sum < 0 ? 'dn' : ''}`} aria-label="Signallar natijasi">
+        <Art3D key={sum < 0 ? 'b' : 'a'} kind={sum < 0 ? 'bear' : 'arrow'} size={118} />
+        <span className="nx-mono"><span>Signallar natijasi</span>, {tr(LBL[p]).toLowerCase()}</span>
+        {st ? <GlassNum className="ns-big" text={`${val < 0 ? '−' : val > 0 ? '+' : ''}${Math.abs(val).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`} tone={val < 0 ? 'neg' : 'pos'} quick={!!hit} /> : <span className="ao-skel ns-skel" aria-busy="true" />}
         <span className="ns-sub">{`${d?.n ?? 0} ta yopilgan signal · marjaga nisbatan, yig'indi`}</span>
-        <div className="ns-curve"><AuroraLine values={curveFor(p, st)} height={92} /></div>
+        <div className="ns-curve"><AreaChart liquid pts={pts} height={112} up={sum >= 0} label="Signallar natijasi" fmt={(v) => `${v.toFixed(1)}%`} onPick={setHit} /></div>
         {d && d.n > 0 && (
           <div className="ns-wl" style={{ '--w': d.w / d.n, '--b': be / d.n } as CSSProperties} aria-label={`${d.w} foydali, ${be} zararsiz, ${d.l} stop`}>
             <span className="ns-wl-bar"><i className="w" /><i className="b" /><i className="l" /></span>
@@ -83,7 +82,7 @@ export function StatsPage() {
         )}
       </section>
 
-      <section className="ns-tiles" aria-label="Ko'rsatkichlar">
+      <section className="nx-card ns-tiles" aria-label="Ko'rsatkichlar">
         <Tile k={0} label="Win rate" value={`${Math.round(d?.wr ?? 0)}%`} />
         <Tile k={1} label="Eng yaxshi" value={`${sign(d?.best ?? 0)}%`} cls="pos" />
         <Tile k={2} label="Eng yomon" value={`${sign(d?.worst ?? 0)}%`} cls={(d?.worst ?? 0) < 0 ? 'neg' : (d?.worst ?? 0) > 0 ? 'pos' : ''} />
@@ -120,7 +119,7 @@ function Mine({ m }: { m: NonNullable<Stats['mine']> }) {
       <div className="ns-mine-grid">
         <div><span className="nx-mono">Yopilgan PnL</span><b className={m.realized < 0 ? 'neg' : 'pos'}>{sign(m.realized, 2)}</b></div>
         <div><span className="nx-mono">Ochiq PnL</span><b className={m.unrealized < 0 ? 'neg' : 'pos'}>{sign(m.unrealized, 2)}</b></div>
-        <div><span className="nx-mono">Savdolar</span><b>{m.closed}<small> · <span>{`ochiq ${m.open}`}</span></small></b></div>
+        <div><span className="nx-mono">Savdolar</span><b>{m.closed}<small>, <span>{`ochiq ${m.open}`}</span></small></b></div>
         <div><span className="nx-mono">Win rate</span><b>{Math.round(m.winrate)}%</b></div>
       </div>
     </section>
@@ -191,13 +190,13 @@ function Recent({ st }: { st: Stats | undefined }) {
       )}
       {!st && Array.from({ length: 4 }, (_, i) => <div key={i} className="ns-row ns-row-skel" />)}
       {st && rows.length === 0 && (
-        <div className="ns-empty"><Ic name="calendar" size={22} /><b>Hali yopilgan signal yo'q</b><small>Birinchi signallar yopilishi bilan natijalar shu yerda chiqadi.</small></div>
+        <div className="ns-empty"><Ic name="calendar" size={28} /><b>Hali yopilgan signal yo'q</b><small>Birinchi signallar yopilishi bilan natijalar shu yerda chiqadi.</small></div>
       )}
       {rows.map((g) => (
         <div key={g.id} className="ns-row">
           <CoinLogo sym={g.base} src={`./api/coin-icon/${encodeURIComponent(g.base.toLowerCase())}`} className="ns-coin" />
           <span className="ns-row-t">
-            <b>{g.base}<em className={g.side === 'LONG' ? 'long' : 'short'}>{g.side === 'LONG' ? 'Long' : 'Short'} {g.leverage}x</em>{g.premium && <Ic name="crown" size={11} />}</b>
+            <b>{g.base}<em className={g.side === 'LONG' ? 'long' : 'short'}>{g.side === 'LONG' ? 'Long' : 'Short'} {g.leverage}x</em></b>
             <small>{g.tp ? `TP${g.tp}` : g.result < -0.0001 ? 'Stop' : 'Zararsiz'} · {ago(g.closed)}</small>
           </span>
           <span className={`ns-res ${tone(g.result)}`}>{sign(g.result)}%</span>

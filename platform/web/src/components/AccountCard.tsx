@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useState } from 'react';
 import { Ic } from './Icons';
 import { HoldButton } from './Micro';
+import { Ava } from './Avatar';
 import { confirmAction } from '../engine/tgui';
 import { useAccount } from '../state/account';
 import { AuthScreen } from '../screens/Auth';
@@ -18,10 +19,10 @@ export function AccountCard({ onManageAiConsent }: { onManageAiConsent?: () => v
     <>
       {u ? (
         <div className="acc-line">
-          <span className="acc-line-ico" aria-hidden="true"><Ic name="user" size={18} /></span>
+          <span className="acc-line-ico" aria-hidden="true"><Ic name="user" size={23} /></span>
           <span className="acc-line-text">
             <b>{u.email ?? u.name}</b>
-            <small>{u.provider === 'google' ? 'Google' : u.provider === 'telegram' ? 'Telegram' : 'Email'} · <span>hisob bulutda saqlanadi</span></small>
+            <small>{u.provider === 'google' ? 'Google' : u.provider === 'telegram' ? 'Telegram' : 'Email'}, <span>hisob bulutda saqlanadi</span></small>
           </span>
           <button type="button" className="acc-more" aria-label="Hisob sozlamalari" onClick={() => setMenu(true)}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
@@ -29,7 +30,7 @@ export function AccountCard({ onManageAiConsent }: { onManageAiConsent?: () => v
         </div>
       ) : (
         <div className="acc-line guest">
-          <span className="acc-line-ico" aria-hidden="true"><Ic name="user" size={18} /></span>
+          <span className="acc-line-ico" aria-hidden="true"><Ic name="user" size={23} /></span>
           <span className="acc-line-text">
             <b>Mehmon rejimi</b>
             <small>Kiring — Premium va Telegram xabarlari uchun</small>
@@ -42,7 +43,7 @@ export function AccountCard({ onManageAiConsent }: { onManageAiConsent?: () => v
       {menu && u && (
         createPortal(<div className="modal-back" onClick={() => setMenu(false)}>
           <div className="sheet acc-sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="acc-avatar">{u.avatar ? <img src={u.avatar} alt="" referrerPolicy="no-referrer" /> : (u.name || u.email || '?').slice(0, 1).toUpperCase()}</div>
+            <div className="acc-avatar"><Ava value={u.avatar} name={u.name || u.email || ''} size={84} /></div>
             <h3>
               {u.name || 'Foydalanuvchi'}
             </h3>

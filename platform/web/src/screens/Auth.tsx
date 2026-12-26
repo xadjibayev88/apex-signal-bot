@@ -9,7 +9,6 @@ import { Ic } from '../components/Icons';
 import { AuroraSky, type SkyPhase } from '../components/AuroraSky';
 import { Art3D } from '../nx/Art3D';
 import { haptic } from '../engine/tgui';
-import './aurora-login.css';
 
 type GoogleId = {
   initialize: (o: { client_id: string; callback: (r: { credential: string }) => void; ux_mode?: string; auto_select?: boolean; itp_support?: boolean }) => void;
@@ -81,8 +80,8 @@ const MODES = [['login', 'Kirish'], ['register', "Ro'yxatdan o'tish"]] as const;
 
 /**
  * To'liq ekranli kirish / ro'yxatdan o'tish. «Kirish» va «Ro'yxatdan o'tish» kartaning eng tepasidagi tanlovda:
- * pastdagi havola ko'rinmay qolgan edi (egasi 2026-12-23). Yozuv ortida shakl yo'q, 3D shamlar o'z ustunida.
- * Ochiq turganda pastki va yuqori menyular ko'rinmaydi (portal + to'liq qoplama). Ko'rinish: nx/auth.css.
+ * pastdagi havola ko'rinmay qolgan edi (egasi 2026-12-23). Yozuv ortida shakl yo'q, shisha buqa kartaning ustki qirrasida turadi.
+ * Ochiq turganda pastki va yuqori menyular ko'rinmaydi (portal + to'liq qoplama). Ko'rinish: ui/auth.css.
  */
 export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { initial?: 'login' | 'register'; onDone: () => void; onSkip?: () => void; title?: string; backdrop?: boolean }) {
   const { me, signIn, signInGoogle } = useAccount();
@@ -212,8 +211,8 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
       <header className="aur-top">
         <span className="aur-brand">Apexory</span>
         {onSkip && !done && (
-          <button type="button" className="aur-close" onClick={onSkip} aria-label="Yopish">
-            <Ic name="close" size={16} />
+          <button type="button" className="nx-icon-btn aur-close" onClick={onSkip} aria-label="Yopish">
+            <Ic name="close" size={22} />
           </button>
         )}
       </header>
@@ -224,7 +223,7 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
             <h1>{login ? 'Xush kelibsiz' : title ?? 'Profil yarating'}</h1>
             <p>{login ? "Signallar osmonini ochish uchun hisobingizga kiring." : 'Bir daqiqada hisob oching va signallarni oling.'}</p>
           </div>
-          <Art3D kind="candles" size={112} />
+          <Art3D key={login ? 'b' : 'r'} kind={login ? 'bull' : 'rocket'} size={176} />
         </div>
         <div className="aur-card-wrap">
           <section className={`aur-card ${shake ? 'shake-' + (shake % 2) : ''}`}>

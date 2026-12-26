@@ -3,7 +3,8 @@
 // Ilova balansi, natijalar egri chizig'i va Market havolasi bosh sahifadan olindi: Market — sarlavhadagi tugma,
 // Virtual hisob (egasi 2026-12-22) — nx/Virtual.tsx: Binance ulanmagan bo'lsa birinchi, ulangan bo'lsa ikkinchi karta.
 // natijalar — «Natijalar» bo'limi, balans — «Balans» bo'limi. Hamma raqam haqiqiy (/api/balance), soxta raqam yo'q.
-import { memo, useState } from 'react';
+import { memo, useRef, useState, type CSSProperties } from 'react';
+import { useKeep } from '../engine/keep';
 import { useAccount } from '../state/account';
 import { useBalance } from '../state/data';
 import { ConnectCard } from '../nx/Futures';
@@ -13,6 +14,8 @@ import { ModeStrip } from '../nx/ModeStrip';
 import { Art3D } from '../nx/Art3D';
 import { ChatEntry } from '../nx/Chat';
 import { Ic } from './Icons';
+import { Ava } from './Avatar';
+import { useStore } from '../state/store';
 
 type Tx = { kind: 'deposit' | 'withdraw' | 'pnl'; amount: number; status: string; created: number };
 let shown = false; // kirish harakati bir marta
@@ -25,41 +28,45 @@ export function todayPnl(history: Tx[] | undefined, now = new Date()): number | 
 }
 
 export const Dashboard = memo(function Dashboard() {
-  const { me } = useAccount();
+  const { me, loaded } = useAccount();
+  const { state } = useStore();
   const bal = useBalance();
   const [first] = useState(() => { const f = !shown; shown = true; return f; });
   const user = !!me.user;
   const firstName = (me.user?.name ?? '').split(' ')[0];
+  const lead = useRef<HTMLDivElement>(null);
+  const kept = useKeep('lead', lead, user && !!bal, loaded && !user);
+  const guest = !user && (loaded || !kept); // hisob holati kelguncha kirgan odamga mehmon sahifasi ko'rinmasin
 
   return (
     <section className={`nx-home ${first ? 'nx-first' : ''}`} aria-label="Asosiy">
       <header className="nx-top">
-        <img src="./apex-mark.svg?v=5" alt="" width={36} height={36} className="nx-top-mark" />
-        <span className="nx-top-t">
-          <small className="nx-mono">{user ? 'Xush kelibsiz' : 'Futures signallari'}</small>
-          <b>{user && firstName ? firstName : 'Apexory'}</b>
+        <a className="hd-who" href="#/profile" title="Profil">
+          {user ? <Ava value={state.avatar || me.user?.avatar} name={firstName} size={40} /> : <img src="./apex-mark.svg?v=5" alt="" width={40} height={40} />}
+          <b data-no-i18n>{user && firstName ? firstName : 'Apexory'}</b>
+        </a>
+        <span className="hd-acts">
+          <a className="hd-ib" href="#/market" aria-label="Kripto bozor (Market)"><Ic name="market" size={25} /></a>
+          {user && <ChatEntry />}
         </span>
-        <a className="nx-icon-btn nx-top-mk" href="#/market" aria-label="Kripto bozor (Market)"><Ic name="market" size={19} /></a>
-        {user && <ChatEntry />}
       </header>
-      <ModeStrip />
 
-      {!user ? (
-        <section className="nx-aurora nx-lux nx-guest" aria-label="Binance Futures">
-          <Art3D kind="candles" size={150} light className="nx-hero-art" />
-          <h2>Signal chiqadi —<br />bot o'zi savdo qiladi</h2>
+      {guest ? (<>
+        <ModeStrip />
+        <section className="nx-guest" aria-label="Binance Futures">
+          <Art3D kind="candles" size={210} />
+          <h1>Signal chiqadi, bot o'zi savdo qiladi</h1>
           <p>Kiring, Binance Futures kalitini ulang va avto-savdoni o'zingiz yoqing. Pul yechish ruxsati kerak emas.</p>
           <a className="nx-btn" href="#/profile">
             <span>Kirish va boshlash</span>
             <span className="nx-btn-ic"><Ic name="arrow" size={18} /></span>
           </a>
         </section>
-      ) : !bal ? (
-        <div className="nx-card nx-skel-card" aria-busy="true" />
-      ) : bal.connected ? (
-        <><FuturesHero b={bal} /><VirtualCard /></>
-      ) : (
-        <><VirtualCard /><ConnectCard /></>
+      </>) : (
+        <div className="nx-lead" ref={lead} style={{ '--lead': `${kept}px` } as CSSProperties}>
+          <ModeStrip />
+          {!bal ? <div className="nx-card nx-skel-card" aria-busy="true" /> : bal.connected ? <><FuturesHero b={bal} /><VirtualCard /></> : <><VirtualCard /><ConnectCard /></>}
+        </div>
       )}
     </section>
   );

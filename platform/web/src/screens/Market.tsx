@@ -4,17 +4,14 @@
 // API o'zgarmagan: /api/market va /api/market/{id}?days=&sym= (server CoinGecko'dan oladi va keshlaydi).
 // Bu savdo maslahati emas.
 import { locale } from '../i18n';
-import '../nx/control.css';
 import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
 import { CoinLogo } from '../components/CoinLogo';
-import { Art3D } from '../nx/Art3D';
 import { RollNumber } from '../components/fx60/RollNumber';
-import { reducedMotion } from '../engine/reduce-motion';
+import { pressPoint } from '../engine/press';
 import { ProChart } from '../nx/ProChart';
 import { useLivePrice } from '../nx/livePrice';
-import '../nx/market.css';
 
 export type Coin = {
   id: string; sym: string; name: string; img: string; rank: number; price: number;
@@ -133,19 +130,15 @@ export function MarketPage() {
   return (
     <div className={`page nm ${first ? 'nm-first' : ''}`}>
       <header className="nm-top">
-        <button type="button" className="nx-icon-btn" onClick={back} aria-label="Bosh sahifaga"><Ic name="back" size={19} /></button>
-        <span className="nm-top-t">
-          <span className="nx-mono">Kripto bozor · Top 100</span>
-          <b>Market</b>
-        </span>
+        <button type="button" className="nx-icon-btn" onClick={back} aria-label="Bosh sahifaga"><Ic name="back" size={24} /></button>
+        <h1>Market</h1>
         <span className="nx-state on"><i />Jonli</span>
       </header>
 
-      <section className="nx-aurora nx-lux nm-hero" aria-label="Bozor holati">
-        <Art3D kind="candles" size={104} light className="nx-hero-art" />
+      <section className="nx-card nm-hero" aria-label="Bozor holati">
         <span className="nx-mono">Top 100 bozor qiymati</span>
         <div className="nm-hero-v">{coins ? fmtUsd(sum.total, true) : <span className="ao-skel nm-skel-v" aria-busy="true" />}</div>
-        <span className="nm-hero-vol">24 soatlik hajm · <b>{coins ? fmtUsd(sum.vol, true) : '—'}</b></span>
+        <span className="nm-hero-vol">24 soatlik hajm <b>{coins ? fmtUsd(sum.vol, true) : '—'}</b></span>
         <div className="nm-breadth" style={{ '--up': coins && sum.n ? sum.up / sum.n : 0.5 } as CSSProperties}>
           <span className="nm-breadth-bar"><i /></span>
           <span className="nm-breadth-l">
@@ -158,7 +151,7 @@ export function MarketPage() {
             {([['Kun yetakchisi', sum.best], ['Eng ko\'p tushgan', sum.worst]] as [string, Coin][]).map(([l, c]) => (
               <button key={l} type="button" onClick={() => setOpen(c)}>
                 <span className="nx-mono">{l}</span>
-                <span className="nm-lead-c"><CoinLogo sym={c.sym} src={c.img} size={22} remoteFirst /><b>{c.sym.toUpperCase()}</b><em className={tone(c.ch24)}>{pct(c.ch24)}</em></span>
+                <span className="nm-lead-c"><CoinLogo sym={c.sym} src={c.img} size={34} remoteFirst /><b>{c.sym.toUpperCase()}</b><em className={tone(c.ch24)}>{pct(c.ch24)}</em></span>
               </button>
             ))}
           </div>
@@ -171,7 +164,7 @@ export function MarketPage() {
           <div className="nm-movers-row" role="list">
             {sum.movers.map((c, i) => (
               <button key={c.id} type="button" role="listitem" className="nm-mv" style={{ '--k': i } as CSSProperties} onClick={() => setOpen(c)}>
-                <CoinLogo sym={c.sym} src={c.img} size={30} remoteFirst />
+                <CoinLogo sym={c.sym} src={c.img} size={46} remoteFirst />
                 <b>{c.sym.toUpperCase()}</b>
                 <em className={tone(c.ch24)}>{pct(c.ch24)}</em>
               </button>
@@ -182,14 +175,14 @@ export function MarketPage() {
 
       <div className="nm-tools">
         <label className="nm-search">
-          <Ic name="search" size={17} />
+          <Ic name="search" size={21} />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Bitcoin, ETH…" enterKeyHint="search" aria-label="Tanga qidirish" />
-          {q && <button type="button" onClick={() => setQ('')} aria-label="Tozalash"><Ic name="close" size={14} /></button>}
+          {q && <button type="button" onClick={() => setQ('')} aria-label="Tozalash"><Ic name="close" size={18} /></button>}
         </label>
         <div className="nx-seg nm-seg" role="tablist" aria-label="Filtr">
           {FILTERS.map(([k, l]) => (
             <button key={k} type="button" role="tab" aria-selected={f === k} className={f === k ? 'on' : ''} onClick={() => setF(k)}>
-              {k === 'fav' && <Ic name="star" size={12} />}{l}
+              {l}
             </button>
           ))}
         </div>
@@ -210,7 +203,6 @@ export function MarketPage() {
       )}
       {(!coins && !err) || list.length > 0 ? (
         <section className="nx-card nm-list" aria-label="Tangalar">
-          <div className="nm-list-h" aria-hidden="true"><span className="nx-mono"># Tanga</span><span className="nx-mono">7 kun</span><span className="nx-mono">Narx · 24s</span></div>
           {!coins && Array.from({ length: 8 }, (_, i) => <div key={i} className="nm-row nm-row-skel" />)}
           {list.slice(0, limit).map((c, i) => <Row key={c.id} c={c} i={i} fav={favs.includes(c.id)} onOpen={setOpen} />)}
         </section>
@@ -227,7 +219,7 @@ const Row = memo(function Row({ c, i, fav, onOpen }: { c: Coin; i: number; fav: 
     <button type="button" className="nm-row" style={{ '--k': Math.min(i, 12) } as CSSProperties} onClick={() => onOpen(c)}>
       <span className="nm-rank">{c.rank}</span>
       <CoinLogo sym={c.sym} src={c.img} className="nm-logo" remoteFirst />
-      <span className="nm-name"><b>{c.sym.toUpperCase()}{fav && <Ic name="star" size={10} />}</b><small>{c.name}</small></span>
+      <span className="nm-name"><b>{c.sym.toUpperCase()}{fav && <Ic name="star" size={14} />}</b><small>{c.name}</small></span>
       <Spark data={c.spark} up={week >= 0} />
       <span className="nm-px"><b>{fmtUsd(c.price)}</b><em className={tone(c.ch24)}>{pct(c.ch24)}</em></span>
     </button>
@@ -271,7 +263,7 @@ function CoinPage({ coin, fav, onFav, onClose }: { coin: Coin; fav: boolean; onF
   const [pts, setPts] = useState<number[][] | null>(null); // sham: [vaqt, ochilish, yuqori, past, yopilish]
   const [err, setErr] = useState<string | null>(null);
   const [more, setMore] = useState(false);
-  const [leaving, setLeaving] = useState(false);
+  const [from] = useState(pressPoint);
   useEffect(() => {
     let live = true;
     setPts(null);
@@ -280,9 +272,8 @@ function CoinPage({ coin, fav, onFav, onClose }: { coin: Coin; fav: boolean; onF
       .catch(() => { if (live) { setPts([]); setErr('Internet aloqasini tekshiring'); } });
     return () => { live = false; };
   }, [coin.id, coin.sym, days]);
-  const close = () => { if (reducedMotion()) return onClose(); setLeaving(true); window.setTimeout(onClose, 240); };
-  const closeRef = useRef(close);
-  closeRef.current = close;
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -306,22 +297,19 @@ function CoinPage({ coin, fav, onFav, onClose }: { coin: Coin; fav: boolean; onF
   ];
   const changes: [string, number | null | undefined][] = [['24 soat', info?.ch24 ?? coin.ch24], ['7 kun', info?.ch7 ?? coin.ch7], ['30 kun', info?.ch30], ['1 yil', info?.ch1y]];
   return createPortal(
-    <div className={`nm-cp ${leaving ? 'out' : ''}`} role="dialog" aria-modal="true" aria-label={coin.name}>
+    <div className="nm-cp" style={{ '--ox': `${from.x}px`, '--oy': `${from.y}px` } as CSSProperties} role="dialog" aria-modal="true" aria-label={coin.name}>
       <header className="nm-cp-top">
-        <button type="button" className="nx-icon-btn" onClick={close} aria-label="Orqaga"><Ic name="back" size={19} /></button>
-        <span className="nm-cp-title"><b>{coin.name}</b><span className="nx-mono">{S} · #{coin.rank}</span></span>
+        <button type="button" className="nx-icon-btn" onClick={onClose} aria-label="Orqaga"><Ic name="back" size={24} /></button>
+        <span className="nm-cp-title"><b>{coin.name}</b><span className="nx-mono">{S}, #{coin.rank}</span></span>
         <button type="button" className={`nx-icon-btn nm-fav ${fav ? 'on' : ''}`} onClick={onFav} aria-pressed={fav} aria-label={fav ? 'Sevimlilardan olish' : "Sevimlilarga qo'shish"}>
-          <Ic name="star" size={18} />
+          <Ic name="star" size={24} />
         </button>
       </header>
       <div className="nm-cp-body">
-        <section className="nx-aurora nm-cp-hero">
-          <span className="nm-cp-id">
-            <CoinLogo sym={coin.sym} src={info?.img ?? coin.img} size={44} remoteFirst />
-            <span className="nx-mono">{S}/USD</span>
-          </span>
+        <section className="nm-cp-hero">
+          <CoinLogo sym={coin.sym} src={info?.img ?? coin.img} size={76} remoteFirst />
           <div className="nm-cp-price"><RollNumber value={price} decimals={decOf(price)} prefix="$" /></div>
-          <span className={`nx-pill ${tone(rangeCh)}`}>{pct(rangeCh)} · {RANGE_LABEL[days]}</span>
+          <span className={`nx-pill ${tone(rangeCh)}`}>{pct(rangeCh)}, {RANGE_LABEL[days]}</span>
           <ProChart rows={pts} live={spot} fit daily={days === '365'} height={248} fmt={(n) => fmtUsd(n)} decimals={decOf(price)} label={`${coin.name} grafigi`} />
           <div className="nx-seg nm-range" role="tablist" aria-label="Davr">
             {RANGES.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={days === k} className={days === k ? 'on' : ''} onClick={() => setDays(k)}>{l}</button>)}

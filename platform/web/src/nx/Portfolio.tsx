@@ -9,7 +9,6 @@ import { Money } from '../components/ao/Money';
 import { useAccount } from '../state/account';
 import { traded, usePortfolio, type Balance } from '../state/data';
 import { AreaChart } from './AreaChart';
-import { Art3D } from './Art3D';
 import { series, type PfSpan, type Pt } from './chart';
 
 const SPANS: [PfSpan, string, string][] = [['day', 'Kun', 'bugun'], ['week', 'Hafta', '7 kunda'], ['month', 'Oy', '30 kunda'], ['all', '90 kun', '90 kunda']];
@@ -35,7 +34,7 @@ export const FuturesHero = memo(function FuturesHero({ b }: { b: Balance }) {
   return (
     <section className="px-acct" id="nx-futures" aria-label="Binance Futures hisobi">
       <header className="px-acct-h">
-        <BnMark size={30} />
+        <BnMark size={24} />
         <b>Binance Futures</b>
         <span className={`px-dot ${b.ok ? 'on' : 'warn'}`}>{b.ok ? (b.testnet ? 'Testnet' : 'Ulangan') : 'Xato'}</span>
       </header>
@@ -43,10 +42,9 @@ export const FuturesHero = memo(function FuturesHero({ b }: { b: Balance }) {
         <p className="nx-err"><Ic name="warning" size={16} /> <span>Binance javob bermadi. Keyinroq yangilanadi. {b.error && <span>{b.error}</span>}</span></p>
       ) : (
         <>
-          {eq < 10_000 && <Art3D kind="candles" size={104} className="nx-hero-art eq" />}
-          <div className="px-eq" aria-live="off">{hit ? <span className="ao-money"><span className="ao-money-int">{money(hit.v).split('.')[0]}</span><span className="ao-money-dec">.{money(hit.v).split('.')[1]}</span></span> : <Money value={eq} />}</div>
+          <div className="px-eq" aria-live="off"><Money value={hit ? hit.v : eq} quick={!!hit} /></div>
           <p className="px-eq-s">
-            {hit ? <>{when(hit, span)} · <span>{source}</span></> : p ? <T s="{0} {1}, sof natija" v={[<b className={tone(p.net)}>{money(p.net, true)}</b>, tr(words)]} /> : pf && !pf.ok ? "Natija tarixi hozir o'qilmadi" : 'Natija hisoblanmoqda…'}
+            {hit ? <><Ic name="clock" size={17} /><span>{when(hit, span)}, <span>{source}</span></span></> : p ? <><Ic name={p.net < -0.004 ? 'trenddown' : 'trendup'} size={18} className={tone(p.net)} /><span><T s="{0} {1}, sof natija" v={[<b className={tone(p.net)}>{money(p.net, true)}</b>, tr(words)]} /></span></> : <span>{pf && !pf.ok ? "Natija tarixi hozir o'qilmadi" : 'Natija hisoblanmoqda…'}</span>}
           </p>
 
           {other.length > 0 && <p className="px-quiet">{`Hisobda yana ${other.slice(0, 4).map(([a, v]) => `${+v.toFixed(4)} ${a}`).join(', ')} bor. Avto-savdo faqat USDT bilan ishlaydi.`}</p>}

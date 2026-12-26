@@ -1,10 +1,11 @@
-// Bosh sahifa: Binance Futures (Dashboard) + signallar. Signal kartasi noldan qurilgan (egasi 2026-12-22):
-// sarlavha (tanga, yo'nalish, leverage), jonli narx va PnL, foyda yo'nalishidagi «narx zinapoyasi»
-// (TP…, kirish, hozirgi narx, SL — kirishdan masofa bilan), grafik, Premium qulf, admin yopishi, yopilgan natija.
+// Bosh sahifa: Binance Futures (Dashboard) + signallar. Signal kartasi — shisha (egasi 2026-12-26): narx suyuqlik naychasida,
+// stop'dan oxirgi maqsadgacha. Bosilsa karta pastga oqib ochiladi (ui/flow.ts): grafik, narx zinapoyasi, savdo tugmalari.
 // Ma'lumot va API o'zgarmagan: /api/signals, signals/{id}/close.
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { T } from '../i18n/T';
-import { RollNum, SwipeConfirm } from '../components/fx/Watch';
+import { RollNum } from '../components/fx60/RollNumber';
+import { SwipeConfirm } from '../nx/SwipeConfirm';
+import { flow } from '../ui/flow';
 import { Ic } from '../components/Icons';
 import { CoinLogo } from '../components/CoinLogo';
 import { Dashboard } from '../components/Dashboard';
@@ -14,7 +15,6 @@ import { Empty } from '../nx/Empty';
 import { RealOpen } from '../nx/RealOpen';
 import { SignalCandles } from '../nx/SignalCandles';
 import { VirtualOpen } from '../nx/Virtual';
-import '../nx/signals.css';
 
 type Filter = 'open' | 'closed';
 const SLOW_MS = 12_000;
@@ -44,10 +44,8 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
       <Dashboard />
 
       <header className="nx-sigs-h">
-        <span>
-          <h3>Signallar</h3>
-        </span>
-        <span className="nx-sigs-live"><i aria-hidden="true" />{src ? `${nOpen} ochiq` : 'yuklanmoqda'}</span>
+        <h2>Signallar</h2>
+        <span className="nx-sigs-live">{src ? `${nOpen} ochiq` : 'yuklanmoqda'}</span>
       </header>
 
       <div className="nx-seg nx-sigs-seg" role="tablist" aria-label="Signallar filtri">
@@ -70,7 +68,7 @@ export function Signals({ onPremium }: { onPremium: () => void }) {
       )}
       {src && list.length === 0 && (
         <div className="nx-card nx-sig-empty">
-          <Empty art={f === 'closed' ? 'dial' : 'candles'} title={f === 'closed' ? "Hali yopilgan signal yo'q" : "Hozir ochiq signal yo'q"}
+          <Empty art={f === 'closed' ? 'shield' : 'candles'} title={f === 'closed' ? "Hali yopilgan signal yo'q" : "Hozir ochiq signal yo'q"}
             note="Yangi signal chiqishi bilan shu yerda va Telegram botda paydo bo'ladi."
             action={f === 'open' && nClosed > 0 ? "Yopilgan signallarni ko'rish" : undefined} onAction={() => setF('closed')}>
             {last && <span className="nx-void-last"><CoinLogo sym={last.base} src={`./api/coin-icon/${encodeURIComponent(last.base.toLowerCase())}`} className="nx-void-coin" /><span>So'nggi signal</span><b>{last.base}</b><em>{ago(last.created)}</em></span>}
@@ -154,13 +152,13 @@ function Track({ g }: { g: Sig }) {
   const c = (v: number) => Math.max(0, Math.min(1, (v - stop) / (end - stop)));
   const fe = c(entry), fp = c(price);
   return (
-    <div className="nx-trk" style={{ '--e': fe, '--p': fp } as CSSProperties} aria-hidden="true">
-      <span className="nx-trk-bar"><i className={fp >= fe ? 'up' : 'dn'} /></span>
-      <span className="nx-trk-en" />
-      {targets.map((t, i) => <span key={i} className={`nx-trk-tp ${i < g.tp ? 'hit' : ''}`} style={{ '--t': c(t) } as CSSProperties} />)}
-      <span className="nx-trk-now" />
-      <span className="nx-trk-sl nx-mono">SL</span>
-      <span className="nx-trk-end nx-mono">TP{targets.length}</span>
+    <div className="nx-trk" aria-hidden="true">
+      <span className={`liq ${fp >= fe ? '' : 'dn'}`} style={{ '--p': fp } as CSSProperties}>
+        <u />
+        <i className="en" style={{ '--t': fe } as CSSProperties} />
+        {targets.slice(0, -1).map((t, i) => <i key={i} className={i < g.tp ? 'hit' : ''} style={{ '--t': c(t) } as CSSProperties} />)}
+      </span>
+      <span className="nx-trk-l"><span>Stop {fmtPx(stop)}</span><span>TP{targets.length} {fmtPx(end)}</span></span>
     </div>
   );
 }
@@ -172,18 +170,19 @@ function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => v
   const live = !g.closed && g.price != null;
   const hot = !g.closed && i === 0 && !g.locked;
   const [open, setOpen] = useState(hot);
+  const card = useRef<HTMLElement>(null);
   const full = open || g.locked;
   return (
     <article
-      className={`nx-card nx-sig ${long ? 'long' : 'short'} ${g.closed ? 'done' : ''} ${g.locked ? 'locked' : ''} ${full ? 'open' : ''}`}
+      ref={card} className={`nx-card nx-sig ${long ? 'long' : 'short'} ${g.closed ? 'done' : ''} ${g.locked ? 'locked' : ''} ${full ? 'open' : ''}`}
       style={{ '--k': Math.min(i, 6) } as CSSProperties}
     >
-      {!g.locked && <button type="button" className="px-sig-tap" aria-expanded={open} aria-label={`${g.base} ${long ? 'Long' : 'Short'}: tafsilotlar`} onClick={() => setOpen(!open)} />}
+      {!g.locked && <button type="button" className="px-sig-tap" aria-expanded={open} aria-label={`${g.base} ${long ? 'Long' : 'Short'}: tafsilotlar`} onClick={() => flow(card.current, () => setOpen(!open))} />}
       <header className="nx-sig-h">
         <CoinLogo sym={g.base} src={`./api/coin-icon/${encodeURIComponent(g.base.toLowerCase())}`} className="nx-sig-coin" />
         <span className="nx-sig-t">
           <b>{g.base}<small>/USDT</small></b>
-          <span className="px-sig-s"><em className={long ? 'pos' : 'neg'}>{long ? 'Long' : 'Short'} {g.leverage}x</em>{g.auto ? '15M avto' : 'Muallif'} · {ago(g.created)}</span>
+          <span className="px-sig-s"><em className={long ? 'pos' : 'neg'}>{long ? 'Long' : 'Short'} {g.leverage}x</em><span>{g.auto ? '15M avto' : 'Muallif'} · {ago(g.created)}</span></span>
         </span>
         {g.locked ? <Ic name="lock" size={18} className="px-sig-lk" /> : (
           <span className={`px-sig-v ${(g.closed ? g.result : g.pnl ?? 0) >= 0 ? 'pos' : 'neg'}`}>
@@ -195,11 +194,11 @@ function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => v
 
       {!g.locked && live && levels && <Track g={g} />}
 
-      {full && <>
+      {full && <div className="nx-sig-more">
       <div className="nx-sig-chips">
         <span className={`nx-sig-chip st ${s.cls}`}><i aria-hidden="true" />{s.text}</span>
         {g.premium && <span className="nx-sig-chip gold"><Ic name="crown" size={11} /> Premium</span>}
-        {g.stopPct != null && <span className="nx-sig-chip">Stop {g.stopPct}%</span>}
+        {g.stopPct != null && <span className="nx-sig-chip">Stop {+g.stopPct.toFixed(2)}%</span>}
       </div>
 
       {g.locked ? (
@@ -230,7 +229,7 @@ function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => v
       {!g.closed && !g.locked && levels && <><RealOpen g={g} /><VirtualOpen g={g} /></>}
       {!g.closed && <AdminClose id={g.id} />}
       {g.closed && <p className="px-quiet">{`#${g.id} · yopildi ${ago(g.closed)}. Natija marjaga nisbatan hisoblangan.`}</p>}
-      </>}
+      </div>}
     </article>
   );
 }

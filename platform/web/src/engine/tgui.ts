@@ -2,6 +2,7 @@
 // Telegram bo'lmasa (oddiy brauzer) hech narsa qilmaydi.
 import { tr } from '../i18n';
 import { uiSound } from './uisound';
+import { askGlass, tellGlass } from './dialog';
 import { useEffect, useRef } from 'react';
 import { SKIN_BG, SKIN_EVENT, currentSkin } from './theme';
 
@@ -11,7 +12,6 @@ type Tg = {
   setHeaderColor?: (c: string) => void;
   setBackgroundColor?: (c: string) => void;
   BackButton?: { show: () => void; hide: () => void; onClick: (f: () => void) => void; offClick: (f: () => void) => void };
-  showConfirm?: (msg: string, cb: (ok: boolean) => void) => void;
   HapticFeedback?: { selectionChanged?: () => void; notificationOccurred?: (s: 'success' | 'error') => void; impactOccurred?: (s: 'light' | 'medium' | 'heavy' | 'rigid' | 'soft') => void };
 };
 
@@ -75,23 +75,12 @@ export function useTelegramChrome(canBack: boolean, onBack: () => void) {
   }, [canBack]);
 }
 
-/** Tasdiqlash oynasi: Telegram 6.2+ da o'zining oynasi, boshqa joyda brauzerniki. */
+/** Tasdiqlash: ilovaning o'z shisha oynasi (hamma joyda bir xil, engine/dialog.ts). */
 export function confirmAction(text: string): Promise<boolean> {
-  const message = tr(text);
-  const t = tg();
-  if (t && atLeast(t, '6.2') && t.showConfirm) {
-    return new Promise((res) => { try { t.showConfirm!(message, (ok) => res(!!ok)); } catch { res(window.confirm(message)); } });
-  }
-  return Promise.resolve(window.confirm(message));
+  return askGlass(tr(text));
 }
 
-/** Muhim ogohlantirish: Telegram oynasi yoki brauzer alert'i. */
+/** Muhim ogohlantirish: shu oynaning bitta tugmali ko'rinishi. */
 export function alertUser(text: string): Promise<void> {
-  const message = tr(text);
-  const t = tg() as (ReturnType<typeof tg> & { showAlert?: (m: string, cb?: () => void) => void }) | undefined;
-  if (t && atLeast(t, '6.2') && t.showAlert) {
-    return new Promise((res) => { try { t.showAlert!(message, () => res()); } catch { window.alert(message); res(); } });
-  }
-  window.alert(message);
-  return Promise.resolve();
+  return tellGlass(tr(text));
 }

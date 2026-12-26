@@ -18,8 +18,7 @@ import { BnMark } from '../nx/BnMark';
 import { accountApi, useAccount } from '../state/account';
 import { useStats } from '../state/data';
 import { AuthScreen } from './Auth';
-import { fileToDataUrl } from './Super';
-import '../nx/wallet.css';
+import { fileToDataUrl } from '../engine/receipt';
 
 type Tx = { id: number; kind: 'deposit' | 'withdraw' | 'pnl'; method: string; amount: number; status: string; note: string; created: number };
 type W = { live?: boolean; deposits?: boolean; terms: boolean; balance: number; pendingDeposit: number; pendingWithdraw: number; premiumMin: number; minDeposit: number; premium: boolean; history: Tx[] };
@@ -71,8 +70,8 @@ export function WalletPage() {
     return (
       <div className={`page nw ${first ? 'nw-first' : ''}`}>
         <Head />
-        <section className="nx-aurora nx-lux nw-guest">
-          <span className="nx-mono">Umumiy hisob · avto-savdo</span>
+        <section className="nx-card nw-hero nw-guest">
+          <Art3D kind="coin" size={124} />
           <h2>Balansdan foydalanish uchun kiring</h2>
           <p>USDT bilan to'ldirasiz, bot Apexory signallari bo'yicha savdo qiladi. Futures savdosi yuqori xavfli.</p>
           <button type="button" className="nx-btn" onClick={() => setAuth(true)}>
@@ -107,21 +106,19 @@ export function WalletPage() {
     <div className={`page nw ${first ? 'nw-first' : ''}`}>
       <Head hidden={hidden} onHide={() => setHidden(!hidden)} />
 
-      <section className={`nx-aurora nx-lux nw-hero ${rise ? 'rise' : ''}`} aria-label="Umumiy balans">
-        <Art3D kind="coin" size={112} light className="nx-hero-art low" />
-        <div className="nw-hero-top">
-          <span className="nx-mono">Umumiy balans · USDT</span>
-          <span className={`nx-state ${active || own ? 'on' : ''}`}><i />{own ? 'Real savdo yoniq' : off ? "Real savdo o'chiq" : active ? 'Avto-savdo faol' : 'Kutilmoqda'}</span>
-        </div>
-        <div className="nx-big nw-bal">
+      <section className={`nx-card nw-hero ${rise ? 'rise' : ''}`} aria-label="Umumiy balans">
+        <Art3D kind="coin" size={124} />
+        <span className="nx-mono">Umumiy balans, USDT</span>
+        <div className="nw-bal">
           {hidden ? (
-            <button type="button" className="nw-hidden" onClick={() => setHidden(false)} aria-label="Balansni ko'rsatish">$ ••••••<Ic name="eye" size={18} /></button>
+            <button type="button" className="nw-hidden" onClick={() => setHidden(false)} aria-label="Balansni ko'rsatish">$<i /><i /><i /><i /><i /></button>
           ) : <Money value={w.balance} />}
         </div>
         <div className="nw-chips">
+          <span className={`nx-state ${active || own ? 'on' : ''}`}><i />{own ? 'Real savdo yoniq' : off ? "Real savdo o'chiq" : active ? 'Avto-savdo faol' : 'Kutilmoqda'}</span>
           {day !== null && <span className={`nx-pill ${day > 0 ? 'pos' : day < 0 ? 'neg' : ''}`}>{`Bugun ${day === 0 ? '$0.00' : signedUsd(day)}`}</span>}
-          {w.pendingDeposit > 0 && <span className="nx-pill"><Ic name="clock" size={12} />&nbsp;{`+${usd(w.pendingDeposit)} tekshirilmoqda`}</span>}
-          {w.pendingWithdraw > 0 && <span className="nx-pill"><Ic name="clock" size={12} />&nbsp;{`−${usd(w.pendingWithdraw)} so'rovda`}</span>}
+          {w.pendingDeposit > 0 && <span className="nx-pill"><Ic name="clock" size={15} />{`+${usd(w.pendingDeposit)} tekshirilmoqda`}</span>}
+          {w.pendingWithdraw > 0 && <span className="nx-pill"><Ic name="clock" size={15} />{`−${usd(w.pendingWithdraw)} so'rovda`}</span>}
         </div>
         {own && <p className="nw-hint">Real savdo Binance Futures balansingizdan ochiladi. Bu yerdagi balans alohida hisob.</p>}
         {off && !own && <p className="nw-hint">Hozir serverda real savdo o'chirilgan: umumiy hisobda yangi savdolar ochilmayapti.</p>}
@@ -150,13 +147,10 @@ export function WalletPage() {
 function Head({ hidden, onHide }: { hidden?: boolean; onHide?: () => void }) {
   return (
     <header className="nw-top">
-      <span className="nw-top-t">
-        <span className="nx-mono">Umumiy hisob · avto-savdo</span>
-        <b>Balans</b>
-      </span>
+      <h1>Balans</h1>
       {onHide && (
         <button type="button" className="nx-icon-btn" onClick={onHide} aria-label={hidden ? "Balansni ko'rsatish" : 'Balansni yashirish'}>
-          <Ic name={hidden ? 'lock' : 'eye'} size={18} />
+          <Ic name={hidden ? 'eyeoff' : 'eye'} size={24} />
         </button>
       )}
     </header>
@@ -200,7 +194,7 @@ function History({ rows, onTop }: { rows: Tx[]; onTop: () => void }) {
           <span className="nx-mono nw-day-l">{g.label}</span>
           {g.items.map((x, i) => (
             <div key={x.id} className={`nw-tx k-${x.kind} s-${x.status}`} style={{ '--k': Math.min(i, 8) } as CSSProperties}>
-              <span className="nw-tx-ic"><Ic name={x.kind === 'deposit' ? 'plus' : x.kind === 'withdraw' ? 'arrow' : 'target'} size={16} /></span>
+              <span className="nw-tx-ic"><Ic name={x.kind === 'deposit' ? 'plus' : x.kind === 'withdraw' ? 'up' : 'target'} size={20} /></span>
               <span className="nw-tx-t"><b>{name(x)}</b><small>{sub(x)}</small></span>
               <span className="nw-tx-r">
                 <b className={x.status === 'rejected' ? 'off' : x.amount > 0 ? 'pos' : x.amount < 0 ? 'neg' : ''}>{x.amount >= 0 ? '+' : '−'}{usd(Math.abs(x.amount))}</b>
@@ -285,13 +279,13 @@ function Terms({ onOk }: { onOk: () => void }) {
     <div className="page nw">
       <Head />
       <section className="nx-card nw-terms" aria-label="Foydalanish shartlari">
-        <span className="nw-terms-ic"><Ic name="shield" size={20} /></span>
+        <Art3D kind="shield" size={116} />
         <h2>Boshlashdan oldin</h2>
         <p className="nx-note">Balans umumiy hisobda avto-bot orqali savdo qilinadi. Quyidagi shartlarni o'qing.</p>
         <ol>{TERMS.map((t, i) => <li key={t}><span>{i + 1}</span><p>{t}</p></li>)}</ol>
         <label className={`nw-agree ${agree ? 'on' : ''}`}>
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-          <span className="nw-agree-box" aria-hidden="true"><Ic name="check" size={13} /></span>
+          <span className="nw-agree-box" aria-hidden="true"><Ic name="check" size={18} /></span>
           <b>Shartlarni o'qidim va roziman</b>
         </label>
         {err && <p className="nx-err">{err}</p>}
@@ -313,8 +307,8 @@ function Sheet({ title, label, onClose, children }: { title: string; label: stri
     <div className="modal-back nx-back" onClick={onClose}>
       <div className="sheet nx-sheet nw-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={title}>
         <span className="nx-grab" aria-hidden="true" />
-        <span className="nx-mono">{label}</span>
         <h3>{title}</h3>
+        <span className="nx-mono">{label}</span>
         {children}
       </div>
     </div>,
@@ -328,7 +322,7 @@ function NetSeg({ items, value, onChange }: { items: Method[]; value: Method; on
     <div className="nx-seg nw-net" role="radiogroup" aria-label="Tarmoq">
       {items.map((m) => (
         <button key={m} type="button" role="radio" aria-checked={value === m} className={value === m ? 'on' : ''} onClick={() => onChange(m)}>
-          <CoinLogo sym={NET[m].logo} size={18} /><span>{NET[m].short}<small>{NET[m].sub}</small></span>
+          <CoinLogo sym={NET[m].logo} size={28} /><span>{NET[m].short}<small>{NET[m].sub}</small></span>
         </button>
       ))}
     </div>
@@ -340,7 +334,7 @@ function AmountField({ value, onChange, quick }: { value: string; onChange: (v: 
   return (
     <div className="nw-amt">
       <label className="nw-amt-in">
-        <span className="nx-mono">Summa · USD</span>
+        <span className="nx-mono">Summa, USD</span>
         <span className="nw-amt-row"><em>$</em><input inputMode="decimal" value={value} onChange={(e) => onChange(e.target.value.replace(/[^\d.]/g, ''))} aria-label="Summa" /></span>
       </label>
       {quick && <div className="nw-quick">{quick.map((v) => <button key={v} type="button" className={n === v ? 'on' : ''} onClick={() => onChange(String(v))}>${v}</button>)}</div>}
@@ -388,7 +382,7 @@ function DepositSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDon
   const fileRef = useRef<HTMLInputElement>(null);
   const img = dataUrl && file?.type.startsWith('image/') ? dataUrl : null;
   return (
-    <Sheet title="Balansni to'ldirish" label="USDT · kripto" onClose={onClose}>
+    <Sheet title="Balansni to'ldirish" label="USDT, kripto tarmoq orqali" onClose={onClose}>
       <StepHead n={1} t="Summa va tarmoq" done={sum >= w.minDeposit} />
       <AmountField value={amount} onChange={setAmount} quick={[50, 100, 300, 500]} />
       <small className="nw-min">{`Kamida $${w.minDeposit}`}</small>
@@ -398,7 +392,7 @@ function DepositSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDon
         <>
           <StepHead n={2} t="USDT yuboring" done={copied} />
           <button type="button" className="nw-bnc" onClick={() => { void copy(); openBinance(addr); }}>
-            <BnMark size={52} />
+            <BnMark size={44} />
             <span className="nw-bnc-t"><b>Binance orqali to'lash</b><small>Manzil nusxalanadi va Binance ochiladi</small></span>
             <span className="nw-bnc-go"><Ic name="arrow" size={20} /></span>
           </button>
@@ -417,7 +411,7 @@ function DepositSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDon
       <StepHead n={3} t="To'lov chekini yuboring" done={stage !== 'idle' && stage !== 'reading'} />
       <label className={`nw-file ${stage !== 'idle' ? 'has' : ''}`}>
         <input ref={fileRef} type="file" accept="image/*,application/pdf" onChange={(e) => void pick(e.target.files?.[0])} disabled={stage === 'sending' || stage === 'done'} />
-        {img ? <img src={img} alt="" /> : <span className="nw-file-ic"><Ic name="receipt" size={30} /></span>}
+        {img ? <img src={img} alt="" /> : <span className="nw-file-ic"><Ic name="receipt" size={28} /></span>}
         <span className="nw-file-t">
           <b>{file ? file.name : "Chekni yuklash"}</b>
           <small>{stage === 'reading' ? 'Tayyorlanmoqda…' : file ? 'Boshqasini tanlash uchun bosing' : "Skrinshot yoki PDF, TxID ko'rinsin"}</small>
@@ -453,7 +447,7 @@ function WithdrawSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDo
     onDone();
   };
   return (
-    <Sheet title="Yechib olish" label="USDT · kripto" onClose={onClose}>
+    <Sheet title="Yechib olish" label="USDT, kripto tarmoq orqali" onClose={onClose}>
       <div className="nw-free"><span className="nx-mono">Mavjud</span><b>{usd(free)}</b><button type="button" className="nx-link" onClick={() => setAmount(free.toFixed(2))}>Hammasi</button></div>
       <AmountField value={amount} onChange={setAmount} />
       <NetSeg items={['usdt_trc20', 'usdt_bep20']} value={net} onChange={(x) => { setNet(x); setErr(null); }} />

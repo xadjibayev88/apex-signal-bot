@@ -1,0 +1,42 @@
+/* Signallar: narx naychadagi suyuqlikda, karta pastga oqib ochiladi. */
+.nx-sigs-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 34px 6px 12px; } .nx-sigs-h h2 { font-size: 27px; } .nx-sigs-live { font-size: 15.5px; color: var(--t2); }
+.nx-sigs-seg { margin-bottom: 12px; }
+.nx-sig { margin-top: 0; padding: 16px 18px 15px; } .nx-sig + .nx-sig { margin-top: 10px; } .nx-sig-skel { height: 132px; }
+.nx-sig { animation: pour .55s var(--ease) backwards; animation-delay: calc(var(--k) * 46ms); }
+@keyframes pour { from { opacity: 0; transform: translate3d(0, 30px, 0) scale(.96); } }
+.px-sig-tap { position: absolute; inset: 0; z-index: 1; width: 100%; border-radius: inherit; }
+.nx-sig-h { display: flex; align-items: center; gap: 13px; }
+.nx-sig-t { flex: 1; min-width: 0; } .nx-sig-t > b { display: block; font-weight: 500; font-size: 20px; line-height: 1.2; letter-spacing: -.02em; } .nx-sig-t > b small { font-size: 14px; color: var(--t3); letter-spacing: 0; }
+.px-sig-s { display: flex; flex-wrap: wrap; column-gap: 7px; margin-top: 1px; font-size: 14px; line-height: 1.35; color: var(--t2); white-space: nowrap; } .px-sig-s em { font-weight: 500; }
+.px-sig-v { flex: none; text-align: right; } .px-sig-v > b { display: block; font-weight: 500; font-size: 23px; line-height: 1.15; letter-spacing: -.03em; } .px-sig-v > small { display: block; margin-top: 2px; font-size: 14px; color: var(--t2); }
+.px-sig-lk { color: var(--gold); }
+
+/* Naycha */
+.nx-trk { margin-top: 15px; }
+.nx-trk .liq > i { position: absolute; top: 0; bottom: 0; left: calc(var(--t) * 100%); width: 1.6px; margin-left: -.8px; background: rgba(var(--ink), .42); } .nx-trk .liq > i.en { width: 2.4px; background: var(--t1); }
+.nx-trk .liq > i.hit { background: rgba(255, 255, 255, .95); } .nx-trk .liq > i.hit::after { content: ''; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px; border-radius: 50%; border: 2px solid #fff; animation: ringpop .8s .5s var(--ease) backwards; opacity: 0; }
+@keyframes ringpop { from { opacity: 1; transform: scale(.2); } }
+.nx-trk-l { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13.5px; color: var(--t2); }
+
+/* Ochilgan qism */
+.nx-sig-more { position: relative; padding-top: 14px; } .nx-sig-more > * { position: relative; z-index: 2; animation: settle .5s var(--ease) backwards; } .nx-sig-more > :nth-child(2) { animation-delay: .06s; } .nx-sig-more > :nth-child(3) { animation-delay: .11s; } .nx-sig-more > :nth-child(n+4) { animation-delay: .16s; }
+.nx-sig-more > :is(.nx-lad, .px-quiet, .nx-sig-chips, .nx-note) { pointer-events: none; }
+.nx-sig-chips { display: flex; flex-wrap: wrap; gap: 7px; } .nx-sig-chart { margin: 14px -18px 0; } .nx-sig-chart .pc-tf { margin: 10px 18px 0; }
+.nx-lad { margin-top: 12px; } .nx-lad-h { display: none; }
+.nx-lad-r { display: grid; grid-template-columns: 1fr auto 72px; align-items: center; gap: 12px; min-height: 42px; border-bottom: .8px solid var(--line); } .nx-lad-r:last-child { border: 0; }
+.nx-lad-l { display: flex; align-items: center; gap: 9px; color: var(--t2); } .nx-lad-l > i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(var(--ink), .32); }
+.nx-lad-r > b { font-weight: 500; } .nx-lad-r > em { text-align: right; font-size: 14px; } .nx-lad-r.en > em { color: var(--t3); }
+.nx-lad-r.hit .nx-lad-l > i { color: #06392F; background: linear-gradient(160deg, #C9FFEF, #35DDB9); box-shadow: 0 2px 5px -1px rgba(6, 90, 70, .5); } .nx-lad-r.sl .nx-lad-l > i { box-shadow: inset 0 0 0 1.5px var(--neg); }
+.nx-lad-r.now { margin: 0 -10px; padding: 0 10px; border: 0; border-radius: 14px; --gr: 14px; background: var(--drop); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--drop-fall); } .nx-lad-r.now .nx-lad-l, .nx-lad-r.now > b { color: var(--t1); font-weight: 600; } .nx-lad-r.now .nx-lad-l > i { background: var(--t1); box-shadow: inset 0 0 0 5px var(--bg); }
+.nx-sig-more > .nx-btn, .nx-sig-more > .vt-mine, .nx-sig-more > .vt-why, .nx-sig-more > .nx-sig-admin { margin-top: 14px; } .nx-sig-more > .nx-btn + .nx-btn { margin-top: 10px; }
+.vt-mine, .vt-why { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 9px 16px 9px 12px; border-radius: 26px; font-size: 14.5px; line-height: 1.35; background: rgba(var(--ink), .08); } .vt-mine > span:nth-child(2) { flex: 1; } .vt-mine > b { font-weight: 600; } .vt-why > span:last-child { color: var(--t2); }
+.nx-sig-admin > .nx-mono { display: block; margin-bottom: 8px; } .nx-sig-admin small { display: block; margin-top: 8px; color: var(--t2); }
+.nx-sig-lock { position: relative; margin-top: 14px; } .nx-sig-lock-rows { display: grid; gap: 10px; filter: blur(5px); opacity: .5; } .nx-sig-lock-rows i { height: 26px; border-radius: 13px; background: rgba(var(--ink), .18); } .nx-sig-lock-c { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; }
+.nx-sig-empty { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 20px 18px; } .nx-sig-empty > .ic { color: var(--gold); } .nx-sig-empty > b { font-weight: 500; font-size: 18px; } .nx-sig-empty > small { color: var(--t2); }
+
+/* Sham grafigi (ProChart ranglarni shu o'zgaruvchilardan oladi) */
+:root { --nx-mint: #5CEBCB; --nx-coral: #FF8FA8; --nx-muted: rgba(226, 231, 255, .72); --nx-hair: rgba(255, 255, 255, .13); --nx-violet: #B9A8FF; }
+:root[data-skin='light'] { --nx-mint: #0B9C7C; --nx-coral: #D43E66; --nx-muted: rgba(20, 24, 58, .66); --nx-hair: rgba(60, 66, 160, .14); --nx-violet: #6246EA; }
+.pc { position: relative; } .pc-box { position: relative; transition: opacity .5s; } .pc-box:not(.on) { opacity: 0; } .pc-box.on { animation: rise .6s var(--ease); }
+.pc-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; min-height: 22px; margin-bottom: 6px; padding: 0 18px; font-size: 13px; color: var(--t2); } .pc-leg b { font-weight: 500; color: var(--t1); }
+.pc-src { display: block; margin: 6px 18px 0; font-size: 12.5px; color: var(--t3); text-align: right; } .pc-src a { text-decoration: underline; text-underline-offset: 3px; } .pc.empty { min-height: 80px; display: grid; place-items: center; color: var(--t2); font-size: 14.5px; }

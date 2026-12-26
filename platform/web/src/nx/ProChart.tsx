@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import type { AutoscaleInfo, IChartApi, ISeriesApi, ISeriesPrimitive, MouseEventParams, Time, UTCTimestamp } from 'lightweight-charts';
 import { currentLang, monthShort } from '../i18n';
 import { clampRange, legendOf, toBars, withLive, type Row } from './prochart';
-import './prochart.css';
 
 export interface Zone { entry: number; stop: number; targets: number[]; hit: number; long: boolean; from?: number }
 interface Props { rows: Row[] | null; live?: number | null; zone?: Zone; height?: number; daily?: boolean; label: string; fmt: (n: number) => string; decimals: number; fit?: boolean; credit?: boolean }

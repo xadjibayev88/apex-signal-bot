@@ -1,0 +1,66 @@
+/* Bosh sahifa: sarlavha kapsulalari, hisob, grafik, xavf, virtual hisob, bo'sh holat. */
+
+/* Sarlavha kapsulalari */
+.nx-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hd-who { display: flex; align-items: center; gap: 10px; min-width: 0; height: 50px; padding: 0 18px 0 5px; border-radius: 25px; --gr: 25px; }
+.hd-who b { font-weight: 500; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hd-who img { border-radius: 50%; }
+.ava { display: grid; place-items: center; flex: none; border-radius: 50%; object-fit: cover; font-weight: 600; line-height: 1; color: #2A2470; background: linear-gradient(150deg, #fff 8%, #CFF7F0 38%, #C3D4FF 68%, #DCCBFF); box-shadow: inset 0 -5px 8px -5px rgba(84, 80, 240, .55), 0 3px 8px -3px rgba(20, 18, 110, .5); }
+.hd-acts { display: flex; flex: none; height: 50px; border-radius: 25px; --gr: 25px; }
+.hd-ib { position: relative; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 25px; } .hd-ib + .hd-ib { margin-left: -4px; } .ch-entry svg { width: 36px; height: 36px; }
+.nx-mode { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 11px 16px; border-radius: 22px; --gr: 22px; font-size: 14.5px; line-height: 1.35; } .nx-mode .ic { flex: none; } .nx-mode small { color: var(--t2); font-size: 14px; }
+
+/* Hisob: raqam to'g'ridan-to'g'ri fon ustida, kartasiz */
+.px-acct { position: relative; padding-top: 34px; text-align: center; scroll-margin-top: 20px; }
+.px-acct-h { display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 15.5px; } .px-acct-h > b { font-weight: 500; }
+.px-eq { margin-top: 12px; height: 76px; display: grid; place-items: center; }
+.gn.ao-money { font-size: 70px; } .px-eq:has([aria-label*=',']) .gn.ao-money { font-size: 66px; } .px-eq:has(.gn > :nth-child(8)) .gn.ao-money { font-size: 54px; } .px-eq:has(.gn > :nth-child(10)) .gn.ao-money { font-size: 44px; }
+.px-eq-s { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin-top: 10px; padding: 8px 18px 8px 14px; border-radius: 20px; --gr: 20px; font-size: 15px; line-height: 1.3; background: var(--body), var(--tint); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--fall); } .px-eq-s b { font-weight: 600; }
+.px-acct > .px-quiet { max-width: 300px; margin: 12px auto 0; } .px-acct > .nx-err { justify-content: center; text-align: left; }
+
+/* Grafik: ekran chetidan chetigacha */
+.px-chart { --c-top: var(--curve-a); position: relative; margin: 14px calc(var(--gut) * -1) 0; touch-action: pan-y; cursor: crosshair; outline-offset: -4px; }
+.px-chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.px-chart path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; transition: opacity .2s; }
+.px-chart .px-chart-fill { stroke: none; } .px-chart-under { stroke: var(--curve-under); stroke-width: 7.5; } .px-chart-line { stroke: var(--curve); stroke-width: 3.2; }
+.px-chart-later { opacity: .34; } .px-chart-now { opacity: 1; }
+.px-chart-dot { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff 0 16%, rgba(255, 255, 255, .4) 38%, rgba(86, 104, 255, .55) 74%, rgba(60, 220, 255, .9)); box-shadow: 0 0 0 1.2px rgba(255, 255, 255, .95), 0 5px 10px -2px rgba(18, 16, 100, .6); transition: scale .3s var(--jelly); pointer-events: none; }
+.px-chart:not(.pick) .px-chart-dot { margin-left: -16px; } .px-chart.pick .px-chart-dot { scale: 1.5; }
+.px-chart-x { position: absolute; top: -8px; bottom: 0; width: 1.4px; margin-left: -.7px; background: linear-gradient(transparent, rgba(var(--ink), .5) 24%, rgba(var(--ink), .5) 70%, transparent); }
+.vt .px-chart { margin: 14px -18px 0; }
+.px-chart-none { display: grid; place-items: center; align-content: center; gap: 10px; min-height: 150px; margin-top: 14px; padding: 18px; border-radius: var(--r); font-size: 15px; line-height: 1.42; color: var(--t2); background: var(--body), var(--tint); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: none; } .px-chart-none span { max-width: 300px; text-wrap: pretty; } .px-chart-none.wait { position: relative; overflow: hidden; }
+.px-tabs { margin-top: 12px; }
+
+/* Xavf: long va short — bitta naychadagi ikki suyuqlik */
+.px-risk { text-align: left; }
+.px-ls { position: relative; height: 18px; margin-top: 16px; border-radius: 9px; overflow: hidden; background: var(--gloss), var(--liq-dn); box-shadow: inset 0 0 0 1px rgba(var(--ink), .12); isolation: isolate; }
+.px-ls i.l { position: absolute; inset: 0; background: var(--gloss), var(--liq-up); transform: translate3d(calc((var(--l) - 1) * 100%), 0, 0); transition: transform .9s var(--jelly); } .px-ls i.l::after { content: ''; position: absolute; right: -2px; top: 0; bottom: 0; width: 4px; background: rgba(255, 255, 255, .85); } .px-ls i.s { display: none; }
+.px-ls-t { display: flex; justify-content: space-between; margin-top: 9px; font-size: 14px; color: var(--t2); } .px-ls-t span { display: flex; align-items: center; gap: 7px; } .px-ls-t i { width: 9px; height: 9px; border-radius: 50%; } .px-ls-t i.l { background: #22CFAE; } .px-ls-t i.s { background: #FF8BA6; }
+.lev.mid { color: var(--gold); } .lev.hot { color: var(--neg); }
+
+/* Virtual hisob */
+.vt-all { min-height: 32px; margin: -4px 0; } .vt-big { display: flex; align-items: center; gap: 12px; margin-top: 8px; } .vt-big .gn.ao-money { font-size: 46px; } .vt-big.sm { font-size: 34px; font-weight: 500; letter-spacing: -.03em; }
+.vt-sub { margin-top: 8px; font-size: 15px; color: var(--t2); } .vt-sub b { font-weight: 600; }
+.vt-dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; } .vt-dl dd { font-size: 18px; }
+.vt-foot { margin-top: 12px; font-size: 14px; color: var(--t3); } .vt-reset { margin-top: 14px; } .vt-reset p { font-size: 15px; } .vt-reset .nx-btn { margin-top: 12px; }
+.vt-sheet-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; } .vt-sheet-h h3 { font-size: 24px; letter-spacing: -.026em; }
+.vt-sheet h4 { margin: 20px 0 4px; } .vt-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: .8px solid var(--line); } .vt-row:last-child { border: 0; } .vt-coin { width: 40px; height: 40px; }
+.vt-row-t { flex: 1; min-width: 0; } .vt-row-t b, .vt-row-v b { display: block; font-weight: 500; } .vt-row-t em { font-size: 14px; } .vt-row small { display: block; color: var(--t2); font-size: 13.5px; line-height: 1.35; } .vt-row-v { text-align: right; flex: none; }
+.vt-pair { display: flex; align-items: center; gap: 8px; } .vt-pair em { font-weight: 500; } .vt-pair .vt-tag { position: relative; z-index: 1; margin-left: 2px; }
+.vt-amt { position: relative; display: block; margin: 14px 0 12px; }
+/* Buqa (long) yoki ayiq (short) summa maydonining qirrasiga chiqib oladi */
+.vt-beast { position: absolute; right: 12px; bottom: 69px; pointer-events: none; animation: bull-in .95s .22s var(--ease) backwards; } .art-bear.vt-beast { width: 84px; height: 84px; }
+.vt-amt > span:first-child { display: block; margin: 0 4px 7px; font-size: 14.5px; color: var(--t2); } .vt-amt-in { display: flex; align-items: center; gap: 4px; height: 72px; padding: 0 20px; border-radius: 24px; font-size: 34px; font-weight: 500; letter-spacing: -.03em; } .vt-amt-in i { color: var(--t3); } .vt-amt-in input { flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: 0; }
+.vt-calc + .nx-btn, .nx-err + .nx-btn { margin-top: 14px; }
+
+/* Ulanmagan hisob va mehmon */
+.bn-card-h { display: flex; align-items: center; gap: 14px; } .bn-card-h > span:last-child { min-width: 0; } .bn-card-h b { display: block; font-weight: 500; font-size: 20px; letter-spacing: -.02em; } .bn-card-h small { display: block; margin-top: 2px; color: var(--t2); font-size: 14.5px; line-height: 1.35; }
+.bn-card ul { display: grid; gap: 9px; margin: 16px 0 18px; } .bn-card li { display: flex; align-items: center; gap: 10px; font-size: 15px; } .bn-card li .ic { color: var(--pos); }
+.nx-guest { padding: 26px 6px 6px; text-align: center; } .nx-guest .art { margin: 0 auto 10px; } .nx-guest h1 { font-size: 33px; } .nx-guest p { max-width: 330px; margin: 12px auto 24px; color: var(--t2); }
+.nx-skel-card { min-height: 220px; } .nx-lead:has(.nx-skel-card, .px-chart-none.wait) { min-height: var(--lead, 0px); }
+
+/* Shisha buyumlar: bir marta aylanib joyiga tushadi */
+.art { display: block; object-fit: contain; filter: drop-shadow(0 18px 18px rgba(26, 22, 120, .26)); }
+.nx-void .art, .nx-guest .art, .px-done .art, .ct-blank .art { animation: art-in .95s var(--ease) backwards; }
+@keyframes art-in { from { opacity: 0; transform: perspective(500px) translateY(34px) rotateY(-70deg) scale(.7); } 58% { transform: perspective(500px) translateY(-5px) rotateY(9deg) scale(1.03); } }
+.nx-void { display: grid; justify-items: center; padding: 14px 8px 8px; text-align: center; } .nx-void-art { margin-bottom: 8px; } .nx-void > b { font-size: 19px; font-weight: 500; letter-spacing: -.02em; } .nx-void > p { max-width: 310px; margin: 7px 0 0; font-size: 15px; line-height: 1.42; color: var(--t2); } .nx-void .nx-soft { margin-top: 16px; }
+.nx-void-last { display: flex; align-items: center; gap: 8px; min-height: 42px; margin-top: 14px; padding: 0 16px 0 8px; border-radius: 21px; font-size: 14px; background: rgba(var(--ink), .08); } .nx-void-coin { width: 28px; height: 28px; } .nx-void-last span:not(.coin-logo), .nx-void-last em { color: var(--t2); } .nx-void-last b { font-weight: 600; }

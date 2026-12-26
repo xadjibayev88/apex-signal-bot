@@ -12,7 +12,7 @@ export function MotionSetting() {
   return (
     <div className="setting theme-setting motion-setting">
       <span>
-        <Ic name="sparkle" size={18} /> Harakat
+        <Ic name="sparkle" size={20} /> Harakat
         <br />
         <small className="muted">{pref === 'reduce' ? "Kamaytirilgan — siljish va sakrashlarsiz" : "Odatiy — telefon sozlamasiga qarab"}</small>
       </span>

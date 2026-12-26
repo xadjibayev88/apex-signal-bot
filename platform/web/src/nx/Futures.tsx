@@ -1,4 +1,4 @@
-// Aurora Obsidian (2026-12-22): Binance futures hisobi va avto-savdo boshqaruvi — bosh sahifaning markazi.
+// Binance futures hisobi va avto-savdo boshqaruvi — bosh sahifaning markazi.
 // Ma'lumot va chaqiruvlar o'zgarmagan: /api/balance, /api/keys, /api/autotrade. Faqat ko'rinish yangi.
 // Avto-savdoni yoqish/pauza qilish har doim tasdiq so'raydi; raqamlar faqat serverdan keladi.
 import { T } from '../i18n/T';
@@ -125,7 +125,7 @@ export function AutoTradePanel() {
   return (
     <section className={`nx-card nx-at ${works ? 'on' : ''}`} aria-label="Avto-savdo boshqaruvi">
       <div className="nx-at-top">
-        <span className={`nx-orb ${works ? 'on' : 'off'}`} aria-hidden="true"><Ic name="bolt" size={22} /></span>
+        <span className={`nx-orb ${works ? 'on' : 'off'}`} aria-hidden="true"><Ic name="bolt" size={30} /></span>
         <span className="nx-at-t">
           <b>{works ? 'Faol' : on ? 'Yoqilgan, kutmoqda' : 'Pauzada'}</b>
           <small>{on && !live ? "Real savdo serverda o'chirilgan" : on ? `Signallar bo'yicha ishlayapti · ochiq: ${bot?.open ?? 0}` : "Signallar faqat ko'rsatiladi, savdo ochilmaydi"}</small>
@@ -153,11 +153,11 @@ export function AutoTradePanel() {
       {bot && (
         <div className="px-links">
           <button type="button" onClick={() => openCopyWizard()}>
-            <Ic name="gear" size={18} />
+            <Ic name="gear" size={23} />
             <span><b>Nusxa sozlamalari</b><small>{bot.configured && bot.copy ? `${bot.copy.sources.map((x) => STRAT[x].name).join(', ')} · kuniga −${bot.copy.dailyLossPct}%` : 'Hali sozlanmagan: standart limitlar ishlaydi'}</small></span>
-            <Ic name="arrow" size={16} />
+            <Ic name="caret" size={20} />
           </button>
-          <button type="button" className="neg" onClick={() => void deleteKeys()}><Ic name="trash" size={18} /><span><b>Binance kalitini o'chirish</b></span></button>
+          <button type="button" className="neg" onClick={() => void deleteKeys()}><Ic name="trash" size={23} /><span><b>Binance kalitini o'chirish</b></span></button>
         </div>
       )}
     </section>

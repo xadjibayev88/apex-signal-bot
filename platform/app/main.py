@@ -122,7 +122,7 @@ async def cache_static(request: Request, call_next):
     elif request.url.path.startswith("/static/") and resp.status_code in (200, 304):
         long = "v=" in request.url.query or request.url.path.startswith(("/static/coins/", "/static/brand/", "/static/icons/"))
         resp.headers["Cache-Control"] = "public, max-age=31536000, immutable" if long else "public, max-age=86400"
-    elif request.url.path.startswith(("/3d/", "/sfx/")) and resp.status_code in (200, 304):
+    elif request.url.path.startswith(("/3d/", "/ui/", "/sfx/")) and resp.status_code in (200, 304):
         resp.headers["Cache-Control"] = "public, max-age=86400"
     return resp
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
@@ -1486,6 +1486,8 @@ if (SPA_DIR / "assets").exists():
     app.mount("/assets", PrecompressedFiles(directory=SPA_DIR / "assets"), name="spa-assets")
 if (SPA_DIR / "3d").exists():
     app.mount("/3d", StaticFiles(directory=SPA_DIR / "3d"), name="spa-3d")   # orqa fondagi 3D halqalar (Scene3D.tsx)
+if (SPA_DIR / "ui").exists():
+    app.mount("/ui", StaticFiles(directory=SPA_DIR / "ui"), name="spa-ui")   # shisha dizayn rasmlari: fon, buyumlar, raqam lentasi (web/src/ui)
 if (SPA_DIR / "sfx").exists():
     app.mount("/sfx", StaticFiles(directory=SPA_DIR / "sfx"), name="spa-sfx")   # tugma va natija ovozlari (engine/uisound.ts)
 

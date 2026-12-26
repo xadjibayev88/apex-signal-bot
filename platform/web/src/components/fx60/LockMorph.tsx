@@ -2,7 +2,6 @@
 // yig'iladi; qulf bosilsa, qaytadan ochiladi. Holat shu qurilmada eslab qolinadi.
 import { useState, type ReactNode } from 'react';
 import { Ic } from '../Icons';
-import './fx60.css';
 
 export function useHidden(key: string): [boolean, (v: boolean) => void] {
   const [v, setV] = useState(() => { try { return localStorage.getItem(key) === '1'; } catch { return false; } });

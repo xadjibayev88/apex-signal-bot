@@ -1,5 +1,4 @@
 // Kripto logotipi: avval serverdagi asl SVG (/static/coins), bo'lmasa tashqi rasm (Market),
-import './fx60/fx60.css';
 // u ham bo'lmasa harfli doira. USDT logotipi shu yerda chizilgan.
 import { useState, type CSSProperties } from 'react';
 import { LOCAL_COINS } from '../state/coin-list';

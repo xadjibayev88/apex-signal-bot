@@ -1,0 +1,65 @@
+/* Apexory «Aurora Shisha»: server chizadigan sahifalar (admin paneli, /admin, /welcome, /legal) uchun umumiy material.
+   Ranglar ilovaniki bilan bir xil: manba — web/src/ui/tokens.css. U yerda rang o'zgarsa, bu yerda ham yangilanadi.
+   Fon va qirra rasmlari ham ilovaniki (/ui/). data-skin bo'lmasa telefon sozlamasiga qaraydi. */
+@font-face { font-family: Onest; font-weight: 100 900; font-display: swap; src: url(launch/onest-latin.woff2) format('woff2'); unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212, U+2215; }
+@font-face { font-family: Onest; font-weight: 100 900; font-display: swap; src: url(launch/onest-latin-ext.woff2) format('woff2'); unicode-range: U+100-130, U+132-151, U+154-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+1E00-1EFF, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: Onest; font-weight: 100 900; font-display: swap; src: url(launch/onest-cyrillic.woff2) format('woff2'); unicode-range: U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116; }
+@property --gr { syntax: '<length>'; inherits: false; initial-value: 28px; }
+
+:root {
+  color-scheme: dark; --ease: cubic-bezier(.23, 1, .32, 1);
+  --bg: #0B0C22; --t1: #fff; --t2: rgba(236, 239, 255, .87); --pos: #8DF7D0; --neg: #FFB6C7; --gold: #FFDB94; --lilac: #E0D9FF;
+  --line: rgba(255, 255, 255, .15); --line2: rgba(255, 255, 255, .26); --focus: #BFE9FF;
+  --body: linear-gradient(165deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .02) 46%, rgba(255, 255, 255, .07)); --card: rgba(13, 13, 50, .44);
+  --qirra: url(/ui/qirra-tun.webp); --fon: url(/ui/fon-tun.webp); --fall: 0 14px 26px -14px rgba(4, 4, 30, .55);
+  --drop: linear-gradient(155deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .04) 55%, rgba(255, 255, 255, .12)); --drop-fall: 0 6px 14px -5px rgba(4, 4, 34, .5);
+  --well: rgba(7, 7, 34, .42); --well-edge: inset 0 2px 5px rgba(3, 3, 24, .55), inset 0 0 0 .8px rgba(255, 255, 255, .24), inset 0 -2px 2px -1px rgba(255, 255, 255, .28);
+  --pill: rgba(255, 255, 255, .12); --bad: linear-gradient(150deg, rgba(255, 126, 160, .40), rgba(255, 90, 130, .14) 50%, rgba(255, 126, 160, .28));
+  --main: linear-gradient(178deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 38%), linear-gradient(100deg, rgba(84, 50, 224, .86), rgba(48, 68, 230, .84) 52%, rgba(18, 94, 208, .88)); --main-fall: 0 16px 28px -14px rgba(30, 26, 160, .8);
+  --s1: #A99BFF; --s2: #45D3E6; --s3: #FF9CC4; --gloss: linear-gradient(180deg, rgba(255, 255, 255, .62) 0, rgba(255, 255, 255, .10) 36%, transparent 60%);
+}
+:root[data-skin='light'] {
+  color-scheme: light;
+  --bg: #EEF0FD; --t1: #14183A; --t2: rgba(20, 24, 58, .84); --pos: #00634A; --neg: #AE1843; --gold: #6F4700; --lilac: #4529C4;
+  --line: rgba(52, 58, 150, .13); --line2: rgba(52, 58, 150, .26); --focus: #4A5FF2;
+  --body: linear-gradient(165deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .08) 46%, rgba(255, 255, 255, .22)); --card: rgba(255, 255, 255, .46);
+  --qirra: url(/ui/qirra-kun.webp); --fon: url(/ui/fon-kun.webp); --fall: 0 16px 28px -18px rgba(66, 66, 176, .42);
+  --drop: linear-gradient(155deg, rgba(255, 255, 255, .80), rgba(255, 255, 255, .38) 55%, rgba(255, 255, 255, .64)); --drop-fall: 0 8px 16px -8px rgba(66, 66, 176, .45);
+  --well: rgba(72, 80, 190, .10); --well-edge: inset 0 2px 5px rgba(52, 56, 150, .20), inset 0 0 0 .8px rgba(82, 90, 200, .12), inset 0 -2px 2px -1px rgba(255, 255, 255, .95);
+  --pill: rgba(96, 104, 246, .13); --bad: linear-gradient(150deg, rgba(255, 214, 224, .92), rgba(255, 196, 212, .50) 50%, rgba(255, 220, 228, .80));
+  --main: linear-gradient(178deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 38%), linear-gradient(100deg, rgba(76, 42, 214, .94), rgba(38, 56, 220, .94) 52%, rgba(8, 80, 198, .94)); --main-fall: 0 16px 26px -14px rgba(72, 72, 226, .72);
+  --s1: #6A52F0; --s2: #0B8EA6; --s3: #CF3F7C;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-skin]) {
+    color-scheme: light;
+    --bg: #EEF0FD; --t1: #14183A; --t2: rgba(20, 24, 58, .84); --pos: #00634A; --neg: #AE1843; --gold: #6F4700; --lilac: #4529C4;
+    --line: rgba(52, 58, 150, .13); --line2: rgba(52, 58, 150, .26); --focus: #4A5FF2;
+    --body: linear-gradient(165deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .08) 46%, rgba(255, 255, 255, .22)); --card: rgba(255, 255, 255, .46);
+    --qirra: url(/ui/qirra-kun.webp); --fon: url(/ui/fon-kun.webp); --fall: 0 16px 28px -18px rgba(66, 66, 176, .42);
+    --drop: linear-gradient(155deg, rgba(255, 255, 255, .80), rgba(255, 255, 255, .38) 55%, rgba(255, 255, 255, .64)); --drop-fall: 0 8px 16px -8px rgba(66, 66, 176, .45);
+    --well: rgba(72, 80, 190, .10); --well-edge: inset 0 2px 5px rgba(52, 56, 150, .20), inset 0 0 0 .8px rgba(82, 90, 200, .12), inset 0 -2px 2px -1px rgba(255, 255, 255, .95);
+    --pill: rgba(96, 104, 246, .13);
+    --main: linear-gradient(178deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 38%), linear-gradient(100deg, rgba(76, 42, 214, .94), rgba(38, 56, 220, .94) 52%, rgba(8, 80, 198, .94)); --main-fall: 0 16px 26px -14px rgba(72, 72, 226, .72);
+    --s1: #6A52F0; --s2: #0B8EA6; --s3: #CF3F7C;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+html::before { content: ''; position: fixed; z-index: -1; inset: -2vh -6vw; background: var(--fon) center / cover no-repeat; pointer-events: none; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; color: var(--t1); font: 400 16px/1.45 Onest, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; } h1, h2, h3 { font-weight: 500; letter-spacing: -.022em; line-height: 1.2; text-wrap: balance; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 14px; }
+
+/* Material: tana + qirra. border yozilmaydi (border-image'ni o'chirib qo'yadi), boshqa radiusda --gr beriladi. */
+.card, .round, .btn { color: var(--t1); background: var(--body), var(--card); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--fall); }
+.card { min-width: 0; padding: 18px; border-radius: 28px; }
+.round { width: 46px; height: 46px; flex: none; border-radius: 23px; --gr: 23px; display: grid; place-items: center; text-decoration: none; } .round svg { width: 20px; height: 20px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 26px; border-radius: 27px; --gr: 27px; font-weight: 500; text-decoration: none; text-align: center; }
+.btn.sm { min-height: 44px; padding: 0 18px; border-radius: 22px; --gr: 22px; font-size: 15px; }
+.btn.main { color: #fff; background: var(--main); box-shadow: var(--main-fall); } .btn.bad { color: var(--neg); background: var(--bad); }
+.btn, .round, .seg button { transition: scale .18s var(--ease), filter .18s; } .btn:active, .round:active { scale: .95; } .seg button:active { scale: .96; }
+@media (hover: hover) and (pointer: fine) { .btn:hover, .round:hover { filter: brightness(1.07); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

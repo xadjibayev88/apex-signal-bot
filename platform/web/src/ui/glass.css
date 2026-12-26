@@ -1,0 +1,41 @@
+/* Material. Karta = shisha tana (oq jilo) + yengil rang + yorug' qirra: blur yo'q, bir marta chiziladi.
+   Qo'zg'almas narsalar (.bar, .nx-dock, .sheet…) orqasini xiralashtiradi va chetida haqiqatan sindiradi (ui/lens.ts). */
+.gl, .nx-card, .px-panel, .panel, .nx-group, .nx-tile, .ns-tile, .folder, .nw-hist, .ct-pos, .nm-hero, .nm-lead > *, .nm-list, .vt, .bn-card, .nx-msg.bot .nx-bubble, .ch-b, .nx-mode, .aur-card, .px-est, .ct-journal, .nw-terms, .nw-how {
+  position: relative; color: var(--t1); background: var(--body), var(--card); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--fall);
+}
+.nx-card, .px-panel, .panel, .nx-group, .folder, .aur-card { border-radius: var(--r); }
+.nx-card, .px-panel, .panel { padding: 18px; }
+.nx-card, .px-panel, .panel, .nx-group, .folder { margin-top: 12px; }
+.nx-card { display: block; width: 100%; text-align: left; }
+
+/* Suzuvchi shisha: menyu, sarlavha tugmalari, yozish maydoni */
+.bar, .nx-dock, .hd-who, .hd-acts, .nx-icon-btn, .nx-ai-input, .ch-new, .ch-fab, .toast, .pr, .ch-title, .nx-ai-id, .hd-back {
+  position: relative; color: var(--t1); background: var(--body), var(--bar); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--fall);
+}
+.bar, .nx-dock, .nx-ai-input, .toast, .pr, .ch-new, :is(.nx-ai-h, .px-wiz-h, .bg-h, .nm-cp-top) :is(.nx-icon-btn, .ch-title, .nx-ai-id) {
+  -webkit-backdrop-filter: blur(var(--bb)) var(--lens,) saturate(var(--bs)) brightness(var(--bl)); backdrop-filter: blur(var(--bb)) var(--lens,) saturate(var(--bs)) brightness(var(--bl));
+}
+
+/* Tanlangan joy — ko'tarilgan tomchi */
+.drop, .nx-seg::before, .px-tabs::before, .seg::before, .nx-dock-ind { background: var(--drop); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--drop-fall); }
+/* Chuqurcha */
+.well, .nx-input-row, .text-input, .vt-amt-in, .px-amt-r, .nw-amt-in, .aur-field, .nm-search, .px-add, .bn-row { background: var(--well); box-shadow: var(--well-edge); }
+
+/* Suyuqlik naychasi (signal, limit, ulush): .liq ichida <u> — sathi --p (0–1) */
+.liq { position: relative; display: block; height: 18px; border-radius: 9px; overflow: hidden; background: var(--well); box-shadow: var(--well-edge); isolation: isolate; }
+.liq > u { position: absolute; inset: 2px; border-radius: 7px; background: var(--gloss), var(--liq-up); transform: translate3d(calc((var(--p, 0) - 1) * 100%), 0, 0); transition: transform .9s var(--jelly); }
+.liq.dn > u { background: var(--gloss), var(--liq-dn); }
+.liq.au > u { background: var(--gloss), var(--liq); }
+/* Suyuqlik yuzidagi yorug' menisk */
+.liq > u::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 12px; border-radius: 0 7px 7px 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .7)); }
+.liq::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 .8px rgba(var(--ink), .10), inset 0 2px 4px rgba(var(--deep), .22); }
+
+/* Tortish dastasi va ajratuvchi chiziq */
+.nx-grab { display: block; width: 44px; height: 5px; border-radius: 3px; margin: -4px auto 14px; background: rgba(var(--ink), .30); box-shadow: inset 0 .6px 0 rgba(255, 255, 255, .5); }
+
+/* Yengil rejim: kuchsiz telefon yoki Android ilovasi — og'ir sinish o'rniga to'qroq shisha */
+html.lite :is(.bar, .nx-dock, .nx-ai-input, .toast, .pr, .ch-new, .nx-icon-btn, .ch-title, .nx-ai-id), html.lite .sheet, html.lite .ch-sheet, html.lite .modal-back, html.lite .dlg {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html.lite { --bar: rgba(38, 36, 104, .93); --pane: rgba(28, 27, 82, .97); }
+html.lite[data-skin='light'] { --bar: rgba(240, 242, 255, .94); --pane: rgba(246, 247, 255, .985); }

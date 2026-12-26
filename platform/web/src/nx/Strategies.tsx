@@ -18,7 +18,7 @@ const FEW = 20; // shundan kam signalda statistika ishonchli emas — ochiq yozi
 function Curve({ v, h }: { v: number[]; h: number }) {
   if (v.length < 2) return null;
   const d = smooth(place(v, 300, h, 6));
-  return <svg className={`px-curve ${v[v.length - 1] >= v[0] ? 'up' : 'dn'}`} viewBox={`0 0 300 ${h}`} preserveAspectRatio="none" style={{ height: h }} aria-hidden="true"><path className="f" d={`${d} L300 ${h} L0 ${h}Z`} /><path d={d} /></svg>;
+  return <svg className={`px-curve ${v[v.length - 1] >= v[0] ? 'up' : 'dn'}`} viewBox={`0 0 300 ${h}`} preserveAspectRatio="none" style={{ height: h }} aria-hidden="true"><path className="f" d={`${d} L300 ${h} L0 ${h}Z`} /><path className="s" d={d} pathLength={1} /></svg>;
 }
 
 export function StrategiesView() {
@@ -39,7 +39,7 @@ function Card({ s, onOpen }: { s: Strategy; onOpen: () => void }) {
   const m = STRAT[s.id];
   return (
     <button type="button" className={`px-strat ${s.id}`} onClick={onOpen}>
-      <Art3D kind={m.art} size={150} />
+      <Art3D kind={m.art} size={112} />
       <span className="px-strat-t"><b>{m.name}</b><small>{m.line}</small></span>
       {s.n ? (
         <>
@@ -51,7 +51,7 @@ function Card({ s, onOpen }: { s: Strategy; onOpen: () => void }) {
           </span>
         </>
       ) : <span className="px-strat-0">Hali yopilgan signal yo'q. Birinchisi yopilishi bilan statistika chiqadi.</span>}
-      <span className="px-strat-go">{s.open ? `${s.open} ta signal ochiq` : 'Batafsil'}<Ic name="arrow" size={16} /></span>
+      <span className="px-strat-go">{s.open ? `${s.open} ta signal ochiq` : 'Batafsil'}<Ic name="arrow" size={19} /></span>
     </button>
   );
 }

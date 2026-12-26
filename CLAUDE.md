@@ -9,8 +9,14 @@ Rules:
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
 - A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
 
-## Ilova ko'rinishi, tugma va ovoz (2026-12-23)
+## Ilova ko'rinishi: «Aurora Shisha» (egasi 2026-12-26)
 
-- Tugma harakati faqat `platform/web/src/engine/press.ts` da, ovoz faqat `engine/uisound.ts` da (`public/sfx/ui/`). CSS'da `:active { transform }` yozilmaydi; jim element — `data-sfx="off"`. Amal natijasi: `succeeded()` / `failed()` (`engine/tgui.ts`).
-- Bosh karta — `nx-aurora nx-lux`, bo'sh holat — `<Empty>` (`nx/Empty.tsx`), 3D shakl faqat karta ichida (`Art3D`). Umumiy sayqal qoidalari: `nx/polish.css` (oxirida yuklanadi).
-- `/sfx/` va `/3d/` PIN qulfida ham ochiq (`app/applock.py`); yangi ochiq papka shu ro'yxatga ham qo'shiladi.
+- **Uslub faqat `platform/web/src/ui/` da**: `tokens` (rang, harakat) → `base` → `glass` (material) → `controls` → `shell` → `icons` → ekranlar (`home`, `signals`, `wallet`, `stats`, `market`, `profile`, `ai`, `pin`, `wizard`, `auth`) → `wide`. Ranglar oldingi aurora ranglari. Eski uslublar `src/_parked/css/` da, ulanmaydi.
+- **Tiniq shisha**: o'rtasi ochiq, chetini tayyor qirra beradi: `border-image: var(--qirra) 84 fill / var(--gr, 28px)`. Burchak 28px dan boshqa bo'lsa o'sha elementga `--gr` yoziladi, keyin `border: 0` yozilmaydi (qirrani o'chiradi). Kartada blur yo'q; jonli sinish (`ui/lens.ts`) faqat qo'zg'almas narsalarda. Yozuv ortida hech narsa suzmaydi.
+- **Harakat va ovoz**: tugma `engine/press.ts`, oynani tortish `engine/sheetDrag.ts`, yopilish `engine/leave.ts`, raqam va oyna sahnalari `ui/flow.ts`; CSS'da `:active { transform }` yozilmaydi. Ovoz faqat `engine/uisound.ts` (12 tovush, `public/sfx/ui/`, egasi yuborgan uchtasi — asosiy tugma, yutuq, xato); jim element — `data-sfx="off"`. Natija: `succeeded()` / `failed()` (`engine/tgui.ts`).
+- **PIN**: har raqam — shisha domino toshi; sahna `ui/pinStage.ts`, fizikasi `engine/domino.ts`, kadrlar jadvali `ui/pinKadr.ts` (qo'lda tahrirlanmaydi). Raqamlar ekranda ko'rsatilmaydi.
+- **3D shakl** faqat karta ichida (`nx/Art3D.tsx`, `public/ui/art/`), bo'sh holat — `<Empty>`. Rasm va tovushlarni qayta yasash: `platform/web/tools/shisha/README.md`.
+- **Sakrash bo'lmasin**: ma'lumot kelguncha blok balandligi `engine/keep.ts` (`useKeep`) da eslab qolinadi.
+- **Server sahifalari** (`/admin`, `/admin/dashboard`, `/welcome`, `/legal`): material `app/static/shisha.css` (ranglar `tokens.css` dan ko'chirilgan, birga yangilanadi), admin tuzilishi `app/static/panel.css`. Bot va kanalga ketadigan signal rasmi — `app/sigcard.py` (`_glass()`, rasmlari `app/static/karta/`).
+- `/ui/`, `/sfx/`, `/3d/` va `/static/` PIN qulfida ham ochiq (`app/applock.py`); yangi ochiq papka shu ro'yxatga ham qo'shiladi.
+- Yangi matndan keyin `node scripts/i18n-extract.mjs`, tarjimalar `src/i18n/locales/` (5 til); 360px telefonda ruscha yozuv sig'ishini ham tekshiring.

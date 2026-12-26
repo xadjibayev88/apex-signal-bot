@@ -18,7 +18,6 @@ import { BnMark } from './BnMark';
 import { GuideLink } from './BinanceGuide';
 import { openBinance } from '../engine/binance';
 import { act, atPrice, coin, left, levelError, newRid, track, type Control, type Ev, type EvKind, type KeyInfo, type Pos } from './control';
-import './control.css';
 
 const tone = (v: number) => (v > 0.004 ? 'pos' : v < -0.004 ? 'neg' : '');
 const reload = () => Promise.all([load('control'), load('balance')]);
@@ -26,7 +25,7 @@ const reload = () => Promise.all([load('control'), load('balance')]);
 export function ControlView() {
   const { me } = useAccount();
   const d = useControl();
-  if (!me.user) return <section className="nx-card ct-blank"><Art3D kind="dial" size={150} /><b>Hisobingizga kiring</b><p>Pozitsiyalar, limitlar va nusxa jurnali faqat sizga ko'rinadi.</p><button type="button" className="nx-btn" onClick={() => (location.hash = '#/profile')}><span>Kirish</span><span className="nx-btn-ic"><Ic name="arrow" size={16} /></span></button></section>;
+  if (!me.user) return <section className="nx-card ct-blank"><Art3D kind="shield" size={136} /><b>Hisobingizga kiring</b><p>Pozitsiyalar, limitlar va nusxa jurnali faqat sizga ko'rinadi.</p><button type="button" className="nx-btn" onClick={() => (location.hash = '#/profile')}><span>Kirish</span><span className="nx-btn-ic"><Ic name="arrow" size={16} /></span></button></section>;
   if (!d) return <div className="nx-card nx-skel-card" aria-busy="true" />;
   return (
     <div className="ct">
@@ -69,8 +68,9 @@ function Shield({ d }: { d: Control }) {
     <section className={`px-acct ct-shield ${used >= .75 ? 'hot' : ''}`} aria-label="Nusxa holati">
       <div className="ct-gauge" style={{ '--u': used } as CSSProperties}>
         <svg viewBox="0 0 200 112" role="img" aria-label={lost == null || lim == null ? "Kunlik zarar ma'lum emas" : `Bugungi zarar ${lost}%, limit ${lim}%`}>
-          <defs><linearGradient id="ct-g" x1="0" x2="1"><stop offset="0" stopColor="#22DDB8" /><stop offset=".55" stopColor="#FFC45C" /><stop offset="1" stopColor="#FF6482" /></linearGradient></defs>
+          <defs><linearGradient id="ct-g" x1="0" x2="1"><stop offset="0" stopColor="#1FD0B0" /><stop offset=".5" stopColor="#6E8BFF" /><stop offset="1" stopColor="#FF6E92" /></linearGradient></defs>
           <path className="tr" d="M14 100 A86 86 0 0 1 186 100" pathLength={100} /><path className="on" d="M14 100 A86 86 0 0 1 186 100" pathLength={100} />
+          {lost != null && lim != null && <g className="kn"><circle cx="14" cy="100" r="11" /><circle className="g" cx="11" cy="96" r="3.4" /></g>}
         </svg>
         <span><b>{lost == null ? '—' : `${lost > 0 ? '−' : ''}${lost.toFixed(lost < 10 ? 1 : 0)}%`}</b><small>{lim == null ? 'bugungi zarar' : `bugungi zarar, limit ${lim}%`}</small></span>
       </div>

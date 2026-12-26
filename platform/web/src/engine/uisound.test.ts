@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { soundFor } from './uisound';
 
@@ -14,6 +14,7 @@ describe('interfeys ovozlari', () => {
     expect(soundFor(el([], {}, ['.nx-dock']))).toBe('tab');
     expect(soundFor(el(['.nx-seg button']))).toBe('select');
     expect(soundFor(el(['[role="tab"]']))).toBe('select');
+    expect(soundFor(el(['.nx-btn:not(.ghost)']))).toBe('main');
   });
   it('almashtirgich keyingi holatining ovozini beradi', () => {
     expect(soundFor(el(['[role="switch"]'], { 'aria-checked': 'false' }))).toBe('on');
@@ -23,8 +24,9 @@ describe('interfeys ovozlari', () => {
     expect(soundFor(el(['[data-sfx="off"]']))).toBeNull();
     expect(soundFor(el(['input']))).toBeNull();
   });
-  it('hamma ovoz fayli joyida', () => {
+  it('hamma ovoz fayli joyida va yengil', () => {
     const files = readdirSync('public/sfx/ui');
-    for (const f of ['tap', 'select', 'tab', 'on', 'off', 'open', 'close', 'correct']) expect(files).toContain(`${f}.wav`);
+    for (const f of ['bosish', 'asosiy', 'tanlov', 'bolim', 'yoqish', 'ochirish', 'ochildi', 'yopildi', 'klavish', 'tosh', 'yutuq', 'xato']) expect(files).toContain(`${f}.wav`);
+    expect(files.reduce((n, f) => n + statSync(`public/sfx/ui/${f}`).size, 0)).toBeLessThan(160_000);
   });
 });

@@ -14,6 +14,12 @@ export function Avatar({ value, size = 40, className = '' }: { value?: string | 
   );
 }
 
+/** Dumaloq shisha avatar: rasm, tanlangan belgi yoki ismning bosh harfi. */
+export function Ava({ value, name, size }: { value?: string | null; name?: string; size: number }) {
+  if (isImageAvatar(value)) return <img className="ava" src={value!} alt="" width={size} height={size} referrerPolicy="no-referrer" />;
+  return <span className={`ava ${value ? 'emo' : ''}`} style={{ width: size, height: size, fontSize: Math.round(size * (value ? 0.56 : 0.42)) }} aria-hidden="true" data-no-i18n>{value || Array.from(name?.trim() || 'A')[0].toUpperCase()}</span>;
+}
+
 const PRESETS = ['🐱', '😺', '😸', '😻', '😼', '🙀', '🦊', '🐼', '🐨', '🐯', '🦁', '🐰', '🐻', '🐸', '🦄', '🐧', '🐵', '🐶', '🦉', '🐙', '👩‍🎓', '👨‍🎓', '🧑‍🎨', '🧑‍💻', '👸', '🤴', '🥷', '🧙', '🥐', '🗼', '🇫🇷', '🇺🇿'];
 
 /** Rasmni kvadrat qilib qirqib, 192×192 JPEG ga kichraytiradi (~15 KB) — sinxronlash uchun yengil. */

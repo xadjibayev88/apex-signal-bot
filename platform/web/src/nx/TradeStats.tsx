@@ -6,7 +6,6 @@ import { accountApi, useAccount } from '../state/account';
 import { ago, traded, usePortfolio, useStats, type Portfolio, type Stats } from '../state/data';
 import { money } from './Portfolio';
 import { coin, inTelegram } from './control';
-import './control.css';
 
 const MON = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'];
 const tone = (v: number) => (v > 0.004 ? 'pos' : v < -0.004 ? 'neg' : '');
@@ -71,12 +70,12 @@ function Calendar({ days, pct, children }: { days: Day[]; pct: boolean; children
       <header className="px-sec-h"><b>{MON[mo - 1]} {y}</b><span className={tone(cur ? cur.net : sum)}>{show(cur ? cur.net : sum)}</span></header>
       <div className="ct-cal-n"><p className="px-days-s">{line}</p>
         <span><button type="button" aria-label="Oldingi oy" disabled={i <= 0} onClick={() => go(-1)}><Ic name="back" size={16} /></button><button type="button" aria-label="Keyingi oy" disabled={i >= months.length - 1} onClick={() => go(1)}><Ic name="arrow" size={16} /></button></span></div>
-      <div className="ct-grid" role="grid">
+      <div className="ct-grid" role="group" aria-label="Kunlik natijalar">
         {['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'].map((w) => <small key={w}>{w}</small>)}
         {Array.from({ length: pad }, (_, k) => <span key={`p${k}`} />)}
         {Array.from({ length: n }, (_, k) => {
           const id = `${m}-${String(k + 1).padStart(2, '0')}`, d = by.get(id), t = d ? tone(d.net) : '';
-          return <button key={id} type="button" disabled={!d} className={`${t} ${at === id ? 'on' : ''}`} style={{ '--a': d && t ? .14 + .42 * Math.abs(d.net) / max : 0 } as CSSProperties} aria-label={d ? `${id}: ${show(d.net)}` : id} onClick={() => setAt(at === id ? null : id)}><i>{k + 1}</i>{t && <b>{short(d!.net)}</b>}</button>;
+          return <button key={id} type="button" disabled={!d} className={`${t} ${at === id ? 'on' : ''}`} style={{ '--a': d && t ? .14 + .42 * Math.abs(d.net) / max : 0 } as CSSProperties} aria-label={`${k + 1}-kun${d ? `: ${show(d.net)}` : ''}`} onClick={() => setAt(at === id ? null : id)}><i>{k + 1}</i>{t && <b>{short(d!.net)}</b>}</button>;
         })}
       </div>
       {pct && <p className="nx-note">Signallar natijasi, marjaga nisbatan foiz yig'indisi. Bu shaxsiy hisobingiz foydasi emas.</p>}

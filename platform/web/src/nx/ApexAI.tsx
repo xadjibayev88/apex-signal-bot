@@ -1,14 +1,16 @@
-// «Apex AI» — savdo hamrohi (Aurora Obsidian, 2026-12-22). To'liq ekranli suhbat: aurora shar (yordamchi ramzi),
-// shisha va gradient pufaklar, tezkor savollar, kutish/xato holatlari. Faqat mavjud /api/assistant/ask ishlatiladi;
+// «Apex AI» — savdo hamrohi. To'liq ekranli suhbat: jonli suv tomchisi (ui/Drop.tsx) boshida katta turadi, suhbat boshlansa
+// tepaga kichrayib chiqadi, javob pufagi undan uzilib tushadi; shisha pufaklar, tezkor savollar, kutish/xato holatlari. Faqat mavjud /api/assistant/ask ishlatiladi;
 // javob bo'lmasa soxta matn yozilmaydi — xato va «Qayta urinish» ko'rsatiladi. Suhbat qurilmada saqlanadi.
 import { tr } from '../i18n';
 import { uiSound } from '../engine/uisound';
-import { Scene3D } from './Scene3D';
-import { lazy, memo, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
 import { askApex, routeAsk, splitAnswer, type Go } from './aiApi';
 import { haptic } from '../engine/tgui';
+import { reducedMotion } from '../engine/reduce-motion';
+import { LiveDrop } from '../ui/Drop';
+import { useLens } from '../ui/lens';
 import type { ZiyoTurn } from '../shared/ziyo/ZiyoCard';
 
 const CalcSheet = lazy(() => import('../screens/SignalTools').then((m) => ({ default: m.CalcSheet })));
@@ -45,14 +47,21 @@ function Rich({ text }: { text: string }) {
   );
 }
 
-/** Yordamchi ramzi: aurora shar. `think` — javob kutilmoqda. */
-export const AiOrb = memo(function AiOrb({ size = 44, think = false }: { size?: number; think?: boolean }) {
-  return (
-    <span className={`nx-ai-orb ${think ? 'think' : ''}`} style={{ width: size, height: size }} aria-hidden="true">
-      <i /><i /><i />
-    </span>
-  );
-});
+const DROP = 240;
+
+/** Javob tomchidan uzilib tushadi, savol esa yozish maydonidan ko'tariladi. */
+function flyIn(el: HTMLElement | null, from: Element | null | undefined) {
+  if (!el || !from || reducedMotion() || el.dataset.flown) return;
+  el.dataset.flown = '1';
+  const a = from.getBoundingClientRect(), b = el.getBoundingClientRect();
+  const x = a.left + a.width / 2 - (b.left + b.width / 2), y = a.top + a.height / 2 - (b.top + b.height / 2);
+  el.animate([
+    { transform: `translate(${x}px, ${y}px) scale(.16, .3)`, opacity: 0, borderRadius: '60px' },
+    { opacity: 1, offset: 0.3 },
+    { transform: 'translate(0, 6px) scale(1.03, .95)', borderRadius: '30px', offset: 0.72 },
+    { transform: 'none' },
+  ], { duration: 560, easing: 'cubic-bezier(.3, .8, .3, 1)' });
+}
 
 export function ApexAI({ onClose, onGo }: { onClose: () => void; onGo: (t: Go) => void }) {
   const [turns, setTurns] = useState<ZiyoTurn[]>(loadTurns);
@@ -62,6 +71,18 @@ export function ApexAI({ onClose, onGo }: { onClose: () => void; onGo: (t: Go) =
   const abort = useRef<AbortController | null>(null);
   const list = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const lens = useLens();
+  const [beat, setBeat] = useState(0);
+  const count = useRef(turns.length); // oldingi suhbat xabarlari uchmaydi, faqat yangisi
+  useLayoutEffect(() => {
+    if (turns.length > count.current) {
+      const el = root.current?.querySelector<HTMLElement>('.nx-msg:not(.wait):last-of-type .nx-bubble') ?? null, bot = turns[turns.length - 1].role === 'bot';
+      flyIn(el, root.current?.querySelector(bot ? '.ai-drop' : '.nx-ai-input'));
+      if (bot) setBeat((n) => n + 1);
+    }
+    count.current = turns.length;
+  }, [turns]);
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -122,29 +143,23 @@ export function ApexAI({ onClose, onGo }: { onClose: () => void; onGo: (t: Go) =
   };
 
   return createPortal(
-    <div className="nx-ai" role="dialog" aria-modal="true" aria-label="Apex AI yordamchisi">
+    <div className={`nx-ai ${turns.length ? 'talk' : ''}`} role="dialog" aria-modal="true" aria-label="Apex AI yordamchisi" ref={root}>
       <div className="nx-ai-bg" aria-hidden="true" />
-      {turns.length === 0 && <Scene3D tab="ai" />}
       <header className="nx-ai-h">
-        <button type="button" className="nx-icon-btn" onClick={onClose} aria-label="Yopish"><Ic name="close" size={18} /></button>
-        <span className="nx-ai-id">
-          <AiOrb size={34} think={busy} />
-          <span><b>Apex AI</b><small className="nx-mono">{busy ? 'o‘ylayapti…' : 'savdo hamrohi'}</small></span>
-        </span>
-        <button type="button" className="nx-icon-btn" onClick={clear} disabled={!turns.length} aria-label="Suhbatni tozalash"><Ic name="refresh" size={17} /></button>
+        <button type="button" className="nx-icon-btn" onClick={onClose} aria-label="Yopish"><Ic name="close" size={22} /></button>
+        <button type="button" className="nx-icon-btn" onClick={clear} disabled={!turns.length} aria-label="Suhbatni tozalash"><Ic name="refresh" size={22} /></button>
       </header>
+      <div className="ai-drop"><LiveDrop size={DROP} think={busy} beat={beat} /></div>
 
       <div className="nx-ai-list" ref={list}>
         {turns.length === 0 && (
           <div className="nx-ai-hello">
-            <AiOrb size={112} think={busy} />
-            <span className="nx-mono">Apex AI</span>
-            <h2>Bozor haqida so‘rang</h2>
+            <h1>Bozor haqida so‘rang</h1>
             <p>Signallar, natijalar, risk va ilovadan foydalanish bo‘yicha yordam beraman. Javoblar ma'lumot uchun — moliyaviy maslahat emas.</p>
             <div className="nx-ai-sug">
               {SUGGEST.map((s) => (
                 <button key={s.q} type="button" onClick={() => void send(tr(s.q))}>
-                  <Ic name={s.ic} size={16} /><span>{s.q}</span>
+                  <Ic name={s.ic} size={22} /><span>{s.q}</span>
                 </button>
               ))}
             </div>
@@ -154,14 +169,13 @@ export function ApexAI({ onClose, onGo }: { onClose: () => void; onGo: (t: Go) =
           const { text: body, go: tags } = t.role === 'bot' && !t.error ? splitAnswer(t.text) : { text: t.text, go: [] as string[] };
           return (
             <div key={t.ts + '-' + i} className={`nx-msg ${t.role} ${t.error ? 'err' : ''}`}>
-              {t.role === 'bot' && <AiOrb size={26} />}
               <div className="nx-bubble">
-                {t.error && <Ic name="warning" size={15} />}
+                {t.error && <Ic name="warning" size={18} />}
                 <p><Rich text={body} /></p>
                 {tags.length > 0 && (
                   <span className="nx-msg-acts">
                     {tags.filter((g) => GO_LABEL[g]).map((g) => (
-                      <button key={g} type="button" onClick={() => go(g)}>{GO_LABEL[g]} <Ic name="arrow" size={13} /></button>
+                      <button key={g} type="button" onClick={() => go(g)}>{GO_LABEL[g]} <Ic name="arrow" size={16} /></button>
                     ))}
                   </span>
                 )}
@@ -169,8 +183,8 @@ export function ApexAI({ onClose, onGo }: { onClose: () => void; onGo: (t: Go) =
                   const where = routeAsk(turns[i - 1]?.text ?? '');
                   return (
                     <span className="nx-msg-acts">
-                      <button type="button" onClick={retry}><Ic name="refresh" size={13} /> Qayta urinish</button>
-                      {where && <button type="button" onClick={() => go(where)}>{GO_LABEL[where]} <Ic name="arrow" size={13} /></button>}
+                      <button type="button" onClick={retry}><Ic name="refresh" size={16} /> Qayta urinish</button>
+                      {where && <button type="button" onClick={() => go(where)}>{GO_LABEL[where]} <Ic name="arrow" size={16} /></button>}
                     </span>
                   );
                 })()}
@@ -179,8 +193,7 @@ export function ApexAI({ onClose, onGo }: { onClose: () => void; onGo: (t: Go) =
           );
         })}
         {busy && (
-          <div className="nx-msg bot">
-            <AiOrb size={26} think />
+          <div className="nx-msg bot wait">
             <div className="nx-bubble nx-typing" aria-label="Javob yozilmoqda"><i /><i /><i /></div>
           </div>
         )}
@@ -190,7 +203,7 @@ export function ApexAI({ onClose, onGo }: { onClose: () => void; onGo: (t: Go) =
         <div className="nx-asks">{SUGGEST.filter((s) => !turns.some((t) => t.text === tr(s.q))).map((s) => <button key={s.q} type="button" onClick={() => void send(tr(s.q))}>{s.q}</button>)}</div>
       )}
       <form
-        className="nx-ai-input"
+        className="nx-ai-input" ref={lens}
         onSubmit={(e) => {
           e.preventDefault();
           void send(text);
@@ -210,7 +223,7 @@ export function ApexAI({ onClose, onGo }: { onClose: () => void; onGo: (t: Go) =
             }
           }}
         />
-        <button type="submit" className="nx-send" disabled={busy || !text.trim()} aria-label="Yuborish"><Ic name="arrow" size={18} /></button>
+        <button type="submit" className="nx-send" disabled={busy || !text.trim()} aria-label="Yuborish"><Ic name="up" size={24} /></button>
       </form>
       {calc && (
         <Suspense fallback={null}>

@@ -14,7 +14,7 @@ export function SoundSetting() {
   return (
     <div className="setting sound-setting">
       <span>
-        <Ic name={on ? 'speaker' : 'mute'} size={18} /> Ovoz effektlari
+        <Ic name={on ? 'speaker' : 'mute'} size={20} /> Ovoz effektlari
         <br />
         <small className="muted">{on ? 'Tugma, oyna va natija ovozlari yoqilgan' : "Ilova ovozsiz ishlaydi"}</small>
       </span>

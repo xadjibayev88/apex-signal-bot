@@ -2,13 +2,13 @@
 <html lang="{{ lang }}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#070A1E">
+<meta name="theme-color" content="#EEF0FD" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B0C22" media="(prefers-color-scheme: dark)">
 <title>{{ t.title }}</title><meta name="description" content="{{ t.desc }}">
 <link rel="canonical" href="{{ base }}/welcome{{ '' if lang == 'en' else '?lang=' ~ lang }}">
 {% for l in langs %}<link rel="alternate" hreflang="{{ l }}" href="{{ base }}/welcome{{ '' if l == 'en' else '?lang=' ~ l }}">{% endfor %}
 <meta property="og:type" content="website"><meta property="og:title" content="{{ t.title }}"><meta property="og:description" content="{{ t.desc }}">
-<meta property="og:image" content="{{ base }}/static/launch/og.jpg?v=2"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/static/brand/icon-192.png?v=5"><link rel="stylesheet" href="/static/launch/launch.css?v=2">
+<meta property="og:image" content="{{ base }}/static/launch/og.jpg?v=3"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/static/brand/icon-192.png?v=5"><link rel="stylesheet" href="/static/shisha.css?v=1"><link rel="stylesheet" href="/static/launch/launch.css?v=3">
 </head>
 <body>
 <div class="wrap">
@@ -25,7 +25,7 @@
     <div class="cta"><a class="btn main" href="/open">{{ t.open }}</a><a class="btn" href="{{ support }}">{{ t.help }}</a></div>
     <p class="risk">{{ t.risk }} <a href="/legal/risk">{{ t.docs.risk }}</a></p>
   </div>
-  <figure class="phone"><div>{% if video %}<video src="/static/launch/demo.mp4?v=2" poster="/static/launch/poster.jpg?v=2" width="390" height="844" controls muted loop playsinline preload="metadata" aria-label="{{ t.video }}"></video>{% endif %}</div>
+  <figure class="phone"><div>{% if video %}<video src="/static/launch/demo.mp4?v=3" poster="/static/launch/poster.jpg?v=3" width="390" height="844" controls muted loop playsinline preload="metadata" aria-label="{{ t.video }}"></video>{% endif %}</div>
   <figcaption>{{ t.video }}</figcaption></figure>
 </div>
 <section><h2>{{ t.h_sig }}</h2><dl class="sig">{% for a, b in t.sig %}<div><dt>{{ a }}</dt><dd>{{ b }}</dd></div>{% endfor %}</dl></section>

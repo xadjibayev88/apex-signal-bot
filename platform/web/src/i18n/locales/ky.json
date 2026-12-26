@@ -1583,5 +1583,14 @@
  "Sham oralig'i": "Шам аралыгы",
  "TradingView Lightweight Charts™": "TradingView Lightweight Charts™",
  "Bu sahifa ochilmadi": "Бул барак ачылган жок",
- "Internetni tekshirib, qayta urinib ko'ring.": "Интернетти текшерип, кайра аракет кылыңыз."
+ "Internetni tekshirib, qayta urinib ko'ring.": "Интернетти текшерип, кайра аракет кылыңыз.",
+ "{0}-kun{1}": "{0}-күн{1}",
+ "24 soatlik hajm": "24 сааттык көлөм",
+ "Ha": "Ооба",
+ "Kunlik natijalar": "Күндүк жыйынтыктар",
+ "Signal chiqadi, bot o'zi savdo qiladi": "Сигнал чыгат, бот өзү соода кылат",
+ "Summa, USD": "Сумма, USD",
+ "Tushunarli": "Түшүнүктүү",
+ "Umumiy balans, USDT": "Жалпы баланс, USDT",
+ "USDT, kripto tarmoq orqali": "USDT, крипто тармак аркылуу"
 }

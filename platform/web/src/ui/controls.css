@@ -1,0 +1,129 @@
+/* Boshqaruvlar: tugma, bo'lak tanlash, kalit, maydon, surgich, belgi. Bosish harakati bu yerda EMAS — engine/press.ts da. */
+
+/* ---------- Tugma ---------- */
+.nx-btn, .btn { position: relative; display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 58px; padding: 8px 24px; border-radius: 29px; --gr: 29px; text-align: center; font-weight: 600; font-size: 17px; line-height: 1.2; letter-spacing: -.012em; color: var(--main-ink); background: var(--main); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--main-fall); isolation: isolate; transition: opacity .2s, filter .2s; }
+.nx-btn + .nx-btn, .btn + .btn, .nx-btn + .btn { margin-top: 10px; }
+.nx-btn-ic { display: grid; place-items: center; flex: none; }
+.nx-btn.ghost, .btn-ghost, .nx-btn.danger, .btn-danger { color: var(--t1); font-weight: 500; background: var(--body), var(--tint); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--fall); }
+.nx-btn.danger, .btn-danger { color: var(--neg); background: var(--bad), var(--tint); }
+.nx-btn.bn-btn { color: #2B1D00; background: linear-gradient(178deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, 0) 46%), linear-gradient(100deg, #FFDE7E, #F8BE2C); box-shadow: inset 0 0 0 .8px rgba(255, 255, 255, .55), inset 1.6px 1.8px 1px -1px #fff, inset -1.6px -1.8px 2px -1.2px rgba(255, 246, 200, .9), 0 16px 26px -14px rgba(214, 150, 10, .62); }
+.nx-btn:disabled, .btn:disabled { opacity: .46; filter: saturate(.5); }
+.btn.small, .btn-small { width: auto; min-height: 44px; padding: 0 18px; border-radius: 22px; font-size: 15px; }
+.btn-text, .btn-link, .nx-text-btn { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 48px; margin-top: 6px; border-radius: 24px; color: var(--t2); font-weight: 500; font-size: 16px; background: none; box-shadow: none; }
+.nx-link { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; color: var(--sky); font-weight: 500; font-size: 15px; }
+.nx-soft { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 23px; --gr: 23px; font-weight: 500; font-size: 15.5px; color: var(--t1); background: var(--body), var(--tint); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--fall); }
+.nx-icon-btn { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 24px; --gr: 24px; }
+.nx-icon-btn:disabled { opacity: .42; }
+.sheet .nx-icon-btn { width: 40px; height: 40px; background: rgba(var(--ink), .09); box-shadow: inset 0 0 0 .8px rgba(var(--ink), .12); }
+
+/* Bosib turib tasdiqlash: tugma ichini to'lqinli suyuqlik to'ldiradi */
+.nx-hold { overflow: hidden; background: var(--body), var(--tint); color: var(--t1); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--fall); touch-action: none; user-select: none; -webkit-user-select: none; }
+.nx-hold.danger { background: var(--bad), var(--tint); color: var(--neg); }
+.nx-hold > span { position: relative; z-index: 1; transition: color .25s; }
+.nx-hold-f { position: absolute; inset: -1px; z-index: 0; border-radius: inherit; background: var(--gloss), var(--liq); transform: translate3d(-103%, 0, 0); transition: transform .42s var(--ease); }
+.nx-hold-f::after { content: ''; position: absolute; left: 99%; top: -30%; width: 26px; height: 160%; background: radial-gradient(14px 20px at 0 50%, #7F74FF 97%, transparent) 0 0 / 26px 36px repeat-y; animation: hold-wave .7s linear infinite paused; }
+.nx-hold.danger .nx-hold-f { background: var(--gloss), var(--liq-dn); } .nx-hold.danger .nx-hold-f::after { background-image: radial-gradient(14px 20px at 0 50%, #FF9FB4 97%, transparent); }
+.nx-hold.on .nx-hold-f { transform: none; transition: transform var(--hold, .9s) cubic-bezier(.35, .1, .6, 1); } .nx-hold.on .nx-hold-f::after { animation-play-state: running; }
+.nx-hold.on { color: #fff; }
+@keyframes hold-wave { to { background-position-y: 36px; } }
+
+/* Surib tasdiqlash: tomchi naycha ichida yuradi, orqasidan suyuqlik ergashadi */
+.swc { position: relative; height: 58px; border-radius: 29px; overflow: hidden; background: var(--well); box-shadow: var(--well-edge); touch-action: pan-y; }
+.swc-fill { position: absolute; inset: 3px auto 3px 3px; border-radius: 26px; background: var(--gloss), var(--liq-dn); transition: width .45s var(--jelly); } .swc.drag .swc-fill { transition: none; }
+.swc-label { position: absolute; inset: 0; display: grid; place-items: center; padding-left: 40px; font-weight: 500; opacity: calc(1 - var(--p, 0) * 1.6); }
+.swc-knob { position: absolute; left: 3px; top: 3px; width: 64px; height: 52px; border-radius: 26px; display: grid; place-items: center; color: #211C63; background: linear-gradient(160deg, #fff, rgba(255, 255, 255, .8) 60%, #fff); box-shadow: 0 4px 12px rgba(10, 8, 60, .4), inset 0 -7px 10px -7px rgba(90, 100, 255, .5); transition: transform .45s var(--jelly); touch-action: none; } .swc.drag .swc-knob { transition: none; }
+
+/* ---------- Bo'lak tanlash: ichida tomchi cho'zilib suriladi ---------- */
+.nx-seg, .px-tabs, .seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: 50px; padding: 4px; border-radius: 25px; --gr: 25px; background: var(--body), var(--tint); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--fall); --n: 2; --i: 0; }
+.nx-seg::before, .px-tabs::before, .seg::before { content: ''; position: absolute; inset: 4px auto 4px 4px; width: calc((100% - 8px) / var(--n)); border-radius: 21px; --gr: 21px; translate: calc(var(--i) * 100%) 0; transition: translate .52s var(--jelly); }
+.nx-seg button, .px-tabs button, .seg button { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 0 4px; border-radius: 21px; font-size: 15px; font-weight: 500; line-height: 1.1; text-align: center; color: var(--t2); transition: color .22s; }
+:is(.nx-seg, .px-tabs, .seg) button.on { color: var(--t1); }
+@media (max-width: 374px) { :is(.nx-seg, .px-tabs, .seg):has(> button:nth-of-type(4)) button { padding: 0 2px; font-size: 14px; letter-spacing: -.015em; } }
+:is(.nx-seg, .px-tabs, .seg) button em { min-width: 20px; padding: 0 5px; border-radius: 10px; font-size: 12.5px; line-height: 20px; background: rgba(var(--ink), .12); }
+:is(.nx-seg, .px-tabs, .seg):has(> button:nth-of-type(3)) { --n: 3; } :is(.nx-seg, .px-tabs, .seg):has(> button:nth-of-type(4)) { --n: 4; } :is(.nx-seg, .px-tabs, .seg):has(> button:nth-of-type(5)) { --n: 5; }
+:is(.nx-seg, .px-tabs, .seg):has(> button:nth-of-type(1).on)::before { --i: 0; animation: drop-a .5s var(--ease); }
+:is(.nx-seg, .px-tabs, .seg):has(> button:nth-of-type(2).on)::before { --i: 1; animation: drop-b .5s var(--ease); }
+:is(.nx-seg, .px-tabs, .seg):has(> button:nth-of-type(3).on)::before { --i: 2; animation: drop-c .5s var(--ease); }
+:is(.nx-seg, .px-tabs, .seg):has(> button:nth-of-type(4).on)::before { --i: 3; animation: drop-d .5s var(--ease); }
+:is(.nx-seg, .px-tabs, .seg):has(> button:nth-of-type(5).on)::before { --i: 4; animation: drop-e .5s var(--ease); }
+:is(.nx-seg, .px-tabs, .seg):not(:has(> button.on))::before { opacity: 0; }
+@keyframes drop-a { 32% { scale: 1.2 .78; } 66% { scale: .96 1.05; } }
+@keyframes drop-b { 32% { scale: 1.2 .78; } 66% { scale: .96 1.05; } }
+@keyframes drop-c { 32% { scale: 1.2 .78; } 66% { scale: .96 1.05; } }
+@keyframes drop-d { 32% { scale: 1.2 .78; } 66% { scale: .96 1.05; } }
+@keyframes drop-e { 32% { scale: 1.2 .78; } 66% { scale: .96 1.05; } }
+@supports not selector(:has(*)) { :is(.nx-seg, .px-tabs, .seg)::before { display: none; } :is(.nx-seg, .px-tabs, .seg) button.on { background: var(--drop); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--drop-fall); } }
+
+/* ---------- Kalit: suyuqlik chapdan to'ladi, tomchi yo'lda cho'ziladi ---------- */
+.px-sw { position: relative; flex: none; width: 66px; height: 36px; border-radius: 18px; overflow: hidden; background: var(--well); box-shadow: var(--well-edge); }
+.px-sw::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--gloss), var(--liq-up); translate: -101% 0; transition: translate .46s var(--ease); }
+.px-sw.on::before { translate: 0 0; }
+.px-sw > i { position: absolute; left: 3px; top: 3px; width: 36px; height: 30px; border-radius: 15px; background: linear-gradient(160deg, #fff, rgba(255, 255, 255, .78) 60%, #fff); box-shadow: 0 3px 8px rgba(10, 8, 60, .42), inset 0 -5px 8px -5px rgba(86, 96, 255, .55); transition: translate .5s var(--jelly); }
+.px-sw.on > i { translate: 24px 0; }
+.px-sw[data-moved].on > i { animation: sw-on .5s var(--ease); } .px-sw[data-moved]:not(.on) > i { animation: sw-off .5s var(--ease); }
+@keyframes sw-on { 34% { scale: 1.34 .74; } 68% { scale: .94 1.06; } }
+@keyframes sw-off { 34% { scale: 1.34 .74; } 68% { scale: .94 1.06; } }
+.px-sw:disabled { opacity: .5; }
+
+/* ---------- Maydonlar ---------- */
+.nx-input, .bn-in, .bn-field { display: block; margin-top: 14px; }
+.nx-input > label, .nx-input .nx-mono, .nx-input .ct-lb, .bn-field > span:first-child, .ct-lb { display: block; margin: 0 4px 7px; font-size: 14.5px; color: var(--t2); }
+.nx-input-row, .bn-row, .px-add { display: flex; align-items: center; min-height: 56px; border-radius: 20px; padding: 0 6px 0 16px; transition: box-shadow .2s; }
+.nx-input-row input, .bn-row input, .px-add input { flex: 1; min-width: 0; height: 52px; background: none; border: 0; outline: 0; font-size: 16px; }
+.nx-input > input { display: block; width: 100%; min-height: 56px; padding: 0 18px; border: 0; border-radius: 20px; outline: 0; font-size: 16px; background: var(--well); box-shadow: var(--well-edge); transition: box-shadow .2s; } .nx-input > input:focus { box-shadow: var(--well-edge), 0 0 0 2px var(--focus); }
+.nx-input-row > button, .px-add > button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 16px; --gr: 16px; font-weight: 600; font-size: 15px; color: var(--t1); background: var(--drop); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--drop-fall); }
+.nx-input small { display: flex; align-items: center; gap: 6px; min-height: 20px; margin: 7px 4px 0; font-size: 13.5px; color: var(--t3); } .nx-input small.ok { color: var(--pos); }
+.text-input { display: block; width: 100%; min-height: 56px; padding: 15px 16px; border: 0; border-radius: 20px; outline: 0; resize: vertical; }
+::placeholder { color: var(--t3); opacity: 1; }
+:is(.nx-input-row, .bn-row, .px-add, .aur-field, .vt-amt-in, .px-amt-r, .nw-amt-in, .nm-search):focus-within, .text-input:focus { box-shadow: var(--well-edge), 0 0 0 2px var(--focus); }
+:is(.nx-input-row, .bn-row, .px-add, .aur-field, .vt-amt-in, .px-amt-r, .nw-amt-in, .nm-search) input:focus-visible, .text-input:focus-visible { outline: 0; }
+input[type='number']::-webkit-inner-spin-button { display: none; }
+
+/* Surgich: naychada suyuqlik, dastasi tomchi */
+.px-sl { display: block; margin-top: 18px; }
+.px-sl-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 2px 8px; } .px-sl-h span { color: var(--t2); } .px-sl-h b { font-size: 22px; font-weight: 500; letter-spacing: -.02em; }
+.px-sl small { display: block; margin: 7px 2px 0; font-size: 13.5px; line-height: 1.4; color: var(--t3); }
+.px-sl input[type='range'], .range-val input[type='range'] { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 38px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
+.px-sl input::-webkit-slider-runnable-track { height: 18px; border-radius: 9px; background: var(--gloss) 2px 2px / calc(var(--v) * (100% - 44px) + 20px) 14px no-repeat, var(--liq) 2px 2px / calc(var(--v) * (100% - 44px) + 20px) 14px no-repeat, var(--well); box-shadow: var(--well-edge); }
+.px-sl input::-moz-range-track { height: 18px; border-radius: 9px; background: var(--well); box-shadow: var(--well-edge); } .px-sl input::-moz-range-progress { height: 14px; border-radius: 7px; background: var(--liq); }
+.px-sl input::-webkit-slider-thumb { -webkit-appearance: none; width: 44px; height: 32px; margin-top: -7px; border-radius: 16px; background: linear-gradient(160deg, #fff, rgba(255, 255, 255, .8) 60%, #fff); box-shadow: 0 4px 10px rgba(10, 8, 60, .42), inset 0 -6px 8px -5px rgba(86, 96, 255, .55); transition: scale .35s var(--jelly); }
+.px-sl input:active::-webkit-slider-thumb { scale: 1.16 .92; }
+.px-sl input::-moz-range-thumb { width: 44px; height: 32px; border: 0; border-radius: 16px; background: #fff; box-shadow: 0 4px 10px rgba(10, 8, 60, .42); }
+
+/* Belgilash katagi: ichini suyuqlik to'ldiradi, belgi chiziladi */
+.px-tick, .nw-agree-box, .ct-chk > i { position: relative; display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 10px; overflow: hidden; color: #fff; background: var(--well); box-shadow: var(--well-edge); }
+.px-tick::before, .nw-agree-box::before, .ct-chk > i::before { content: ''; position: absolute; inset: 0; background: var(--gloss), linear-gradient(135deg, #7455F5, #2F86EE); translate: 0 101%; transition: translate .34s var(--ease); }
+.px-pick.on .px-tick::before, .nw-agree.on .nw-agree-box::before, .ct-chk.on > i::before { translate: 0 0; }
+.px-tick .ic, .nw-agree-box .ic, .ct-chk > i .ic { position: relative; }
+
+/* ---------- Yorliqlar ---------- */
+.nx-pill, .nx-sig-chip, .nx-badge, .nx-state, .px-dot, .nw-tag, .vt-tag, .sx-chip { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 30px; padding: 0 12px; border-radius: 15px; font-size: 14px; font-weight: 500; line-height: 1.15; white-space: nowrap; background: var(--pill); box-shadow: var(--pill-edge); }
+.nx-state i, .nx-sig-chip.st i { width: 8px; height: 8px; border-radius: 50%; background: var(--t3); }
+.nx-state.on i, .nx-sig-chip.open i, .nx-sig-chip.win i { background: var(--pos); } .nx-sig-chip.loss i, .nx-state.warn i { background: var(--neg); }
+.nx-sig-chip.win { color: var(--pos); } .nx-sig-chip.loss { color: var(--neg); } .nx-sig-chip.gold { color: var(--gold); }
+.px-dot { padding: 0; min-height: 0; background: none; box-shadow: none; color: var(--t2); } .px-dot::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--neg); } .px-dot.on::before { background: var(--pos); }
+.vt-tag { min-height: 26px; padding: 0 10px; font-size: 13px; color: var(--lilac); background: rgba(126, 104, 255, .20); box-shadow: inset 0 0 0 .8px rgba(150, 130, 255, .42); }
+.sx-chip { min-height: 44px; padding: 0 16px; border-radius: 22px; --gr: 22px; color: var(--t1); background: var(--body), var(--tint); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: none; } .sx-chip.danger { color: var(--neg); }
+
+/* ---------- Xabarlar ---------- */
+.nx-err, .px-warn, .nx-note, .px-quiet, .nx-empty, .ct-ok, .auth-error { margin-top: 12px; font-size: 14.5px; line-height: 1.45; color: var(--t2); }
+.nx-note, .px-quiet { font-size: 14px; color: var(--t3); }
+.nx-err, .px-warn, .ct-ok { display: flex; align-items: flex-start; gap: 8px; } :is(.nx-err, .px-warn, .ct-ok) > .ic { flex: none; margin-top: 1px; }
+.nx-err, .auth-error { color: var(--neg); } .px-warn { color: var(--gold); } .ct-ok { color: var(--pos); }
+.nx-err:not(:empty) { animation: err-in .38s var(--ease); }
+@keyframes err-in { 0% { opacity: 0; transform: translateX(-10px); } 40% { transform: translateX(5px); } 70% { transform: translateX(-2px); } }
+.nx-mono { font-size: 14px; color: var(--t2); }
+.nx-card-h, .px-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; } .nx-card-h > b, .px-sec-h > b { font-size: 19px; font-weight: 500; letter-spacing: -.02em; }
+
+/* Uch ustunli raqamlar */
+.px-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: end; }
+.px-trio dt, .vt-dl dt, .nw-sim-grid dt { font-size: 14px; line-height: 1.3; color: var(--t2); } .px-trio dd, .vt-dl dd { margin: 3px 0 0; font-size: 19px; font-weight: 500; letter-spacing: -.02em; }
+/* Ikki ustunli ro'yxat */
+.px-dl, .vt-calc, .nm-stats { margin-top: 14px; }
+:is(.px-dl, .vt-calc, .nm-stats) > div { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; border-bottom: .8px solid var(--line); } :is(.px-dl, .vt-calc, .nm-stats) > div:last-child { border: 0; }
+:is(.px-dl, .vt-calc, .nm-stats) dt { color: var(--t2); font-size: 15px; } :is(.px-dl, .vt-calc, .nm-stats) dd { margin: 0; font-weight: 500; text-align: right; } .vt-calc dd { white-space: nowrap; }
+
+/* Tanga belgisi */
+.coin-logo { flex: none; width: 46px; height: 46px; border-radius: 50%; object-fit: cover; box-shadow: 0 5px 12px -4px rgba(6, 6, 44, .55), 0 0 0 1px rgba(255, 255, 255, .85); background: #fff; }
+.coin-logo.letter { display: inline-grid; place-items: center; color: #fff; font-size: 13px; font-weight: 600; letter-spacing: -.02em; } .coin-logo svg { width: 100%; height: 100%; border-radius: 50%; }
+.bn-mark { display: inline-grid; place-items: center; flex: none; border-radius: 28%; color: #14151A; background: linear-gradient(170deg, #FFE08A, #F3BA2F); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .8), 0 5px 12px -5px rgba(160, 110, 0, .6); } .bn-mark svg { width: 62%; height: 62%; }

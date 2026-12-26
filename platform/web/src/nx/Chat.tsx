@@ -1,14 +1,14 @@
 // Umumiy chat (egasi 2026-12-22): ilovaga kirganlar shu yerda yozishadi. Alohida to'liq ekranli bo'lim, chetdan mo'ralab
-// turgan «pufak» maskotdan yoki bosh sahifa tepasidagi tugmadan ochiladi. Yangi xabarlar chat ochiqligida 3 soniyada, yopiqligida 45 soniyada bir so'raladi.
+// turgan maskot tomchisidan yoki bosh sahifa tepasidagi tugmadan ochiladi. Yangi xabarlar chat ochiqligida 3 soniyada, yopiqligida 45 soniyada bir so'raladi.
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
 import { confirmAction, failed, haptic } from '../engine/tgui';
 import { uiSound } from '../engine/uisound';
+import { useLens } from '../ui/lens';
 import { tr } from '../i18n';
 import { accountApi, useAccount } from '../state/account';
 import { hueOf, lastId, merge, readHidden, readSeen, sameDay, startsGroup, writeHidden, writeSeen, type ChatMsg, type Feed } from './chat';
-import './chat.css';
 
 const POLL_MS = 3000;
 const UNREAD_MS = 45_000;
@@ -56,10 +56,10 @@ const chatLabel = (n: number) => (n ? `Umumiy chat, ${n} ta yangi xabar` : 'Umum
 /** Bosh sahifa tepasidagi chat tugmasi. */
 export const ChatEntry = memo(function ChatEntry() {
   const n = useUnread();
-  return <button type="button" className="nx-top-ai ch-entry" onClick={() => window.dispatchEvent(new Event(CHAT_EVENT))} aria-label={chatLabel(n)}><ChatPal /><Badge n={n} /></button>;
+  return <button type="button" className="hd-ib ch-entry" onClick={() => window.dispatchEvent(new Event(CHAT_EVENT))} aria-label={chatLabel(n)}><ChatPal /><Badge n={n} /></button>;
 });
 
-const PEEK_MS = 4200;
+const PEEK_MS = 3200;
 /** Chetdan mo'ralab turgan maskot: sahifa matnini yopmaydi, yangi xabar kelsa to'liq chiqib, keyin yana chetga qaytadi. */
 export const ChatButton = memo(function ChatButton({ onOpen, open, home }: { onOpen: () => void; open: boolean; /** Bosh sahifada tepada chat tugmasi bor: ikkinchisi chiqmaydi. */ home?: boolean }) {
   const { me } = useAccount();
@@ -95,7 +95,7 @@ export const ChatButton = memo(function ChatButton({ onOpen, open, home }: { onO
 });
 
 const Face = ({ m }: { m: ChatMsg }) => (
-  <span className="ch-face" style={{ background: `hsl(${hueOf(m.uid)} 62% 46%)` }} aria-hidden="true" data-no-i18n>{Array.from(m.nick)[0]?.toUpperCase()}</span>
+  <span className="ch-face" style={{ background: `hsl(${hueOf(m.uid)} 60% 31%)` }} aria-hidden="true" data-no-i18n>{Array.from(m.nick)[0]?.toUpperCase()}</span>
 );
 
 const Bubble = memo(function Bubble({ m, first, day, onPick }: { m: ChatMsg; first: boolean; day: string; onPick: (m: ChatMsg) => void }) {
@@ -133,9 +133,9 @@ function Join({ nick, first, onDone, onCancel }: { nick: string; first: boolean;
       <h3>{first ? 'Chatga qo‘shiling' : 'Taxallusni o‘zgartirish'}</h3>
       {first && (
         <ul>
-          <li><Ic name="shield" size={17} /><span>Hech kimga pul, parol yoki API kalit yubormang. Admin ularni hech qachon so‘ramaydi.</span></li>
-          <li><Ic name="info" size={17} /><span>Bu yerdagi fikrlar moliyaviy maslahat emas.</span></li>
-          <li><Ic name="heart" size={17} /><span>Haqorat va reklama yozmang. Taxallusingiz va xabarlaringizni hamma ko‘radi.</span></li>
+          <li><Ic name="shield" size={21} /><span>Hech kimga pul, parol yoki API kalit yubormang. Admin ularni hech qachon so‘ramaydi.</span></li>
+          <li><Ic name="info" size={21} /><span>Bu yerdagi fikrlar moliyaviy maslahat emas.</span></li>
+          <li><Ic name="heart" size={21} /><span>Haqorat va reklama yozmang. Taxallusingiz va xabarlaringizni hamma ko‘radi.</span></li>
         </ul>
       )}
       <label htmlFor="ch-nick">Taxallus</label>
@@ -163,6 +163,7 @@ export function Chat({ onClose }: { onClose: () => void }) {
   const [hidden, setHidden] = useState<number[]>(readHidden);
   const [fresh, setFresh] = useState(0);
   const root = useRef<HTMLDivElement>(null);
+  const lens = useLens();
   const list = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const cur = useRef<ChatMsg[]>([]);
@@ -299,12 +300,12 @@ export function Chat({ onClose }: { onClose: () => void }) {
     <div className="nx-ai ch" role="dialog" aria-modal="true" aria-label="Umumiy chat" ref={root}>
       <div className="nx-ai-bg" aria-hidden="true" />
       <header className="nx-ai-h ch-h">
-        <button type="button" className="nx-icon-btn" onClick={onClose} aria-label="Yopish"><Ic name="close" size={18} /></button>
+        <button type="button" className="nx-icon-btn" onClick={onClose} aria-label="Yopish"><Ic name="close" size={22} /></button>
         <span className="ch-title">
           <b>Umumiy chat</b>
           <small className={offline ? 'off' : ''}>{offline ? "Aloqa yo'q, qayta ulanmoqda…" : info ? `${info.online ?? 0} kishi onlayn` : 'Ulanmoqda…'}</small>
         </span>
-        {info?.nick ? <button type="button" className="nx-icon-btn" onClick={() => setRename(true)} aria-label="Taxallusni o‘zgartirish"><Ic name="pencil" size={17} /></button> : <span className="ch-gap" />}
+        {info?.nick ? <button type="button" className="nx-icon-btn" onClick={() => setRename(true)} aria-label="Taxallusni o‘zgartirish"><Ic name="pencil" size={22} /></button> : <span className="ch-gap" />}
       </header>
       {here.length > 0 && (
         <p className="ch-here"><i aria-hidden="true" /><span>Hozir chatda:</span> <b data-no-i18n>{here.slice(0, 6).join(', ')}{here.length > 6 ? ` +${here.length - 6}` : ''}</b></p>
@@ -316,7 +317,7 @@ export function Chat({ onClose }: { onClose: () => void }) {
             <ChatPal />
             <h2>{shown.length ? 'Treyderlar suhbati' : 'Birinchi bo‘lib yozing'}</h2>
             <p>Signallar, bozor va tajribangiz haqida boshqa treyderlar bilan gaplashing.</p>
-            <ul>{RULES.map(([ic, l]) => <li key={l}><Ic name={ic} size={14} />{l}</li>)}</ul>
+            <ul>{RULES.map(([ic, l]) => <li key={l}><Ic name={ic} size={18} />{l}</li>)}</ul>
           </div>
         )}
         {!info && <div className="page-loading" aria-busy="true" />}
@@ -330,16 +331,16 @@ export function Chat({ onClose }: { onClose: () => void }) {
         <Join first nick="" onDone={(nick) => setInfo((v) => ({ ...v!, nick }))} />
       ) : (
         <div className="ch-foot">
-          {err && <p className="ch-err" role="alert"><span>{err}</span><button type="button" onClick={() => setErr('')} aria-label="Yopish"><Ic name="close" size={14} /></button></p>}
-          {reply && <p className="ch-re"><span data-no-i18n><b>{reply.nick}</b>{reply.text}</span><button type="button" onClick={() => setReply(null)} aria-label="Bekor qilish"><Ic name="close" size={14} /></button></p>}
+          {err && <p className="ch-err" role="alert"><span>{err}</span><button type="button" onClick={() => setErr('')} aria-label="Yopish"><Ic name="close" size={18} /></button></p>}
+          {reply && <p className="ch-re"><span data-no-i18n><b>{reply.nick}</b>{reply.text}</span><button type="button" onClick={() => setReply(null)} aria-label="Bekor qilish"><Ic name="close" size={18} /></button></p>}
           {!muted && !text && shown.length < QUIET && (
             <div className="nx-asks">{STARTERS.map((q) => <button key={q} type="button" onClick={() => { setText(tr(q)); input.current?.focus(); }}>{q}</button>)}</div>
           )}
           {muted ? <p className="ch-muted">Sizga vaqtincha yozish yopilgan</p> : (
-            <form className="nx-ai-input ch-in" onSubmit={(e) => { e.preventDefault(); void send(); }}>
+            <form className="nx-ai-input ch-in" ref={lens} onSubmit={(e) => { e.preventDefault(); void send(); }}>
               <textarea ref={input} rows={1} value={text} maxLength={MAX} placeholder="Xabar yozing…" aria-label="Xabar" onChange={(e) => { setText(e.target.value); if (err) setErr(''); }}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer: fine)').matches) { e.preventDefault(); void send(); } }} />
-              <button type="submit" className="nx-send" disabled={busy || !text.trim() || !info} onPointerDown={(e) => e.preventDefault()} aria-label="Yuborish"><Ic name="arrow" size={18} /></button>
+              <button type="submit" className="nx-send" disabled={busy || !text.trim() || !info} onPointerDown={(e) => e.preventDefault()} aria-label="Yuborish"><Ic name="up" size={24} /></button>
             </form>
           )}
         </div>
@@ -352,11 +353,11 @@ export function Chat({ onClose }: { onClose: () => void }) {
             {picked && (
               <>
                 <p className="ch-prev" data-no-i18n><b>{picked.nick}</b>{picked.text}</p>
-                {info?.nick && !muted && <button type="button" onClick={() => { setReply(picked); setPicked(null); input.current?.focus(); }}><Ic name="chat" size={19} /><span>Javob berish</span></button>}
-                {!picked.mine && info?.nick && <button type="button" onClick={() => void report(picked)}><Ic name="warning" size={19} /><span>Shikoyat qilish</span></button>}
-                {!picked.mine && <button type="button" onClick={() => hide(picked)}><Ic name="eye" size={19} /><span>Bu odamni menga ko‘rsatma</span></button>}
-                {info?.admin && !picked.mine && !picked.admin && <button type="button" onClick={() => void mute(picked)}><Ic name="mute" size={19} /><span>24 soat yozdirmaslik</span></button>}
-                {(picked.mine || info?.admin) && <button type="button" className="bad" onClick={() => void remove(picked)}><Ic name="trash" size={19} /><span>O‘chirish</span></button>}
+                {info?.nick && !muted && <button type="button" onClick={() => { setReply(picked); setPicked(null); input.current?.focus(); }}><Ic name="chat" size={22} /><span>Javob berish</span></button>}
+                {!picked.mine && info?.nick && <button type="button" onClick={() => void report(picked)}><Ic name="warning" size={22} /><span>Shikoyat qilish</span></button>}
+                {!picked.mine && <button type="button" onClick={() => hide(picked)}><Ic name="eye" size={22} /><span>Bu odamni menga ko‘rsatma</span></button>}
+                {info?.admin && !picked.mine && !picked.admin && <button type="button" onClick={() => void mute(picked)}><Ic name="mute" size={22} /><span>24 soat yozdirmaslik</span></button>}
+                {(picked.mine || info?.admin) && <button type="button" className="bad" onClick={() => void remove(picked)}><Ic name="trash" size={22} /><span>O‘chirish</span></button>}
               </>
             )}
           </div>

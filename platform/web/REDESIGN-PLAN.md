@@ -1,3 +1,5 @@
+> **Eskirgan reja.** 2026-12-26 dan ilova «Aurora Shisha» ko'rinishida: qoidalar repodagi `CLAUDE.md` da, uslublar `src/ui/` da, rasmlar qanday yasalgani `tools/shisha/README.md` da. Quyidagi matn tarix uchun turibdi.
+
 # Apexory — «Aurora Obsidian» to'liq qayta dizayn rejasi
 
 Sana: 2026-12-22 · Tarmoq: `feature/aurora-mobile-redesign` · Serverga avtomatik chiqarilmaydi.

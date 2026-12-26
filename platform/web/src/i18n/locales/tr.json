@@ -1583,5 +1583,14 @@
  "Sham oralig'i": "Mum aralığı",
  "TradingView Lightweight Charts™": "TradingView Lightweight Charts™",
  "Bu sahifa ochilmadi": "Bu sayfa açılmadı",
- "Internetni tekshirib, qayta urinib ko'ring.": "İnternetinizi kontrol edip tekrar deneyin."
+ "Internetni tekshirib, qayta urinib ko'ring.": "İnternetinizi kontrol edip tekrar deneyin.",
+ "{0}-kun{1}": "{0}. gün{1}",
+ "24 soatlik hajm": "24 saatlik hacim",
+ "Ha": "Evet",
+ "Kunlik natijalar": "Günlük sonuçlar",
+ "Signal chiqadi, bot o'zi savdo qiladi": "Sinyal gelir, işlemi bot yapar",
+ "Summa, USD": "Tutar, USD",
+ "Tushunarli": "Anladım",
+ "Umumiy balans, USDT": "Toplam bakiye, USDT",
+ "USDT, kripto tarmoq orqali": "USDT, kripto ağı üzerinden"
 }

@@ -1,5 +1,6 @@
 // «Fikringiz»: baho (1–5 yulduz) va izoh. Yuborilganda bazaga yoziladi va adminlarga Telegram'da keladi.
 import { useEffect, useState } from 'react';
+import { Ic } from './Icons';
 
 type Mine = { rating: number; text: string; status: string };
 
@@ -44,7 +45,7 @@ export function ReviewForm({ loggedIn, placeholder }: { loggedIn: boolean; place
       <b>Fikringizni qoldiring</b>
       <div className="rv-pick" role="radiogroup" aria-label="Baho">
         {[1, 2, 3, 4, 5].map((n) => (
-          <button key={n} type="button" role="radio" aria-checked={rating === n} className={n <= rating ? 'on' : ''} onClick={() => setRating(n)}>★</button>
+          <button key={n} type="button" role="radio" aria-checked={rating === n} className={n <= rating ? 'on' : ''} aria-label={String(n)} onClick={() => setRating(n)}><Ic name="star" size={34} /></button>
         ))}
       </div>
       <textarea className="text-input" rows={3} maxLength={400} placeholder={placeholder} value={text} onChange={(e) => setText(e.target.value)} />

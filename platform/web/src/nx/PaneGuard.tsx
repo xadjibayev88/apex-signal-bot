@@ -9,6 +9,6 @@ export class PaneGuard extends Component<{ children: ReactNode }, { failed: bool
   componentDidCatch(e: unknown) { if (!reloadIfStale(e)) console.warn('[sahifa] ochilmadi:', e); }
   render() {
     if (!this.state.failed) return this.props.children;
-    return <Empty art="orbit" title="Bu sahifa ochilmadi" note="Internetni tekshirib, qayta urinib ko'ring." action="Qayta urinish" onAction={() => location.reload()} />;
+    return <Empty art="plug" title="Bu sahifa ochilmadi" note="Internetni tekshirib, qayta urinib ko'ring." action="Qayta urinish" onAction={() => location.reload()} />;
   }
 }
