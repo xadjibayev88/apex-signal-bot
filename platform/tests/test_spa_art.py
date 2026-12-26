@@ -18,10 +18,15 @@ def test_media_types_are_registered_for_every_public_file():
 
 
 def test_every_art_kind_exists_for_both_skins():
-    src = (WEB / "src/nx/Art3D.tsx").read_text(encoding="utf-8")
-    kinds = re.findall(r"'(\w+)'", re.search(r"type ArtKind = (.+);", src).group(1))
-    assert len(kinds) >= 9
-    for k in kinds:
+    def union(path: str, name: str) -> list[str]:
+        return re.findall(r"'(\w+)'", re.search(rf"type {name} = (.+);", (WEB / path).read_text(encoding="utf-8")).group(1))
+
+    still = union("src/nx/Art3D.tsx", "StillKind")
+    live = union("src/ui/beastPaint.ts", "LiveKind") + union("src/ui/beastRig.ts", "BeastKind") + union("src/ui/beastRig.ts", "ThingKind")
+    assert len(still) >= 3 and len(live) >= 10
+    for k in live:
+        assert 5_000 < (WEB / "public/ui/3d" / f"{k}.bin").stat().st_size < 200_000, k   # jonli shaklning modeli, telefonga og'ir bo'lmasin
+    for k in still + live:
         names = ["tomchi.webp"] if k == "drop" else [f"art/{k}-{m}.webp" for m in ("kun", "tun")]
         for name in names:
             assert (WEB / "public/ui" / name).stat().st_size > 1000, name

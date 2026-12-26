@@ -594,9 +594,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/screens/Auth.tsx": {
-    "mtime": 1798272817.2595782,
-    "seen": 1798273735.391649,
-    "ast_hash": "20c543ff8c8065c0e69fd118d2a490c4",
+    "mtime": 1798275828.468652,
+    "seen": 1798277797.3359177,
+    "ast_hash": "92e762c8f6744e670554d30e1161faa8",
     "semantic_hash": ""
   },
   "platform/web/src/screens/Profile.tsx": {
@@ -948,39 +948,39 @@
     "semantic_hash": ""
   },
   "platform/web/src/i18n/locales/en.json": {
-    "mtime": 1798269102.6101036,
-    "seen": 1798270053.205981,
-    "ast_hash": "4baa3cce8155a6ab20be57bdee27ec96",
+    "mtime": 1798275828.47046,
+    "seen": 1798277797.335846,
+    "ast_hash": "6487203bd4a06286daf491af8754384b",
     "semantic_hash": ""
   },
   "platform/web/src/i18n/locales/kk.json": {
-    "mtime": 1798269102.6156278,
-    "seen": 1798270053.205983,
-    "ast_hash": "02a18eb803188fc81b5c118f835a8f28",
+    "mtime": 1798275924.9511309,
+    "seen": 1798277797.3358471,
+    "ast_hash": "d3defd4a5209e3db035857c92e07f8e3",
     "semantic_hash": ""
   },
   "platform/web/src/i18n/locales/ky.json": {
-    "mtime": 1798269102.6179998,
-    "seen": 1798270053.2059846,
-    "ast_hash": "8cac9b23f323d57da159220f23b325c4",
+    "mtime": 1798275924.9545264,
+    "seen": 1798277797.335848,
+    "ast_hash": "195275de7edd4d7a630d70dfcf812ae5",
     "semantic_hash": ""
   },
   "platform/web/src/i18n/locales/ru.json": {
-    "mtime": 1798269334.9570167,
-    "seen": 1798270053.205986,
-    "ast_hash": "05bc5052b17a1a6cb74f04814e1517dd",
+    "mtime": 1798275924.947709,
+    "seen": 1798277797.3358495,
+    "ast_hash": "be9a82d07ea074a33f13e11c30c68ec5",
     "semantic_hash": ""
   },
   "platform/web/src/i18n/locales/tr.json": {
-    "mtime": 1798269102.6201952,
-    "seen": 1798270053.2059872,
-    "ast_hash": "187ff7c4394a164c2eac4ff26cedbf7d",
+    "mtime": 1798275924.956769,
+    "seen": 1798277797.335851,
+    "ast_hash": "73c7aea13fb6f5ff514e0a9dbac7f580",
     "semantic_hash": ""
   },
   "platform/web/src/i18n/source.json": {
-    "mtime": 1798269424.2671468,
-    "seen": 1798270053.2059886,
-    "ast_hash": "30716353eda6f91e2afa92e61281c663",
+    "mtime": 1798275829.2070365,
+    "seen": 1798277797.3358524,
+    "ast_hash": "7d232468b28a7bd5d4b1cd6d7a819f07",
     "semantic_hash": ""
   },
   "platform/web/src/screens/CardsSheet.tsx": {
@@ -1764,9 +1764,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1798274854.015079,
-    "seen": 1798275033.6119936,
-    "ast_hash": "efe36b94ddf82110c71a0ee38012980c",
+    "mtime": 1798277722.7839503,
+    "seen": 1798277797.3363347,
+    "ast_hash": "f0429fee8acf3e3c91a54601a5149478",
     "semantic_hash": ""
   },
   "README.md": {
@@ -6096,9 +6096,9 @@
     "semantic_hash": ""
   },
   "platform/tests/test_spa_art.py": {
-    "mtime": 1798273409.6506298,
-    "seen": 1798273735.3913503,
-    "ast_hash": "29501a079e117d6f476324c17920ee43",
+    "mtime": 1798277722.781911,
+    "seen": 1798277797.3355608,
+    "ast_hash": "b89aaea403d305968109d6bbec172661",
     "semantic_hash": ""
   },
   "platform/web/src/components/ThemeSetting.tsx": {
@@ -6114,9 +6114,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/nx/Art3D.tsx": {
-    "mtime": 1798274566.3848917,
-    "seen": 1798275033.6114435,
-    "ast_hash": "5554207bacf703e234020c59606d06a2",
+    "mtime": 1798276473.4179955,
+    "seen": 1798277797.335859,
+    "ast_hash": "0ec1a30c40978368ae6e687a6029f49e",
     "semantic_hash": ""
   },
   "platform/web/public/3d/arrow-dark-still.webp": {
@@ -7356,9 +7356,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/ui/icons.css": {
-    "mtime": 1798273221.5541449,
-    "seen": 1798273735.3917043,
-    "ast_hash": "eff35443a14db824a124ec052b6fe9bf",
+    "mtime": 1798277665.013764,
+    "seen": 1798277797.335973,
+    "ast_hash": "00a1ce54993ec8718d3c4b30b0a7f177",
     "semantic_hash": ""
   },
   "platform/web/src/ui/lens.ts": {
@@ -7680,9 +7680,9 @@
     "semantic_hash": ""
   },
   "platform/web/tools/shisha/README.md": {
-    "mtime": 1798274866.787432,
-    "seen": 1798275033.6120517,
-    "ast_hash": "5d3303334bd0dab4a380a386de51d4ec",
+    "mtime": 1798277722.7834637,
+    "seen": 1798277797.3363845,
+    "ast_hash": "f0b76a00fa1f4a58beed1e61872fbc5a",
     "semantic_hash": ""
   },
   "platform/web/tools/shisha/buyum/buyum.html": {
@@ -7770,15 +7770,15 @@
     "semantic_hash": ""
   },
   "platform/web/public/ui/art/arrow-kun.webp": {
-    "mtime": 1798261256.9901433,
-    "seen": 1798270053.2070816,
-    "ast_hash": "ec5be2713fada0c23ef93e1328af5e99",
+    "mtime": 1798276588.4870815,
+    "seen": 1798277797.336805,
+    "ast_hash": "462d63db2e26691359b5aa4063f5619a",
     "semantic_hash": ""
   },
   "platform/web/public/ui/art/arrow-tun.webp": {
-    "mtime": 1798261257.0541434,
-    "seen": 1798270053.2070827,
-    "ast_hash": "fd1de283e2d25a2bcc0cd31062959adf",
+    "mtime": 1798276588.7230816,
+    "seen": 1798277797.336806,
+    "ast_hash": "80f0581dbcac65e22d2cc7c1a9b2adfb",
     "semantic_hash": ""
   },
   "platform/web/public/ui/art/bear-kun.webp": {
@@ -7818,39 +7818,39 @@
     "semantic_hash": ""
   },
   "platform/web/public/ui/art/candles-kun.webp": {
-    "mtime": 1798261256.6021433,
-    "seen": 1798270053.2070909,
-    "ast_hash": "0ef435941bf8c901f1670351ad934f34",
+    "mtime": 1798276587.9990816,
+    "seen": 1798277797.336814,
+    "ast_hash": "ac4e918aed9ff2f5621d7c019ddef9e9",
     "semantic_hash": ""
   },
   "platform/web/public/ui/art/candles-tun.webp": {
-    "mtime": 1798261256.6661434,
-    "seen": 1798270053.207092,
-    "ast_hash": "bd1d83f7a8ca3248aa7da4d17ea364b8",
+    "mtime": 1798276588.2670815,
+    "seen": 1798277797.336815,
+    "ast_hash": "07ed0220f04e2bf1f699c1059a865eb9",
     "semantic_hash": ""
   },
   "platform/web/public/ui/art/coin-kun.webp": {
-    "mtime": 1798261256.7341433,
-    "seen": 1798270053.207093,
-    "ast_hash": "a6ef41d7a714572e72ec9c471aa166ab",
+    "mtime": 1798276586.7350814,
+    "seen": 1798277797.336816,
+    "ast_hash": "5a18f06b5654298861b5d041aa4c0174",
     "semantic_hash": ""
   },
   "platform/web/public/ui/art/coin-tun.webp": {
-    "mtime": 1798261256.8021433,
-    "seen": 1798270053.2070942,
-    "ast_hash": "05a14832cc6d88f349f66cb39444b5e5",
+    "mtime": 1798276587.1350815,
+    "seen": 1798277797.3368173,
+    "ast_hash": "d1de14ea970e172804e9d19aea1c03ac",
     "semantic_hash": ""
   },
   "platform/web/public/ui/art/gem-kun.webp": {
-    "mtime": 1798261257.1141434,
-    "seen": 1798270053.2070954,
-    "ast_hash": "1948e2434e1a5ea8c72ea9d2eddd8813",
+    "mtime": 1798276588.9830816,
+    "seen": 1798277797.336818,
+    "ast_hash": "1f030b49dbc6c53f98865c91ddeb9702",
     "semantic_hash": ""
   },
   "platform/web/public/ui/art/gem-tun.webp": {
-    "mtime": 1798261257.1661434,
-    "seen": 1798270053.2070963,
-    "ast_hash": "8806a9b2a1315c148a99fa8c1c01bf2e",
+    "mtime": 1798276589.2390816,
+    "seen": 1798277797.336819,
+    "ast_hash": "c8f81d21a02ff0a12582b50887e3c128",
     "semantic_hash": ""
   },
   "platform/web/public/ui/art/lock-kun.webp": {
@@ -7866,15 +7866,15 @@
     "semantic_hash": ""
   },
   "platform/web/public/ui/art/plug-kun.webp": {
-    "mtime": 1798261257.5981433,
-    "seen": 1798270053.2070994,
-    "ast_hash": "23edbee7a359111451df44fe569e1932",
+    "mtime": 1798276590.2430816,
+    "seen": 1798277797.3368223,
+    "ast_hash": "ce2043a966b66e29509b7a1fe7e34f9a",
     "semantic_hash": ""
   },
   "platform/web/public/ui/art/plug-tun.webp": {
-    "mtime": 1798261257.6581435,
-    "seen": 1798270053.2071004,
-    "ast_hash": "0fcdefee3f2e8f6edaabd6daebd7cd73",
+    "mtime": 1798276590.4830816,
+    "seen": 1798277797.3368232,
+    "ast_hash": "655e9e01ca9a1beea0df03979a525e79",
     "semantic_hash": ""
   },
   "platform/web/public/ui/art/rocket-kun.webp": {
@@ -7890,27 +7890,27 @@
     "semantic_hash": ""
   },
   "platform/web/public/ui/art/shield-kun.webp": {
-    "mtime": 1798261257.2181435,
-    "seen": 1798270053.2071033,
-    "ast_hash": "3eee00d5dc0083fdfd9280f4bd931cde",
+    "mtime": 1798276587.4190814,
+    "seen": 1798277797.3368266,
+    "ast_hash": "9578d1b92b94fa57cb4d8c1bc90c4d49",
     "semantic_hash": ""
   },
   "platform/web/public/ui/art/shield-tun.webp": {
-    "mtime": 1798261257.2861433,
-    "seen": 1798270053.207104,
-    "ast_hash": "1bd8b971f830f5b6db54d750293c2925",
+    "mtime": 1798276587.7270815,
+    "seen": 1798277797.3368278,
+    "ast_hash": "bdede2ab601a67d5ec7209390e9bdc45",
     "semantic_hash": ""
   },
   "platform/web/public/ui/art/stack-kun.webp": {
-    "mtime": 1798261256.8661435,
-    "seen": 1798270053.207105,
-    "ast_hash": "922c2af2119ae7998503459f33d5d6fc",
+    "mtime": 1798276589.6390817,
+    "seen": 1798277797.3368287,
+    "ast_hash": "15f489eaae4505348acd4ac17f98de44",
     "semantic_hash": ""
   },
   "platform/web/public/ui/art/stack-tun.webp": {
-    "mtime": 1798261256.9301434,
-    "seen": 1798270053.207106,
-    "ast_hash": "dea82267fc0dafb0c62243db9eca0bcf",
+    "mtime": 1798276590.0310817,
+    "seen": 1798277797.3368294,
+    "ast_hash": "01390ed617cd8b13482faaf8a9ec4573",
     "semantic_hash": ""
   },
   "platform/web/public/ui/fon-kun.webp": {
@@ -8226,9 +8226,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/nx/Beast.tsx": {
-    "mtime": 1798274566.3843722,
-    "seen": 1798275033.611446,
-    "ast_hash": "9ae3cd323a248ac84905deccecdf1508",
+    "mtime": 1798277539.8425539,
+    "seen": 1798277797.3358607,
+    "ast_hash": "d59ddbc96cece52113f968f4586f2515",
     "semantic_hash": ""
   },
   "platform/web/src/nx/useSkin.ts": {
@@ -8238,27 +8238,27 @@
     "semantic_hash": ""
   },
   "platform/web/src/ui/beast.ts": {
-    "mtime": 1798274592.9677043,
-    "seen": 1798275033.611557,
-    "ast_hash": "192af23bcaf6848392aa62bf952cf8df",
+    "mtime": 1798277665.0150864,
+    "seen": 1798277797.3359601,
+    "ast_hash": "822cff4595ab05e1e9ec7831c5aa76bf",
     "semantic_hash": ""
   },
   "platform/web/src/ui/beastPaint.test.ts": {
-    "mtime": 1798274882.8880577,
-    "seen": 1798275033.6115592,
-    "ast_hash": "8593338268285e976530221cf7e538f7",
+    "mtime": 1798276473.4183297,
+    "seen": 1798277797.3359618,
+    "ast_hash": "8df312902d7382cb012af5c6318afb2e",
     "semantic_hash": ""
   },
   "platform/web/src/ui/beastPaint.ts": {
-    "mtime": 1798274675.766126,
-    "seen": 1798275033.611561,
-    "ast_hash": "9fd1f5379bbbc9e95f6c77c551368333",
+    "mtime": 1798277665.0144978,
+    "seen": 1798277797.3359635,
+    "ast_hash": "0db87980081b1eb64ee16614bf1bb439",
     "semantic_hash": ""
   },
   "platform/web/src/ui/beastRig.ts": {
-    "mtime": 1798274461.1174562,
-    "seen": 1798275033.6115627,
-    "ast_hash": "acba8774d6ca96c5b41f7f4a1d437ca1",
+    "mtime": 1798276379.8133292,
+    "seen": 1798277797.335965,
+    "ast_hash": "3111b953905b338758112fb5f758ac8c",
     "semantic_hash": ""
   },
   "platform/web/src/ui/glassmath.test.ts": {
@@ -8268,9 +8268,9 @@
     "semantic_hash": ""
   },
   "platform/web/tools/shisha/jon/joyla.py": {
-    "mtime": 1798274458.5612214,
-    "seen": 1798275033.6115973,
-    "ast_hash": "a643da40dce036809d14ffe2c6dd4d71",
+    "mtime": 1798276119.5029383,
+    "seen": 1798277797.335994,
+    "ast_hash": "93a1d42fc637b5525ff2f97245b6eba0",
     "semantic_hash": ""
   },
   "platform/web/tools/shisha/jon/korish.py": {
@@ -8292,15 +8292,15 @@
     "semantic_hash": ""
   },
   "platform/web/tools/shisha/jon/sahna/poster.cjs": {
-    "mtime": 1798274592.9689698,
-    "seen": 1798275033.6116056,
-    "ast_hash": "e8bd88200c1620235cb6587ae0ff28ef",
+    "mtime": 1798276548.815937,
+    "seen": 1798277797.336001,
+    "ast_hash": "0a068853357dfaf48ded1cae4bfb9f19",
     "semantic_hash": ""
   },
   "platform/web/tools/shisha/jon/sahna/rasm.cjs": {
-    "mtime": 1798274592.9695144,
-    "seen": 1798275033.6116073,
-    "ast_hash": "6ccda15336fa65fe43baab81d97a8036",
+    "mtime": 1798277665.0154521,
+    "seen": 1798277797.3360028,
+    "ast_hash": "5b04281897050126a36d571357c6688f",
     "semantic_hash": ""
   },
   "platform/web/tools/shisha/jon/sahna/sahna.cjs": {
@@ -8334,9 +8334,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/engine/life.ts": {
-    "mtime": 1798274566.3661482,
-    "seen": 1798275033.6113796,
-    "ast_hash": "9ed91c993dcd9e69a0398f91b7231eaa",
+    "mtime": 1798276473.4164255,
+    "seen": 1798277797.3357992,
+    "ast_hash": "a40072374e4d7c77ad99b58d16b87a79",
     "semantic_hash": ""
   },
   "platform/web/src/engine/rocketLife.test.ts": {
@@ -8355,6 +8355,24 @@
     "mtime": 1798274433.1949534,
     "seen": 1798275033.6116018,
     "ast_hash": "cb2af20b8657c0330d1cb7984cf903f5",
+    "semantic_hash": ""
+  },
+  "platform/web/src/engine/thingLife.test.ts": {
+    "mtime": 1798276567.0336292,
+    "seen": 1798277797.3358297,
+    "ast_hash": "11888b971d24f375f55894eba265dce4",
+    "semantic_hash": ""
+  },
+  "platform/web/src/engine/thingLife.ts": {
+    "mtime": 1798276608.1456482,
+    "seen": 1798277797.3358316,
+    "ast_hash": "b883daf6214cd43efce7ffeaa0be98fc",
+    "semantic_hash": ""
+  },
+  "platform/web/tools/shisha/jon/buyum.py": {
+    "mtime": 1798276354.1755128,
+    "seen": 1798277797.335993,
+    "ast_hash": "cf9105bb7869cb752a435ebab2d94cb7",
     "semantic_hash": ""
   },
   "platform/web/package-lock.json": {

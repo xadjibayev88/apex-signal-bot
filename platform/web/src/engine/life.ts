@@ -12,6 +12,8 @@ export interface Life {
   step(dt: number, box: number, run: boolean): void;
   /** Yonida ekran bosildi; `gaze` — barmoq qaysi tomonda, −1…1. */
   poke(gaze: number): void;
+  /** Ancha vaqtdan keyin yana ko'rindi (sahifaga qaytildi). */
+  hello?(): void;
 }
 
 /** Oyna ko'tarila boshlagach kiradi. */

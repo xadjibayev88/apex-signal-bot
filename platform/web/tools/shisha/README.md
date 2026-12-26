@@ -8,15 +8,15 @@ Muhit: Python 3.13 (`pip install bpy==5.3.1 numpy scipy pillow opencv-python-hea
 |---|---|---|
 | Fon (suyuq shisha tasmalar) | `fon.py kun\|tun 810 110 chiqish.png 7` → `ton.py` (matn o'qiladigan ravshanlik) | `ui/fon-{kun,tun}.webp` |
 | Tugma va karta qirrasi (9 bo'lak) | `qirra.py kun\|tun chiqish.webp` | `ui/qirra-{kun,tun}.webp` |
-| Jonli buqa, ayiq, raketa | model: buqa va ayiq — `tozala.py` (silliqlash) → `jon/suyak.py` (yengillashtirish, suyak qo'yish), raketa — `jon/raketa.py`; keyin `jon/joyla.py`; yorug'lik: `jon/osmon.py` (keyin yana `joyla.py`: versiya raqami yangilanadi) | `ui/3d/*` va `src/ui/beastRig.ts` |
-| Ularning zaxira rasmi | `node jon/sahna/poster.cjs` | `ui/art/{bull,bear,rocket}-*.webp` |
-| Qolgan shakllar, raqamlar, AI tomchisi | `buyum/` (three.js) | `ui/art/*`, `ui/raqam-*.webp`, `ui/tomchi*.webp` |
+| Jonli shakllar | model: buqa va ayiq — `tozala.py` (silliqlash) → `jon/suyak.py` (yengillashtirish, suyak qo'yish), raketa — `jon/raketa.py`, tanga, qalqon, shamlar, strelka, olmos, dasta, vilka — `jon/buyum.py [nom,…]` (formuladan yasaladi, `pip install scikit-image meshoptimizer`); keyin `jon/joyla.py`; yorug'lik: `jon/osmon.py` (keyin yana `joyla.py`: versiya raqami yangilanadi) | `ui/3d/*` va `src/ui/beastRig.ts` |
+| Ularning zaxira rasmi | `node jon/sahna/poster.cjs [bull,coin,…]` | `ui/art/*-{kun,tun}.webp` |
+| Harakatsiz qulf va qo'ng'iroq, raqamlar, AI tomchisi | `buyum/` (three.js) | `ui/art/{lock,bell}-*.webp`, `ui/raqam-*.webp`, `ui/tomchi*.webp` |
 | PIN toshlari | `pin/hammasi.sh` → `pin/atlas.py` | `ui/pin/*.webp` va `src/ui/pinKadr.ts` |
 | Tovushlar | `ovoz.py` | `sfx/ui/*.wav` |
 
-Harakat — `src/engine/beastPose.ts` + `beastLife.ts` (buqa, ayiq) va `rocketLife.ts` (raketa, pufakchalar), sof hisob; ko'rinish — `src/ui/beastPaint.ts`.
+Harakat — `src/engine/beastPose.ts` + `beastLife.ts` (buqa, ayiq) `rocketLife.ts` (raketa, pufakchalar) va `thingLife.ts` (tanga, qalqon, shamlar va boshqalar), sof hisob; ko'rinish — `src/ui/beastPaint.ts`.
 Harakatni ilovasiz kadrma-kadr ko'rish: `node jon/sahna/rasm.cjs chiqish.png '[{"kind":"rocket","skin":"dark","from":200,"at":0.9}]' 300 4`
 (boshqa imkoniyatlari fayl boshida; suyak og'irliklari: `jon/korish.py`). `raketa.py`, `koz.py`, `webp.py` — avvalgi harakatsiz rasmlar uchun, endi ishlatilmaydi.
 
-Buqa va ayiq shakli Hunyuan3D'da yaratilgan (raketa — o'zimizning model). Hunyuan litsenziyasi natijani Yevropa Ittifoqi, Buyuk Britaniya va
+Buqa va ayiq shakli Hunyuan3D'da yaratilgan (qolgan hammasi — o'zimizning model). Hunyuan litsenziyasi natijani Yevropa Ittifoqi, Buyuk Britaniya va
 Janubiy Koreyada ishlatishga ruxsat bermaydi: ilova o'sha davlatlarga chiqsa, avval bu ikki shakl (`ui/3d/{bull,bear}.bin`, `ui/art/{bull,bear}-*.webp`, `jon/{buqa,ayiq}.rig.npz`) almashtiriladi.

@@ -1,23 +1,34 @@
-// Jonli shisha shakllarni (buqa, ayiq, raketa) chizadi: kutubxonasiz WebGL, bitta shader, uch qatlam.
+// Jonli shisha shakllarni (buqa, ayiq, raketa, tanga, qalqon, shamlar…) chizadi: kutubxonasiz WebGL, bitta shader, uch qatlam.
 // 1) eng orqadagi ichki devor, 2) eng uzoqdagi old yuza (uzoq oyoqlar tana orqali ko'rinadi), 3) yaqin yuza: oldingi ikki qatlamni
 // sindirib ko'rsatadi, qalin joyi aurora rangiga kiradi, ustidan yorug'lik qaytaradi. Muhit rasmi — public/ui/3d/osmon-*.webp.
-// Modellar — public/ui/3d/*.bin (tools/shisha/jon yasaydi), suyaklar holati — engine/beastLife.ts va rocketLife.ts.
+// Modellar — public/ui/3d/*.bin (tools/shisha/jon yasaydi), suyaklar holati — engine/beastLife.ts, rocketLife.ts, thingLife.ts.
 import type { Skin } from '../engine/theme';
 import { point } from '../engine/beastPose';
 import { MIDDLE, SPAN } from '../engine/rocketLife';
-import { RIGS, type BeastKind, type Vec, MODEL_V } from './beastRig';
+import { RIGS, SEATS, type BeastKind, type ThingKind, type Vec, MODEL_V } from './beastRig';
 
-export type LiveKind = BeastKind | 'rocket';
+export type LiveKind = BeastKind | 'rocket' | ThingKind;
+export const isThing = (k: LiveKind): k is ThingKind => k in SEATS;
 
 const DIR = './ui/3d/';
 /** Tuval rasm qutisidan necha marta keng: shox, dum va sakrash chetga tegmasin. */
 export const OVER = 1.56;
 /** Kamera: `yaw` — jonivor qancha burilgan, `span` — qutiga necha birlik sig'adi, `x`, `y` — qutining markazi (birlik). */
-const VIEW: Record<LiveKind, { yaw: number; span: number; x: number; y: number }> = {
+export const VIEW: Record<LiveKind, { yaw: number; span: number; x: number; y: number }> = {
   bull: { yaw: -48, span: 1.42, x: -0.165, y: 0.163 },
   bear: { yaw: -58, span: 1.8, x: -0.075, y: -0.079 },
   rocket: { yaw: 0, span: SPAN, x: MIDDLE.x, y: MIDDLE.z },
+  coin: { yaw: 0, span: 2.5, x: 0, y: 0 },
+  shield: { yaw: 0, span: 2.5, x: 0, y: 0 },
+  candles: { yaw: 0, span: 2.55, x: 0, y: 0.03 },
+  arrow: { yaw: 0, span: 2.4, x: 0, y: 0 },
+  gem: { yaw: 0, span: 2.35, x: 0, y: -0.08 },
+  stack: { yaw: 0, span: 2.5, x: 0.1, y: -0.1 },
+  plug: { yaw: 0, span: 2.4, x: 0, y: 0 },
 };
+/** Shisha: quyuqligi (qalin joyi qanchalik bo'yaladi), qoraygan joyiga qo'shiladigan aurora rangi, ortidagi parda va yupqa joyining rangi. */
+const GLASS: Partial<Record<LiveKind, readonly [number, number, number, number]>> = { rocket: [0.62, 0.57, 0, 0] };
+const THING = [1.1, 0.5, 0.42, 0.62] as const;
 const PITCH = (9 * Math.PI) / 180;
 const DIST = 6.6;
 const MAX_BONES = 21;
@@ -40,21 +51,22 @@ void main(){
 }`;
 
 const FRAG = `precision highp float;
-uniform sampler2D uE,uA,uB;uniform vec2 uR;uniform float uK,uU,uTun,uD;
+uniform sampler2D uE,uA,uB;uniform vec2 uR;uniform float uK,uU,uTun,uD,uL,uV,uT;
 varying vec3 vN,vV,vO;
 const float I=1.37;
 vec3 sky(vec3 d){vec3 c=texture2D(uE,vec2(atan(d.x,-d.z)*.1591549+.5,.5-asin(clamp(d.y,-1.,1.))*.3183099)).rgb;return c*c*8.;}
+vec3 veil(vec3 d){if(uV<=0.)return sky(d);d=normalize(d+vec3(vV.xy*uV,0.));float v=fract((d.y*2.3+d.x*.55+sin(d.x*3.1+.6)*.32)*1.6+.2);return sky(d)*(.78+.62*v*v*smoothstep(1.,.95,v));}
 vec4 pack(vec3 c){return vec4(sqrt(clamp(c/8.,0.,1.)),vV.z*.28+.5);}
 float dep(float a){return (a-.5)/.28;}
 vec3 far(vec2 u,vec3 d){
  vec4 b=texture2D(uB,u);if(uK>1.5&&b.a>.02&&dep(b.a)<vV.z-.09)return b.rgb*b.rgb*8.;
- vec4 a=texture2D(uA,u);return a.a>.02?a.rgb*a.rgb*8.:sky(d);}
+ vec4 a=texture2D(uA,u);return a.a>.02?a.rgb*a.rgb*8.:veil(d);}
 void main(){
  vec3 d=normalize(vec3(vV.xy,vV.z-${DIST.toFixed(1)})),N=normalize(vN);
  if(uK<.5){
   vec3 n=-N;n=normalize(vec3(n.xy,max(n.z,.03)));
   vec3 o=refract(d,n,I),r=sky(reflect(d,n));float f=.04+.96*pow(1.-max(dot(-d,n),0.),5.);
-  gl_FragColor=pack(dot(o,o)<.01?r:mix(sky(o),r,f));return;}
+  gl_FragColor=pack(dot(o,o)<.01?r:mix(veil(o),r,f));return;}
  N=normalize(vec3(N.xy,max(N.z,.03)));
  float c=max(dot(-d,N),0.),F=.10+.90*pow(1.-c,5.);
  vec2 u=gl_FragCoord.xy/uR;vec3 t=refract(d,N,1./I);
@@ -65,7 +77,7 @@ void main(){
  vec3 tint=mix(mix(vec3(.06,.76,.66),vec3(.09,.40,1.),smoothstep(0.,.36,g)),mix(vec3(.17,.14,1.),vec3(.52,.18,1.),smoothstep(.62,1.,g)),smoothstep(.30,.68,g));
  q*=exp(-th*uD*mix(.95,.72,uTun)*(1.-tint));
  q*=mix(vec3(1.),mix(vec3(.16,.26,1.),vec3(.14,.30,1.),uTun),smoothstep(.34,.92,1.-c)*.80);
- q+=(1.-uD)*1.5*tint*exp(-4.*dot(q,vec3(1.)));
+ q=mix(q,dot(q,vec3(.3,.5,.2))*tint*2.8+.02,uT);q+=uL*tint*exp(-4.*dot(q,vec3(1.)));
  q=mix(q,sky(reflect(d,N)),F);
  if(uK<1.5){gl_FragColor=pack(q);return;}
  q+=vec3(.20,.34,.62)*pow(1.-c,6.);
@@ -147,6 +159,7 @@ export class BeastPainter {
     this.layers = [0, 1].map(() => ({ fb: gl.createFramebuffer()!, tex: gl.createTexture()!, depth: gl.createRenderbuffer()! }));
   }
 
+  owns(kind: LiveKind): boolean { return this.models.has(kind); }
   has(kind: LiveKind, skin: Skin): boolean { return this.models.has(kind) && this.skies.has(skin); }
 
   /** Har fayl bir marta so'raladi; yiqilsa keyingi chaqiruvda qaytadan. */
@@ -156,11 +169,13 @@ export class BeastPainter {
     return j;
   }
 
-  async load(kind: LiveKind, skin: Skin): Promise<void> {
-    await Promise.all([this.once('shader', () => linked(this.gl, [this.body, this.shade])), this.once(kind, () => this.model(kind)), this.once(skin, () => this.sky(skin))]);
+  async light(skin: Skin): Promise<void> {
+    await Promise.all([this.once('shader', () => linked(this.gl, [this.body, this.shade])), this.once(skin, () => this.sky(skin))]);
   }
 
-  private async model(kind: LiveKind): Promise<void> {
+  model(kind: LiveKind): Promise<void> { return this.once(kind, () => this.fetch(kind)); }
+
+  private async fetch(kind: LiveKind): Promise<void> {
     const { gl } = this;
     const r = await fetch(`${DIR}${kind}.bin?v=${MODEL_V}`);
     if (!r.ok) throw new Error(String(r.status));
@@ -214,12 +229,21 @@ export class BeastPainter {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 
-  /** Bitta kadr. `mats` — suyaklar matritsasi, `glow` — dvigatel cho'g'i. */
-  draw(kind: LiveKind, skin: Skin, mats: Float32Array, glow = 0): void {
+  /** Bir kadr necha ms chizilishi (tugashini kutadi): telefon kuchini ilova tinch turganda bilib olish uchun. */
+  time(kind: LiveKind, skin: Skin, mats: Float32Array): number {
+    const at = performance.now();
+    this.draw(kind, skin, mats);
+    this.gl.readPixels(0, 0, 1, 1, this.gl.RGBA, this.gl.UNSIGNED_BYTE, new Uint8Array(4));
+    return performance.now() - at;
+  }
+
+  /** Bitta kadr. `mats` — suyaklar matritsasi, `glow` — dvigatel cho'g'i, `px` — tuvalning qancha qismiga chiziladi (chap past burchakdan),
+   *  `lift` — tuvalning o'zi joyidan qancha yuqorida (shakl eniga nisbatan): soya yerda qoladi. */
+  draw(kind: LiveKind, skin: Skin, mats: Float32Array, glow = 0, px = this.canvas.width, lift = 0): void {
     const { gl, body, canvas } = this, m = this.models.get(kind), sky = this.skies.get(skin);
     if (!m || !sky) return;
     const v = VIEW[kind], yaw = (v.yaw * Math.PI) / 180, cam = [Math.cos(yaw), Math.sin(yaw), Math.cos(PITCH), Math.sin(PITCH)];
-    const units = v.span * OVER, px = canvas.width;
+    const units = v.span * OVER, full = canvas.width;
     gl.viewport(0, 0, px, px);
     gl.disable(gl.BLEND);
     gl.enable(gl.DEPTH_TEST);
@@ -240,10 +264,10 @@ export class BeastPainter {
     gl.uniform4fv(this.u(body, 'uM'), mats);
     gl.uniform4f(this.u(body, 'uC'), cam[0], cam[1], cam[2], cam[3]);
     gl.uniform4f(this.u(body, 'uF'), v.x, v.y, 2 / units, 0);
-    gl.uniform2f(this.u(body, 'uR'), px, px);
-    gl.uniform1f(this.u(body, 'uU'), 1 / units);
+    gl.uniform2f(this.u(body, 'uR'), full, full);
+    gl.uniform1f(this.u(body, 'uU'), px / full / units);
     gl.uniform1f(this.u(body, 'uTun'), skin === 'dark' ? 1 : 0);
-    gl.uniform1f(this.u(body, 'uD'), kind === 'rocket' ? 0.62 : 1); // raketa yo'g'on va silliq: shishasi yengilroq, qoraygan joyi aurora rangiga o'tadi
+    (GLASS[kind] ?? (isThing(kind) ? THING : [1, 0, 0, 0])).forEach((g, i) => gl.uniform1f(this.u(body, ['uD', 'uL', 'uV', 'uT'][i]), g));
     ['uE', 'uA', 'uB'].forEach((n, i) => gl.uniform1i(this.u(body, n), i));
     const bind = (i: number, t: WebGLTexture) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); };
     const layer = (k: number, fb: WebGLFramebuffer | null, a: WebGLTexture, b: WebGLTexture) => {
@@ -255,7 +279,7 @@ export class BeastPainter {
       gl.depthFunc(k < 2 ? gl.GREATER : gl.LESS);
       gl.cullFace(k ? gl.BACK : gl.FRONT);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      if (k === 2) this.blots(kind, skin, cam, units, mats, glow);
+      if (k === 2) this.blots(kind, skin, cam, units, mats, glow, lift);
       gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0);
     };
     const [A, B] = this.layers;
@@ -265,7 +289,7 @@ export class BeastPainter {
     layer(2, null, A.tex, B.tex);
   }
 
-  private blots(kind: LiveKind, skin: Skin, cam: number[], units: number, mats: Float32Array, glow: number): void {
+  private blots(kind: LiveKind, skin: Skin, cam: number[], units: number, mats: Float32Array, glow: number, lift: number): void {
     const { gl, shade } = this, v = VIEW[kind], q = new Float32Array(20).fill(1), dark = skin === 'dark';
     for (let i = 3; i < 20; i += 4) q[i] = 0; // ishlatilmagan dog' ko'rinmaydi
     const spot = (i: number, p: Vec, size: number, dark: number, z = p[2]) => {
@@ -273,7 +297,16 @@ export class BeastPainter {
       q.set([((x - v.x) * 2) / units / h, ((up - v.y) * 2) / units / h, (size * 2) / units, dark], i * 4);
     };
     let ink: number[], flat = 0.3;
-    if (kind === 'rocket') {
+    if (isThing(kind)) {
+      // Muallaq turgan buyumning yumshoq soyasi: ko'tarilsa ochroq va kichikroq. Shamlarda har birining o'z ostida
+      flat = 0.2;
+      ink = dark ? [0.03, 0.03, 0.2, 0.42] : [0.16, 0.16, 0.62, 0.2];
+      const seats = SEATS[kind], many = kind === 'candles', wide = kind === 'stack' ? 0.8 : many ? 0.3 : 0.62;
+      (many ? [0, 4, 8] : [0]).forEach((b, i) => {
+        const c = point(mats, [0, seats[b][12], 0], b * 12), high = Math.max(0, c[2] - seats[b][11]) + lift * v.span;
+        spot(i, [c[0], c[1], -1.16 - (lift * v.span) / cam[2]], wide / (1 + 0.5 * high), Math.max(0, 1 - lift / 0.34) / (1 + 1.5 * high));
+      });
+    } else if (kind === 'rocket') {
       flat = 1;
       ink = dark ? [0.62, 0.92, 1, 0.55] : [1, 1, 1, 0.5];
       [0.92, 1.08, 1.34].forEach((y, i) => spot(i, point(mats, [0, y, 0]), 0.13 + 0.09 * i + 0.03 * glow, [0.75, 0.4, 0.22][i] * Math.min(glow, 2.4)));

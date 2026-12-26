@@ -221,7 +221,7 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
         <div className="aur-hero" aria-hidden={done}>
           <div>
             <h1>{login ? 'Xush kelibsiz' : title ?? 'Profil yarating'}</h1>
-            <p>{login ? "Signallar osmonini ochish uchun hisobingizga kiring." : 'Bir daqiqada hisob oching va signallarni oling.'}</p>
+            <p>{login ? "Signallarni ko'rish uchun hisobingizga kiring." : 'Bir daqiqada hisob oching va signallarni oling.'}</p>
           </div>
           <Art3D key={login ? 'b' : 'r'} kind={login ? 'bull' : 'rocket'} size={176} run={done} />
         </div>
@@ -298,7 +298,7 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
 
         {done && (
           <div className="aur-welcome" role="status">
-            <h2>{firstName ? `Osmonga xush kelibsiz, ${firstName}` : 'Osmonga xush kelibsiz'}</h2>
+            <h2>{firstName ? `Apexoryga xush kelibsiz, ${firstName}` : 'Apexoryga xush kelibsiz'}</h2>
             <p>Siz tizimga kirdingiz. Bugungi signallar sizni kutmoqda.</p>
             <button type="button" onClick={onDone}>Davom etish</button>
           </div>

@@ -1,4 +1,5 @@
-// Buqa (Long, kirish), ayiq (Short, zararli davr) va raketa (ro'yxatdan o'tish, sozlamalar saqlandi): jonli 3D. Dvigatel (ui/beast.ts) birinchi ekran tinchigach yuklanadi;
+// Jonli 3D shakl: buqa (Long, kirish), ayiq (Short, zararli davr), raketa (ro'yxatdan o'tish), tanga (Balans), qalqon, shamlar va boshqalar.
+// Dvigatel (ui/beast.ts) birinchi ekran tinchigach yuklanadi;
 // u kelmaguncha, WebGL yo'q bo'lsa yoki «kam harakat» yoqilgan bo'lsa — o'sha holatdagi tayyor rasm turadi.
 import { memo, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { whenCalm } from '../engine/calm';
@@ -11,7 +12,7 @@ let engine: Engine | null = null;
 let coming: Promise<Engine> | null = null;
 const load = (): Promise<Engine> => (coming ??= import('../ui/beast').then(async (m) => { await m.warm(); engine = m; return m; }).catch((e: unknown) => { coming = null; throw e; }));
 
-/** Trafik tejash yoqilgan telefonda oldindan emas, jonivor chiqqanda yuklanadi. */
+/** Trafik tejash yoqilgan telefonda oldindan emas, shakl chiqqanda yuklanadi. */
 const saver = () => !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 whenCalm(() => { if (!reducedMotion() && !saver()) void load().catch(() => undefined); });
 
@@ -19,7 +20,7 @@ whenCalm(() => { if (!reducedMotion() && !saver()) void load().catch(() => undef
 export const Beast = memo(function Beast({ kind, size, className = '', style, run = false }: { kind: LiveKind; size: number; className?: string; style?: CSSProperties; run?: boolean }) {
   const host = useRef<HTMLSpanElement>(null);
   const skin = useSkin();
-  // Dvigatel tayyor bo'lsa rasm bir lahza ham ko'rinmaydi: jonivor ekran chetidan o'zi yugurib kiradi
+  // Dvigatel tayyor bo'lsa rasm bir lahza ham ko'rinmaydi: shakl ekranga o'zi kirib keladi
   const [enter] = useState(() => !reducedMotion() && !!engine?.ready(kind));
   useLayoutEffect(() => {
     const el = host.current;
@@ -27,7 +28,15 @@ export const Beast = memo(function Beast({ kind, size, className = '', style, ru
     if (enter && engine?.ready(kind)) return engine.show(el, kind, true);
     let gone = false;
     let off = () => {};
-    void load().then((m) => { if (!gone) off = m.show(el, kind, false); }).catch(() => undefined);
+    // Hali ochilmagan sahifadagi shakl sahifa ochilganda o'zi kirib keladi, ko'rinib turgani esa joyida jonlanadi
+    const start = () => { void load().then((m) => { if (!gone) off = m.show(el, kind, !!el.closest('[hidden]')); }).catch(() => undefined); };
+    whenCalm(() => {
+      if (gone) return;
+      if (!saver()) { start(); return; }
+      const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); start(); } });
+      io.observe(el);
+      off = () => io.disconnect();
+    });
     return () => { gone = true; off(); };
   }, [kind, enter]);
   return (

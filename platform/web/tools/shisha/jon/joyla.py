@@ -1,6 +1,6 @@
-# joyla.py — {buqa,ayiq,raketa}.rig.npz → public/ui/3d/<nom>.bin (delta + bayt tekisliklari) va src/ui/beastRig.ts (bo'g'imlar). O'qish: src/ui/beastPaint.ts `unpack`.
+# joyla.py — *.rig.npz → public/ui/3d/<nom>.bin (delta + bayt tekisliklari) va src/ui/beastRig.ts (bo'g'imlar, buyum qismlarining joyi). O'qish: src/ui/beastPaint.ts `unpack`.
 import numpy as np, gzip, hashlib, os
-HERE=os.path.dirname(os.path.abspath(__file__))+'/'; W=os.path.abspath(HERE+'../../..')+'/'; Q=2047; out={}; V=hashlib.md5()
+HERE=os.path.dirname(os.path.abspath(__file__))+'/'; W=os.path.abspath(HERE+'../../..')+'/'; Q=2047; out={}; seats={}; V=hashlib.md5()
 def order(f,nv):  # uchburchaklarni qo'shnilik bo'yicha ketma-ket teradi: fayl kichrayadi, video karta tez chizadi
     by=[[] for _ in range(nv)]
     for i,t in enumerate(f):
@@ -24,8 +24,9 @@ def order(f,nv):  # uchburchaklarni qo'shnilik bo'yicha ketma-ket teradi: fayl k
             cache.append(a)
         cache=cache[-32:]
     return np.array(res)
-for n,k in (('buqa','bull'),('ayiq','bear'),('raketa','rocket')):
-    D=np.load(HERE+n+'.rig.npz'); v,nr,f,w=D['v'].astype(float),D['n'].astype(float),order(D['f'],len(D['v'])),D['w']; seen={}
+THINGS=(('tanga','coin'),('qalqon','shield'),('shamlar','candles'),('strelka','arrow'),('olmos','gem'),('dasta','stack'),('vilka','plug'))
+for n,k in (('buqa','bull'),('ayiq','bear'),('raketa','rocket'),*THINGS):
+    D=np.load(HERE+n+'.rig.npz'); v,nr,f,w=D['v'].astype(float),D['n'].astype(float),order(D['f'],len(D['v'])),np.pad(D['w'],((0,0),(0,max(0,3-D['w'].shape[1])))); seen={}
     for t in f:
         for a in t: seen.setdefault(int(a),len(seen))
     od=np.array(list(seen)); mp=np.zeros(len(v),int); mp[od]=np.arange(len(od)); f=mp[f]; v,nr,w=v[od],nr[od],w[od]
@@ -38,8 +39,11 @@ for n,k in (('buqa','bull'),('ayiq','bear'),('raketa','rocket')):
     raw=np.concatenate([np.array([len(v),len(f)*3],np.uint16).view(np.uint8)]+[pl(zz(dp[:,i])) for i in range(3)]+[o[:,0],o[:,1]]+[top[:,i].astype(np.uint8) for i in range(3)]+[q[:,1].astype(np.uint8),q[:,2].astype(np.uint8)]+[pl(ix)]).tobytes()
     open(W+f'public/ui/3d/{k}.bin','wb').write(raw); V.update(raw); print(k,len(v),len(f),'xom',len(raw),'gzip',len(gzip.compress(raw,6)))
     if 'names' in D: out[k]={str(b):[[round(float(x),3) for x in h],[round(float(x),3) for x in t]] for b,h,t in zip(D['names'],D['head'],D['tail'])}
-ts="// Buqa va ayiq suyaklari (tools/shisha/jon/joyla.py yozadi, qo'lda o'zgartirilmaydi). Koordinata: x yon, y orqaga, z tepaga.\n// tos — chanoq, kokrak, boyin, bosh; o, p — old oyoqlar, q, r — orqa oyoqlar (0 son, 1 boldir, 2 tuyoq); d — dum.\nexport type Vec = readonly [number, number, number];\nexport type Bones = Readonly<Record<string, readonly [Vec, Vec]>>;\nexport type BeastKind = 'bull' | 'bear';\n\nexport const RIGS: Readonly<Record<BeastKind, Bones>> = {\n"
+    if 'seat' in D: seats[k]=[[round(float(x),4)+0. for x in m.ravel()] for m in D['seat']]
+ts="// Buqa va ayiq suyaklari (tools/shisha/jon/joyla.py yozadi, qo'lda o'zgartirilmaydi). Koordinata: x yon, y orqaga, z tepaga.\n// tos — chanoq, kokrak, boyin, bosh; o, p — old oyoqlar, q, r — orqa oyoqlar (0 son, 1 boldir, 2 tuyoq); d — dum.\nexport type Vec = readonly [number, number, number];\nexport type Bones = Readonly<Record<string, readonly [Vec, Vec]>>;\nexport type BeastKind = 'bull' | 'bear';\nexport type ThingKind = "+" | ".join(f"'{k}'" for _,k in THINGS)+";\n\nexport const RIGS: Readonly<Record<BeastKind, Bones>> = {\n"
 for m in ('kun','tun'): V.update(open(W+f'public/ui/3d/osmon-{m}.webp','rb').read())
 ts=ts.replace("export const RIGS",f"/** Model va yorug'lik fayllari versiyasi: o'zgarsa telefondagi eski nusxa ishlatilmaydi. */\nexport const MODEL_V = '{V.hexdigest()[:8]}';\n\nexport const RIGS")
 for k,b in out.items(): ts+=f"  {k}: {{\n"+''.join(f"    {x}: [[{', '.join(map(str,h))}], [{', '.join(map(str,t))}]],\n" for x,(h,t) in b.items())+"  },\n"
+ts+="};\n\n/** Buyum qismlari, har suyakka bittadan: burilish 3×3 (modeldan buyumga), qism markazi x y z, modelda rang o'qidagi (y) o'rni. */\nexport const SEATS: Readonly<Record<ThingKind, readonly (readonly number[])[]>> = {\n"
+for k,m in seats.items(): ts+=f"  {k}: ["+', '.join('['+', '.join(f'{x:g}' for x in a)+']' for a in m)+"],\n"
 open(W+'src/ui/beastRig.ts','w').write(ts+"};\n")

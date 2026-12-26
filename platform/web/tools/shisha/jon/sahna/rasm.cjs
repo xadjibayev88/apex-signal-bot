@@ -9,13 +9,13 @@ const ochish = require('./sahna.cjs'), [out, list, box = '300', cols = '4'] = pr
     const { BeastPainter, OVER, RIGS, bones, poseAt, life } = window.B, P = new BeastPainter(), S = Math.round(B * OVER), F = 1 / 60;
     for (const q of L) {
       const skin = q.skin ?? 'light', d = document.createElement('div'); d.className = 'c'; d.style.cssText = `width:${cell}px;height:${cell}px;background-image:url(ui/fon-${skin === 'dark' ? 'tun' : 'kun'}.webp)`;
-      let mats, glow, at = '';
+      let mats, glow, lift = 0, at = '';
       if (q.at !== undefined) {
         const l = life(q.kind, q.from ?? 0); let t = 0, hit = false;
         for (; t < q.at - F / 2; t += F) { if (q.poke !== undefined && !hit && t >= q.poke) { hit = true; l.poke(0); } l.step(F, B, q.run !== undefined && t >= q.run); }
-        const { x, y, scale, alpha } = l.place; mats = l.mats; glow = l.glow; at = `transform:translate(${x}px,${y}px) scale(${scale});opacity:${alpha};`;
+        const { x, y, scale, alpha } = l.place; mats = l.mats; glow = l.glow; lift = Math.max(0, -y / B); at = `transform:translate(${x}px,${y}px) scale(${scale});opacity:${alpha};`;
       } else mats = bones(RIGS[q.kind], poseAt(q.kind, { t: 0, run: 0, stride: 0, act: null, u: 0, ...q }), new Float32Array(Object.keys(RIGS[q.kind]).length * 12));
-      await P.load(q.kind, skin); P.resize(S); P.draw(q.kind, skin, mats, glow);
+      await Promise.all([P.light(skin), P.model(q.kind)]); P.resize(S); P.draw(q.kind, skin, mats, glow, S, lift);
       const c = document.createElement('canvas'); c.width = c.height = S; c.getContext('2d').drawImage(P.canvas, 0, 0); c.style.cssText = `${at}left:${(cell - S) / 2}px;top:${(cell - S) / 2}px`; d.append(c); document.body.append(d);
     }
   }, { L, B, C, cell });
