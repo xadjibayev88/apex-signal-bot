@@ -10,6 +10,7 @@ import { useTelegramChrome } from './engine/tgui';
 import { Dock, AI_EVENT, type DockItem } from './nx/Dock';
 import { CopyWizardHost } from './nx/CopyWizard';
 import { Chat, ChatButton, CHAT_EVENT } from './nx/Chat';
+import { loadVoice, VOICE_EVENT, type VoiceOpen } from './voice/open';
 import { PaneGuard } from './nx/PaneGuard';
 import { whenCalm } from './engine/calm';
 
@@ -22,11 +23,13 @@ const loaders = {
   Profile: () => import('./screens/Profile').then((m) => ({ default: m.Profile })),
 };
 const ApexAI = lazy(() => import('./nx/ApexAI').then((m) => ({ default: m.ApexAI })));
+const VoiceScene = lazy(loadVoice);
+const CalcSheet = lazy(() => import('./screens/SignalTools').then((m) => ({ default: m.CalcSheet })));
 const MarketPage = lazy(loaders.Market);
 const StatsPage = lazy(loaders.Stats);
 const WalletPage = lazy(loaders.Wallet);
 const Profile = lazy(loaders.Profile);
-whenCalm(() => Object.values(loaders).forEach((l) => void l().catch(() => undefined)));
+whenCalm(() => [...Object.values(loaders), loadVoice].forEach((l) => void l().catch(() => undefined)));
 
 function useMedia(q: string): boolean {
   return useSyncExternalStore(
@@ -151,6 +154,15 @@ export function App() {
     return () => window.removeEventListener(AI_EVENT, on);
   }, []);
   const [closeAi] = useState(() => () => setAi(false));
+  const [voice, setVoice] = useState<VoiceOpen | null>(null);
+  useEffect(() => {
+    const on = (e: Event) => { setVoice((v) => v ?? (e as CustomEvent<VoiceOpen>).detail); setAi(false); };
+    window.addEventListener(VOICE_EVENT, on);
+    return () => window.removeEventListener(VOICE_EVENT, on);
+  }, []);
+  const [closeVoice] = useState(() => () => setVoice(null));
+  const [voiceToText] = useState(() => () => { setVoice(null); setAi(true); });
+  const [calc, setCalc] = useState(false);
   const [chat, setChat] = useState(false);
   const [openChat] = useState(() => () => setChat(true));
   const [closeChat] = useState(() => () => setChat(false));
@@ -160,9 +172,9 @@ export function App() {
   }, [openChat]);
   useLayoutEffect(() => { // AI yoki chat ochilsa menyu pastga cho'kadi, fon yaqinlashadi
     const d = document.documentElement.dataset;
-    if (ai || chat) d.over = ai ? 'ai' : 'chat'; else delete d.over;
-  }, [ai, chat]);
-  useTelegramChrome(ai || chat || tab !== 'signals', () => (!window.dispatchEvent(new Event('apex:back', { cancelable: true })) ? undefined : ai ? setAi(false) : chat ? setChat(false) : goStable('signals')));
+    if (ai || chat || voice) d.over = chat ? 'chat' : 'ai'; else delete d.over;
+  }, [ai, chat, voice]);
+  useTelegramChrome(ai || chat || !!voice || tab !== 'signals', () => (!window.dispatchEvent(new Event('apex:back', { cancelable: true })) ? undefined : voice ? setVoice(null) : ai ? setAi(false) : chat ? setChat(false) : goStable('signals')));
 
   return (
     <div className="shell">
@@ -190,7 +202,13 @@ export function App() {
       )}
 
       <CopyWizardHost />
-      <Dock items={NAV_TABS} active={navTab} onSelect={goStable} aiOpen={ai} />
+      <Dock items={NAV_TABS} active={navTab} onSelect={goStable} aiOpen={ai || !!voice} />
+      {voice && (
+        <Suspense fallback={null}>
+          <VoiceScene from={voice} onClose={closeVoice} onText={voiceToText} onGo={(p) => { setVoice(null); if (p === 'calc') setCalc(true); else if (p === 'chat') setChat(true); else goStable(p); }} />
+        </Suspense>
+      )}
+      {calc && <Suspense fallback={null}><CalcSheet onClose={() => setCalc(false)} /></Suspense>}
       {ai && (
         <Suspense fallback={null}>
           <ApexAI onClose={closeAi} onGo={(t) => goStable(t === 'premium' ? 'wallet' : (t as Tab))} />

@@ -14,6 +14,8 @@ import { AuthScreen } from './Auth';
 import { LANGUAGES, LANG_EVENT, currentLang, type Lang } from '../i18n';
 import { chooseLanguage } from '../i18n/choose';
 import { ThemeSetting } from '../components/ThemeSetting';
+import { SkinToggle } from '../ui/SkinToggle';
+import { useSkin } from '../nx/useSkin';
 import { MotionSetting } from '../components/MotionSetting';
 import { SoundSetting } from '../components/SoundSetting';
 import { AutoTradePanel } from '../nx/Futures';
@@ -94,6 +96,8 @@ export function Profile(_: { onPremium?: () => void }) {
         </button>
       </div>
 
+      <SkinCard />
+
       <div className="nx-group pf-menu">
         {MENU.map(([k, icon, title, sub]) => (k === 'auto' && !u ? null : (
           <button key={k} type="button" className="nx-group-row" aria-haspopup="dialog" onClick={() => { haptic(); setOpen(k); }}>
@@ -169,6 +173,17 @@ export function Profile(_: { onPremium?: () => void }) {
       </p>
       {auth && <AuthScreen initial="login" onDone={() => setAuth(false)} onSkip={() => setAuth(false)} />}
     </div>
+  );
+}
+
+/** Kun va tun: katta shisha tugma. */
+function SkinCard() {
+  const dark = useSkin() === 'dark';
+  return (
+    <section className="nx-card rj-card" aria-label="Ko'rinish">
+      <span className="nx-row-t"><b>Ko'rinish</b><small>{dark ? 'Tungi rejim' : 'Kunduzgi rejim'}</small></span>
+      <SkinToggle />
+    </section>
   );
 }
 

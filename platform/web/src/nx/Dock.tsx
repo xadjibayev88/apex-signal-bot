@@ -1,11 +1,13 @@
 // Pastki menyu «Dock» — suyuq shisha (egasi 2026-12-26): 4 bo'lim va o'rtada Apex AI tomchisi (u bo'lim emas, yordamchini ochadi).
 // Tanlangan joydagi tomchi yangi bo'limga cho'zilib oqib boradi; barmoqni menyu bo'ylab surib ham bo'lim tanlash mumkin.
 // Orqasidagi sahifa chetlarida haqiqiy linzadek sinadi (ui/lens.ts). Ko'rinishi: ui/shell.css.
-import { memo, useCallback, useEffect, useLayoutEffect, useRef, type CSSProperties, type PointerEvent } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { Ic, type IconName } from '../components/Icons';
 import { haptic } from '../engine/tgui';
 import { reducedMotion } from '../engine/reduce-motion';
 import { useLens } from '../ui/lens';
+import { whenCalm } from '../engine/calm';
+import { loadVoice, openVoice, takeTip } from '../voice/open';
 
 export type DockItem<T extends string> = { id: T; label: string; icon: IconName };
 
@@ -16,6 +18,10 @@ const AI_SLOT = 2;
 const PAD = 5;
 /** Shuncha piksel yonga surilsa — bosish emas, tomchini sudrash. */
 const DRAG_PX = 9;
+/** Tomchi shuncha bosib turilsa — ovozli suhbat (tez bosilsa yozma suhbat). */
+const HOLD_MS = 260;
+/** «Bosib turib gapiring» eslatmasi: birinchi ekran tinchigach chiqadi, o'zi ketadi. */
+const TIP_AFTER_MS = 2400, TIP_MS = 5200;
 
 function DockInner<T extends string>({ items, active, onSelect, aiOpen }: { items: readonly DockItem<T>[]; active: T; onSelect: (id: T) => void; aiOpen: boolean }) {
   // 5 ta joy: 0,1 — bo'limlar, 2 — AI, 3,4 — bo'limlar.
@@ -28,6 +34,38 @@ function DockInner<T extends string>({ items, active, onSelect, aiOpen }: { item
   const was = useRef(idx);
   const grab = useRef<{ x: number; id: number; on: boolean; at: number } | null>(null);
   const swallow = useRef(false);
+  const hold = useRef(0);
+  const [swell, setSwell] = useState(false);
+  const [tip, setTip] = useState(false);
+  useEffect(() => {
+    let a = 0, b = 0, gone = false;
+    whenCalm(() => {
+      if (gone) return;
+      a = window.setTimeout(() => {
+        const h = document.documentElement;
+        if (h.dataset.over || h.dataset.sheet || h.classList.contains('is-locked') || !takeTip()) return;
+        setTip(true);
+        b = window.setTimeout(() => setTip(false), TIP_MS);
+      }, TIP_AFTER_MS);
+    });
+    return () => { gone = true; window.clearTimeout(a); window.clearTimeout(b); };
+  }, []);
+  const letGo = () => { window.clearTimeout(hold.current); hold.current = 0; setSwell(false); };
+  const pressAi = (e: PointerEvent) => {
+    if (!e.isPrimary || e.button) return;
+    setSwell(true);
+    setTip(false);
+    void loadVoice().catch(() => undefined);
+    hold.current = window.setTimeout(() => {
+      letGo();
+      grab.current = null;
+      swallow.current = true; // barmoq ko'tarilganda yozma suhbat ochilib ketmasin
+      const free = () => { window.setTimeout(() => { swallow.current = false; }, 60); };
+      window.addEventListener('pointerup', free, { once: true });
+      window.addEventListener('pointercancel', free, { once: true });
+      openVoice(true);
+    }, HOLD_MS);
+  };
 
   useLayoutEffect(() => {
     const el = drop.current, a = was.current;
@@ -57,6 +95,7 @@ function DockInner<T extends string>({ items, active, onSelect, aiOpen }: { item
     if (!g.on) {
       if (Math.abs(e.clientX - g.x) < DRAG_PX) return;
       g.on = true;
+      letGo();
       nav.current!.setPointerCapture(e.pointerId);
       nav.current!.classList.add('drag');
     }
@@ -69,6 +108,7 @@ function DockInner<T extends string>({ items, active, onSelect, aiOpen }: { item
   const up = (e: PointerEvent) => {
     const g = grab.current, el = drop.current;
     grab.current = null;
+    letGo();
     if (!g?.on || !el || !nav.current) return;
     nav.current.classList.remove('drag');
     swallow.current = true;
@@ -81,7 +121,7 @@ function DockInner<T extends string>({ items, active, onSelect, aiOpen }: { item
     onSelect(slots[to]!.id);
   };
   const settle = (el: HTMLElement, from: number) => el.animate([{ translate: `${from * 100}% 0`, scale: '1.08 1.12' }, { translate: `${idx * 100}% 0`, scale: '1 1' }], { duration: 380, easing: 'cubic-bezier(.23, 1, .32, 1)' });
-  useEffect(() => () => { grab.current = null; }, []);
+  useEffect(() => () => { grab.current = null; window.clearTimeout(hold.current); }, []);
 
   return (
     <nav
@@ -90,6 +130,7 @@ function DockInner<T extends string>({ items, active, onSelect, aiOpen }: { item
       onClickCapture={(e) => { if (swallow.current) { e.stopPropagation(); e.preventDefault(); } }}
     >
       <span ref={drop} className={`nx-dock-ind ${idx < 0 ? 'none' : ''}`} aria-hidden="true" />
+      {tip && <span className="nx-tip" role="status">Bosib turib gapiring</span>}
       {slots.map((s) =>
         s ? (
           <button
@@ -100,7 +141,10 @@ function DockInner<T extends string>({ items, active, onSelect, aiOpen }: { item
             <span className="nx-dock-l">{s.label}</span>
           </button>
         ) : (
-          <button key="ai" type="button" className={`nx-dock-ai ${aiOpen ? 'on' : ''}`} aria-label="Apex AI yordamchisi" onClick={() => { haptic('light'); openAi(); }}>
+          <button
+            key="ai" type="button" className={`nx-dock-ai ${aiOpen ? 'on' : ''} ${swell ? 'swell' : ''}`} aria-label="Apex AI yordamchisi. Gapirish uchun bosib turing"
+            onPointerDown={pressAi} onContextMenu={(e) => e.preventDefault()} onClick={() => { haptic('light'); openAi(); }}
+          >
             <img src="./ui/tomchi-sm.webp" alt="" width={62} height={62} draggable={false} />
             <span className="nx-dock-l">Apex AI</span>
           </button>

@@ -1,7 +1,7 @@
 // Jonli shisha shakllar sahnasi (buqa, ayiq, raketa, tanga, qalqon, shamlar…). WebGL tuval bitta: oxirgi paydo bo'lgan shakl uni o'z o'rniga
 // oladi (nusxa olinmaydi, eng yengil yo'l). Ekranda yana shakl bo'lsa, o'sha tuvalda navbat bilan chizilib, o'z kichik tuvaliga ko'chiriladi.
 // Shaklning o'zi nima qilishini engine/beastLife.ts, rocketLife.ts va thingLife.ts hal qiladi; bu yerda — vaqt, joy, quvvat. Ko'rinmasa — chizilmaydi.
-import { currentSkin } from '../engine/theme';
+import { WARM_EVENT, currentSkin } from '../engine/theme';
 import { animal } from '../engine/beastLife';
 import { clamp, type Life } from '../engine/life';
 import { rocket } from '../engine/rocketLife';
@@ -17,6 +17,8 @@ const SIDE_MOVE_MS = 14;
 /** Tuval kerakligidan shuncha barobargacha katta bo'lsa qayta yaratilmaydi: sahifa almashganda silliq qoladi. */
 const ROOMY = 1.2;
 const SLOW_MS = 21;
+/** Kun va tun almashayotganda: yorug'lik silliq yursin, shakl siyrakroq chiziladi. */
+const REVEAL_MS = 80;
 const PROBE_FRAMES = 36;
 /** Sinov kadri shu o'lchamda chiziladi; shuncha ms dan uzoq chizgan telefon darrov yengilroq pog'onadan boshlaydi. */
 const TRY_PX = 256;
@@ -28,7 +30,7 @@ const AWAY_MS = 1500;
 const ZONE = '.px-pick, .px-strat, .sheet, .aur, .nx-card, .nx-guest, .px-wiz';
 
 /** Sahifani yopib turadigan oynalar (hammasi body'ga qo'yiladi, engine/leave.ts): ortida qolgan shakl to'xtaydi, quvvat oynaga qoladi. */
-const COVERS = ['.modal-back', '.px-wiz', '.nx-ai', '.nm-cp', '.aur', '.vault'].map((c) => `body > ${c}:not(.bye)`).join(', ');
+const COVERS = ['.modal-back', '.px-wiz', '.nx-ai', '.vs', '.nm-cp', '.aur', '.vault'].map((c) => `body > ${c}:not(.bye)`).join(', ');
 
 /** `box` — o'rnining eni (px), `at` — oxirgi hisob vaqti, `flat` — asosiy tuval boshqada bo'lgandagi o'z tuvali. */
 interface Show { host: HTMLElement; kind: LiveKind; box: number; life: Life; seen: boolean; left: number; drawn: boolean; at: number; flat: HTMLCanvasElement | null }
@@ -200,6 +202,7 @@ function frame(at: number): void {
     if (at >= askAt) { askAt = at + 4000; void p.light(skin).then(() => { askAt = 0; }).catch(() => undefined); }
     return;
   }
+  if (document.documentElement.dataset.reveal && s.drawn && at - s.at < REVEAL_MS) return;
   // Har kadrda yonidagilardan ko'pi bilan bittasi, asosiysi har doim eng oxirida chiziladi (tuval uning o'rnida turibdi)
   const other = shows.filter((x) => x !== s && shown(x) && open(x) && p.owns(x.kind) && at - x.at >= (x.life.busy ? Math.max(move, SIDE_MOVE_MS) : side)).sort((a, b) => a.at - b.at)[0];
   if (other) paint(p, other, at);
@@ -235,6 +238,7 @@ function paint(p: BeastPainter, s: Show, at: number): void {
 
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => { wake(); revive(); });
+  window.addEventListener(WARM_EVENT, () => { (['light', 'dark'] as const).forEach((skin) => void painter?.light(skin).catch(() => undefined)); });
   const look = () => { const all = document.querySelectorAll(COVERS); cover = all[all.length - 1] ?? null; if (shows.length) pick(); };
   look();
   new MutationObserver(look).observe(document.body, { childList: true });

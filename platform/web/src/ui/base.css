@@ -35,17 +35,23 @@ p { text-wrap: pretty; }
 /* Sahifa surilganda fon sekinroq oqadi: chuqurlik (faqat kompozitor, JS yo'q) */
 @supports (animation-timeline: scroll()) { @media (prefers-reduced-motion: no-preference) { html:not(.lite) .wall img { animation: wall-flow linear both; animation-timeline: scroll(root block); } } }
 @keyframes wall-flow { to { transform: translate3d(0, -4.6%, 0); } }
-.wall img + img { animation: wall-in .9s var(--ease) both; }
+.wall img.on { z-index: 1; }
 html[data-tab='market'] .wall { --wx: 1.2%; --wy: 1.6%; --ws: 1.04; }
 html[data-tab='wallet'] .wall { --wx: -2.6%; --ws: 1.03; }
 html[data-tab='stats'] .wall { --wx: 2.6%; --ws: 1.03; }
 html[data-tab='profile'] .wall { --wx: 1%; --wy: -2.6%; --ws: 1.05; }
 html[data-over='ai'] .wall { --wy: 4%; --ws: 1.13; }
 html[data-over='chat'] .wall { --wy: -3%; --ws: 1.07; }
-@keyframes wall-in { from { opacity: 0; } }
-/* Kun ↔ tun: yangi yorug'lik bosilgan joydan doira bo'lib yoyiladi (ui/skin.ts) */
+/* Kun ↔ tun (engine/theme.ts): yorug' surat doim ustida; chegarasi keng va yumshoq, tugmaga yig'ilib so'nadi yoki undan yoyiladi.
+   Rejim tugmasi alohida qatlamda: yorug'lik ostida qolmaydi, o'zi to'xtamay yuradi. */
+@property --nur { syntax: '<length>'; inherits: false; initial-value: 0px; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-::view-transition-new(root) { z-index: 2; }
+::view-transition-group(rejim) { animation: none; z-index: 3; } ::view-transition-old(rejim) { display: none; } ::view-transition-new(rejim) { animation: none; opacity: 1; mix-blend-mode: normal; }
+html[data-reveal='tun']::view-transition-old(root), html[data-reveal='kun']::view-transition-new(root) {
+  z-index: 2; --niqob: radial-gradient(circle at var(--nx) var(--ny), #000 calc(var(--nur) - 240px), rgba(0, 0, 0, .9) calc(var(--nur) - 192px), rgba(0, 0, 0, .62) calc(var(--nur) - 132px), rgba(0, 0, 0, .28) calc(var(--nur) - 72px), rgba(0, 0, 0, .08) calc(var(--nur) - 28px), transparent var(--nur));
+  -webkit-mask-image: var(--niqob); mask-image: var(--niqob);
+}
+html.lite[data-reveal]::view-transition-old(root), html.lite[data-reveal]::view-transition-new(root) { -webkit-mask-image: none; mask-image: none; }
 
 /* Raqamlar: ustun aylanib yangi qiymatga oqib tushadi */
 .rn { display: inline-flex; align-items: baseline; white-space: nowrap; }

@@ -1,26 +1,26 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Ic } from './Icons';
-import { revealTheme, themePref, type ThemePref } from '../engine/theme';
+import { currentSkin, setThemePref, themePref } from '../engine/theme';
+import { useSkin } from '../nx/useSkin';
 
-const NOTE: Record<ThemePref, string> = { light: "Yorug' — kunduzi qulay", dark: 'Tungi — qorong‘ida ko‘zni charchatmaydi', auto: 'Telefon sozlamasiga qarab' };
-
-/** Profil → «Ko'rinish»: yorug' (sukut), tungi yoki avto. */
+/** Profil → Ilova: rejim telefon sozlamasiga qarab o'zi almashsin. Qo'lda almashtirish — Profil sahifasidagi katta tugma (ui/SkinToggle.tsx). */
 export function ThemeSetting() {
-  const [pref, setPref] = useState<ThemePref>(themePref);
+  const [auto, setAuto] = useState(() => themePref() === 'auto');
+  const skin = useSkin();
+  useEffect(() => setAuto(themePref() === 'auto'), [skin]);
+  const flip = () => {
+    const next = !auto;
+    setThemePref(next ? 'auto' : currentSkin());
+    setAuto(next);
+  };
   return (
-    <div className="setting theme-setting">
+    <div className="setting">
       <span>
-        <Ic name={pref === 'dark' ? 'moon' : 'sun'} size={20} /> Ko'rinish
+        <Ic name={skin === 'dark' ? 'moon' : 'sun'} size={20} /> Avtomatik rejim
         <br />
-        <small className="muted">{NOTE[pref]}</small>
+        <small className="muted">Kun va tun telefon sozlamasiga qarab almashadi</small>
       </span>
-      <div className="seg theme-seg" role="radiogroup" aria-label="Ko'rinish">
-        {([['light', "Yorug'"], ['dark', 'Tungi'], ['auto', 'Avto']] as const).map(([id, label]) => (
-          <button key={id} type="button" role="radio" aria-checked={pref === id} className={pref === id ? 'on' : ''} onClick={(e) => { setPref(id); void revealTheme(id, { x: e.clientX || innerWidth / 2, y: e.clientY || innerHeight / 2 }); }}>
-            {label}
-          </button>
-        ))}
-      </div>
+      <button type="button" role="switch" aria-checked={auto} aria-label="Avtomatik rejim" className={`px-sw ${auto ? 'on' : ''}`} onClick={flip}><i /></button>
     </div>
   );
 }

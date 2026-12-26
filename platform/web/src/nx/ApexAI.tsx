@@ -7,15 +7,15 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 're
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
 import { askApex, routeAsk, splitAnswer, type Go } from './aiApi';
+import { loadTurns, saveTurns } from './aiStore';
 import { haptic } from '../engine/tgui';
 import { reducedMotion } from '../engine/reduce-motion';
 import { LiveDrop } from '../ui/Drop';
 import { useLens } from '../ui/lens';
+import { openVoice } from '../voice/open';
 import type { ZiyoTurn } from '../shared/ziyo/ZiyoCard';
 
 const CalcSheet = lazy(() => import('../screens/SignalTools').then((m) => ({ default: m.CalcSheet })));
-const KEY = 'apex.ai.v1';
-const MAX_TURNS = 30;
 const GO_LABEL: Record<string, string> = {
   signals: 'Signallarni ochish', stats: 'Natijalarni ochish', wallet: 'Balansni ochish', premium: 'Premium', profile: 'Profil', calc: 'Risk kalkulyatori',
 };
@@ -25,18 +25,6 @@ const SUGGEST: { q: string; ic: 'bolt' | 'trophy' | 'target' | 'card' }[] = [
   { q: '$100 balans uchun riskni qanday hisoblayman?', ic: 'target' },
   { q: 'Avto-savdo qanday ishlaydi?', ic: 'card' },
 ];
-
-function loadTurns(): ZiyoTurn[] {
-  try {
-    const raw = JSON.parse(localStorage.getItem(KEY) || '[]') as ZiyoTurn[];
-    return Array.isArray(raw) ? raw.filter((t) => t && (t.role === 'user' || t.role === 'bot') && typeof t.text === 'string' && !t.error).slice(-MAX_TURNS) : [];
-  } catch {
-    return [];
-  }
-}
-function saveTurns(t: ZiyoTurn[]) {
-  try { localStorage.setItem(KEY, JSON.stringify(t.filter((x) => !x.error).slice(-MAX_TURNS))); } catch { /* saqlanmasa ham bo'ladi */ }
-}
 
 /** Matndagi **qalin** qismlar. */
 function Rich({ text }: { text: string }) {
@@ -223,7 +211,9 @@ export function ApexAI({ onClose, onGo }: { onClose: () => void; onGo: (t: Go) =
             }
           }}
         />
-        <button type="submit" className="nx-send" disabled={busy || !text.trim()} aria-label="Yuborish"><Ic name="up" size={24} /></button>
+        {text.trim() || busy
+          ? <button type="submit" className="nx-send" disabled={busy || !text.trim()} aria-label="Yuborish"><Ic name="up" size={24} /></button>
+          : <button type="button" className="nx-send" onClick={() => { haptic('light'); openVoice(false); }} aria-label="Ovoz bilan so'rash"><Ic name="mic" size={24} /></button>}
       </form>
       {calc && (
         <Suspense fallback={null}>

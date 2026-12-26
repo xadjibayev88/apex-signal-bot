@@ -45,6 +45,8 @@ export function haptic(kind: Haptic = 'select') {
 export const succeeded = () => { haptic('success'); uiSound('correct'); };
 export const failed = () => { haptic('error'); uiSound('wrong'); };
 
+const CHROME_AFTER_MS = { dark: 380, light: 760 } as const;
+
 /** Bosh bo'limdan boshqa joyda Telegram'ning «Orqaga» tugmasi ko'rinadi; ranglar fon bilan bir xil qilinadi. */
 export function useTelegramChrome(canBack: boolean, onBack: () => void) {
   const back = useRef(onBack);
@@ -59,9 +61,11 @@ export function useTelegramChrome(canBack: boolean, onBack: () => void) {
         t.setBackgroundColor?.(c);
       } catch { /* eski versiya */ }
     };
+    // Rejim silliq almashayotganda Telegram panellari ham yorug'lik o'rtasiga yetganda o'zgaradi
+    const later = () => { window.setTimeout(paint, document.documentElement.dataset.reveal ? CHROME_AFTER_MS[currentSkin()] : 0); };
     paint();
-    window.addEventListener(SKIN_EVENT, paint);
-    return () => window.removeEventListener(SKIN_EVENT, paint);
+    window.addEventListener(SKIN_EVENT, later);
+    return () => window.removeEventListener(SKIN_EVENT, later);
   }, []);
   useEffect(() => {
     const t = tg();

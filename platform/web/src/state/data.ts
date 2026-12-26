@@ -146,6 +146,9 @@ export function put(k: Key, v: unknown) {
   subs.forEach((f) => f());
 }
 
+/** Yangilab, natijasini qaytaradi (ovozli yordamchi kartalari uchun). Kirilmagan bo'lsa — undefined. */
+export const fresh = async <T>(k: Key): Promise<T | undefined> => { await load(k); return cache[k] as T | undefined; };
+
 /** Keshni kuzatadi, o'zi so'rov yubormaydi (ro'yxatdagi ko'p kartalar uchun). */
 function usePeek<T>(k: Key): T | undefined {
   const [, force] = useState(0);

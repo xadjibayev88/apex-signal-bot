@@ -37,12 +37,12 @@ const TEXT_ATTRS = new Set(['title', 'aria-label', 'placeholder', 'alt', 'label'
 // Bu chaqiruvlarga berilgan satrlar ekranga chiqmaydi.
 const CODE_CALLS = new Set(['querySelector', 'querySelectorAll', 'closest', 'matches', 'matchMedia', 'getItem', 'setItem', 'removeItem', 'addEventListener', 'removeEventListener', 'getElementById', 'setProperty', 'getPropertyValue', 'toLocaleString', 'toLocaleTimeString', 'toLocaleDateString', 'createElement', 'createElementNS', 'setAttribute', 'getAttribute', 'removeAttribute', 'split', 'startsWith', 'endsWith', 'includes', 'indexOf', 'RegExp', 'Event', 'CustomEvent', 'fetch', 'accountApi', 'call', 'warn', 'info', 'debug', 'log', 'getContext', 'animate', 'test', 'replace']);
 const KEEP = new Set(['Apexory', 'Apex AI', 'Binance', 'Telegram', 'Google', 'USDT', 'Bitcoin', 'Ethereum', 'Apex Trade', 'noopener noreferrer']); // atoqli nomlar
-const CODE = new Set(['reduce', 'system', 'auto', 'dark', 'light', 'all', 'error', 'skip', 'trade', 'copy', 'liq', 'acc', 'sig', 'closed', 'open', 'close', 'order', 'tp', 'tun', 'kun', 'modal-back ask']); // holat kalitlari va fayl/klass nomlari
+const CODE = new Set(['old', 'new', 'reduce', 'system', 'auto', 'dark', 'light', 'all', 'error', 'skip', 'trade', 'copy', 'liq', 'acc', 'sig', 'closed', 'open', 'close', 'order', 'tp', 'tun', 'kun', 'modal-back ask']); // holat kalitlari va fayl/klass nomlari
 // Satrlarga birikib keladigan yolg'iz so'zlar (yig'uvchi ularni kalitdan ajrata olmaydi).
 const EXTRA = ['bugun', 'stop', 'equity', 'umumiy hajm {0}x', '{0}% yopildi', 'hozirgina', '{0} daqiqa', '{0} soat', '{0} kun', '{0} soniya', '{0} oy', '{0}/oy', '{0} ta', 'Premium signallar — birinchi bo‘lib.', '{0} / {1} foyda',
   'Hozircha savollarga to‘liq javob bera olmayman, lekin kerakli bo‘limni ochib beraman.'];
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
-const looksCode = (s) => /\b(translate|scale|rotate|skew|hsl|circle|inset|polygon)\w*\(|^px px$|^px\s+px$/.test(s) || /^(https?:|data:|\.{0,2}\/|#[a-f0-9]|--|\.[a-z]|url\(|cubic-|translate3d|input, |nav\.)/.test(s) || /[{}<>=\\]|;(?!\s\p{L})|=>|\bvar\(|\d(px|vh|vw|em|ms)\b|rgba?\(|\b[a-z]+\([\d-]/u.test(s) || /^[A-Z_0-9]+$/.test(s) || /^[MmLlCcZz][\d\s.,-]/.test(s) || /^\S*[_./:]\S*[a-z]\S*$/i.test(s) && !/\s/.test(s) && !/[.…:]$/.test(s) || /^[a-z][\w-]*(\/([\w-]+| ))+$/.test(s);
+const looksCode = (s) => /\b(translate|scale|rotate|skew|hsl|circle|inset|polygon)\w*\(|^px px$|^px\s+px$/.test(s) || /^(https?:|::|data:|\.{0,2}\/|#[a-f0-9]|--|\.[a-z]|url\(|cubic-|translate3d|input, |nav\.)/.test(s) || /[{}<>=\\]|;(?!\s\p{L})|=>|\bvar\(|\d(px|vh|vw|em|ms)\b|rgba?\(|\b[a-z]+\([\d-]/u.test(s) || /^[A-Z_0-9]+$/.test(s) || /^[MmLlCcZz][\d\s.,-]/.test(s) || /^\S*[_./:]\S*[a-z]\S*$/i.test(s) && !/\s/.test(s) && !/[.…:]$/.test(s) || /^[a-z][\w-]*(\/([\w-]+| ))+$/.test(s);
 const out = new Map();
 const add = (raw, where, visible) => {
   const v = norm(raw), st = v.replace(/\{\d+\}/g, ' ').trim();
@@ -56,6 +56,7 @@ for (const [f, sf] of files) {
   const visit = (n, vis) => {
     if (ts.isImportDeclaration(n) || ts.isExportDeclaration(n) || ts.isTypeNode(n) || ts.isInterfaceDeclaration(n) || ts.isTypeAliasDeclaration(n) || ts.isCaseClause(n) && ts.isStringLiteral(n.expression) && n.statements.forEach((s) => visit(s, false)) !== undefined) return;
     if (ts.isCaseClause(n)) return n.statements.forEach((s) => visit(s, false));
+    if (ts.isPropertyAssignment(n) && n.name.getText() === 'say') return;   // ovozli AI'ga qaytadigan ma'lumot (voice/tools.ts): ekranga chiqmaydi
     if (ts.isJsxText(n)) return add(n.text, where(n), true);
     if (ts.isJsxAttribute(n)) {
       const name = n.name.getText();
