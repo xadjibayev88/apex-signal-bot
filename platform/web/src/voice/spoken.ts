@@ -1,5 +1,6 @@
-// Raqamlar AI'ga tayyor o'qilishi bilan beriladi (2026-12-26): model raqamni o'zi o'qiganda ba'zan xona tashlab ketadi —
-// 87 334 dollarni «sakkiz ming yetti yuz o'ttiz to'rt» deb aytgan. So'zlari tayyor tursa, faqat ko'chiradi.
+// O'zbekcha suhbatda raqamlar AI'ga tayyor so'z bilan beriladi (2026-12-26): model raqamni o'zi o'qiganda ba'zan xona tashlab
+// ketadi — 87 334 dollarni «sakkiz ming yetti yuz o'ttiz to'rt» deb aytgan. Boshqa tillarda raqamning o'zi ketadi. Ikkalasi birga
+// berilmaydi: model unda ikki marta aytadi. Suhbat tilini modelning o'zi har vosita bilan yuboradi (`lang`, app/voice.py).
 // Qaysi son nima ekani kalit nomidan bilinadi: …_usd — narx, …_usdt — hisobdagi pul, …_percent — foiz.
 
 const ONES = ['', 'bir', 'ikki', 'uch', "to'rt", 'besh', 'olti', 'yetti', 'sakkiz', "to'qqiz"];
@@ -42,32 +43,31 @@ function dollars(v: number): string {
 }
 
 const digits = (v: number): string => v.toLocaleString('en-US', { maximumSignificantDigits: v >= 100_000 ? 9 : 6 });
-/** So'zi oldinda: o'zbekcha javobga aynan u ko'chadi, qavsdagi raqam — boshqa tillar uchun. */
-const both = (read: string, shown: string): string => (read ? `${read} (${shown})` : shown);
 const minus = (v: number, text: string): string => (v < 0 && text ? `minus ${text}` : text);
 
-export function money(v: number, exact = false): string {
+export function money(v: number, uz: boolean, exact = false): string {
   const a = eased(Math.abs(v), exact);
-  return both(minus(v, dollars(a)), `${v < 0 ? '-' : ''}$${digits(a)}`);
+  return (uz && minus(v, dollars(a))) || `${v < 0 ? '-' : ''}$${digits(a)}`;
 }
 
-export function percent(v: number): string {
+export function percent(v: number, uz: boolean): string {
   const a = Math.abs(v);
-  if (a < 0.05) return "deyarli o'zgarmagan (0%)";
-  return a >= 100 ? both(minus(v, `${whole(a)} foiz`), `${digits(Math.round(v))}%`) : both(minus(v, `${tenths(a)} foiz`), `${Number(v.toFixed(1))}%`);
+  if (a < 0.05) return uz ? "deyarli o'zgarmagan" : '0%';
+  if (uz) return minus(v, `${a >= 100 ? whole(a) : tenths(a)} foiz`);
+  return `${a >= 100 ? digits(Math.round(v)) : Number(v.toFixed(1))}%`;
 }
 
-const KINDS: [RegExp, (v: number) => string][] = [
-  [/_billion_usd$/, (v) => both(`${whole(v * 1e9)} dollar`, `$${digits(v)} billion`)],
-  [/_usd$/, (v) => money(v)],
-  [/_usdt$/, (v) => money(v, true)],
+const KINDS: [RegExp, (v: number, uz: boolean) => string][] = [
+  [/_billion_usd$/, (v, uz) => (uz ? `${whole(v * 1e9)} dollar` : `$${digits(v)} billion`)],
+  [/_usd$/, (v, uz) => money(v, uz)],
+  [/_usdt$/, (v, uz) => money(v, uz, true)],
   [/_percent$/, percent],
 ];
 
-/** Vosita javobidagi hamma narx, pul va foizni o'qilishi bilan yozadi. */
-export function spoken<T>(value: T, key = ''): unknown {
-  if (Array.isArray(value)) return value.map((x) => spoken(x, key));
-  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, spoken(v, k)]));
+/** Vosita javobidagi hamma narx, pul va foizni suhbat tilida aytishga tayyor qilib yozadi. */
+export function spoken<T>(value: T, uz: boolean, key = ''): unknown {
+  if (Array.isArray(value)) return value.map((x) => spoken(x, uz, key));
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, spoken(v, uz, k)]));
   if (typeof value !== 'number' || !Number.isFinite(value)) return value;
-  return KINDS.find(([name]) => name.test(key))?.[1](value) ?? value;
+  return KINDS.find(([name]) => name.test(key))?.[1](value, uz) ?? value;
 }

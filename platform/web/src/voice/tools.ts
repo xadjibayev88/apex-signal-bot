@@ -112,10 +112,10 @@ export const RUN: Record<string, (a: Record<string, unknown>) => Promise<Result>
 
 const LIMIT_MS = 6000;
 /** Vositani bajaradi. Javob kechiksa yoki xato bo'lsa ham AI kutib qolmaydi: nima bo'lganini biladi. */
-export async function runTool(name: string, args: Record<string, unknown>): Promise<Result> {
+export async function runTool(name: string, { lang, ...args }: Record<string, unknown>): Promise<Result> {
   const f = RUN[name];
   if (!f) return { say: { error: 'unknown tool' } };
   const late = new Promise<Result>((ok) => { window.setTimeout(() => ok({ say: { error: 'the data did not arrive in time' } }), LIMIT_MS); });
   const r = await Promise.race([f(args).catch((): Result => ({ say: { error: 'the data could not be read' } })), late]);
-  return { ...r, say: spoken(r.say) as Result['say'] }; // raqamlar tayyor o'qilishi bilan
+  return { ...r, say: spoken(r.say, lang === 'uz') as Result['say'] }; // raqamlar suhbat tilida aytishga tayyor
 }

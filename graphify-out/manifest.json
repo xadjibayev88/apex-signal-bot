@@ -786,9 +786,9 @@
     "semantic_hash": ""
   },
   "platform/web/scripts/i18n-extract.mjs": {
-    "mtime": 1798293267.4792209,
-    "seen": 1798293666.9795756,
-    "ast_hash": "e29f1731fe9ce1bb82f424cfc12e0b1e",
+    "mtime": 1798308539.364581,
+    "seen": 1798309245.823783,
+    "ast_hash": "9c2a1d292d6d455feda23362765291b4",
     "semantic_hash": ""
   },
   "platform/web/src/_parked/VelaPin.tsx": {
@@ -978,8 +978,8 @@
     "semantic_hash": ""
   },
   "platform/web/src/i18n/source.json": {
-    "mtime": 1798306671.3134568,
-    "seen": 1798306954.6699271,
+    "mtime": 1798308540.309568,
+    "seen": 1798309245.824119,
     "ast_hash": "bc684ac790d670564ed169ef4751dedc",
     "semantic_hash": ""
   },
@@ -1752,9 +1752,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1798308488.5006473,
-    "seen": 1798308501.4534485,
-    "ast_hash": "84df1215f1bed318f75d6d0acdc39c73",
+    "mtime": 1798308926.394478,
+    "seen": 1798309245.8247318,
+    "ast_hash": "915a998795ec18c8c02011f724ec5126",
     "semantic_hash": ""
   },
   "README.md": {
@@ -8334,9 +8334,9 @@
     "semantic_hash": ""
   },
   "platform/app/voice.py": {
-    "mtime": 1798308454.318599,
-    "seen": 1798308501.4467468,
-    "ast_hash": "e8f515262d59d73cbc484fdd5637b72e",
+    "mtime": 1798308926.3928258,
+    "seen": 1798309245.8237183,
+    "ast_hash": "8d3df886ad47cc6d61f03d7ae4ce250b",
     "semantic_hash": ""
   },
   "platform/tests/test_voice.py": {
@@ -8424,9 +8424,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/voice/tools.ts": {
-    "mtime": 1798308314.4280803,
-    "seen": 1798308501.4473228,
-    "ast_hash": "4f0a51a07db32bfe5358140fb352078a",
+    "mtime": 1798308926.3899715,
+    "seen": 1798309245.8243227,
+    "ast_hash": "514b13ba6e80b48f0076f36ead857a1a",
     "semantic_hash": ""
   },
   "platform/web/src/voice/voice.test.ts": {
@@ -8754,15 +8754,15 @@
     "semantic_hash": ""
   },
   "platform/web/src/voice/spoken.test.ts": {
-    "mtime": 1798308448.6695626,
-    "seen": 1798308501.4473162,
-    "ast_hash": "17bc7da12d61361815c44535d7d6d354",
+    "mtime": 1798308923.4575908,
+    "seen": 1798309245.8243165,
+    "ast_hash": "5ebb44ea539491b1dc34d8c2472674ae",
     "semantic_hash": ""
   },
   "platform/web/src/voice/spoken.ts": {
-    "mtime": 1798308436.593562,
-    "seen": 1798308501.447318,
-    "ast_hash": "547fdbeaaec339ccc0d5165d622c9d03",
+    "mtime": 1798308926.3891644,
+    "seen": 1798309245.824318,
+    "ast_hash": "dbba041e66208bc710bebb5e16ce52a3",
     "semantic_hash": ""
   },
   "platform/web/package-lock.json": {

@@ -17,7 +17,8 @@ function parse(text: string): number {
 describe('raqamlarning o\'qilishi', () => {
   it('eshitilgan xato: 87 334 dollar sakkiz ming bo\'lib qolmaydi', () => {
     expect(whole(87_334)).toBe("sakson yetti ming uch yuz o'ttiz to'rt");
-    expect(money(87_334)).toBe('sakson yetti ming uch yuz dollar ($87,300)');
+    expect(money(87_334, true)).toBe('sakson yetti ming uch yuz dollar');
+    expect(money(87_334, false)).toBe('$87,300');
   });
 
   it('har qanday butun son so\'zdan aynan o\'ziga qaytadi', () => {
@@ -25,43 +26,48 @@ describe('raqamlarning o\'qilishi', () => {
     for (let n = 7; n < 9e12; n = Math.floor(n * 1.37) + 3) expect(parse(whole(n))).toBe(n);
   });
 
-  it('so\'z bilan raqam doim bir xil sonni aytadi', () => {
+  it('o\'zbekchasi ham, raqami ham doim bir xil son', () => {
     for (let n = 113; n < 5e6; n = Math.floor(n * 1.21) + 7) {
-      const [, read, shown] = /^(.+) dollar \(\$([\d,]+)\)$/.exec(money(n)) ?? [];
-      expect(parse(read)).toBe(Number(shown.replace(/,/g, '')));
+      expect(parse(money(n, true).replace(' dollar', ''))).toBe(Number(money(n, false).replace(/[$,]/g, '')));
     }
   });
 
   it('narx: katta narx yaxlit, o\'rtachasi dollar va sent, kichigi sentda', () => {
-    expect(money(126_200)).toBe('bir yuz yigirma olti ming ikki yuz dollar ($126,200)');
-    expect(money(1579.2)).toBe('bir ming besh yuz sakson dollar ($1,580)');
-    expect(money(60.07)).toBe('oltmish dollar yetti sent ($60.07)');
-    expect(money(1.999)).toBe('ikki dollar ($1.999)');
-    expect(money(0.06601)).toBe("olti butun o'ndan olti sent ($0.06601)");
-    expect(money(0.0000082)).toBe('$0.0000082');
+    expect(money(126_200, true)).toBe('bir yuz yigirma olti ming ikki yuz dollar');
+    expect(money(1579.2, true)).toBe('bir ming besh yuz sakson dollar');
+    expect(money(60.07, true)).toBe('oltmish dollar yetti sent');
+    expect(money(60.07, false)).toBe('$60.07');
+    expect(money(1.999, true)).toBe('ikki dollar');
+    expect(money(0.06601, true)).toBe("olti butun o'ndan olti sent");
+    expect(money(0.0000082, true)).toBe('$0.0000082');
   });
 
   it('hisobdagi pul dollargacha aniq, manfiysi ham aytiladi', () => {
-    expect(money(1292.14, true)).toBe("bir ming ikki yuz to'qson ikki dollar ($1,292)");
-    expect(money(-7.62, true)).toBe('minus yetti dollar oltmish ikki sent (-$7.62)');
+    expect(money(1292.14, true, true)).toBe("bir ming ikki yuz to'qson ikki dollar");
+    expect(money(-7.62, true, true)).toBe('minus yetti dollar oltmish ikki sent');
+    expect(money(-7.62, false, true)).toBe('-$7.62');
   });
 
   it('foiz: yarim, butun va o\'ndan', () => {
     expect(tenths(0.5)).toBe('yarim');
-    expect(percent(1.5)).toBe('bir yarim foiz (1.5%)');
-    expect(percent(-43.43)).toBe("minus qirq uch butun o'ndan to'rt foiz (-43.4%)");
-    expect(percent(3)).toBe('uch foiz (3%)');
-    expect(percent(-0.04)).toBe("deyarli o'zgarmagan (0%)");
-    expect(percent(2297.46)).toBe("ikki ming ikki yuz to'qson yetti foiz (2,297%)");
+    expect(percent(1.5, true)).toBe('bir yarim foiz');
+    expect(percent(-43.43, true)).toBe("minus qirq uch butun o'ndan to'rt foiz");
+    expect(percent(-43.43, false)).toBe('-43.4%');
+    expect(percent(3, true)).toBe('uch foiz');
+    expect(percent(-0.04, true)).toBe("deyarli o'zgarmagan");
+    expect(percent(2297.46, true)).toBe("ikki ming ikki yuz to'qson yetti foiz");
+    expect(percent(2297.46, false)).toBe('2,297%');
   });
 
-  it('vosita javobida faqat narx, pul va foiz o\'zgaradi', () => {
+  it('vosita javobida faqat narx, pul va foiz o\'zgaradi, ikki ko\'rinish birga kelmaydi', () => {
     const say = { coin: 'BTC', price_now_usd: 49_360, history: { '1 year ago': { price_usd: 87_333, change_percent: -43.48 } }, list: [{ leverage: 20, targets_usd: [100, 250] }], rsi_14_days: 47.8, total_market_cap_billion_usd: 1890, wins: null, date: '2021-11-10' };
-    expect(spoken(say)).toEqual({
-      coin: 'BTC', price_now_usd: "qirq to'qqiz ming to'rt yuz dollar ($49,400)",
-      history: { '1 year ago': { price_usd: 'sakson yetti ming uch yuz dollar ($87,300)', change_percent: 'minus qirq uch yarim foiz (-43.5%)' } },
-      list: [{ leverage: 20, targets_usd: ['bir yuz dollar ($100)', 'ikki yuz ellik dollar ($250)'] }], rsi_14_days: 47.8,
-      total_market_cap_billion_usd: "bir trillion sakkiz yuz to'qson milliard dollar ($1,890 billion)", wins: null, date: '2021-11-10',
+    expect(spoken(say, true)).toEqual({
+      coin: 'BTC', price_now_usd: "qirq to'qqiz ming to'rt yuz dollar", history: { '1 year ago': { price_usd: 'sakson yetti ming uch yuz dollar', change_percent: 'minus qirq uch yarim foiz' } },
+      list: [{ leverage: 20, targets_usd: ['bir yuz dollar', 'ikki yuz ellik dollar'] }], rsi_14_days: 47.8, total_market_cap_billion_usd: "bir trillion sakkiz yuz to'qson milliard dollar", wins: null, date: '2021-11-10',
+    });
+    expect(spoken(say, false)).toEqual({
+      coin: 'BTC', price_now_usd: '$49,400', history: { '1 year ago': { price_usd: '$87,300', change_percent: '-43.5%' } },
+      list: [{ leverage: 20, targets_usd: ['$100', '$250'] }], rsi_14_days: 47.8, total_market_cap_billion_usd: '$1,890 billion', wins: null, date: '2021-11-10',
     });
   });
 });

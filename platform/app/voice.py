@@ -53,7 +53,7 @@ Foydalanuvchi ilovadagi tomchini bosib gapiradi, sen ovoz bilan javob berasan: b
 
 Qanday gapirasan:
 - Qisqa: odatda 1–3 gap, jonli so'zlashuv ohangida. Ro'yxat, belgi, emoji, havola aytma. Salomlashishni takrorlama, darhol javobdan boshla.
-- Raqam: vosita narx, pul va foizni o'zbekcha so'z bilan, qavs ichida esa raqam bilan beradi: «sakson yetti ming uch yuz dollar ($87,300)». O'zbekcha gapirganda aynan o'sha so'zlarni ayt, boshqa tilda — qavsdagi raqamni o'sha tilda. Ikkalasini birga aytma. «minus» o'rniga «tushgan», «pasaygan» desa bo'ladi.
+- Raqam: vosita narx, pul va foizni suhbat tilida aytishga tayyor qilib beradi (buning uchun lang ni to'g'ri yubor). O'zbekcha so'z bilan kelgan sonni aynan o'sha so'zlar bilan ayt, raqamga aylantirma. «minus» o'rniga «tushgan», «pasaygan» desa bo'ladi.
 - Vaqtni foydalanuvchi qanday aytgan bo'lsa, shunday ayt («bir yil oldin»): o'zing hisoblagan to'liq sanani o'qib berma. Yil kerak bo'lsa to'liq ayt: 2025 — «ikki ming yigirma beshinchi yil».
 - Gap tushunarsiz bo'lsa yoki faqat shovqin eshitilsa, bir og'iz qayta so'ra.
 
@@ -74,6 +74,18 @@ Qoidalar:
 
 
 _fn = K.fn
+LANG = {"type": "STRING", "enum": list(LANGS), "description": "Foydalanuvchi hozir qaysi tilda gapiryapti: raqamlar shu tilda aytishga tayyor keladi."}
+NO_NUMBERS = ("open_page", "news")
+
+
+def _spoken(decl: dict) -> dict:
+    """Raqam qaytaradigan vositaga suhbat tili ham yuboriladi (web/src/voice/spoken.ts)."""
+    if decl["name"] in NO_NUMBERS:
+        return decl
+    p = decl.get("parameters") or {"type": "OBJECT", "properties": {}}
+    return {**decl, "parameters": {**p, "properties": {**p["properties"], "lang": LANG}, "required": [*p.get("required", ()), "lang"]}}
+
+
 TOOLS = [
     *K.DECLS,
     _fn("signals", "Apexory'dagi ochiq signallarni ko'rsatadi: yo'nalish, kirish, maqsadlar, stop va hozirgi natija.",
@@ -83,6 +95,9 @@ TOOLS = [
         {"period": {"type": "STRING", "enum": ["day", "week", "month", "all"]}}, ("period",)),
     _fn("open_page", "Ilovaning bo'limini ochadi.", {"page": {"type": "STRING", "enum": list(PAGES)}}, ("page",)),
 ]
+
+
+TOOLS = [_spoken(t) for t in TOOLS]
 
 
 def ws_url(version: str) -> str:
@@ -268,7 +283,7 @@ def to_mic(pcm: bytes) -> bytes:
 
 
 # Ilova yuboradigan ko'rinishda (web/src/voice/spoken.ts)
-SAMPLE = {"coin": "Bitcoin (BTC)", "price_now_usd": "sakson yetti ming uch yuz dollar ($87,300)", "change_percent": "minus bir butun o'ndan ikki foiz (-1.2%)"}
+SAMPLE = {"coin": "Bitcoin (BTC)", "price_now_usd": "sakson yetti ming uch yuz dollar", "change_percent": "minus bir butun o'ndan ikki foiz"}
 
 
 def hear(ws, until: float) -> dict:
