@@ -1,6 +1,7 @@
 // Ovozli AI vositalari: Gemini nimani ko'rsatishni so'raydi, ilova esa haqiqiy raqamni oladi, ekranda karta ochadi va shu raqamlarni
 // AI'ga qaytaradi. AI hech qachon raqamni o'zi to'qimaydi. Nomlari va parametrlari serverda e'lon qilingan (app/voice.py TOOLS).
 // Narx tarixi, umumiy bozor va yangiliklar bitta so'rov bilan serverdan keladi (app/know.py): yozma AI ham o'shandan foydalanadi.
+import { spoken } from './spoken';
 import { fresh, type Balance, type Period, type Sig, type Stats, type Virtual } from '../state/data';
 
 export type Page = 'signals' | 'market' | 'wallet' | 'stats' | 'profile' | 'chat';
@@ -76,7 +77,7 @@ export const RUN: Record<string, (a: Record<string, unknown>) => Promise<Result>
       data: { kind: 'signals', coin, list: list.slice(0, 3), total: list.length },
       say: {
         open_signals: list.length, ...(coin && !list.length ? { note: `no open signal for ${coin}`, other_open_signals: open.length } : {}),
-        list: list.slice(0, 6).map((g) => (g.locked ? { coin: g.base, side: g.side, locked: true } : { coin: g.base, side: g.side, leverage: g.leverage, entry: g.entry, stop: g.stop, targets: g.targets, targets_hit: g.tp, price_now: g.price, result_on_margin_percent: g.pnl == null ? null : round(g.pnl, 1) })),
+        list: list.slice(0, 6).map((g) => (g.locked ? { coin: g.base, side: g.side, locked: true } : { coin: g.base, side: g.side, leverage: g.leverage, entry_usd: g.entry, stop_usd: g.stop, targets_usd: g.targets, targets_hit: g.tp, price_now_usd: g.price, result_on_margin_percent: g.pnl == null ? null : round(g.pnl, 1) })),
       },
     };
   },
@@ -115,5 +116,6 @@ export async function runTool(name: string, args: Record<string, unknown>): Prom
   const f = RUN[name];
   if (!f) return { say: { error: 'unknown tool' } };
   const late = new Promise<Result>((ok) => { window.setTimeout(() => ok({ say: { error: 'the data did not arrive in time' } }), LIMIT_MS); });
-  return Promise.race([f(args).catch((): Result => ({ say: { error: 'the data could not be read' } })), late]);
+  const r = await Promise.race([f(args).catch((): Result => ({ say: { error: 'the data could not be read' } })), late]);
+  return { ...r, say: spoken(r.say) as Result['say'] }; // raqamlar tayyor o'qilishi bilan
 }

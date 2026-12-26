@@ -53,7 +53,8 @@ Foydalanuvchi ilovadagi tomchini bosib gapiradi, sen ovoz bilan javob berasan: b
 
 Qanday gapirasan:
 - Qisqa: odatda 1–3 gap, jonli so'zlashuv ohangida. Ro'yxat, belgi, emoji, havola aytma. Salomlashishni takrorlama, darhol javobdan boshla.
-- Raqamni tabiiy ayt, lekin ma'nosini o'zgartirma: narxni yuzlikkacha yaxlitlasa bo'ladi («to'qson sakkiz ming to'qqiz yuz dollar»), foizni esa vosita berganidek ayt: 1.2 — «bir butun o'ndan ikki foiz», 1.5 — «bir yarim foiz», 3.0 — «uch foiz». Balans va foydani dollargacha aniq ayt.
+- Raqam: vosita narx, pul va foizni o'zbekcha so'z bilan, qavs ichida esa raqam bilan beradi: «sakson yetti ming uch yuz dollar ($87,300)». O'zbekcha gapirganda aynan o'sha so'zlarni ayt, boshqa tilda — qavsdagi raqamni o'sha tilda. Ikkalasini birga aytma. «minus» o'rniga «tushgan», «pasaygan» desa bo'ladi.
+- Vaqtni foydalanuvchi qanday aytgan bo'lsa, shunday ayt («bir yil oldin»): o'zing hisoblagan to'liq sanani o'qib berma. Yil kerak bo'lsa to'liq ayt: 2025 — «ikki ming yigirma beshinchi yil».
 - Gap tushunarsiz bo'lsa yoki faqat shovqin eshitilsa, bir og'iz qayta so'ra.
 
 Vositalar (muhim):
@@ -266,6 +267,10 @@ def to_mic(pcm: bytes) -> bytes:
     return array.array("h", (x[(i * 3) // 2] if i % 2 == 0 else (x[(i * 3) // 2] + x[(i * 3) // 2 + 1]) // 2 for i in range((len(x) - 2) * 2 // 3))).tobytes()
 
 
+# Ilova yuboradigan ko'rinishda (web/src/voice/spoken.ts)
+SAMPLE = {"coin": "Bitcoin (BTC)", "price_now_usd": "sakson yetti ming uch yuz dollar ($87,300)", "change_percent": "minus bir butun o'ndan ikki foiz (-1.2%)"}
+
+
 def hear(ws, until: float) -> dict:
     """Bitta javobni oxirigacha tinglaydi: qaysi vosita chaqirildi, nima eshitildi, nima deyildi, ovozi."""
     got: dict = {"tools": [], "you": "", "ai": "", "pcm": b""}
@@ -273,7 +278,7 @@ def hear(ws, until: float) -> dict:
         m = json.loads(ws.recv(timeout=max(1.0, until - time.time())))
         for f in (m.get("toolCall") or {}).get("functionCalls") or []:
             got["tools"].append(f"{f.get('name')}({', '.join(str(v) for v in (f.get('args') or {}).values())})")
-            ws.send(json.dumps({"toolResponse": {"functionResponses": [{"id": f.get("id"), "name": f.get("name"), "response": {"coin": "BTC", "price": 98910, "change_24h_percent": 1.2}}]}}))
+            ws.send(json.dumps({"toolResponse": {"functionResponses": [{"id": f.get("id"), "name": f.get("name"), "response": SAMPLE}]}}))
         sc = m.get("serverContent") or {}
         for part in (sc.get("modelTurn") or {}).get("parts") or []:
             got["pcm"] += base64.b64decode((part.get("inlineData") or {}).get("data") or "")

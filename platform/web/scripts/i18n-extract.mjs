@@ -51,7 +51,9 @@ const add = (raw, where, visible) => {
   if (!out.has(v)) out.set(v, where);
 };
 
+const MUTE = new Set([join(SRC, 'voice/spoken.ts')]); // raqamlarning o'qilishi: AI'ga ketadi, ekranga chiqmaydi
 for (const [f, sf] of files) {
+  if (MUTE.has(f)) continue;
   const where = (n) => `${relative(ROOT, f)}:${sf.getLineAndCharacterOfPosition(n.getStart()).line + 1}`;
   const visit = (n, vis) => {
     if (ts.isImportDeclaration(n) || ts.isExportDeclaration(n) || ts.isTypeNode(n) || ts.isInterfaceDeclaration(n) || ts.isTypeAliasDeclaration(n) || ts.isCaseClause(n) && ts.isStringLiteral(n.expression) && n.statements.forEach((s) => visit(s, false)) !== undefined) return;

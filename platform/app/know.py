@@ -60,7 +60,7 @@ DECLS = [
     fn("price", "Bitta tanganing narxi: hozirgi narxi va birinchi savdo kunidan bugungacha istalgan davr, sana yoki soatdagi narxi, o'zgarishi, "
                 "eng yuqori va eng past nuqtasi, RSI va o'rtachalari. Tanga yoki uning narxi haqidagi har savolda chaqir.",
        {"coin": {"type": "STRING", "description": "Tanga belgisi: BTC, ETH, SOL…"},
-        "period": {"type": "STRING", "enum": list(SPANS), "description": "So'ralgan davr: day — 24 soat, week, month, quarter — 3 oy, half — 6 oy, year, all — butun tarix. Aytilmagan bo'lsa day."},
+        "period": {"type": "STRING", "enum": list(SPANS), "description": "So'ralgan davr: day — 24 soat, week, month, quarter — 3 oy, half — 6 oy, year, all — butun tarix. «Bir oy oldin», «o'tgan yili» deyilsa ham albatta ber (month, year): ekrandagi grafik shu davrni ko'rsatadi. Vaqt aytilmagan bo'lsa day."},
         "date": {"type": "STRING", "description": "Faqat aniq kun, oy yoki yildagi narx so'ralsa: 2026-11-26, 2026-11 yoki 2021. «Kecha», «o'tgan dushanba» kabi so'zni bugungi sanadan hisobla."},
         "time": {"type": "STRING", "description": "Shu kunning aniq soati so'ralsa, foydalanuvchi vaqti bilan: 09:00. Bunda date ham beriladi."}}, ("coin",)),
     fn("market", "Umumiy bozor holati tanlangan davrda: nechta tanga o'sdi va tushdi, yetakchilar, eng ko'p tushganlar, bozor qiymati, Bitkoin ulushi, qo'rquv va ochko'zlik indeksi.",

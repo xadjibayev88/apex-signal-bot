@@ -1752,9 +1752,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1798306914.8782864,
-    "seen": 1798306954.6709251,
-    "ast_hash": "79ce508ed537dafea1edb5adb3c53761",
+    "mtime": 1798308488.5006473,
+    "seen": 1798308501.4534485,
+    "ast_hash": "84df1215f1bed318f75d6d0acdc39c73",
     "semantic_hash": ""
   },
   "README.md": {
@@ -8334,9 +8334,9 @@
     "semantic_hash": ""
   },
   "platform/app/voice.py": {
-    "mtime": 1798304682.7965794,
-    "seen": 1798306954.6693473,
-    "ast_hash": "ab4035a43838e32596f1bb6290198df9",
+    "mtime": 1798308454.318599,
+    "seen": 1798308501.4467468,
+    "ast_hash": "e8f515262d59d73cbc484fdd5637b72e",
     "semantic_hash": ""
   },
   "platform/tests/test_voice.py": {
@@ -8424,9 +8424,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/voice/tools.ts": {
-    "mtime": 1798305065.7252867,
-    "seen": 1798306954.6702497,
-    "ast_hash": "5a7700532ee532d29dbe8fcea755f562",
+    "mtime": 1798308314.4280803,
+    "seen": 1798308501.4473228,
+    "ast_hash": "4f0a51a07db32bfe5358140fb352078a",
     "semantic_hash": ""
   },
   "platform/web/src/voice/voice.test.ts": {
@@ -8658,9 +8658,9 @@
     "semantic_hash": ""
   },
   "platform/app/know.py": {
-    "mtime": 1798304753.7567255,
-    "seen": 1798306954.6692436,
-    "ast_hash": "2007fb8603e458ce75771256897fa29a",
+    "mtime": 1798308314.4302049,
+    "seen": 1798308501.4466746,
+    "ast_hash": "ae6c40d494f07a7120e0bebcc1611f47",
     "semantic_hash": ""
   },
   "platform/tests/test_know.py": {
@@ -8751,6 +8751,18 @@
     "mtime": 1798306803.7094648,
     "seen": 1798306954.671825,
     "ast_hash": "36dda01d55e499d4104b944a3949f9a7",
+    "semantic_hash": ""
+  },
+  "platform/web/src/voice/spoken.test.ts": {
+    "mtime": 1798308448.6695626,
+    "seen": 1798308501.4473162,
+    "ast_hash": "17bc7da12d61361815c44535d7d6d354",
+    "semantic_hash": ""
+  },
+  "platform/web/src/voice/spoken.ts": {
+    "mtime": 1798308436.593562,
+    "seen": 1798308501.447318,
+    "ast_hash": "547fdbeaaec339ccc0d5165d622c9d03",
     "semantic_hash": ""
   },
   "platform/web/package-lock.json": {
