@@ -1,9 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { RIGS, type BeastKind } from './beastRig';
-import { unpack } from './beastPaint';
+import { PUFFS } from '../engine/rocketLife';
+import { RIGS } from './beastRig';
+import { unpack, type LiveKind } from './beastPaint';
 
-describe.each<BeastKind>(['bull', 'bear'])('%s.bin', (kind) => {
+const BONES: Record<LiveKind, number> = { bull: Object.keys(RIGS.bull).length, bear: Object.keys(RIGS.bear).length, rocket: PUFFS + 1 };
+
+describe.each<LiveKind>(['bull', 'bear', 'rocket'])('%s.bin', (kind) => {
   const file = readFileSync(`public/ui/3d/${kind}.bin`), { verts, index } = unpack(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer);
   const n = verts.byteLength / 16, u8 = new Uint8Array(verts), i16 = new Int16Array(verts);
 
@@ -14,7 +17,7 @@ describe.each<BeastKind>(['bull', 'bear'])('%s.bin', (kind) => {
   });
 
   it('nuqtalar model qutisi ichida, suyak raqamlari ro\'yxatda bor', () => {
-    const bones = Object.keys(RIGS[kind]).length;
+    const bones = BONES[kind];
     for (let i = 0; i < n; i++) {
       for (let a = 0; a < 3; a++) expect(Math.abs(i16[i * 8 + a])).toBeLessThanOrEqual(32767);
       for (let a = 0; a < 3; a++) expect(u8[i * 16 + 8 + a]).toBeLessThan(bones);

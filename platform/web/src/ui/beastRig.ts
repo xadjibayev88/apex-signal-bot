@@ -5,7 +5,7 @@ export type Bones = Readonly<Record<string, readonly [Vec, Vec]>>;
 export type BeastKind = 'bull' | 'bear';
 
 /** Model va yorug'lik fayllari versiyasi: o'zgarsa telefondagi eski nusxa ishlatilmaydi. */
-export const MODEL_V = '79c002e7';
+export const MODEL_V = '4344612f';
 
 export const RIGS: Readonly<Record<BeastKind, Bones>> = {
   bull: {

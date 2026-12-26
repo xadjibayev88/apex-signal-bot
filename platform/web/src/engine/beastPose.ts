@@ -1,6 +1,7 @@
 // Buqa va ayiqning harakati (egasi 2026-12-26: «Buqa qimirlamayapti, qimirlaydigan qil»). Sof hisob: vaqt → suyaklar matritsasi.
 // Yerda turgan tuyoq sirpanmaydi: tana qimirlasa ham oyoq bo'g'imlari o'sha nuqtaga qarab bukiladi (ikki bo'g'imli IK).
 // O'qlar: x yon, y orqaga, z tepaga. Burchak — radian; musbat `pitch` — bosh pastga, dum tepaga.
+import { track } from './life';
 import type { BeastKind, Bones, Vec } from '../ui/beastRig';
 
 type V3 = [number, number, number];
@@ -119,13 +120,6 @@ export function bones(rig: Bones, p: Pose, out: Float32Array): Float32Array {
 
 // ---------- Harakat ----------
 /** Tayanch nuqtalar orasida yumshoq yurish: [vaqt 0…1, qiymat]. */
-const track = (u: number, ...k: [number, number][]): number => {
-  if (u <= k[0][0]) return k[0][1];
-  for (let i = 1; i < k.length; i++) {
-    if (u < k[i][0]) { const [a, va] = k[i - 1], [b, vb] = k[i], x = (u - a) / (b - a); return va + (vb - va) * x * x * (3 - 2 * x); }
-  }
-  return k[k.length - 1][1];
-};
 const mix = (a: number, b: number, k: number): number => a + (b - a) * k;
 
 export interface Moment {

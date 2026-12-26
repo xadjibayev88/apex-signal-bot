@@ -1,4 +1,4 @@
-# joyla.py — <nom>.rig.npz → public/ui/3d/<nom>.bin (delta + bayt tekisliklari) va src/ui/beastRig.ts (bo'g'imlar). O'qish: src/ui/beastPaint.ts `unpack`.
+# joyla.py — {buqa,ayiq,raketa}.rig.npz → public/ui/3d/<nom>.bin (delta + bayt tekisliklari) va src/ui/beastRig.ts (bo'g'imlar). O'qish: src/ui/beastPaint.ts `unpack`.
 import numpy as np, gzip, hashlib, os
 HERE=os.path.dirname(os.path.abspath(__file__))+'/'; W=os.path.abspath(HERE+'../../..')+'/'; Q=2047; out={}; V=hashlib.md5()
 def order(f,nv):  # uchburchaklarni qo'shnilik bo'yicha ketma-ket teradi: fayl kichrayadi, video karta tez chizadi
@@ -24,7 +24,7 @@ def order(f,nv):  # uchburchaklarni qo'shnilik bo'yicha ketma-ket teradi: fayl k
             cache.append(a)
         cache=cache[-32:]
     return np.array(res)
-for n,k in (('buqa','bull'),('ayiq','bear')):
+for n,k in (('buqa','bull'),('ayiq','bear'),('raketa','rocket')):
     D=np.load(HERE+n+'.rig.npz'); v,nr,f,w=D['v'].astype(float),D['n'].astype(float),order(D['f'],len(D['v'])),D['w']; seen={}
     for t in f:
         for a in t: seen.setdefault(int(a),len(seen))
@@ -37,7 +37,7 @@ for n,k in (('buqa','bull'),('ayiq','bear')):
     ix=np.array(ix,np.uint16); pl=lambda a:np.r_[a&255,a>>8].astype(np.uint8)
     raw=np.concatenate([np.array([len(v),len(f)*3],np.uint16).view(np.uint8)]+[pl(zz(dp[:,i])) for i in range(3)]+[o[:,0],o[:,1]]+[top[:,i].astype(np.uint8) for i in range(3)]+[q[:,1].astype(np.uint8),q[:,2].astype(np.uint8)]+[pl(ix)]).tobytes()
     open(W+f'public/ui/3d/{k}.bin','wb').write(raw); V.update(raw); print(k,len(v),len(f),'xom',len(raw),'gzip',len(gzip.compress(raw,6)))
-    out[k]={str(b):[[round(float(x),3) for x in h],[round(float(x),3) for x in t]] for b,h,t in zip(D['names'],D['head'],D['tail'])}
+    if 'names' in D: out[k]={str(b):[[round(float(x),3) for x in h],[round(float(x),3) for x in t]] for b,h,t in zip(D['names'],D['head'],D['tail'])}
 ts="// Buqa va ayiq suyaklari (tools/shisha/jon/joyla.py yozadi, qo'lda o'zgartirilmaydi). Koordinata: x yon, y orqaga, z tepaga.\n// tos — chanoq, kokrak, boyin, bosh; o, p — old oyoqlar, q, r — orqa oyoqlar (0 son, 1 boldir, 2 tuyoq); d — dum.\nexport type Vec = readonly [number, number, number];\nexport type Bones = Readonly<Record<string, readonly [Vec, Vec]>>;\nexport type BeastKind = 'bull' | 'bear';\n\nexport const RIGS: Readonly<Record<BeastKind, Bones>> = {\n"
 for m in ('kun','tun'): V.update(open(W+f'public/ui/3d/osmon-{m}.webp','rb').read())
 ts=ts.replace("export const RIGS",f"/** Model va yorug'lik fayllari versiyasi: o'zgarsa telefondagi eski nusxa ishlatilmaydi. */\nexport const MODEL_V = '{V.hexdigest()[:8]}';\n\nexport const RIGS")

@@ -1,9 +1,9 @@
-// Buqa (Long, kirish) va ayiq (Short, zararli davr): jonli 3D. Dvigatel (ui/beast.ts) birinchi ekran tinchigach yuklanadi;
+// Buqa (Long, kirish), ayiq (Short, zararli davr) va raketa (ro'yxatdan o'tish, sozlamalar saqlandi): jonli 3D. Dvigatel (ui/beast.ts) birinchi ekran tinchigach yuklanadi;
 // u kelmaguncha, WebGL yo'q bo'lsa yoki «kam harakat» yoqilgan bo'lsa — o'sha holatdagi tayyor rasm turadi.
 import { memo, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { whenCalm } from '../engine/calm';
 import { reducedMotion } from '../engine/reduce-motion';
-import type { BeastKind } from '../ui/beastRig';
+import type { LiveKind } from '../ui/beastPaint';
 import { useSkin } from './useSkin';
 
 type Engine = typeof import('../ui/beast');
@@ -16,7 +16,7 @@ const saver = () => !!(navigator as Navigator & { connection?: { saveData?: bool
 whenCalm(() => { if (!reducedMotion() && !saver()) void load().catch(() => undefined); });
 
 /** `run` — yugurib ketadi (masalan, kirish muvaffaqiyatli bo'lganda). */
-export const Beast = memo(function Beast({ kind, size, className = '', style, run = false }: { kind: BeastKind; size: number; className?: string; style?: CSSProperties; run?: boolean }) {
+export const Beast = memo(function Beast({ kind, size, className = '', style, run = false }: { kind: LiveKind; size: number; className?: string; style?: CSSProperties; run?: boolean }) {
   const host = useRef<HTMLSpanElement>(null);
   const skin = useSkin();
   // Dvigatel tayyor bo'lsa rasm bir lahza ham ko'rinmaydi: jonivor ekran chetidan o'zi yugurib kiradi
