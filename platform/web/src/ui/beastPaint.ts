@@ -164,6 +164,8 @@ export class BeastPainter {
   private stamps = new Map<string, WebGLTexture>();
 
   constructor() {
+    // Yangi tuval 300×150 bo'ladi: kerakli o'lcham 250–300 px bo'lib qolsa, «tayyor» deb o'lcham berilmay chizilar va shakl qora, kesilgan chiqar edi
+    this.canvas.width = this.canvas.height = 1;
     const gl = this.canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, depth: true, powerPreference: 'low-power' });
     if (!gl || gl.getParameter(gl.MAX_VERTEX_UNIFORM_VECTORS) < MAX_BONES * 3 + 4) throw new Error('webgl');
     this.gl = gl;
@@ -244,7 +246,7 @@ export class BeastPainter {
   /** `px` — tuvalning tomoni (piksel). */
   resize(px: number): void {
     const { gl, canvas } = this;
-    if (canvas.width === px && canvas.height === px) return; // yangi tuval 300×150 bo'ladi: eni to'g'ri kelsa ham qatlamlari hali yo'q
+    if (canvas.width === px && canvas.height === px) return;
     canvas.width = canvas.height = px;
     for (const { fb, tex, depth } of this.layers) {
       gl.bindTexture(gl.TEXTURE_2D, tex);
