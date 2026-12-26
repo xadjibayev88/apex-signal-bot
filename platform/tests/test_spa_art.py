@@ -41,7 +41,7 @@ def test_pin_stones_exist_for_both_skins():
 def test_every_interface_sound_exists_and_has_audio_type():
     src = (WEB / "src/engine/uisound.ts").read_text(encoding="utf-8")
     names = re.findall(r"\w+: '([a-z]+)'", re.search(r"const FILES = \{(.+?)\} as const", src, re.S).group(1))
-    assert len(names) == 12
+    assert len(names) == 14
     for n in names:
         assert (WEB / "public/sfx/ui" / f"{n}.wav").stat().st_size > 500, n
     assert mimetypes.guess_type("a.wav")[0].startswith("audio/")

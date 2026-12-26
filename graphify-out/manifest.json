@@ -576,9 +576,9 @@
     "semantic_hash": "d1c4213d3151d7607ccb8cb63d47ece8"
   },
   "platform/web/src/engine/theme.ts": {
-    "mtime": 1798306668.787668,
-    "seen": 1798306954.6698875,
-    "ast_hash": "fd581a76a7a7048c2762799a87caf584",
+    "mtime": 1798325050.034659,
+    "seen": 1798325462.6739955,
+    "ast_hash": "8bf4245cf8ba8d837af31a01f3451dd5",
     "semantic_hash": ""
   },
   "platform/web/src/engine/time.ts": {
@@ -1752,9 +1752,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1798308926.394478,
-    "seen": 1798309245.8247318,
-    "ast_hash": "915a998795ec18c8c02011f724ec5126",
+    "mtime": 1798325314.0746582,
+    "seen": 1798325462.674609,
+    "ast_hash": "6360290b41a1dd1c8619670879ea67c6",
     "semantic_hash": ""
   },
   "README.md": {
@@ -6606,15 +6606,15 @@
     "semantic_hash": ""
   },
   "platform/web/src/engine/uisound.test.ts": {
-    "mtime": 1798268388.92895,
-    "seen": 1798270053.2059662,
-    "ast_hash": "c24446397de18097871083a4689b5078",
+    "mtime": 1798325050.0348847,
+    "seen": 1798325462.6740022,
+    "ast_hash": "0c7b198bf19d92726d77ebdde9a8568c",
     "semantic_hash": ""
   },
   "platform/web/src/engine/uisound.ts": {
-    "mtime": 1798270643.5193522,
-    "seen": 1798270782.437361,
-    "ast_hash": "a6b0e6c58c991dc0481d09a4b676ca4e",
+    "mtime": 1798325149.4405386,
+    "seen": 1798325462.674004,
+    "ast_hash": "30afd1d1835fbd0792e84a414ca9dbea",
     "semantic_hash": ""
   },
   "platform/web/src/nx/Empty.tsx": {
@@ -7170,15 +7170,15 @@
     "semantic_hash": ""
   },
   "platform/web/src/engine/domino.test.ts": {
-    "mtime": 1798268266.4523742,
-    "seen": 1798270053.2059221,
-    "ast_hash": "9d9434e55bb410aaf7d1f437920134ce",
+    "mtime": 1798325034.4551718,
+    "seen": 1798325462.6739397,
+    "ast_hash": "996e4b8751fb8fdfcdcfeb1633aac559",
     "semantic_hash": ""
   },
   "platform/web/src/engine/domino.ts": {
-    "mtime": 1798268266.447078,
-    "seen": 1798270053.205923,
-    "ast_hash": "c007ba841f4134f188df5aaf05ba6539",
+    "mtime": 1798325034.4550567,
+    "seen": 1798325462.6739426,
+    "ast_hash": "f0522c8196303c262f93f6bd013807c7",
     "semantic_hash": ""
   },
   "platform/web/src/engine/keep.ts": {
@@ -7194,9 +7194,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/engine/lite.ts": {
-    "mtime": 1798261576.599313,
-    "seen": 1798270053.2059305,
-    "ast_hash": "0a351d464d8ec8eb3d5bddeda3b7b6f4",
+    "mtime": 1798325034.3762078,
+    "seen": 1798325462.6739566,
+    "ast_hash": "2390eaaf472249c5fbfd7cd7de8c9b63",
     "semantic_hash": ""
   },
   "platform/web/src/engine/receipt.ts": {
@@ -7350,9 +7350,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/ui/pinStage.ts": {
-    "mtime": 1798268469.0243745,
-    "seen": 1798270053.2061317,
-    "ast_hash": "69733dccef7643c22db8ac8d91ef56f0",
+    "mtime": 1798325034.454834,
+    "seen": 1798325462.6741788,
+    "ast_hash": "e4ee5073ba6105bb40cf5041ded53f98",
     "semantic_hash": ""
   },
   "platform/web/src/ui/profile.css": {
@@ -8039,12 +8039,6 @@
     "ast_hash": "264ab2faa46ac8f3e9794be57f3d0a3d",
     "semantic_hash": ""
   },
-  "platform/web/public/sfx/ui/tosh.wav": {
-    "mtime": 1798268269.2559767,
-    "seen": 1798270053.2072508,
-    "ast_hash": "1a9d8df4232445ae28d14e8c17a75fcc",
-    "semantic_hash": ""
-  },
   "platform/web/public/sfx/ui/xato.wav": {
     "mtime": 1798268269.2560031,
     "seen": 1798270053.2072523,
@@ -8352,9 +8346,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/ui/SkinToggle.tsx": {
-    "mtime": 1798306636.8916097,
-    "seen": 1798306954.6701272,
-    "ast_hash": "8386fe6d3c54214ccf1a8c7e8b55c218",
+    "mtime": 1798325034.4526203,
+    "seen": 1798325462.6741447,
+    "ast_hash": "7b94848f8b914d1e6c6441c2d96510fb",
     "semantic_hash": ""
   },
   "platform/web/src/ui/glProgram.ts": {
@@ -8370,9 +8364,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/ui/voice.css": {
-    "mtime": 1798305480.1072297,
-    "seen": 1798306954.6701999,
-    "ast_hash": "c69576950037182fed7d2532df1df28e",
+    "mtime": 1798325050.0352755,
+    "seen": 1798325462.6741903,
+    "ast_hash": "d8e9fa63dc68f68412adc59140773fe6",
     "semantic_hash": ""
   },
   "platform/web/src/voice/Cards.tsx": {
@@ -8382,15 +8376,15 @@
     "semantic_hash": ""
   },
   "platform/web/src/voice/VoiceScene.tsx": {
-    "mtime": 1798305163.6186986,
-    "seen": 1798306954.6702142,
-    "ast_hash": "665c57cab602b943befa2a22c621fd8c",
+    "mtime": 1798325034.4535372,
+    "seen": 1798325462.6741974,
+    "ast_hash": "327b265e38c2be688fe2f1e975c53b2c",
     "semantic_hash": ""
   },
   "platform/web/src/voice/aura.ts": {
-    "mtime": 1798292241.7283266,
-    "seen": 1798293666.9799926,
-    "ast_hash": "26f6663718e2314c088ee9675bb9d1da",
+    "mtime": 1798325034.453681,
+    "seen": 1798325462.674199,
+    "ast_hash": "85675ce3d482d84e0b2e788ffcef8cab",
     "semantic_hash": ""
   },
   "platform/web/src/voice/mic.ts": {
@@ -8616,9 +8610,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/ui/dropLive.ts": {
-    "mtime": 1798292198.314732,
-    "seen": 1798293666.9799602,
-    "ast_hash": "f22d24bfc65a8758d2e8726678e274f3",
+    "mtime": 1798325034.4531004,
+    "seen": 1798325462.6741583,
+    "ast_hash": "fa95d0024da261ea09ace954b09c199a",
     "semantic_hash": ""
   },
   "platform/web/src/ui/dropPaint.ts": {
@@ -8634,9 +8628,9 @@
     "semantic_hash": ""
   },
   "platform/web/src/voice/fold.ts": {
-    "mtime": 1798306044.6629379,
-    "seen": 1798306954.6702263,
-    "ast_hash": "083d9fc36f177372d7e38ec96a208131",
+    "mtime": 1798325034.4541638,
+    "seen": 1798325462.6742048,
+    "ast_hash": "e9c6848f310ba43882b053910478c471",
     "semantic_hash": ""
   },
   "platform/web/tools/shisha/tomchi.cjs": {
@@ -8763,6 +8757,42 @@
     "mtime": 1798308926.3891644,
     "seen": 1798309245.824318,
     "ast_hash": "dbba041e66208bc710bebb5e16ce52a3",
+    "semantic_hash": ""
+  },
+  "platform/web/src/engine/lite.test.ts": {
+    "mtime": 1798325034.3762925,
+    "seen": 1798325462.6739542,
+    "ast_hash": "141f6f2ac6c18e532c2ead938d51f897",
+    "semantic_hash": ""
+  },
+  "platform/web/tools/shisha/domino_ovoz.py": {
+    "mtime": 1798325149.338485,
+    "seen": 1798325462.6742256,
+    "ast_hash": "7522e09580612e19146893e2b7dd45c8",
+    "semantic_hash": ""
+  },
+  "platform/web/public/sfx/ui/domino.wav": {
+    "mtime": 1798325149.4221194,
+    "seen": 1798325462.6752968,
+    "ast_hash": "8543232d8b28509a97fcc89386ef94af",
+    "semantic_hash": ""
+  },
+  "platform/web/public/sfx/ui/yotdi.wav": {
+    "mtime": 1798325149.4241872,
+    "seen": 1798325462.6753075,
+    "ast_hash": "559ffe396d04b701a164281eafd4fce1",
+    "semantic_hash": ""
+  },
+  "platform/web/public/sfx/ui/zarba.wav": {
+    "mtime": 1798325149.4233384,
+    "seen": 1798325462.6753101,
+    "ast_hash": "15992d18c6c893639bd3dcb3357ef27e",
+    "semantic_hash": ""
+  },
+  "platform/web/src/_parked/sfx-ui/tosh.wav": {
+    "mtime": 1798268269.2559767,
+    "seen": 1798325462.6753228,
+    "ast_hash": "1a9d8df4232445ae28d14e8c17a75fcc",
     "semantic_hash": ""
   },
   "platform/web/package-lock.json": {
