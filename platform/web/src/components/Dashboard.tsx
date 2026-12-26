@@ -45,6 +45,7 @@ export const Dashboard = memo(function Dashboard() {
           {user ? <Ava value={state.avatar || me.user?.avatar} name={firstName} size={40} /> : <img src="./apex-mark.svg?v=5" alt="" width={40} height={40} />}
           <b data-no-i18n>{user && firstName ? firstName : 'Apexory'}</b>
         </a>
+        {user && <Art3D kind="signal" size={82} className="hd-art" />}
         <span className="hd-acts">
           <a className="hd-ib" href="#/market" aria-label="Kripto bozor (Market)"><Ic name="market" size={25} /></a>
           {user && <ChatEntry />}

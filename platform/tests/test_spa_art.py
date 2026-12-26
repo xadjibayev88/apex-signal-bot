@@ -23,7 +23,7 @@ def test_every_art_kind_exists_for_both_skins():
 
     still = union("src/nx/Art3D.tsx", "StillKind")
     live = union("src/ui/beastPaint.ts", "LiveKind") + union("src/ui/beastRig.ts", "BeastKind") + union("src/ui/beastRig.ts", "ThingKind")
-    assert len(still) >= 3 and len(live) >= 10
+    assert len(still) >= 2 and len(live) >= 19
     for k in live:
         assert 5_000 < (WEB / "public/ui/3d" / f"{k}.bin").stat().st_size < 200_000, k   # jonli shaklning modeli, telefonga og'ir bo'lmasin
     for k in still + live:

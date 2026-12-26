@@ -8,6 +8,7 @@ import { removePin, savePin, verifyPin } from '../engine/pin';
 import { alertUser, confirmAction } from '../engine/tgui';
 import { accountApi, useAccount } from '../state/account';
 import { Ic } from './Icons';
+import { Art3D } from '../nx/Art3D';
 import { BioOffer, FaceIcon, FingerIcon, PinPad, PinSetupSheet, VaultScreen } from './PinLock';
 
 export function SecurityCenter() {
@@ -166,6 +167,7 @@ function SessionsSheet({ onClose }: { onClose: () => void }) {
     <div className="modal-back nx-back" onClick={onClose}>
       <div className="sheet nx-sheet sc-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Faol kirishlar">
         <span className="nx-grab" aria-hidden="true" />
+        <Art3D kind="shield" size={88} className="sh-art" />
         <h3>Faol kirishlar</h3>
         <p className="nx-note">Tanimagan qurilmani ko'rsangiz, uni chiqaring va PIN kodni almashtiring.</p>
         {rows === undefined && <div className="nx-skel-card sc-skel" aria-busy="true" />}

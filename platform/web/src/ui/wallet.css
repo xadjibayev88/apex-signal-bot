@@ -61,3 +61,4 @@
 .nw-sheet > .nx-btn { margin-top: 18px; } .nw-send { overflow: hidden; } .nw-send::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--gloss), var(--liq); transform: translate3d(calc((var(--p, 0) - 1) * 101%), 0, 0); transition: transform .35s var(--ease); } .nw-send.done { opacity: 1; filter: none; color: #04382E; } .nw-send.done::before { background: var(--gloss), var(--liq-up); }
 .nw-free { display: flex; align-items: center; gap: 10px; min-height: 48px; } .nw-free b { flex: 1; font-size: 19px; font-weight: 500; }
 @media (max-width: 374px) { .nw-net button { gap: 7px; padding: 0 4px 0 9px; } .nw-net small { font-size: 11.5px; letter-spacing: -.02em; white-space: nowrap; } }
+@media (max-width: 340px) { .nw-net button { gap: 5px; padding-left: 7px; } .nw-net small { font-size: 10.5px; letter-spacing: -.035em; } }

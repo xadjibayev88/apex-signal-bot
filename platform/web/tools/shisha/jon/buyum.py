@@ -1,5 +1,6 @@
-# buyum.py [nom,…] (pip install scikit-image meshoptimizer) — jonli shisha buyumlar: tanga, qalqon, shamlar, strelka, olmos, dasta, vilka.
-# Har biri formula bilan beriladi (masofa maydoni), shuning uchun yuzasi mutlaqo silliq → <nom>.rig.npz (joyla.py joylaydi).
+# buyum.py [nom,…] (pip install scikit-image meshoptimizer) — jonli shisha buyumlar: tanga, qalqon, shamlar, strelka, olmos, dasta, vilka,
+# token (logotip tushadigan tanga), signal, suhbat, halqa (avatar atrofida), kalit, qulf, gildirak, yulduz, chaqmoq.
+# Har biri formula bilan beriladi (masofa maydoni yoki aylantirilgan chiziq), shuning uchun yuzasi mutlaqo silliq → <nom>.rig.npz (joyla.py joylaydi).
 # Buyum fazosi: x o'ngga, z tepaga, −y tomoshabinga. Modelda esa y — rang o'qi (−1 yashil … 1 binafsha). `seat` — qism modeldan buyumga qanday qaytadi: burilish 3×3, markazi, rang o'qidagi o'rni.
 import sys, os, numpy as np
 from ctypes import POINTER as Ptr, c_float, c_size_t as size, c_ubyte, c_uint
@@ -53,6 +54,26 @@ def save(name, parts):  # parts: (nuqta, normal, uchburchak, og'irlik n×suyak, 
     print(name, 'nuqta', len(V), 'uchburchak', len(F), 'suyak', total, 'teskari', bad, flush=True)
     np.savez_compressed(f'{HERE}/{name}.rig.npz', v=V.astype(np.float32), n=N.astype(np.float32), f=F.astype(np.int32), w=W, seat=np.array(seats, np.float32))
 one = lambda p: np.ones((len(p), 1), np.float32)
+def facing(p, n, t): g = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]); t = t.copy(); bad = (g * n[t].mean(1)).sum(1) < 0; t[bad] = t[bad][:, ::-1]; return p, n, t
+def tube(P, r, m=12, closed=False, cap=4):  # x–z tekisligidagi chiziq bo'ylab yumaloq naycha, uchlari yarim shar
+    P = np.asarray(P, float); T = np.roll(P, -1, 0) - np.roll(P, 1, 0) if closed else np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); rows = [(c, t, r, 0.) for c, t in zip(P, T)]
+    if not closed: a = np.pi / 2 * np.arange(1, cap + 1) / (cap + .15); rows = [(P[0] - T[0] * r * np.sin(q), T[0], r * np.cos(q), -np.sin(q)) for q in a[::-1]] + rows + [(P[-1] + T[-1] * r * np.sin(q), T[-1], r * np.cos(q), np.sin(q)) for q in a]
+    b = 2 * np.pi * np.arange(m) / m; V, N = [], []
+    for c, t, q, k in rows: s = np.array((-t[1], t[0])); d = np.stack([np.cos(b) * s[0], np.sin(b), np.cos(b) * s[1]], 1); V.append(np.array((c[0], 0, c[1])) + d * q); N.append(d * np.sqrt(1 - k * k) + np.array((t[0], 0, t[1])) * k)
+    n = len(rows); I = [((i % n) * m + j, ((i + 1) % n) * m + j, ((i + 1) % n) * m + (j + 1) % m, (i % n) * m + (j + 1) % m) for i in range(n if closed else n - 1) for j in range(m)]; F = [q for a, b_, c, d in I for q in ((a, b_, c), (a, c, d))]
+    if not closed: F += [(0, j, j + 1) for j in range(1, m - 1)] + [((n - 1) * m, (n - 1) * m + j, (n - 1) * m + j + 1) for j in range(1, m - 1)]
+    return facing(np.concatenate(V), np.concatenate(N), np.array(F))
+def ball(r, level=3):  # yigirma yoqlidan bo'lib yasalgan shar
+    g = (1 + 5 ** .5) / 2; v = np.array([(-1, g, 0), (1, g, 0), (-1, -g, 0), (1, -g, 0), (0, -1, g), (0, 1, g), (0, -1, -g), (0, 1, -g), (g, 0, -1), (g, 0, 1), (-g, 0, -1), (-g, 0, 1)], float); v /= np.linalg.norm(v[0])
+    t = np.array([(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)])
+    for _ in range(level):
+        q = np.concatenate([v[t[:, a]] + v[t[:, b]] for a, b in ((0, 1), (1, 2), (2, 0))]); q /= np.linalg.norm(q, axis=1, keepdims=True); k = len(t); m = len(v) + np.arange(3 * k).reshape(3, k); v = np.concatenate([v, q]); t = np.concatenate([np.stack(x, 1) for x in ((t[:, 0], m[0], m[2]), (t[:, 1], m[1], m[0]), (t[:, 2], m[2], m[1]), (m[0], m[1], m[2]))]); _, a, i = np.unique(np.round(v, 6), axis=0, return_index=True, return_inverse=True); v = v[a]; t = i.ravel()[t]
+    return facing(v * r, v, t)
+turned = lambda deg: (lambda c, s: np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]]))(np.cos(np.radians(deg)), np.sin(np.radians(deg)))  # x–z tekisligida soat yo'nalishida
+BACK = np.diag((-1., -1., 1.))  # orqasiga o'girilgan
+arc = lambda R, a, n: np.stack([R * np.cos(np.radians(np.linspace(-a, a, n))), R * np.sin(np.radians(np.linspace(-a, a, n)))], 1)
+slab = lambda x, z, a, b, r: (lambda u, v: H(np.maximum(u, 0), np.maximum(v, 0)) + np.minimum(np.maximum(u, v), 0) - r)(np.abs(x) - a + r, np.abs(z) - b + r)  # yumaloq to'rtburchakkacha masofa
+def cone(x, y, z, A, B, ra, rb): u, w = np.subtract(B, A); t = np.clip(((x - A[0]) * u + (z - A[1]) * w) / (u * u + w * w), 0, 1); return np.sqrt((x - A[0] - t * u) ** 2 + y * y + (z - A[1] - t * w) ** 2) - ra - (rb - ra) * t
 
 LOGO = np.concatenate([curve((212, 118), (217, 104), (232, 104)), curve((280, 104), (295, 104), (300, 118)), [(304, 128)], [(426, 394)], curve((426, 394), (434, 412), (414, 412)), curve((359, 412), (343, 412), (336, 398)), [(256, 226)], [(176, 398)], curve((176, 398), (169, 412), (153, 412)), curve((98, 412), (78, 412), (86, 394))])
 def tanga():
@@ -93,5 +114,39 @@ def olmos():  # qirralari tekis, faqat chetlari yumaloqlangan sakkiz qirrali olm
             q = np.array(q); n = np.cross(q[1] - q[0], q[2] - q[0]); n /= np.linalg.norm(n); n = n if n @ q[0] > 0 else -n; planes.append((n, n @ q[0]))
     def f(x, y, z, k=.007): v = np.stack(np.broadcast_arrays(*[(n[0] * x + n[1] * y + n[2] * z - d) / k for n, d in planes])); m = v.max(0); return k * (m + np.log(np.exp(v - m).sum(0)))
     p, n, t = mesh(f, (-1, -1, -.9), (1, 1, .64), 3600, .016); save('olmos', [(p, n, t, one(p), seat(), (0, 0, 0))])
-ALL = dict(tanga=tanga, qalqon=qalqon, shamlar=shamlar, strelka=strelka, olmos=olmos, dasta=dasta, vilka=vilka)
+def token():
+    p, n, t = mesh(lambda x, y, z: (lambda r, h: join(ext(r - .93, h - .10 - .045 * np.clip(1 - (r / .8) ** 2, 0, 1), .05), ext(np.abs(r - .89) - .095, h - .17, .085), .035))(H(x, z), np.abs(y)), (-1, -.2, -1), (1, .2, 1), 3600); save('token', [(p, n, t, one(p), seat(), (0, 0, 0))])
+def signal():  # nuqta va undan tarqaladigan to'lqinlar
+    o = (0, 0, 0); a, b = tube(arc(.57, 50, 22), .088), tube(arc(.905, 45, 30), .092); dot = ball(.27); one_ = lambda q: one(q[0])
+    save('signal', [(*dot, one_(dot), seat(-.55), o)] + [(*q, one_(q), seat(h), o, r) for q, h in ((a, -.05), (b, .22)) for r in (np.eye(3), BACK)])
+def suhbat():
+    f = lambda x, y, z: join((lambda d: ext(d, np.abs(y) - .13 - .13 * dome(d, .42), .11))(slab(x, z, .63, .46, .38)), cone(x, y, z, (-.26, -.26), (-.55, -.72), .17, .045), .12)
+    p, n, t = mesh(f, (-.65, -.28, -.78), (.65, .28, .48), 2300); d = ball(.088, 2); c = np.array((-.15, -.12, -.02))
+    save('suhbat', [(p, n, t, one(p), seat(.38, scale=1.32), (.41, .36, .44), BACK * .72), (p, n, t, one(p), seat(.05), c)] + [(*d, one(d[0]), seat(.88), c + (x, -.275, .015)) for x in (-.28, 0, .28)])
+def halqa():
+    ring = lambda R, r, n, m: tube(np.stack([R * np.cos(2 * np.pi * np.arange(n) / n), R * np.sin(2 * np.pi * np.arange(n) / n)], 1), r, m, True); o = (0, 0, 0); A, B, a, b = ring(.93, .043, 108, 10), ring(.80, .034, 96, 9), ball(.115), ball(.08, 2)
+    save('halqa', [(*A, one(A[0]), seat(), o), (*B, one(B[0]), seat(), o), (*a, one(a[0]), seat(-.7), o), (*b, one(b[0]), seat(.7), o)])
+def kalit():
+    box = lambda x, y, z, cx, cz, a, b, c, r: (lambda d, e: ext(d, e, r))(slab(x - cx, z - cz, a, c, r), np.abs(y) - b)
+    f = lambda x, y, z: join(join(join(H(H(x + .60, z) - .275, y * .9) - .118, cone(x, y, z, (-.30, 0), (.93, 0), .088, .088), .07), cone(x, y, z, (-.25, 0), (-.20, 0), .135, .135), .04), np.minimum(box(x, y, z, .83, -.15, .062, .07, .17, .04), box(x, y, z, .60, -.12, .062, .07, .14, .04)), .035)
+    p, n, t = mesh(f, (-1, -.15, -.42), (1.03, .15, .42), 5200); p = p / 1.03; save('kalit', [(p, n, t, one(p), seat(0, -52, 'x'), (0, 0, 0), turned(43) * 1.2)])
+def qulf():
+    hole = lambda x, z: np.minimum(H(x, z + .33) - .125, slab(x, z + .50, .052, .17, .05)); up = lambda d: .17 + .10 * dome(d, .4)
+    def f(x, y, z): d = slab(x, z + .42, .64, .46, .24); g = np.where(y < 0, -y - up(d), y - up(d)); return join(ext(d, g, .09), ext(hole(x, z), np.where(y < 0, -y - up(d) - .075, y), .045), .03)
+    p, n, t = mesh(f, (-.66, -.36, -.9), (.66, .28, .06), 5200); k = np.clip((-.02 - hole(p[:, 0], p[:, 2])) / .03 + 1, 0, 1) * (p[:, 1] < -.2) * (n[:, 1] < .2)
+    c = np.radians(np.linspace(180, 0, 24)); s = np.concatenate([np.stack([np.full(8, -.37), np.linspace(-.12, .38, 8, endpoint=False)], 1), np.stack([.37 * np.cos(c), .38 + .37 * np.sin(c)], 1), np.stack([np.full(8, .37), np.linspace(.38, -.12, 9)[1:]], 1)]); L = np.array((-.37, 0, .13)); q, m, u = tube(s - L[[0, 2]], .105)
+    save('qulf', [(p + (0, 0, .42), n, t, np.stack([1 - k, k], 1).astype(np.float32), seat((.35, -.5)), (0, 0, -.42)), (q, m, u, one(q), seat(-.15), L)])
+def gildirak():
+    parts = []; M, k = .118, 52; D = M * 17 / 2; at = np.array(((-.30, -.33), (-.30 + D * np.cos(np.radians(k)), -.33 + D * np.sin(np.radians(k)))))
+    for N, hue, c, tri in ((10, .12, at[0], 4300), (7, -.12, at[1], 3300)):
+        R = N * M / 2
+        def d(x, z):
+            r, a = H(x, z), np.arctan2(z, x) * N; e = np.tanh(2.3 * np.cos(a)); q = R + .088 * e; s = .088 * (1 - e * e) * 2.3 * np.sin(a) * N / np.maximum(r, .1); return (r - q) / np.sqrt(1 + s * s)
+        p, n, t = mesh(lambda x, y, z: (lambda r, h: join(ext(np.maximum(d(x, z), .16 - r), h - .13, .06), ext(np.abs(r - .235) - .06, h - .185, .055), .03))(H(x, z), np.abs(y)), (-R - .1, -.2, -R - .1), (R + .1, .2, R + .1), tri); parts.append((p, n, t, one(p), seat(hue), (c[0], 0, c[1])))
+    save('gildirak', parts)
+def yulduz():
+    a = np.radians(90 + 36 * np.arange(10)); r = np.where(np.arange(10) % 2, .50, 1.0); o = poly(soft(np.stack([r * np.cos(a), r * np.sin(a) - .06], 1), .17) * .98); p, n, t = mesh(lambda x, y, z: (lambda d: ext(d, np.abs(y) - .10 - .20 * dome(d, .46), .09))(o(x, z)), (-.98, -.32, -.9), (.98, .32, .96), 4600); save('yulduz', [(p, n, t, one(p), seat(), (0, 0, 0))])
+def chaqmoq():
+    o = poly(soft(np.array([(.30, 1.0), (-.62, -.14), (-.10, -.14), (-.30, -1.0), (.62, .20), (.10, .20)]) * .96, .10)); p, n, t = mesh(lambda x, y, z: (lambda d: ext(d - .03, np.abs(y) - .11 - .12 * dome(d, .24), .085))(o(x, z)), (-.66, -.28, -1), (.66, .28, 1), 3600); save('chaqmoq', [(p, n, t, one(p), seat(), (0, 0, 0))])
+ALL = dict(tanga=tanga, qalqon=qalqon, shamlar=shamlar, strelka=strelka, olmos=olmos, dasta=dasta, vilka=vilka, token=token, signal=signal, suhbat=suhbat, halqa=halqa, kalit=kalit, qulf=qulf, gildirak=gildirak, yulduz=yulduz, chaqmoq=chaqmoq)
 for n in (sys.argv[1].split(',') if len(sys.argv) > 1 else ALL): ALL[n]()

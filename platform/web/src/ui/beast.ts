@@ -9,7 +9,7 @@ import { thing } from '../engine/thingLife';
 import { BeastPainter, OVER, isThing, type LiveKind } from './beastPaint';
 
 /** Ilova tinchigach shu tartibda bittalab yuklanadi (ko'p ochiladigan sahifalarniki oldin). */
-const KINDS: readonly LiveKind[] = ['coin', 'candles', 'gem', 'arrow', 'bull', 'bear', 'shield', 'rocket', 'stack', 'plug'];
+const KINDS: readonly LiveKind[] = ['coin', 'signal', 'halo', 'candles', 'gem', 'arrow', 'bull', 'bear', 'shield', 'token', 'talk', 'rocket', 'stack', 'gears', 'lock', 'key', 'bolt', 'star', 'plug'];
 const MAX_PX = 760;
 /** Telefon kuchi o'lchab boriladi: kadr cho'zilsa avval o'lcham, keyin (tinch turganda) kadr soni kamayadi. `side` — yonidagi shakllar oralig'i (ms). */
 const TIERS = [{ dpr: 3, rest: 10, move: 0, side: 30 }, { dpr: 1.7, rest: 30, move: 0, side: 45 }, { dpr: 1.3, rest: 45, move: 30, side: 90 }] as const;
@@ -27,13 +27,13 @@ const TRY_AFTER_MS = 600;
 /** Shuncha vaqt ko'rinmay qaytsa (masalan, sahifaga qayta kirildi) shakl darrov biror ish ko'rsatadi. */
 const AWAY_MS = 1500;
 /** Shu blokning istalgan joyi bosilsa, ichidagi shakl javob beradi. */
-const ZONE = '.px-pick, .px-strat, .sheet, .aur, .nx-card, .nx-guest, .px-wiz';
+const ZONE = '.px-pick, .px-strat, .sheet, .aur, .nx-card, .nx-guest, .px-wiz, .nx-top, .nm-cp-hero, .nx-id-ava, .ct-shield, .ch-h';
 
 /** Sahifani yopib turadigan oynalar (hammasi body'ga qo'yiladi, engine/leave.ts): ortida qolgan shakl to'xtaydi, quvvat oynaga qoladi. */
 const COVERS = ['.modal-back', '.px-wiz', '.nx-ai', '.vs', '.nm-cp', '.aur', '.vault'].map((c) => `body > ${c}:not(.bye)`).join(', ');
 
-/** `box` — o'rnining eni (px), `at` — oxirgi hisob vaqti, `flat` — asosiy tuval boshqada bo'lgandagi o'z tuvali. */
-interface Show { host: HTMLElement; kind: LiveKind; box: number; life: Life; seen: boolean; left: number; drawn: boolean; at: number; flat: HTMLCanvasElement | null }
+/** `box` — o'rnining eni (px), `at` — oxirgi hisob vaqti, `flat` — asosiy tuval boshqada bo'lgandagi o'z tuvali, `stamp` — tanga yuzidagi logotip. */
+interface Show { host: HTMLElement; kind: LiveKind; stamp?: string; box: number; life: Life; seen: boolean; left: number; drawn: boolean; at: number; flat: HTMLCanvasElement | null }
 
 let painter: BeastPainter | null = null;
 let shows: Show[] = [];
@@ -113,10 +113,10 @@ function revive(): void {
   if (!painter && shows.length && !document.hidden) void warm().then(() => shows.forEach(fetchModel)).catch(() => undefined);
 }
 
-const fetchModel = (s: Show): void => { void painter?.model(s.kind).then(() => pick()).catch(() => undefined); };
+const fetchModel = (s: Show): void => { void painter?.model(s.kind).then(() => pick()).catch(() => undefined); if (s.stamp) void painter?.stamp(s.stamp).catch(() => undefined); };
 
 /** `enter` — birinchi ko'ringanda ekranga o'zi kirib kelsin (faqat hammasi tayyor bo'lsa). Qaytaradi: to'xtatuvchi. */
-export function show(host: HTMLElement, kind: LiveKind, enter: boolean): () => void {
+export function show(host: HTMLElement, kind: LiveKind, enter: boolean, stamp?: string): () => void {
   let s: Show | null = null;
   const io = new IntersectionObserver(([e]) => {
     if (!s) return;
@@ -133,10 +133,10 @@ export function show(host: HTMLElement, kind: LiveKind, enter: boolean): () => v
     if (!box) return;
     const come = enter && ready(kind);
     if (come) host.classList.add('in'); // CSS'dagi kirish harakati kerak emas
-    s = { host, kind, box, life: life(kind, come ? Math.min(230, window.innerWidth - host.getBoundingClientRect().left + 30) : 0), seen: true, left: 0, drawn: false, at: 0, flat: null };
+    s = { host, kind, stamp, box, life: life(kind, come ? Math.min(230, window.innerWidth - host.getBoundingClientRect().left + 30) : 0), seen: true, left: 0, drawn: false, at: 0, flat: null };
     shows.push(s);
     io.observe(host);
-    if (painter?.owns(kind)) pick(s); else fetchModel(s);
+    if (painter?.owns(kind)) { if (stamp) void painter.stamp(stamp).catch(() => undefined); pick(s); } else fetchModel(s);
     revive();
   });
   ro.observe(host);
@@ -219,7 +219,7 @@ function paint(p: BeastPainter, s: Show, at: number): void {
   if (main) { if (has < px || has > px * ROOMY) p.resize(px); else px = has; } else px = Math.min(px, has);
   s.life.step(s.at ? clamp((at - s.at) / 1000, 0, 0.05) : 0, box, off);
   s.at = at;
-  p.draw(s.kind, currentSkin(), s.life.mats, s.life.glow, px, Math.max(0, -s.life.place.y / box));
+  p.draw(s.kind, currentSkin(), s.life.mats, s.life.glow, px, Math.max(0, -s.life.place.y / box), s.stamp);
   let c = p.canvas;
   if (!main) {
     c = s.flat ??= dress(document.createElement('canvas'), 'beast-2d');

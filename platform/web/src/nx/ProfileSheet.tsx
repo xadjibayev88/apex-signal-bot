@@ -2,8 +2,9 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
+import { Art3D, type ArtKind } from './Art3D';
 
-export function ProfileSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function ProfileSheet({ title, art, onClose, children }: { title: string; art: ArtKind; onClose: () => void; children: ReactNode }) {
   const back = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -23,6 +24,7 @@ export function ProfileSheet({ title, onClose, children }: { title: string; onCl
         <span className="nx-grab" aria-hidden="true" />
         <header className="pf-h">
           <h3 ref={head} tabIndex={-1}>{title}</h3>
+          <Art3D kind={art} size={76} />
           <button type="button" className="nx-icon-btn" onClick={onClose} aria-label="Yopish"><Ic name="close" size={20} /></button>
         </header>
         {children}

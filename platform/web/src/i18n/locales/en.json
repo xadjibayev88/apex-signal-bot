@@ -1646,5 +1646,11 @@
  "Gapirish uchun bosing": "Tap to speak",
  "Mikrofon faqat shu oyna ochiq paytda yoqiladi": "The microphone is on only while this window is open",
  "Mikrofonga ruxsat berilmadi. Yana bosib ruxsat bering. So'ralmasa, uni telefon sozlamalaridan yoqing.": "No microphone access. Tap again and allow it. If you aren't asked, turn it on in your phone's settings.",
- "Savolingizni yozing": "Type your question"
+ "Savolingizni yozing": "Type your question",
+ "{0}-maqsad": "Target {0}",
+ "Eng katta yelka": "Maximum leverage",
+ "Kirish va stop narxini yozing, hajm shu zahoti hisoblanadi.": "Enter the entry and stop prices and the size appears right away.",
+ "Komissiya va funding hisobga olinmagan. Bu moliyaviy maslahat emas.": "Fees and funding are not included. This isn't financial advice.",
+ "Stop narxi": "Stop price",
+ "Stopda qancha yo'qotishni o'zingiz belgilaysiz": "You decide how much a stop can cost you"
 }

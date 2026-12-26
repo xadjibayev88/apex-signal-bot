@@ -33,6 +33,7 @@ html.lite .tab-pane.go:not([hidden]) > .page > * { animation-duration: .16s; --f
 .nx-dock > button.on { color: var(--t1); }
 .nx-dock-l { white-space: nowrap; }
 @media (max-width: 374px) { .nx-dock > button { font-size: 11px; } }
+@media (max-width: 340px) { .nx-dock > button { font-size: 10.5px; letter-spacing: -.02em; } }
 .nx-dock-ai { justify-content: flex-end !important; padding-bottom: 6px; color: var(--t1) !important; }
 .nx-dock-ai img { position: absolute; left: 50%; bottom: 20px; width: 62px; height: 62px; margin-left: -31px; filter: drop-shadow(0 9px 10px rgba(24, 22, 120, .42)); transition: transform .6s var(--jelly); }
 .nx-dock-ai.on img { transform: translateY(-6px) scale(1.08); }

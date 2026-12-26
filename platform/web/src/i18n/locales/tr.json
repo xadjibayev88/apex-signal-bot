@@ -1646,5 +1646,11 @@
  "Gapirish uchun bosing": "Konuşmak için dokunun",
  "Mikrofon faqat shu oyna ochiq paytda yoqiladi": "Mikrofon yalnızca bu pencere açıkken çalışır",
  "Mikrofonga ruxsat berilmadi. Yana bosib ruxsat bering. So'ralmasa, uni telefon sozlamalaridan yoqing.": "Mikrofona izin verilmedi. Tekrar dokunup izin verin. Sorulmazsa telefon ayarlarından açın.",
- "Savolingizni yozing": "Sorunuzu yazın"
+ "Savolingizni yozing": "Sorunuzu yazın",
+ "{0}-maqsad": "{0}. hedef",
+ "Eng katta yelka": "En yüksek kaldıraç",
+ "Kirish va stop narxini yozing, hajm shu zahoti hisoblanadi.": "Giriş ve stop fiyatını yazın, büyüklük hemen hesaplanır.",
+ "Komissiya va funding hisobga olinmagan. Bu moliyaviy maslahat emas.": "Komisyon ve funding dahil değildir. Bu finansal tavsiye değildir.",
+ "Stop narxi": "Stop fiyatı",
+ "Stopda qancha yo'qotishni o'zingiz belgilaysiz": "Stopta ne kadar kaybedeceğinizi siz belirlersiniz"
 }

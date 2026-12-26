@@ -3,6 +3,7 @@
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
+import { Art3D } from './Art3D';
 import { confirmAction, failed, haptic } from '../engine/tgui';
 import { uiSound } from '../engine/uisound';
 import { useLens } from '../ui/lens';
@@ -302,6 +303,7 @@ export function Chat({ onClose }: { onClose: () => void }) {
       <header className="nx-ai-h ch-h">
         <button type="button" className="nx-icon-btn" onClick={onClose} aria-label="Yopish"><Ic name="close" size={22} /></button>
         <span className="ch-title">
+          <Art3D kind="talk" size={50} />
           <b>Umumiy chat</b>
           <small className={offline ? 'off' : ''}>{offline ? "Aloqa yo'q, qayta ulanmoqda…" : info ? `${info.online ?? 0} kishi onlayn` : 'Ulanmoqda…'}</small>
         </span>

@@ -7,6 +7,8 @@ import { locale } from '../i18n';
 import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
+import { Art3D } from '../nx/Art3D';
+import { Beast } from '../nx/Beast';
 import { CoinLogo } from '../components/CoinLogo';
 import { RollNumber } from '../components/fx60/RollNumber';
 import { pressPoint } from '../engine/press';
@@ -136,6 +138,7 @@ export function MarketPage() {
       </header>
 
       <section className="nx-card nm-hero" aria-label="Bozor holati">
+        {coins && sum.n > 0 && <Art3D key={sum.up * 2 >= sum.n ? 'a' : 'b'} kind={sum.up * 2 >= sum.n ? 'bull' : 'bear'} size={104} />}
         <span className="nx-mono">Top 100 bozor qiymati</span>
         <div className="nm-hero-v">{coins ? fmtUsd(sum.total, true) : <span className="ao-skel nm-skel-v" aria-busy="true" />}</div>
         <span className="nm-hero-vol">24 soatlik hajm <b>{coins ? fmtUsd(sum.vol, true) : '—'}</b></span>
@@ -307,7 +310,7 @@ function CoinPage({ coin, fav, onFav, onClose }: { coin: Coin; fav: boolean; onF
       </header>
       <div className="nm-cp-body">
         <section className="nm-cp-hero">
-          <CoinLogo sym={coin.sym} src={info?.img ?? coin.img} size={76} remoteFirst />
+          <Beast kind="token" size={132} stamp={`${coin.sym}|${coin.img}`}><CoinLogo sym={coin.sym} src={coin.img} size={80} /></Beast>
           <div className="nm-cp-price"><RollNumber value={price} decimals={decOf(price)} prefix="$" /></div>
           <span className={`nx-pill ${tone(rangeCh)}`}>{pct(rangeCh)}, {RANGE_LABEL[days]}</span>
           <ProChart rows={pts} live={spot} fit daily={days === '365'} height={248} fmt={(n) => fmtUsd(n)} decimals={decOf(price)} label={`${coin.name} grafigi`} />

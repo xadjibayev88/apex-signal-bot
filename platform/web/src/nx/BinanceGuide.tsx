@@ -5,6 +5,7 @@ import { T } from '../i18n/T';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
+import { Art3D, type ArtKind } from './Art3D';
 import { haptic } from '../engine/tgui';
 import { openBinance } from '../engine/binance';
 import { BnMark } from './BnMark';
@@ -39,6 +40,9 @@ export const GUIDE: { t: string; why: string; do: string[]; warn?: string }[] = 
   },
 ];
 
+/** Har qadamning shakli: tasdiqlash, Futures, pul o'tkazish, bitta yo'nalish, kalit, ruxsat. */
+const ART: readonly ArtKind[] = ['shield', 'candles', 'stack', 'arrow', 'key', 'lock'];
+
 const FIX: [string, string][] = [
   ['Enable Futures bosilmayapti', 'Uch sababi bor: kalit Futures hisobidan oldin yaratilgan, Default Security Controls yoqilgan yoki Portfolio Margin yoqilgan. Birinchisida yangi kalit yarating.'],
   ['Kalit bir muddatdan keyin savdo qilmay qo\'ydi', 'IP cheklovi yo\'q kalitda Futures ruxsati odatda 90 kundan keyin o\'chadi. API Management\'da uni qayta yoqing.'],
@@ -72,6 +76,7 @@ export function BinanceGuide({ onClose, onDone }: { onClose: () => void; onDone:
           {[...GUIDE.map((g) => g.t), 'Muammo chiqsa'].map((t, n) => <button key={t} type="button" className={n <= i ? 'on' : ''} aria-label={t} aria-current={n === i ? 'step' : undefined} onClick={() => go(n)}><i /></button>)}
         </nav>
         <div key={i} className="bg-body">
+          <Art3D kind={last ? 'plug' : ART[i]} size={92} className="sh-art" />
           <h3 ref={head} tabIndex={-1}>{last ? 'Muammo chiqsa' : s.t}</h3>
           {last ? (
             <dl className="bg-fix">{FIX.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}</dl>

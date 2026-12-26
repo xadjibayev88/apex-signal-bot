@@ -6,6 +6,7 @@ import type { Skin } from '../engine/theme';
 import { point } from '../engine/beastPose';
 import { MIDDLE, SPAN } from '../engine/rocketLife';
 import { RIGS, SEATS, type BeastKind, type ThingKind, type Vec, MODEL_V } from './beastRig';
+import { drawStamp } from './stamp';
 
 export type LiveKind = BeastKind | 'rocket' | ThingKind;
 export const isThing = (k: LiveKind): k is ThingKind => k in SEATS;
@@ -25,10 +26,22 @@ export const VIEW: Record<LiveKind, { yaw: number; span: number; x: number; y: n
   gem: { yaw: 0, span: 2.35, x: 0, y: -0.08 },
   stack: { yaw: 0, span: 2.5, x: 0.1, y: -0.1 },
   plug: { yaw: 0, span: 2.4, x: 0, y: 0 },
+  token: { yaw: 0, span: 2.35, x: 0, y: 0 },
+  signal: { yaw: 0, span: 2.5, x: 0, y: 0 },
+  talk: { yaw: 0, span: 2.15, x: 0.1, y: 0.02 },
+  halo: { yaw: 0, span: 2.2, x: 0, y: 0 },
+  key: { yaw: 0, span: 2.3, x: 0, y: 0 },
+  lock: { yaw: 0, span: 2.35, x: 0, y: 0.04 },
+  gears: { yaw: 0, span: 2.45, x: -0.05, y: 0 },
+  star: { yaw: 0, span: 2.4, x: 0, y: 0 },
+  bolt: { yaw: 0, span: 2.45, x: 0, y: 0 },
 };
 /** Shisha: quyuqligi (qalin joyi qanchalik bo'yaladi), qoraygan joyiga qo'shiladigan aurora rangi, ortidagi parda va yupqa joyining rangi. */
 const GLASS: Partial<Record<LiveKind, readonly [number, number, number, number]>> = { rocket: [0.62, 0.57, 0, 0] };
 const THING = [1.1, 0.5, 0.42, 0.62] as const;
+/** Logotip radiusi (`token` modelida, birlik) va xotirada turadigan logotiplar soni. */
+const STAMP_R = 0.72;
+const STAMPS = 6;
 const PITCH = (9 * Math.PI) / 180;
 const DIST = 6.6;
 const MAX_BONES = 21;
@@ -51,7 +64,7 @@ void main(){
 }`;
 
 const FRAG = `precision highp float;
-uniform sampler2D uE,uA,uB;uniform vec2 uR;uniform float uK,uU,uTun,uD,uL,uV,uT;
+uniform sampler2D uE,uA,uB,uP;uniform vec2 uR;uniform float uK,uU,uTun,uD,uL,uV,uT,uS;
 varying vec3 vN,vV,vO;
 const float I=1.37;
 vec3 sky(vec3 d){vec3 c=texture2D(uE,vec2(atan(d.x,-d.z)*.1591549+.5,.5-asin(clamp(d.y,-1.,1.))*.3183099)).rgb;return c*c*8.;}
@@ -78,6 +91,8 @@ void main(){
  q*=exp(-th*uD*mix(.95,.72,uTun)*(1.-tint));
  q*=mix(vec3(1.),mix(vec3(.16,.26,1.),vec3(.14,.30,1.),uTun),smoothstep(.34,.92,1.-c)*.80);
  q=mix(q,dot(q,vec3(.3,.5,.2))*tint*2.8+.02,uT);q+=uL*tint*exp(-4.*dot(q,vec3(1.)));
+ if(uS>0.&&uK>1.5){vec2 w=vec2(vO.z<0.?vO.x:-vO.x,vO.y)/uS;vec4 l=texture2D(uP,w*.5+.5);float k=l.a*smoothstep(1.,.97,length(w));
+  q=mix(q,pow(l.rgb,vec3(2.2))*(.94+.36*N.y+.10*N.x),k);F*=1.-.62*k;}
  q=mix(q,sky(reflect(d,N)),F);
  if(uK<1.5){gl_FragColor=pack(q);return;}
  q+=vec3(.20,.34,.62)*pow(1.-c,6.);
@@ -146,6 +161,7 @@ export class BeastPainter {
   private skies = new Map<Skin, WebGLTexture>();
   private layers: { fb: WebGLFramebuffer; tex: WebGLTexture; depth: WebGLRenderbuffer }[] = [];
   private jobs = new Map<string, Promise<void>>();
+  private stamps = new Map<string, WebGLTexture>();
 
   constructor() {
     const gl = this.canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, depth: true, powerPreference: 'low-power' });
@@ -197,6 +213,20 @@ export class BeastPainter {
     this.skies.set(skin, tex);
   }
 
+  /** Tanga yuzidagi logotip. Ko'pi bilan `STAMPS` tasi saqlanadi, eng eskisi bo'shatiladi. */
+  async stamp(key: string): Promise<void> {
+    if (this.stamps.has(key)) return;
+    const art = await drawStamp(key), { gl } = this, tex = gl.createTexture()!;
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, art);
+    this.smooth(gl.CLAMP_TO_EDGE);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    this.stamps.set(key, tex);
+    const [old] = this.stamps.keys();
+    if (this.stamps.size > STAMPS) { gl.deleteTexture(this.stamps.get(old)!); this.stamps.delete(old); }
+  }
+
   private smooth(wrap: number): void {
     const { gl } = this;
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -238,8 +268,8 @@ export class BeastPainter {
   }
 
   /** Bitta kadr. `mats` — suyaklar matritsasi, `glow` — dvigatel cho'g'i, `px` — tuvalning qancha qismiga chiziladi (chap past burchakdan),
-   *  `lift` — tuvalning o'zi joyidan qancha yuqorida (shakl eniga nisbatan): soya yerda qoladi. */
-  draw(kind: LiveKind, skin: Skin, mats: Float32Array, glow = 0, px = this.canvas.width, lift = 0): void {
+   *  `lift` — tuvalning o'zi joyidan qancha yuqorida (shakl eniga nisbatan): soya yerda qoladi, `stamp` — tanga yuzidagi logotip. */
+  draw(kind: LiveKind, skin: Skin, mats: Float32Array, glow = 0, px = this.canvas.width, lift = 0, stamp?: string): void {
     const { gl, body, canvas } = this, m = this.models.get(kind), sky = this.skies.get(skin);
     if (!m || !sky) return;
     const v = VIEW[kind], yaw = (v.yaw * Math.PI) / 180, cam = [Math.cos(yaw), Math.sin(yaw), Math.cos(PITCH), Math.sin(PITCH)];
@@ -268,7 +298,9 @@ export class BeastPainter {
     gl.uniform1f(this.u(body, 'uU'), px / full / units);
     gl.uniform1f(this.u(body, 'uTun'), skin === 'dark' ? 1 : 0);
     (GLASS[kind] ?? (isThing(kind) ? THING : [1, 0, 0, 0])).forEach((g, i) => gl.uniform1f(this.u(body, ['uD', 'uL', 'uV', 'uT'][i]), g));
-    ['uE', 'uA', 'uB'].forEach((n, i) => gl.uniform1i(this.u(body, n), i));
+    const logo = stamp ? this.stamps.get(stamp) : undefined;
+    gl.uniform1f(this.u(body, 'uS'), logo ? STAMP_R : 0);
+    ['uE', 'uA', 'uB', 'uP'].forEach((n, i) => gl.uniform1i(this.u(body, n), i));
     const bind = (i: number, t: WebGLTexture) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); };
     const layer = (k: number, fb: WebGLFramebuffer | null, a: WebGLTexture, b: WebGLTexture) => {
       gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
@@ -284,6 +316,7 @@ export class BeastPainter {
     };
     const [A, B] = this.layers;
     bind(0, sky);
+    bind(3, logo ?? sky);
     layer(0, A.fb, sky, sky);
     layer(1, B.fb, A.tex, sky);
     layer(2, null, A.tex, B.tex);
@@ -297,7 +330,8 @@ export class BeastPainter {
       q.set([((x - v.x) * 2) / units / h, ((up - v.y) * 2) / units / h, (size * 2) / units, dark], i * 4);
     };
     let ink: number[], flat = 0.3;
-    if (isThing(kind)) {
+    if (kind === 'halo') ink = [0, 0, 0, 0]; // avatar atrofida turadi, yerga soya tushirmaydi
+    else if (isThing(kind)) {
       // Muallaq turgan buyumning yumshoq soyasi: ko'tarilsa ochroq va kichikroq. Shamlarda har birining o'z ostida
       flat = 0.2;
       ink = dark ? [0.03, 0.03, 0.2, 0.42] : [0.16, 0.16, 0.62, 0.2];

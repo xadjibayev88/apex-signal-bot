@@ -24,7 +24,7 @@
 .px-chart .px-chart-fill { stroke: none; } .px-chart-under { stroke: var(--curve-under); stroke-width: 7.5; } .px-chart-line { stroke: var(--curve); stroke-width: 3.2; }
 .px-chart-later { opacity: .34; } .px-chart-now { opacity: 1; }
 .px-chart-dot { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff 0 16%, rgba(255, 255, 255, .4) 38%, rgba(86, 104, 255, .55) 74%, rgba(60, 220, 255, .9)); box-shadow: 0 0 0 1.2px rgba(255, 255, 255, .95), 0 5px 10px -2px rgba(18, 16, 100, .6); transition: scale .3s var(--jelly); pointer-events: none; }
-.px-chart:not(.pick) .px-chart-dot { margin-left: -16px; } .px-chart.pick .px-chart-dot { scale: 1.5; }
+.px-chart.pick .px-chart-dot { scale: 1.5; }
 .px-chart-x { position: absolute; top: -8px; bottom: 0; width: 1.4px; margin-left: -.7px; background: linear-gradient(transparent, rgba(var(--ink), .5) 24%, rgba(var(--ink), .5) 70%, transparent); }
 .vt .px-chart { margin: 14px -18px 0; }
 .px-chart-none { display: grid; place-items: center; align-content: center; gap: 10px; min-height: 150px; margin-top: 14px; padding: 18px; border-radius: var(--r); font-size: 15px; line-height: 1.42; color: var(--t2); background: var(--body), var(--tint); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: none; } .px-chart-none span { max-width: 300px; text-wrap: pretty; } .px-chart-none.wait { position: relative; overflow: hidden; }
@@ -65,3 +65,7 @@
 @keyframes art-in { from { opacity: 0; transform: perspective(500px) translateY(34px) rotateY(-70deg) scale(.7); } 58% { transform: perspective(500px) translateY(-5px) rotateY(9deg) scale(1.03); } }
 .nx-void { display: grid; justify-items: center; padding: 14px 8px 8px; text-align: center; } .nx-void-art { margin-bottom: 8px; } .nx-void > b { font-size: 19px; font-weight: 500; letter-spacing: -.02em; } .nx-void > p { max-width: 310px; margin: 7px 0 0; font-size: 15px; line-height: 1.42; color: var(--t2); } .nx-void .nx-soft { margin-top: 16px; }
 .nx-void-last { display: flex; align-items: center; gap: 8px; min-height: 42px; margin-top: 14px; padding: 0 16px 0 8px; border-radius: 21px; font-size: 14px; background: rgba(var(--ink), .08); } .nx-void-coin { width: 28px; height: 28px; } .nx-void-last span:not(.coin-logo), .nx-void-last em { color: var(--t2); } .nx-void-last b { font-weight: 600; }
+
+/* Sarlavha o'rtasida jonli signal: ism uzun yoki ekran tor bo'lsa avval ism qisqaradi, juda torda shakl yashirinadi */
+.hd-art { flex: none; margin: -18px -8px -24px; pointer-events: none; } @media (max-width: 350px) { .hd-art { display: none; } }
+.bn-card-h > .art { flex: none; margin: -14px -6px -14px auto; pointer-events: none; } .vt-sheet-h > .art { flex: none; margin: -12px 0 -18px auto; }

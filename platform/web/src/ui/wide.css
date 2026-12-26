@@ -10,3 +10,5 @@
   .rightbar { position: sticky; top: 20px; display: grid; gap: 12px; align-self: start; margin-top: 20px; } .rightbar .panel { display: block; width: 100%; margin: 0; padding: 16px 18px; text-align: left; } .panel-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 15px; color: var(--t2); } .panel-big { display: block; margin-top: 6px; font-size: 27px; font-weight: 500; letter-spacing: -.03em; }
 }
 @media (hover: hover) and (pointer: fine) { .nav-item:hover { color: var(--t1); background: var(--pill); } }
+/* Ustun ekran chetiga tegmagan joyda grafik bo'yog'i keskin kesilmay, asta so'nadi (nx/AreaChart.tsx: oxirgi nuqta 95.5% da) */
+@media (min-width: 600px) { .px-acct .px-chart svg { -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95.5%, transparent); mask-image: linear-gradient(to right, transparent, #000 5%, #000 95.5%, transparent); } }

@@ -8,9 +8,9 @@ Muhit: Python 3.13 (`pip install bpy==5.3.1 numpy scipy pillow opencv-python-hea
 |---|---|---|
 | Fon (suyuq shisha tasmalar) | `fon.py kun\|tun 810 110 chiqish.png 7` → `ton.py` (matn o'qiladigan ravshanlik) | `ui/fon-{kun,tun}.webp` |
 | Tugma va karta qirrasi (9 bo'lak) | `qirra.py kun\|tun chiqish.webp` | `ui/qirra-{kun,tun}.webp` |
-| Jonli shakllar | model: buqa va ayiq — `tozala.py` (silliqlash) → `jon/suyak.py` (yengillashtirish, suyak qo'yish), raketa — `jon/raketa.py`, tanga, qalqon, shamlar, strelka, olmos, dasta, vilka — `jon/buyum.py [nom,…]` (formuladan yasaladi, `pip install scikit-image meshoptimizer`); keyin `jon/joyla.py`; yorug'lik: `jon/osmon.py` (keyin yana `joyla.py`: versiya raqami yangilanadi) | `ui/3d/*` va `src/ui/beastRig.ts` |
+| Jonli shakllar | model: buqa va ayiq — `tozala.py` (silliqlash) → `jon/suyak.py` (yengillashtirish, suyak qo'yish), raketa — `jon/raketa.py`, qolgan hammasi (tanga, logotipli tanga `token`, qalqon, shamlar, strelka, olmos, dasta, vilka, signal, suhbat, halqa, kalit, qulf, gildirak, yulduz, chaqmoq) — `jon/buyum.py [nom,…]` (formuladan yasaladi, `pip install scikit-image meshoptimizer`); keyin `jon/joyla.py`; yorug'lik: `jon/osmon.py` (keyin yana `joyla.py`: versiya raqami yangilanadi) | `ui/3d/*` va `src/ui/beastRig.ts` |
 | Ularning zaxira rasmi | `node jon/sahna/poster.cjs [bull,coin,…]` | `ui/art/*-{kun,tun}.webp` |
-| Harakatsiz qulf va qo'ng'iroq, raqamlar, AI tomchisi | `buyum/` (three.js) | `ui/art/{lock,bell}-*.webp`, `ui/raqam-*.webp`, `ui/tomchi*.webp` |
+| Harakatsiz qo'ng'iroq, raqamlar, AI tomchisi | `buyum/` (three.js) | `ui/art/bell-*.webp`, `ui/raqam-*.webp`, `ui/tomchi*.webp` |
 | PIN toshlari | `pin/hammasi.sh` → `pin/atlas.py` | `ui/pin/*.webp` va `src/ui/pinKadr.ts` |
 | Tovushlar | `ovoz.py` | `sfx/ui/*.wav` |
 

@@ -22,6 +22,7 @@ import { AutoTradePanel } from '../nx/Futures';
 import { openControl } from './Stats';
 import { BnMark } from '../nx/BnMark';
 import { ProfileSheet } from '../nx/ProfileSheet';
+import { Art3D } from '../nx/Art3D';
 import { haptic } from '../engine/tgui';
 
 type Section = 'account' | 'security' | 'app' | 'review' | 'auto';
@@ -69,6 +70,7 @@ export function Profile(_: { onPremium?: () => void }) {
     <div className="page profile nx-profile">
       <header className="nx-id">
         <button type="button" className="nx-id-ava" onClick={() => setPicking(true)} aria-label="Avatarni tanlash">
+          <Art3D kind="halo" size={168} />
           <Ava value={state.avatar || u?.avatar} name={u?.name} size={104} />
           <span className="nx-id-edit" aria-hidden="true"><Ic name="pencil" size={18} /></span>
         </button>
@@ -109,7 +111,7 @@ export function Profile(_: { onPremium?: () => void }) {
       </div>
 
       {open === 'account' && (
-        <ProfileSheet title="Hisob" onClose={close}>
+        <ProfileSheet title="Hisob" art="key" onClose={close}>
           <div className="nx-group">
             <AccountCard />
             {u && <TelegramSetting />}
@@ -137,19 +139,19 @@ export function Profile(_: { onPremium?: () => void }) {
           </div>
         </ProfileSheet>
       )}
-      {open === 'security' && <ProfileSheet title="Xavfsizlik" onClose={close}><div className="nx-group settings"><SecurityCenter /></div></ProfileSheet>}
+      {open === 'security' && <ProfileSheet title="Xavfsizlik" art="lock" onClose={close}><div className="nx-group settings"><SecurityCenter /></div></ProfileSheet>}
       {open === 'app' && (
-        <ProfileSheet title="Ilova" onClose={close}>
+        <ProfileSheet title="Ilova" art="gears" onClose={close}>
           <div className="nx-group settings"><LanguageSetting /><ThemeSetting /><MotionSetting /><SoundSetting /></div>
         </ProfileSheet>
       )}
       {open === 'review' && (
-        <ProfileSheet title="Fikr qoldirish" onClose={close}>
+        <ProfileSheet title="Fikr qoldirish" art="star" onClose={close}>
           <div className="nx-group nx-review"><ReviewForm loggedIn={!!u} placeholder="Apexory haqida fikringiz…" /></div>
         </ProfileSheet>
       )}
       {open === 'auto' && u && (
-        <ProfileSheet title="Avto-savdo" onClose={close}>
+        <ProfileSheet title="Avto-savdo" art="bolt" onClose={close}>
           {bal?.connected ? <div className="nx-profile-at"><AutoTradePanel /></div> : (
             <div className="nx-group">
               <button type="button" className="nx-group-row" onClick={() => { close(); toFutures(); }}>

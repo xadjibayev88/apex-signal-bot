@@ -94,7 +94,7 @@ function Wizard({ only, onClose }: { only?: StratId; onClose: () => void }) {
         : bot === null ? <Blank title="Avval Binance hisobini ulang" text="Sozlamalar ulangan hisobga bog'lanadi. Hisobni Asosiy sahifada ulaysiz." />
         : done ? <Done live={live} active={bot.active} />
         : <>
-          <h2>{['Qaysi signallar nusxalansin?', "Har savdoga qancha ajratasiz?", "Zararni qayerda to'xtatamiz?", 'Qaysi juftliklarda?', "Hammasi to'g'rimi?"][step]}</h2>
+          <div className="px-wiz-t"><h2>{['Qaysi signallar nusxalansin?', "Har savdoga qancha ajratasiz?", "Zararni qayerda to'xtatamiz?", 'Qaysi juftliklarda?', "Hammasi to'g'rimi?"][step]}</h2>{step > 0 && <Art3D kind={(['stack', 'shield', 'coin', 'gears'] as const)[step - 1]} size={92} />}</div>
           {step === 0 && <Sources c={c} set={set} />}
           {step === 1 && <Size c={c} set={set} max={bot.maxLeverage ?? 20} free={bal?.available ?? 0} />}
           {step === 2 && <Guard c={c} set={set} />}

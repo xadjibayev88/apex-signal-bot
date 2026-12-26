@@ -24,7 +24,8 @@ def order(f,nv):  # uchburchaklarni qo'shnilik bo'yicha ketma-ket teradi: fayl k
             cache.append(a)
         cache=cache[-32:]
     return np.array(res)
-THINGS=(('tanga','coin'),('qalqon','shield'),('shamlar','candles'),('strelka','arrow'),('olmos','gem'),('dasta','stack'),('vilka','plug'))
+THINGS=(('tanga','coin'),('qalqon','shield'),('shamlar','candles'),('strelka','arrow'),('olmos','gem'),('dasta','stack'),('vilka','plug'),
+  ('token','token'),('signal','signal'),('suhbat','talk'),('halqa','halo'),('kalit','key'),('qulf','lock'),('gildirak','gears'),('yulduz','star'),('chaqmoq','bolt'))
 for n,k in (('buqa','bull'),('ayiq','bear'),('raketa','rocket'),*THINGS):
     D=np.load(HERE+n+'.rig.npz'); v,nr,f,w=D['v'].astype(float),D['n'].astype(float),order(D['f'],len(D['v'])),np.pad(D['w'],((0,0),(0,max(0,3-D['w'].shape[1])))); seen={}
     for t in f:

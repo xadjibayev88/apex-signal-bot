@@ -75,7 +75,7 @@ function Reset() {
   );
 }
 
-export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function Sheet({ title, art, onClose, children }: { title: string; art?: ReactNode; onClose: () => void; children: ReactNode }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
@@ -85,7 +85,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
     <div className="modal-back nx-back" onClick={onClose}>
       <div className="sheet nx-sheet vt-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={title}>
         <span className="nx-grab" aria-hidden="true" />
-        <header className="vt-sheet-h"><h3>{title}</h3><button type="button" className="nx-icon-btn" onClick={onClose} aria-label="Yopish"><Ic name="close" size={22} /></button></header>
+        <header className="vt-sheet-h"><h3>{title}</h3>{art}<button type="button" className="nx-icon-btn" onClick={onClose} aria-label="Yopish"><Ic name="close" size={22} /></button></header>
         {children}
       </div>
     </div>,
@@ -110,7 +110,7 @@ function Row({ t }: { t: VTrade }) {
 function TradesSheet({ v, onClose }: { v: Virtual; onClose: () => void }) {
   const open = v.trades.filter((t) => t.open), done = v.trades.filter((t) => !t.open);
   return (
-    <Sheet title="Virtual savdolar" onClose={onClose}>
+    <Sheet title="Virtual savdolar" art={<Art3D kind={v.w >= v.l ? 'bull' : 'bear'} size={80} />} onClose={onClose}>
       <div className="vt-big sm"><span>{money(v.equity)}</span><VTag /></div>
       <dl className="vt-dl">
         <div><dt>Foydali</dt><dd>{v.w}</dd></div>

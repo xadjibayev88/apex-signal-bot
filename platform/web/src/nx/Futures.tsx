@@ -5,6 +5,7 @@ import { T } from '../i18n/T';
 import { memo, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
+import { Art3D } from './Art3D';
 import { BnMark } from './BnMark';
 import { GuideLink } from './BinanceGuide';
 import { openBinance as openBinanceApp } from '../engine/binance';
@@ -270,7 +271,7 @@ export function KeySheet({ onClose }: { onClose: () => void }) {
           </div>
         ) : (
           <>
-            <div className="bn-card-h"><BnMark size={46} /><span><h3>Binance hisobini ulash</h3><small>3 qadam, taxminan 2 daqiqa</small></span></div>
+            <div className="bn-card-h"><BnMark size={46} /><span><h3>Binance hisobini ulash</h3><small>3 qadam, taxminan 2 daqiqa</small></span><Art3D kind="key" size={86} /></div>
             <FuturesSteps />
             <GuideLink />
             <button type="button" className="nx-btn bn-btn" onClick={() => openBinanceApp()}>

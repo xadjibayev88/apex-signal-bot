@@ -1361,7 +1361,7 @@
  "{0} haqida": "О {0}",
  "{0} ilovasini tez va xavfsiz ochish uchun": "Чтобы быстро и безопасно открывать {0}",
  "{0} istisno qilingan": "{0} в исключениях",
- "{0} ketma-ket foyda": "В плюс подряд: {0}",
+ "{0} ketma-ket foyda": "Серия: {0}",
  "{0} kun": "{0} дн.",
  "{0} kun foydada, {1} kun zararda": "Дней в плюсе: {0}, в минусе: {1}",
  "{0} kun oldin": "{0} дн. назад",
@@ -1646,5 +1646,11 @@
  "Gapirish uchun bosing": "Нажмите, чтобы говорить",
  "Mikrofon faqat shu oyna ochiq paytda yoqiladi": "Микрофон работает, только пока открыто это окно",
  "Mikrofonga ruxsat berilmadi. Yana bosib ruxsat bering. So'ralmasa, uni telefon sozlamalaridan yoqing.": "Нет доступа к микрофону. Нажмите ещё раз и разрешите. Если запрос не появляется, включите микрофон в настройках телефона.",
- "Savolingizni yozing": "Напишите вопрос"
+ "Savolingizni yozing": "Напишите вопрос",
+ "{0}-maqsad": "Цель {0}",
+ "Eng katta yelka": "Максимальное плечо",
+ "Kirish va stop narxini yozing, hajm shu zahoti hisoblanadi.": "Введите цену входа и стопа, объём посчитается сразу.",
+ "Komissiya va funding hisobga olinmagan. Bu moliyaviy maslahat emas.": "Комиссия и фандинг не учтены. Это не финансовый совет.",
+ "Stop narxi": "Цена стопа",
+ "Stopda qancha yo'qotishni o'zingiz belgilaysiz": "Вы сами решаете, сколько потерять на стопе"
 }

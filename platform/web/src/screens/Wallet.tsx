@@ -3,7 +3,7 @@
 // API va pul mantiqi o'zgarmagan: wallet, wallet/terms, wallet/deposit (chek bilan), wallet/withdraw.
 import { dateText, locale, tr } from '../i18n';
 import { T } from '../i18n/T';
-import { Art3D } from '../nx/Art3D';
+import { Art3D, type ArtKind } from '../nx/Art3D';
 import { Empty } from '../nx/Empty';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
@@ -297,7 +297,7 @@ function Terms({ onOk }: { onOk: () => void }) {
   );
 }
 
-function Sheet({ title, label, onClose, children }: { title: string; label: string; onClose: () => void; children: React.ReactNode }) {
+function Sheet({ title, label, art, onClose, children }: { title: string; label: string; art: ArtKind; onClose: () => void; children: React.ReactNode }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
@@ -307,6 +307,7 @@ function Sheet({ title, label, onClose, children }: { title: string; label: stri
     <div className="modal-back nx-back" onClick={onClose}>
       <div className="sheet nx-sheet nw-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={title}>
         <span className="nx-grab" aria-hidden="true" />
+        <Art3D kind={art} size={92} className="sh-art" />
         <h3>{title}</h3>
         <span className="nx-mono">{label}</span>
         {children}
@@ -382,7 +383,7 @@ function DepositSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDon
   const fileRef = useRef<HTMLInputElement>(null);
   const img = dataUrl && file?.type.startsWith('image/') ? dataUrl : null;
   return (
-    <Sheet title="Balansni to'ldirish" label="USDT, kripto tarmoq orqali" onClose={onClose}>
+    <Sheet title="Balansni to'ldirish" art="stack" label="USDT, kripto tarmoq orqali" onClose={onClose}>
       <StepHead n={1} t="Summa va tarmoq" done={sum >= w.minDeposit} />
       <AmountField value={amount} onChange={setAmount} quick={[50, 100, 300, 500]} />
       <small className="nw-min">{`Kamida $${w.minDeposit}`}</small>
@@ -447,7 +448,7 @@ function WithdrawSheet({ w, onClose, onDone }: { w: W; onClose: () => void; onDo
     onDone();
   };
   return (
-    <Sheet title="Yechib olish" label="USDT, kripto tarmoq orqali" onClose={onClose}>
+    <Sheet title="Yechib olish" art="arrow" label="USDT, kripto tarmoq orqali" onClose={onClose}>
       <div className="nw-free"><span className="nx-mono">Mavjud</span><b>{usd(free)}</b><button type="button" className="nx-link" onClick={() => setAmount(free.toFixed(2))}>Hammasi</button></div>
       <AmountField value={amount} onChange={setAmount} />
       <NetSeg items={['usdt_trc20', 'usdt_bep20']} value={net} onChange={(x) => { setNet(x); setErr(null); }} />

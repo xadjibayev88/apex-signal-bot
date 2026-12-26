@@ -1361,7 +1361,7 @@
  "{0} haqida": "{0} туралы",
  "{0} ilovasini tez va xavfsiz ochish uchun": "{0} қолданбасын жылдам әрі қауіпсіз ашу үшін",
  "{0} istisno qilingan": "{0} ерекшеліктер тізімінде",
- "{0} ketma-ket foyda": "Қатарынан {0} пайда",
+ "{0} ketma-ket foyda": "Қатарынан: {0}",
  "{0} kun": "{0} күн",
  "{0} kun foydada, {1} kun zararda": "{0} күн пайдада, {1} күн шығында",
  "{0} kun oldin": "{0} күн бұрын",
@@ -1646,5 +1646,11 @@
  "Gapirish uchun bosing": "Сөйлеу үшін басыңыз",
  "Mikrofon faqat shu oyna ochiq paytda yoqiladi": "Микрофон тек осы терезе ашық кезде қосылады",
  "Mikrofonga ruxsat berilmadi. Yana bosib ruxsat bering. So'ralmasa, uni telefon sozlamalaridan yoqing.": "Микрофонға рұқсат берілмеді. Қайта басып, рұқсат беріңіз. Сұралмаса, оны телефон баптауларынан қосыңыз.",
- "Savolingizni yozing": "Сұрағыңызды жазыңыз"
+ "Savolingizni yozing": "Сұрағыңызды жазыңыз",
+ "{0}-maqsad": "{0}-мақсат",
+ "Eng katta yelka": "Ең үлкен иық",
+ "Kirish va stop narxini yozing, hajm shu zahoti hisoblanadi.": "Кіру және стоп бағасын жазыңыз, көлем бірден есептеледі.",
+ "Komissiya va funding hisobga olinmagan. Bu moliyaviy maslahat emas.": "Комиссия мен фандинг есепке алынбаған. Бұл қаржылық кеңес емес.",
+ "Stop narxi": "Стоп бағасы",
+ "Stopda qancha yo'qotishni o'zingiz belgilaysiz": "Стопта қанша жоғалтуды өзіңіз белгілейсіз"
 }

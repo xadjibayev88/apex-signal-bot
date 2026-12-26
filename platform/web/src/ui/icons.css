@@ -59,3 +59,8 @@
 
 /* Jonli buqa va ayiq (nx/Beast.tsx): rasm zaxira, tuval tayyor bo'lgach o'rnini oladi. O'rni ekran uslubida beriladi */
 .beast { position: relative; width: var(--s); height: var(--s); } .art.beast { filter: none; } .beast.in { animation: none !important; } .beast img { position: absolute; inset: 0; width: 100%; height: 100%; } .beast.live img { opacity: 0; transition: opacity .16s; } .beast.in img { transition: none; }
+
+/* Sarlavhadagi jonli shakl (egasi 2026-12-26: «har bir sahifaga»). Joyni kengaytirmaydi, yozuv ustiga chiqmaydi */
+.sheet > .sh-art, .bg-body > .sh-art { position: absolute; z-index: 1; right: 20px; top: 18px; pointer-events: none; } .bg-body { position: relative; } .bg-body > .sh-art { right: -4px; top: -10px; } .sh-art.art-stack { right: 32px; } .avatar-sheet > .sh-art { top: 16px; } .avatar-sheet > h3 { display: flex; align-items: center; min-height: 58px; margin: 0; }
+.sheet:has(> .sh-art) > :is(h3, .nx-mono), .sc-sheet > .nx-note, .bg-body:has(> .sh-art) > :is(h3, .bg-why) { padding-right: 100px; }
+.beast > .coin-logo { position: absolute; left: 50%; top: 50%; margin: 0; translate: -50% -50%; } .beast.live > .coin-logo { opacity: 0; transition: opacity .16s; }

@@ -1,6 +1,7 @@
 // Avatar: emoji yoki rasm (galereyadan yuklangan yoki Google profil rasmi).
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Art3D } from '../nx/Art3D';
 
 export const isImageAvatar = (v?: string | null) => !!v && /^(data:image\/|https:\/\/)/.test(v);
 
@@ -53,6 +54,7 @@ export function AvatarPicker({ value, googlePhoto, onPick, onClose }: { value?: 
   return createPortal(
     <div className="modal-back nx-back" onClick={onClose}>
       <div className="sheet nx-sheet avatar-sheet" onClick={(e) => e.stopPropagation()}>
+        <Art3D kind="star" size={62} className="sh-art" />
         <h3>Avatarni tanlang</h3>
         <div className="avatar-actions">
           <button type="button" className="nx-btn" onClick={() => fileRef.current?.click()}>

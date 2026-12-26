@@ -72,6 +72,7 @@ function Shield({ d }: { d: Control }) {
           <path className="tr" d="M14 100 A86 86 0 0 1 186 100" pathLength={100} /><path className="on" d="M14 100 A86 86 0 0 1 186 100" pathLength={100} />
           {lost != null && lim != null && <g className="kn"><circle cx="14" cy="100" r="11" /><circle className="g" cx="11" cy="96" r="3.4" /></g>}
         </svg>
+        <Art3D kind="shield" size={58} />
         <span><b>{lost == null ? '—' : `${lost > 0 ? '−' : ''}${lost.toFixed(lost < 10 ? 1 : 0)}%`}</b><small>{lim == null ? 'bugungi zarar' : `bugungi zarar, limit ${lim}%`}</small></span>
       </div>
       <div className="ct-state"><i className={b?.active && d.live ? 'on' : b?.active ? 'wait' : ''} /><b>{state}</b><p>{text}</p></div>
@@ -188,6 +189,7 @@ function ActSheet({ mode, list, onClose }: { mode: 'close' | 'tpsl' | 'all'; lis
     <div className="modal-back nx-back" onClick={busy ? undefined : onClose}>
       <div className="sheet nx-sheet ct-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={title}>
         <span className="nx-grab" aria-hidden="true" />
+        <Art3D kind={mode === 'close' ? 'coin' : 'shield'} size={84} className="sh-art" />
         <h3>{title}</h3>
         {done ? <p className="ct-ok"><Ic name="check" size={18} /> {done}</p> : <>
           {mode === 'all' && <p className="px-quiet">{`${list.length} ta pozitsiya bozor narxida yopiladi: ${list.map((q) => coin(q.symbol)).join(', ')}. Avto-savdo ham to'xtaydi.`}</p>}
