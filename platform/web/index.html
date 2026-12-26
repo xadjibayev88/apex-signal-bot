@@ -18,9 +18,9 @@
           if (!href) return;
           var l = document.createElement('link'); l.rel = rel; for (var k in o) l[k] = o[k]; l.href = href; document.head.appendChild(l);
         };
-        try { lang = localStorage.getItem('voila.lang') || 'en'; keys = Object.keys(localStorage); } catch (e) {}
+        try { lang = localStorage.getItem('voila.lang') || 'en'; if (lang === 'uz' && localStorage.getItem('apex.lang.own') !== '1') lang = 'en'; keys = Object.keys(localStorage); } catch (e) {}
         var skin = (tun ? 'tun' : 'kun') + '.webp', img = { as: 'image' }, font = { as: 'font', type: 'font/woff2', crossOrigin: '' };
-        add('preload', './ui/fon-' + skin, { as: 'image', fetchPriority: 'high' });
+        add('preload', matchMedia('(min-width: 900px) and (orientation: landscape)').matches ? './ui/fon-keng-' + skin : './ui/fon-' + skin, { as: 'image', fetchPriority: 'high' });
         if (first.lang) add('modulepreload', first.lang[lang]);
         if (first.font) { add('preload', first.font.latin, font); if (/^(ru|kk|ky)$/.test(lang)) add('preload', first.font.cyrillic, font); }
         add('preload', './ui/qirra-' + skin, img);
@@ -38,10 +38,13 @@
 <script>
       // Telegram Mini App ichida ochilganda — Telegram SDK (avtomatik kirish uchun). Oddiy saytda yuklanmaydi.
       // Skript bloklamasdan (async) yuklanadi — telegram.org sekin bo'lsa ham sahifa darhol ochiladi.
-      // initData URL'dan darhol olinadi (avtomatik kirish uchun skriptni kutish shart emas).
+      // initData URL'dan darhol olinadi (avtomatik kirish uchun skriptni kutish shart emas). Sahifa yangilansa manzilda u qolmaydi:
+      // o'sha ochilishda saqlangani olinadi, aks holda ilova o'zini brauzerda deb bilib, kirishni bot orqali tasdiqlatardi.
       (function () {
-        var h = location.hash + '&' + location.search.slice(1);
-        if (!/tgWebApp/.test(h)) return;
+        var h = location.hash + '&' + location.search.slice(1), kept = {};
+        try { kept = JSON.parse(sessionStorage.getItem('__telegram__initParams') || '{}') || {}; } catch (e) {}
+        if (!/tgWebApp/.test(h) && !kept.tgWebAppData && !window.TelegramWebviewProxy) return;
+        if (kept.tgWebAppData) window.__tgInitData = kept.tgWebAppData;
         try {
           var m = /[#&?]tgWebAppData=([^&]*)/.exec(h);
           if (m) window.__tgInitData = decodeURIComponent(m[1]);

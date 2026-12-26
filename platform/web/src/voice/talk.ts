@@ -1,7 +1,9 @@
 // Ovozli suhbat dvigateli (Gemini Live): mikrofon → AI → ovoz va kartalar.
 //  · Tomchi bir marta bosilsa — jonli suhbat: gap tugaganini o'zi biladi, javobdan keyin yana tinglaydi. Bosib turilsa — qo'yib yuborilganda javob keladi.
 //  · Gapirilmaguncha hech narsa yuborilmaydi: jimlik telefonda qoladi, oldingi javob ham ekranda turadi.
-//  · Ulanish kechiksa gap yo'qolmaydi: ovoz yig'ib boriladi va aloqa ochilgan zahoti ketadi. Uzilsa javobsiz savol bir marta o'zi qaytariladi.
+//  · Savol gap tugashi bilan ketadi (QUIET_MS), lekin javob boshlanguncha quloq solib turiladi: odam nafas rostlab davom etsa, gap bitta savol bo'lib qoladi.
+//  · Ulanish kechiksa gap yo'qolmaydi: ovoz yig'ib boriladi va aloqa ochilgan zahoti ketadi. Uzilsa javobsiz savol o'zi qaytariladi;
+//    Google modelni cheklagan yoki model jim qolgan bo'lsa — zaxira model bilan (app/voice.py `pick`).
 //  · AI gapirayotganda bosilsa — darhol jim bo'ladi. 25 soniya jimlikdan keyin aloqa yopiladi: vaqt bekorga sarflanmaydi.
 //  · Ovozga rozilik berilmagan yoki soatlik vaqt tugagan bo'lsa (`mute`), yozma savolga server matn bilan javob beradi (nx/aiApi.ts).
 // Ekran — VoiceScene.tsx, server tomoni — app/voice.py.
@@ -11,13 +13,12 @@ import { loadTurns, saveTurns } from '../nx/aiStore';
 import { askApex, splitAnswer } from '../nx/aiApi';
 import { fromBase64, loudness, OUT_RATE, rms, toBase64, toPcm16 } from './pcm';
 import { clean, Pace, words } from './pace';
-import { asking, closeMic, openMic, warm, type Mic } from './mic';
-import { KIND, runTool, symOf, type CardData, type Kind, type Page } from './tools';
+import { fillCard, openCard, restCards, type Card } from './deck';
+import { asking, openMic, restMic, warm, type Mic } from './mic';
+import { KIND, runTool, symOf, type Page } from './tools';
 
 export type Phase = 'idle' | 'listen' | 'think' | 'speak';
-export type Trouble = 'denied' | 'nomic' | 'limit' | 'net' | 'off' | 'quiet';
-/** `about` — qaysi tanga haqida (karta to'lguncha ham ko'rinadi). */
-export interface Card { id: number; turn: number; kind: Kind; state: 'work' | 'done' | 'fail'; data?: CardData; folded: boolean; about: string }
+export type Trouble = 'denied' | 'nomic' | 'limit' | 'busy' | 'net' | 'off' | 'quiet';
 export interface Snap {
   phase: Phase;
   /** Foydalanuvchi gapi va AI javobi; `said` — javobning nechta belgisi aytilgan. */
@@ -32,9 +33,13 @@ export interface Snap {
 interface Turn {
   id: number; at: number; pcm: Uint8Array[]; sent: number; begun: boolean; ended: boolean; closed: boolean;
   /** Yozma savol (tayyor savollar): ovoz o'rniga matn ketadi. */
-  text: string; plain: boolean; spoke: boolean; loud: number; quiet: number; ms: number; retried: boolean; pace: Pace; tools: number; heard: boolean; wall: number; done: boolean; page: Page | null;
+  text: string; plain: boolean; spoke: boolean; loud: number; quiet: number; ms: number; pace: Pace; tools: number; heard: boolean; wall: number; done: boolean; page: Page | null;
+  /** Necha marta qaytarildi va necha marta zaxira modelga o'tildi. */
+  tries: number; swaps: number;
+  /** Savol jimlikdan keyin o'zi ketgan: javob boshlanguncha davom ettirsa bo'ladi. `after` — ketgandan keyingi ovoz, `owed` — bo'lingan yarim savolning kelishi mumkin bo'lgan bo'sh yakuni. */
+  soft: boolean; after: Uint8Array[]; owed: number;
 }
-type Token = { token?: string; url?: string; setup?: unknown; session?: string; seconds?: number; code?: string; message?: string };
+type Token = { token?: string; url?: string; setup?: unknown; session?: string; seconds?: number; model?: string; code?: string; message?: string };
 type Call = { id?: string; name: string; args?: Record<string, unknown> };
 interface Msg {
   setupComplete?: unknown; goAway?: unknown; toolCall?: { functionCalls?: Call[] };
@@ -46,12 +51,16 @@ interface Msg {
 
 const HOST = 'wss://generativelanguage.googleapis.com/';
 const API = './api/assistant/live';
-const LINK_MS = 12_000, REPLY_MS = 11_000, IDLE_MS = 25_000;
+const LINK_MS = 9000, REPLY_MS = 6500, IDLE_MS = 25_000;
+/** Google aloqani shu kodlar bilan uzsa, muammo modelda (cheklov, band): savol keyingi model bilan qaytariladi. */
+const MODEL_DOWN = [1007, 1008, 1011, 1013], SWAPS = 4;
 /** Barmoq qo'yib yuborilgach ham oxirgi bo'g'in kesilmasin. */
 const TAIL_MS = 170;
 const MAX_TURN_MS = 45_000;
-/** Jonli suhbat: gapdan keyin shuncha jimlik — savol tugadi; umuman gapirilmasa — tinglash to'xtaydi. */
-const QUIET_MS = 1150, SILENT_MS = 9000;
+/** Jonli suhbat: gapdan keyin shuncha jimlik — savol ketadi; umuman gapirilmasa — tinglash to'xtaydi. */
+const QUIET_MS = 620, SILENT_MS = 9000;
+/** Savol ketgach shuncha vaqt quloq solinadi va shuncha ovoz eshitilsa — gap davom etgan bo'ladi. */
+const EAR_MS = 1700, MORE_MS = 190;
 /** Shuncha ovoz — gap (qisqa taqillash yoki yo'tal emas); gap boshidan oldingi shuncha bo'lak ham saqlanadi. */
 const SPEECH_MS = 120, LEAD = 14;
 /** Javobdan keyin shuncha o'tib yana tinglaydi: karnaydagi oxirgi so'z mikrofonga tushmasin. */
@@ -59,8 +68,7 @@ const NEXT_MS = 320;
 /** Ovozsiz javob o'qish tezligida ochiladi, soniyasiga belgi. */
 const READ_CPS = 70;
 /** Karta «ishlayapti» holatida kamida shuncha turadi: ko'z ilg'asin. */
-const WORK_MS = 520;
-const KEEP_FOLDED = 2;
+const WORK_MS = 260;
 
 export class Talk {
   snap: Snap = { phase: 'idle', you: '', ai: '', said: 0, cards: [], trouble: null, note: '', latched: false, turn: 0, hot: false, spoke: false, go: [] };
@@ -97,6 +105,11 @@ export class Talk {
   private reader: AbortController | null = null;
   private raf = 0;
   private dead = false;
+  /** Hozirgi model, shu oynada chetlab o'tiladiganlari va serverga aytiladigan «band» xabari. */
+  private model = '';
+  private skip = new Set<string>();
+  private report: { busy?: string; why?: number } = {};
+  private earTimer = 0;
   private linkTimer = 0;
   private replyTimer = 0;
   private idleTimer = 0;
@@ -120,9 +133,10 @@ export class Talk {
     this.cut();
     clearTimeout(this.idleTimer);
     clearTimeout(this.nextTimer);
+    clearTimeout(this.earTimer);
     if (latched) this.free = true;
     const plain = !!text && this.mute;
-    const t: Turn = { id: ++this.no, at: performance.now(), pcm: [], sent: 0, begun: false, ended: !!text, closed: false, text, plain, spoke: false, loud: 0, quiet: 0, ms: 0, retried: false, pace: new Pace(), tools: 0, heard: false, wall: 0, done: false, page: null };
+    const t: Turn = { id: ++this.no, at: performance.now(), pcm: [], sent: 0, begun: false, ended: !!text, closed: false, text, plain, spoke: false, loud: 0, quiet: 0, ms: 0, pace: new Pace(), tools: 0, heard: false, wall: 0, done: false, page: null, tries: 0, swaps: 0, soft: false, after: [], owed: 0 };
     this.turn = t;
     this.seen = 0;
     if (keep) this.set({ phase: 'listen', trouble: null, note: '', latched, hot: warm(), spoke: false });
@@ -137,8 +151,7 @@ export class Talk {
 
   /** Ekran yangi savolga bo'shaydi, oldingi kartalar yig'iladi. */
   private show(t: Turn, p: Partial<Snap>) {
-    const cards = this.snap.cards.filter((c) => c.state === 'done').slice(-KEEP_FOLDED).map((c) => ({ ...c, folded: true }));
-    this.set({ you: t.text, ai: '', said: 0, trouble: null, note: '', turn: t.id, hot: false, spoke: false, go: [], cards, ...p });
+    this.set({ you: t.text, ai: '', said: 0, trouble: null, note: '', turn: t.id, hot: false, spoke: false, go: [], cards: restCards(this.snap.cards), ...p });
   }
 
   /** Muammoni ekranda aytadi (ruxsat berilmadi va hokazo). */
@@ -154,7 +167,7 @@ export class Talk {
   pause(): void { this.free = false; this.quit(); }
 
   /** Oyna yopilyapti: tinglash ham, gap ham shu zahoti to'xtaydi (aloqani `close` uzadi). */
-  still(): void { this.pause(); if (this.snap.phase === 'speak') this.cut(); }
+  still(): void { this.pause(); this.hush(); if (this.snap.phase === 'speak') this.cut(); }
 
   /** Tez bosib qo'yib yuborildi: tinglash davom etadi, jim bo'lganda o'zi yuboradi. */
   latch(): void { this.free = true; if (this.snap.phase === 'listen') this.set({ latched: true }); }
@@ -170,7 +183,8 @@ export class Talk {
   /** Tinglashni to'xtatadi, aytilgani yuborilmaydi. */
   quit(): void { clearTimeout(this.nextTimer); if (this.snap.phase === 'listen') this.scrap(null); }
 
-  stop(): void {
+  /** `auto` — odam jim bo'ldi: savol darhol ketadi, quloq esa yana biroz ochiq turadi. */
+  stop(auto = false): void {
     const t = this.turn;
     if (!t || this.snap.phase !== 'listen') return;
     audioCtx(); // barmoq ko'tarildi — brauzer endi ovoz chalishga aniq ruxsat beradi
@@ -178,18 +192,49 @@ export class Talk {
     if (!t.spoke && t.ms < 1500) return this.scrap('quiet');
     if (this.snap.turn !== t.id) this.show(t, {});
     this.set({ phase: 'think', latched: false });
-    window.setTimeout(() => { t.ended = true; if (this.turn === t) { this.hush(); this.pump(); } }, TAIL_MS);
+    if (!auto) return void window.setTimeout(() => { t.ended = true; if (this.turn === t) { this.hush(); this.pump(); } }, TAIL_MS);
+    t.ended = t.soft = true;
+    t.loud = this.micLevel = 0;
+    t.after = [];
+    this.earTimer = window.setTimeout(() => this.deaf(t), EAR_MS);
+    this.pump();
+  }
+
+  /** Quloq yopildi: savol to'liq, endi faqat javob kutiladi. */
+  private deaf(t: Turn) {
+    clearTimeout(this.earTimer);
+    if (this.turn !== t || !t.soft) return;
+    t.soft = false;
+    t.after = [];
+    this.hush();
+  }
+
+  /** Savol ketgan, javob hali boshlanmagan: gap davom etsa, oradagi jimlik bilan birga o'sha savolga qo'shiladi. */
+  private more(t: Turn, pcm: Uint8Array) {
+    if (!t.soft || this.snap.phase !== 'think') return;
+    t.after.push(pcm);
+    if (t.loud < MORE_MS) return;
+    clearTimeout(this.earTimer);
+    this.awaitReply(false);
+    t.pcm.push(...t.after);
+    t.after = [];
+    if (t.closed) { t.begun = false; t.owed++; }
+    t.ended = t.closed = t.soft = false;
+    t.quiet = t.tools = 0;
+    this.set({ phase: 'listen', latched: true, hot: true, spoke: true });
+    this.pump();
   }
 
   private hear(t: Turn, x: Float32Array, rate: number) {
-    if (t.ended || this.turn !== t) return;
+    if (this.turn !== t) return;
     const v = rms(x), ms = (x.length / rate) * 1000;
     this.floor = v < this.floor ? this.floor * 0.7 + v * 0.3 : this.floor + (v - this.floor) * 0.004;
     const loud = v > Math.max(0.011, this.floor * 2.8);
+    t.loud = loud ? t.loud + ms : Math.max(0, t.loud - ms);
+    if (t.ended) return this.more(t, toPcm16(x, rate));
     this.micLevel = loudness(v);
     t.ms += ms;
-    t.loud = loud ? t.loud + ms : Math.max(0, t.loud - ms);
-    t.quiet = loud ? 0 : t.quiet + ms;
+    t.quiet = loud ? Math.max(0, t.quiet - ms * 3) : t.quiet + ms; // bir lahzalik shovqin kutishni boshidan boshlamaydi
     t.pcm.push(toPcm16(x, rate));
     if (!this.snap.hot) this.set({ hot: true });
     if (!t.spoke && t.loud >= SPEECH_MS) {
@@ -199,11 +244,11 @@ export class Talk {
     if (this.snap.latched && !t.spoke && !t.begun && t.pcm.length > LEAD) t.pcm.shift();
     this.pump();
     if (this.snap.phase !== 'listen') return;
-    if (t.ms > MAX_TURN_MS || (this.snap.latched && t.spoke && t.quiet > QUIET_MS)) this.stop();
+    if (t.ms > MAX_TURN_MS || (this.snap.latched && t.spoke && t.quiet > QUIET_MS)) this.stop(this.snap.latched);
     else if (this.snap.latched && !t.spoke && t.ms > SILENT_MS) this.scrap(null);
   }
 
-  /** Mikrofonni o'chirib qo'yadi (oqim oyna yopilguncha ochiq turadi: voice/mic.ts). */
+  /** Mikrofonni o'chirib qo'yadi (oqimning o'zi qachon yopilishi — voice/mic.ts). */
   private hush() { this.mic?.stop(); this.mic = null; this.micLevel = 0; }
 
   /** Navbatdagi ovozni yuboradi. Qayta ulanganda `sent` nolga tushadi — savol boshidan ketadi. */
@@ -230,16 +275,21 @@ export class Talk {
     try {
       const r = await fetch(API, {
         method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json', accept: 'application/json' },
-        body: JSON.stringify({ lang: currentLang(), history: loadTurns().slice(-8).map((t) => ({ role: t.role, text: t.text.slice(0, 500) })) }),
+        body: JSON.stringify({ lang: currentLang(), tz: -new Date().getTimezoneOffset(), skip: [...this.skip], ...this.report, history: loadTurns().slice(-8).map((t) => ({ role: t.role, text: t.text.slice(0, 500) })) }),
       });
+      this.report = {};
       tok = (await r.json().catch(() => ({}))) as Token;
       if (!mine()) { if (tok.session) this.release(tok.session); return; }
-      if (!r.ok || !tok.token || !tok.url?.startsWith(HOST)) return this.fail(tok.code === 'limit' || tok.code === 'rate' ? 'limit' : tok.code === 'no_key' ? 'off' : 'net', tok.message);
+      if (!r.ok || !tok.token || !tok.url?.startsWith(HOST)) {
+        this.skip.clear();
+        return this.fail(tok.code === 'limit' || tok.code === 'rate' ? 'limit' : tok.code === 'no_key' ? 'off' : tok.code === 'busy' ? 'busy' : 'net', tok.message);
+      }
     } catch {
       if (mine()) this.fail('net');
       return;
     }
     this.session = tok.session ?? '';
+    this.model = tok.model ?? '';
     const ws = new WebSocket(`${tok.url}?access_token=${encodeURIComponent(tok.token)}`), utf = new TextDecoder();
     ws.binaryType = 'arraybuffer';
     this.ws = ws;
@@ -248,7 +298,7 @@ export class Talk {
       if (!mine()) return;
       try { this.receive(JSON.parse(typeof e.data === 'string' ? e.data : utf.decode(e.data as ArrayBuffer)) as Msg); } catch { /* tushunarsiz xabar */ }
     };
-    ws.onclose = () => { if (mine()) this.lost(); };
+    ws.onclose = (e) => { if (mine()) this.lost(e.code); };
     this.linkTimer = window.setTimeout(() => { if (mine() && !this.ready) { this.unlink(); this.lost(); } }, LINK_MS);
   }
 
@@ -271,22 +321,26 @@ export class Talk {
     try { if (!navigator.sendBeacon?.(`${API}/end`, body)) void fetch(`${API}/end`, { method: 'POST', body, keepalive: true }).catch(() => undefined); } catch { /* server vaqtni o'zi yopadi */ }
   }
 
-  /** Aloqa uzildi: javobsiz savol bir marta o'zi qaytariladi. */
-  private lost() {
+  /** Aloqa uzildi: javobsiz savol o'zi qaytariladi. Model cheklangan bo'lsa — keyingisi bilan, server ham buni biladi. */
+  private lost(code = 0) {
+    const down = MODEL_DOWN.includes(code), t = this.turn, { phase } = this.snap;
+    if (down && this.model) { this.skip.add(this.model); this.report = { busy: this.model, why: code }; }
     this.unlink();
-    const t = this.turn, { phase } = this.snap;
     if (!t || phase === 'idle' || t.plain) return;
     if (phase === 'speak') { t.pace.end(); t.done = true; return; } // kelgan joyigacha aytib tugatadi
-    if (phase === 'think' ? t.retried : this.breaks++ > 1) return this.fail('net');
-    if (phase === 'think') t.retried = true;
+    if (down ? ++t.swaps > SWAPS : phase === 'think' ? t.tries++ > 0 : this.breaks++ > 1) return this.fail(down ? 'busy' : 'net');
     t.begun = t.closed = false;
-    t.sent = 0;
+    t.sent = t.tools = t.owed = 0;
+    if (!t.text && this.snap.turn === t.id) this.set({ you: '' }); // ovoz boshidan ketadi, yozuvi ham boshidan keladi
     void this.link();
   }
 
+  /** Model jim qoldi: savol boshqa model bilan qaytariladi. */
+  private stuck = () => { if (this.model) this.skip.add(this.model); this.lost(); };
+
   private awaitReply(on: boolean) {
     clearTimeout(this.replyTimer);
-    if (on) this.replyTimer = window.setTimeout(() => this.lost(), REPLY_MS);
+    if (on) this.replyTimer = window.setTimeout(this.stuck, REPLY_MS);
   }
 
   private receive(m: Msg) {
@@ -311,22 +365,28 @@ export class Talk {
     if (sc.generationComplete || sc.turnComplete) t.pace.end();
     if (!sc.turnComplete) return;
     if (t.heard) t.done = true;
+    else if (t.owed > 0) t.owed--; // bo'lingan yarim savolning bo'sh yakuni
     else if (!t.tools) this.scrap('quiet'); // AI hech narsa eshitmadi
   }
 
   // ---------- Vositalar ----------
   private async tool(f: Call) {
-    const t = this.turn, epoch = this.epoch, kind = KIND[f.name], id = ++this.cardNo, from = performance.now();
+    const t = this.turn, epoch = this.epoch, kind = KIND[f.name], from = performance.now();
     if (!t) return;
+    let id = 0;
     t.tools++;
     this.awaitReply(false);
-    if (kind) this.set({ cards: [...this.snap.cards.map((c, i, all) => (c.turn === t.id && i < all.length - 1 ? { ...c, folded: true } : c)), { id, turn: t.id, kind, state: 'work' as const, folded: false, about: symOf(f.args?.coin) }].slice(-4) });
+    if (kind) {
+      const next = openCard(this.snap.cards, { id: ++this.cardNo, turn: t.id, kind, about: symOf(f.args?.coin) });
+      id = next.id;
+      this.set({ cards: next.cards });
+    }
     const r = await runTool(f.name, f.args ?? {});
     if (epoch !== this.epoch || this.turn !== t) return;
     this.send({ toolResponse: { functionResponses: [{ id: f.id, name: f.name, response: r.say }] } });
-    if (!t.heard) this.awaitReply(true);
+    if (!t.heard && t.closed) this.awaitReply(true);
     if (r.data?.kind === 'page') t.page = r.data.page;
-    window.setTimeout(() => this.set({ cards: this.snap.cards.map((c) => (c.id === id ? { ...c, state: r.data ? 'done' : 'fail', data: r.data } : c)) }), Math.max(0, WORK_MS - (performance.now() - from)));
+    window.setTimeout(() => this.set({ cards: fillCard(this.snap.cards, id, r.data) }), Math.max(0, WORK_MS - (performance.now() - from)));
   }
 
   // ---------- AI ovozi ----------
@@ -334,6 +394,7 @@ export class Talk {
     const ctx = audioCtx();
     if (!pcm.length) return;
     this.awaitReply(false);
+    this.deaf(t);
     this.breaks = 0;
     if (!t.heard) { t.heard = true; t.wall = performance.now(); this.next = 0; this.set({ phase: 'speak' }); }
     t.pace.sound(pcm.length / OUT_RATE);
@@ -441,7 +502,7 @@ export class Talk {
   }
   private fail(trouble: Trouble, note = '') {
     const t = this.turn;
-    if (trouble === 'limit' || trouble === 'off') this.mute = true;
+    if (trouble === 'limit' || trouble === 'off' || trouble === 'busy') this.mute = true;
     if (this.mute && t?.text && !t.plain) { this.unlink(); t.plain = true; return void this.read(t); } // ovozli vaqt tugagan: savol yo'qolmaydi
     this.scrap(trouble);
     this.unlink();
@@ -461,7 +522,7 @@ export class Talk {
     this.reader?.abort();
     this.scrap(null);
     this.unlink();
-    closeMic();
+    restMic();
   }
   close(): void {
     if (this.dead) return;

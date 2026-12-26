@@ -5,10 +5,14 @@
   .shell { display: grid; grid-template-columns: 236px minmax(0, 620px) 296px; justify-content: center; gap: 28px; padding: 0 24px; }
   .main { max-width: none; margin: 0; padding-bottom: 40px; }
   .sidebar { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 4px; align-self: start; margin-top: 20px; padding: 16px 12px; border-radius: 28px; background: var(--body), var(--card); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--fall); }
-  .sidebar .logo { display: flex; align-items: center; gap: 10px; padding: 4px 10px 14px; font-size: 20px; font-weight: 600; letter-spacing: -.03em; }
+  .sidebar .logo { display: flex; align-items: center; gap: 10px; padding: 4px 10px 14px; font-size: 20px; font-weight: 600; letter-spacing: -.03em; } .sidebar .logo img { border-radius: 12px; }
   .nav-item { display: flex; align-items: center; gap: 13px; min-height: 48px; padding: 0 16px; border-radius: 24px; font-weight: 500; text-align: left; color: var(--t2); transition: color .2s; } .nav-item.on { color: var(--t1); background: var(--drop); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--drop-fall); animation: dlg-in .42s var(--jelly); }
+  /* Apex AI: menyudagi jonli tomchi. Butun qator bosiladi, tomchi qatordan sal katta */
+  .side-ai { display: flex; align-items: center; gap: 12px; min-height: 74px; margin-top: 14px; padding: 0 14px 0 8px; border-radius: 26px; --gr: 26px; text-align: left; color: var(--t1); background: var(--body), var(--tint); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--fall); }
+  .side-ai .dropd { position: relative; flex: none; width: 62px; height: 62px; transition: transform .6s var(--jelly); } .side-ai.swell .dropd { transform: scale(1.1); transition: transform .3s cubic-bezier(.3, 0, .2, 1); }
+  .side-ai b { display: block; font-size: 17px; font-weight: 600; line-height: 1.25; } .side-ai small { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.3; color: var(--t2); }
   .rightbar { position: sticky; top: 20px; display: grid; gap: 12px; align-self: start; margin-top: 20px; } .rightbar .panel { display: block; width: 100%; margin: 0; padding: 16px 18px; text-align: left; } .panel-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 15px; color: var(--t2); } .panel-big { display: block; margin-top: 6px; font-size: 27px; font-weight: 500; letter-spacing: -.03em; }
 }
-@media (hover: hover) and (pointer: fine) { .nav-item:hover { color: var(--t1); background: var(--pill); } }
+@media (hover: hover) and (pointer: fine) { .nav-item:hover { color: var(--t1); background: var(--pill); } .side-ai:hover .dropd { transform: scale(1.06); } }
 /* Ustun ekran chetiga tegmagan joyda grafik bo'yog'i keskin kesilmay, asta so'nadi (nx/AreaChart.tsx: oxirgi nuqta 95.5% da) */
 @media (min-width: 600px) { .px-acct .px-chart svg { -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95.5%, transparent); mask-image: linear-gradient(to right, transparent, #000 5%, #000 95.5%, transparent); } }

@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="uz" data-skin="light">
+<html lang="en" data-skin="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#EEF0FD">
-<title>Boshqaruv paneli</title>
+<title>Dashboard</title>
 <link rel="icon" href="/apex-mark.svg?v=5" type="image/svg+xml">
 <script>
   /* Ko'rinish ilova sozlamasidan olinadi (web/src/engine/theme.ts): birinchi chizishdan oldin, lipillamaydi. */
@@ -15,28 +15,52 @@
     h.dataset.skin = p === 'dark' || (p === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="/static/shisha.css?v=1">
+<link rel="stylesheet" href="/static/shisha.css?v=2">
 <link rel="stylesheet" href="/static/panel.css?v=1">
 </head>
 <body>
 <main>
   <header class="top">
-    <a class="round" id="back" href="/" aria-label="Ilovaga qaytish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <a class="round" id="back" href="/" aria-label="Back to the app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
     <img src="/apex-mark.svg?v=5" alt="" width="42" height="42">
-    <div><h1 id="ttl">Boshqaruv paneli</h1><p id="upd">Yuklanmoqda</p></div>
-    <button class="round" id="refresh" aria-label="Yangilash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 5v6h-6"/></svg></button>
+    <div><h1 id="ttl">Dashboard</h1><p id="upd">Loading</p></div>
+    <button class="round" id="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 5v6h-6"/></svg></button>
   </header>
-  <nav id="tabs" class="seg" aria-label="Ilova"></nav>
+  <nav id="tabs" class="seg" aria-label="App"></nav>
   <div id="apps"><div class="app"><div class="sk" style="height:300px"></div><div class="kpis"><div class="sk" style="height:150px"></div><div class="sk" style="height:150px"></div></div></div></div>
-  <footer>Har 30 soniyada yangilanadi. «Onlayn»: so'nggi 5 daqiqada ilovani ochganlar.</footer>
+  <footer id="foot">Updates every 30 seconds. Online: people who opened the app in the last 5 minutes.</footer>
 </main>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id), root = document.documentElement;
+  // ---------- Til: ilovada tanlangan til (web/src/i18n/index.ts). O'zbekcha tanlangan bo'lsa o'zbekcha, qolganida inglizcha (sukut)
+  const UZ = (() => { try { return localStorage.getItem('voila.lang') === 'uz' && localStorage.getItem('apex.lang.own') === '1'; } catch { return false; } })();
+  const EN = {
+    'Boshqaruv paneli': 'Dashboard', '{0} paneli': '{0} dashboard', 'Ilovaga qaytish': 'Back to the app', 'Yangilash': 'Refresh', 'Ilova': 'App', 'Yuklanmoqda': 'Loading',
+    "Har 30 soniyada yangilanadi. «Onlayn»: so'nggi 5 daqiqada ilovani ochganlar.": 'Updates every 30 seconds. Online: people who opened the app in the last 5 minutes.',
+    "{0} so'm": 'UZS {0}', 'hozirgina': 'just now', '{0} daqiqa oldin': '{0} min ago', '{0} soat oldin': '{0} h ago', '{0} kun oldin': '{0} d ago', 'Jami': 'All',
+    '7 kunda <b>+{0}</b>': '<b>+{0}</b> in 7 days', "7 kunda yangi yo'q": 'None new in 7 days', 'Foydalanuvchi': 'Users', 'Binance ulagan': 'Binance connected', '{0} ta bot faol': '{0} bots active',
+    'Bugungi savdo': 'Trades today', '{0} ta signal chiqdi': '{0} signals sent', 'Ochiq signal': 'Open signals', 'hozir kuzatuvda': 'tracked now', '{0} obunachi': '{0} subscribers',
+    "bugun {0} ta to'lov": '{0} payments today', 'Bugun dars qildi': 'Studied today', '7 kunda {0}': '{0} in 7 days', 'Jami dars qilgan': 'Studied in total', 'AI bilan bugun {0}': '{0} with AI today',
+    'Kirish usuli': 'Sign-in method', '7 kun': '7 days', 'Boshqa': 'Other', '{0} ta, {1}%': '{0}, {1}%', "Bu davrda yangi foydalanuvchi yo'q.": 'No new users in this period.',
+    'Sayt': 'Website', 'Bugun qayerdan kirdi': "Where today's visitors came from", '{0} hozircha ulanmagan': '{0} is not connected yet', "Server javob bergach, ma'lumotlar shu yerda o'zi chiqadi.": 'The numbers appear here once its server answers.',
+    "Hali hech kim yo'q.": 'Nobody yet.', '{0} ta chek tasdiqlashingizni kutmoqda': '{0} receipts are waiting for your approval', 'Bugun kirganlar': 'Visitors today', '{0} onlayn': '{0} online',
+    'Kecha <b>{0}</b>, bugun <b>+{1}</b> yangi hisob': 'Yesterday <b>{0}</b>, today <b>+{1}</b> new accounts', "Kecha <b>{0}</b>, bugun yangi hisob yo'q": 'Yesterday <b>{0}</b>, no new accounts today',
+    'qurilma': 'devices', "So'nggi 14 kunda kirgan qurilmalar": 'Devices that opened the app in the last 14 days', 'Yangi hisoblar': 'New accounts', '14 kun, jami {0}': '14 days, {0} in total', 'yangi hisob': 'new accounts',
+    "So'nggi 14 kunda ochilgan hisoblar": 'Accounts opened in the last 14 days', 'Kunlar jadvali': 'Day by day', 'Kun': 'Day', 'Kirgan': 'Visitors', 'Yangi hisob': 'New accounts', '30 kunlik tushum': 'Revenue, 30 days',
+    "Bugungi to'lov": 'Payments today', 'Kutilayotgan chek': 'Receipts waiting', "Oxirgi qo'shilganlar": 'Newest accounts', 'Onlayn': 'Online', 'Bugun': 'Today', 'Hisob': 'Accounts', 'Obuna': 'Subscribers',
+    'Barcha ilovalarda bugun': 'All apps today', 'Jami hisob <b>{0}</b>, bugun <b>+{1}</b> yangi': '<b>{0}</b> accounts in total, <b>+{1}</b> new today', 'Ilovalar': 'Apps', 'Chiziqcha: server hozircha javob bermadi.': 'A dash means the server has not answered yet.',
+    'bugun': 'today', 'Qayta urinish': 'Try again', "Ruxsat yo'q": 'No access', 'Faqat admin uchun': 'Admins only', 'Admin hisobi bilan kiring.': 'Sign in with an admin account.', '{0} da yangilandi': 'Updated at {0}',
+    "Aloqa yo'q, oxirgi ma'lumot ko'rinib turibdi": 'Offline, showing the last numbers', "Aloqa yo'q": 'Offline', "Ma'lumot yuklanmadi": 'The numbers did not load', "Internetni tekshirib, qayta urinib ko'ring.": 'Check your internet and try again.',
+  };
+  const tr = (text, ...v) => (UZ ? text : EN[text] ?? text).replace(/\{(\d)\}/g, (_, i) => v[i]);
+  root.lang = UZ ? 'uz' : 'en';
+  document.title = $('ttl').textContent = tr('Boshqaruv paneli'); $('upd').textContent = tr('Yuklanmoqda'); $('foot').textContent = tr("Har 30 soniyada yangilanadi. «Onlayn»: so'nggi 5 daqiqada ilovani ochganlar.");
+  $('back').ariaLabel = tr('Ilovaga qaytish'); $('refresh').ariaLabel = tr('Yangilash'); $('tabs').ariaLabel = tr('Ilova');
   const ALL = [
     { id: 'apex', name: 'Apexory', plan: 'Premium', money: (s) => `$${fmt(s.paidMonthUsd)}` },
-    { id: 'voila', name: 'Voilà!', plan: 'Super', money: (s) => `${fmt(s.paidMonthUzs)} so'm` },
-    { id: 'gotopic', name: 'Go Topic', plan: 'Super', money: (s) => `${fmt(s.paidMonthUzs)} so'm` },
+    { id: 'voila', name: 'Voilà!', plan: 'Super', money: (s) => tr("{0} so'm", fmt(s.paidMonthUzs)) },
+    { id: 'gotopic', name: 'Go Topic', plan: 'Super', money: (s) => tr("{0} so'm", fmt(s.paidMonthUzs)) },
   ];
   const PROV = { google: 'Google', telegram: 'Telegram', email: 'Email', facebook: 'Facebook', apple: 'Apple' };
   const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -49,15 +73,15 @@
     star: svg('<path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/>'),
     bill: svg('<path d="M6 3.500h12v17l-3-2-3 2-3-2-3 2zM9.500 8.500h5M9.500 12.500h5"/>'),
   };
-  const fmt = (n) => Math.round(n || 0).toLocaleString('ru-RU').replace(/\s/g, '\u00a0');
+  const fmt = (n) => Math.round(n || 0).toLocaleString('ru-RU').replace(/\s/g, '\u00a0'); // ilovada ham minglar bo'sh joy bilan ajratiladi
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const clock = (t) => new Date(t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tashkent' });
   const ago = (t) => {
     const m = Math.round((Date.now() - t) / 60000), h = Math.round(m / 60);
-    return m < 1 ? 'hozirgina' : m < 60 ? `${m} daqiqa oldin` : h < 24 ? `${h} soat oldin` : `${Math.round(h / 24)} kun oldin`;
+    return m < 1 ? tr('hozirgina') : m < 60 ? tr('{0} daqiqa oldin', m) : h < 24 ? tr('{0} soat oldin', h) : tr('{0} kun oldin', Math.round(h / 24));
   };
-  const MON = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'];
-  const DAYS = () => Array.from({ length: 14 }, (_, i) => { const d = new Date(Date.now() + 5 * 3600e3 - (13 - i) * 864e5); return `${d.getUTCDate()}-${MON[d.getUTCMonth()]}`; });   // Toshkent kuni
+  const MON = UZ ? ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'] : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const DAYS = () => Array.from({ length: 14 }, (_, i) => { const d = new Date(Date.now() + 5 * 3600e3 - (13 - i) * 864e5); return `${d.getUTCDate()}${UZ ? '-' : ' '}${MON[d.getUTCMonth()]}`; });   // Toshkent kuni
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- Telegram: imzo manzildan yoki SDK saqlaganidan olinadi, SDK kutilmaydi (sekin yuklansa ham panel ochiladi)
@@ -95,7 +119,7 @@
   const ONLY = new URLSearchParams(location.search).get('only') || root.dataset.only || '';
   const API = root.dataset.api || '/api/admin/dashboard';
   const one = ALL.find((a) => a.id === ONLY), APPS = one ? [one] : ALL;
-  if (one) { $('ttl').textContent = `${one.name} paneli`; document.title = `${one.name} paneli`; }
+  if (one) document.title = $('ttl').textContent = tr('{0} paneli', one.name);
   let data = null, sig = '', first = true, charts = [];
   let tab = one ? one.id : (() => { try { return localStorage.getItem('dash.tab') || 'all'; } catch { return 'all'; } })();
   if (tab !== 'all' && !APPS.some((a) => a.id === tab)) tab = 'all';
@@ -103,23 +127,23 @@
 
   function tabs() {
     if (one) return;
-    $('tabs').innerHTML = [{ id: 'all', name: 'Jami' }, ...APPS].map((a) => `<button type="button" class="${tab === a.id ? 'on' : ''}" aria-pressed="${tab === a.id}" data-id="${a.id}">${a.name}</button>`).join('');
+    $('tabs').innerHTML = [{ id: 'all', name: tr('Jami') }, ...APPS].map((a) => `<button type="button" class="${tab === a.id ? 'on' : ''}" aria-pressed="${tab === a.id}" data-id="${a.id}">${a.name}</button>`).join('');
     $('tabs').querySelectorAll('button').forEach((b) => { b.onclick = () => { tab = b.dataset.id; try { localStorage.setItem('dash.tab', tab); } catch { /* xotira yopiq */ } first = true; tabs(); draw(); }; });
   }
 
   // ---------- Bo'laklar
   function kpis(s, a) {
-    const grow = s.new7d ? `7 kunda <b>+${fmt(s.new7d)}</b>` : "7 kunda yangi yo'q";
+    const grow = s.new7d ? tr('7 kunda <b>+{0}</b>', fmt(s.new7d)) : tr("7 kunda yangi yo'q");
     const list = a.id === 'apex' ? [
-      ['users', s.users, 'Foydalanuvchi', grow],
-      ['key', s.binanceUsers, 'Binance ulagan', `${fmt(s.botsActive)} ta bot faol`],
-      ['trade', s.tradesToday, 'Bugungi savdo', `${fmt(s.signalsToday)} ta signal chiqdi`],
-      ['signal', s.signalsOpen, 'Ochiq signal', 'hozir kuzatuvda'],
+      ['users', s.users, tr('Foydalanuvchi'), grow],
+      ['key', s.binanceUsers, tr('Binance ulagan'), tr('{0} ta bot faol', fmt(s.botsActive))],
+      ['trade', s.tradesToday, tr('Bugungi savdo'), tr('{0} ta signal chiqdi', fmt(s.signalsToday))],
+      ['signal', s.signalsOpen, tr('Ochiq signal'), tr('hozir kuzatuvda')],
     ] : [
-      ['users', s.users, 'Foydalanuvchi', grow],
-      ['star', s.supers, `${a.plan} obunachi`, `bugun ${fmt(s.paidToday)} ta to'lov`],
-      ['book', s.activeToday, 'Bugun dars qildi', `7 kunda ${fmt(s.active7d)}`],
-      ['trade', s.learners, 'Jami dars qilgan', `AI bilan bugun ${fmt(s.aiUsersToday)}`],
+      ['users', s.users, tr('Foydalanuvchi'), grow],
+      ['star', s.supers, tr('{0} obunachi', a.plan), tr("bugun {0} ta to'lov", fmt(s.paidToday))],
+      ['book', s.activeToday, tr('Bugun dars qildi'), tr('7 kunda {0}', fmt(s.active7d))],
+      ['trade', s.learners, tr('Jami dars qilgan'), tr('AI bilan bugun {0}', fmt(s.aiUsersToday))],
     ];
     return `<div class="kpis">${list.map(([i, v, k, h]) => `<div class="card kpi"><span class="ic">${IC[i]}</span><span class="v" data-n="${Number(v || 0)}">${fmt(v)}</span><span class="k">${k}</span><span class="h">${h}</span></div>`).join('')}</div>`;
   }
@@ -127,46 +151,46 @@
   function providers(s, a) {
     const mode = prov[a.id] || 'all', rows = Object.entries((mode === '7d' ? s.providers7d : s.providers) || {}).filter(([, n]) => n > 0).sort((x, y) => y[1] - x[1]);
     const sum = rows.reduce((t, [, n]) => t + n, 0);
-    return `<div class="card third"><div class="card-h"><h3>Kirish usuli</h3><span class="seg"><button type="button" data-m="all" aria-pressed="${mode === 'all'}" class="${mode === 'all' ? 'on' : ''}">Jami</button><button type="button" data-m="7d" aria-pressed="${mode === '7d'}" class="${mode === '7d' ? 'on' : ''}">7 kun</button></span></div>
-      ${rows.length ? `<div class="bars">${rows.map(([p, n]) => `<div class="bar"><div class="l">${esc(PROV[p] || 'Boshqa')}<span>${fmt(n)} ta, ${Math.round((n / sum) * 100)}%</span></div><div class="track"><b style="width:${(n / sum) * 100}%"></b></div></div>`).join('')}</div>` : `<p class="hero-s">Bu davrda yangi foydalanuvchi yo'q.</p>`}</div>`;
+    return `<div class="card third"><div class="card-h"><h3>${tr('Kirish usuli')}</h3><span class="seg"><button type="button" data-m="all" aria-pressed="${mode === 'all'}" class="${mode === 'all' ? 'on' : ''}">${tr('Jami')}</button><button type="button" data-m="7d" aria-pressed="${mode === '7d'}" class="${mode === '7d' ? 'on' : ''}">${tr('7 kun')}</button></span></div>
+      ${rows.length ? `<div class="bars">${rows.map(([p, n]) => `<div class="bar"><div class="l">${esc(PROV[p] || tr('Boshqa'))}<span>${tr('{0} ta, {1}%', fmt(n), Math.round((n / sum) * 100))}</span></div><div class="track"><b style="width:${(n / sum) * 100}%"></b></div></div>`).join('')}</div>` : `<p class="hero-s">${tr("Bu davrda yangi foydalanuvchi yo'q.")}</p>`}</div>`;
   }
 
   function sources(s) {
-    const x = s.bySrc || {}, list = [['Sayt', x.web || 0, 'violet'], ['Telegram', x.tg || 0, 'cyan'], ['Ilova', x.app || 0, 'pink']], sum = list.reduce((t, r) => t + r[1], 0);
-    return `<div class="card third"><div class="card-h"><h3>Bugun qayerdan kirdi</h3></div>
+    const x = s.bySrc || {}, list = [[tr('Sayt'), x.web || 0, 'violet'], ['Telegram', x.tg || 0, 'cyan'], [tr('Ilova'), x.app || 0, 'pink']], sum = list.reduce((t, r) => t + r[1], 0);
+    return `<div class="card third"><div class="card-h"><h3>${tr('Bugun qayerdan kirdi')}</h3></div>
       <div class="split ${sum ? '' : 'none'}">${list.filter((r) => r[1]).map((r) => `<b style="flex:${r[1]};background:var(--${r[2]})"></b>`).join('')}</div>
       <div class="src">${list.map((r) => `<div><strong>${fmt(r[1])}</strong><span><i style="background:var(--${r[2]})"></i>${r[0]}</span></div>`).join('')}</div></div>`;
   }
 
   function section(a) {
     const s = data[a.id];
-    if (!s) return `<section class="app"><div class="card off"><b>${a.name} hozircha ulanmagan</b>Server javob bergach, ma'lumotlar shu yerda o'zi chiqadi.</div></section>`;
+    if (!s) return `<section class="app"><div class="card off"><b>${tr('{0} hozircha ulanmagan', a.name)}</b>${tr("Server javob bergach, ma'lumotlar shu yerda o'zi chiqadi.")}</div></section>`;
     const v14 = s.visitors14 || Array(14).fill(0), s14 = s.signups14 || Array(14).fill(0), days = DAYS();
-    const recent = (s.recent || []).map((r) => `<div class="rec"><span class="av">${esc((r.name || '?')[0].toUpperCase())}</span><div><b>${esc(r.name)}</b><small>${esc(PROV[r.provider] || 'Boshqa')}</small></div><time>${ago(r.at)}</time></div>`).join('') || '<p class="hero-s">Hali hech kim yo\'q.</p>';
-    return `${s.pending ? `<div class="note" role="status">${IC.bill}<span>${fmt(s.pending)} ta chek tasdiqlashingizni kutmoqda</span></div>` : ''}
+    const recent = (s.recent || []).map((r) => `<div class="rec"><span class="av">${esc((r.name || '?')[0].toUpperCase())}</span><div><b>${esc(r.name)}</b><small>${esc(PROV[r.provider] || tr('Boshqa'))}</small></div><time>${ago(r.at)}</time></div>`).join('') || `<p class="hero-s">${tr("Hali hech kim yo'q.")}</p>`;
+    return `${s.pending ? `<div class="note" role="status">${IC.bill}<span>${tr('{0} ta chek tasdiqlashingizni kutmoqda', fmt(s.pending))}</span></div>` : ''}
     <section class="app ${first && !calm ? 'in' : ''}">
-      <div class="hero"><div class="hero-h"><h3>Bugun kirganlar</h3><span class="live ${s.online ? '' : 'zero'}"><i></i>${fmt(s.online)} onlayn</span></div>
+      <div class="hero"><div class="hero-h"><h3>${tr('Bugun kirganlar')}</h3><span class="live ${s.online ? '' : 'zero'}"><i></i>${tr('{0} onlayn', fmt(s.online))}</span></div>
         <div class="big" data-n="${Number(s.visitorsToday || 0)}">${fmt(s.visitorsToday)}</div>
-        <p class="hero-s">Kecha <b>${fmt(s.visitorsYesterday)}</b>${s.newToday ? `, bugun <b>+${fmt(s.newToday)}</b> yangi hisob` : ", bugun yangi hisob yo'q"}</p>
-        <div class="ch" data-c="line" data-u="qurilma" data-v="${v14.map(Number).join()}" role="img" aria-label="So'nggi 14 kunda kirgan qurilmalar"></div></div>
+        <p class="hero-s">${s.newToday ? tr('Kecha <b>{0}</b>, bugun <b>+{1}</b> yangi hisob', fmt(s.visitorsYesterday), fmt(s.newToday)) : tr("Kecha <b>{0}</b>, bugun yangi hisob yo'q", fmt(s.visitorsYesterday))}</p>
+        <div class="ch" data-c="line" data-u="${tr('qurilma')}" data-v="${v14.map(Number).join()}" role="img" aria-label="${tr("So'nggi 14 kunda kirgan qurilmalar")}"></div></div>
       ${kpis(s, a)}
-      <div class="card third"><div class="card-h"><h3>Yangi hisoblar</h3><span>14 kun, jami ${fmt(s14.reduce((x, y) => x + y, 0))}</span></div>
-        <div class="ch" data-c="bar" data-u="yangi hisob" data-v="${s14.map(Number).join()}" role="img" aria-label="So'nggi 14 kunda ochilgan hisoblar"></div>
-        <details><summary>Kunlar jadvali<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><table><tr><th>Kun</th><th>Kirgan</th><th>Yangi hisob</th></tr>${days.map((d, i) => `<tr><td>${d}</td><td>${fmt(v14[i])}</td><td>${fmt(s14[i])}</td></tr>`).reverse().join('')}</table></details></div>
+      <div class="card third"><div class="card-h"><h3>${tr('Yangi hisoblar')}</h3><span>${tr('14 kun, jami {0}', fmt(s14.reduce((x, y) => x + y, 0)))}</span></div>
+        <div class="ch" data-c="bar" data-u="${tr('yangi hisob')}" data-v="${s14.map(Number).join()}" role="img" aria-label="${tr("So'nggi 14 kunda ochilgan hisoblar")}"></div>
+        <details><summary>${tr('Kunlar jadvali')}<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><table><tr><th>${tr('Kun')}</th><th>${tr('Kirgan')}</th><th>${tr('Yangi hisob')}</th></tr>${days.map((d, i) => `<tr><td>${d}</td><td>${fmt(v14[i])}</td><td>${fmt(s14[i])}</td></tr>`).reverse().join('')}</table></details></div>
       ${sources(s)}${providers(s, a)}
-      <div class="card"><div class="card-h"><h3>30 kunlik tushum</h3></div><div class="sum">${a.money(s)}</div>
-        <div class="rows"><div><span>${a.plan} obunachi</span><b>${fmt(s.supers)}</b></div><div><span>Bugungi to'lov</span><b>${fmt(s.paidToday)}</b></div><div><span>Kutilayotgan chek</span><b>${fmt(s.pending)}</b></div></div></div>
-      <div class="card"><div class="card-h"><h3>Oxirgi qo'shilganlar</h3></div>${recent}</div>
+      <div class="card"><div class="card-h"><h3>${tr('30 kunlik tushum')}</h3></div><div class="sum">${a.money(s)}</div>
+        <div class="rows"><div><span>${tr('{0} obunachi', a.plan)}</span><b>${fmt(s.supers)}</b></div><div><span>${tr("Bugungi to'lov")}</span><b>${fmt(s.paidToday)}</b></div><div><span>${tr('Kutilayotgan chek')}</span><b>${fmt(s.pending)}</b></div></div></div>
+      <div class="card"><div class="card-h"><h3>${tr("Oxirgi qo'shilganlar")}</h3></div>${recent}</div>
     </section>`;
   }
 
   // Uchala ilova bitta jadvalda
   function summary() {
-    const cols = [['Onlayn', 'online'], ['Bugun', 'visitorsToday'], ['Hisob', 'users'], ['Obuna', 'supers']], got = APPS.filter((a) => data[a.id]), sum = (k) => got.reduce((t, a) => t + Number(data[a.id][k] || 0), 0);
-    return `<section class="app ${first && !calm ? 'in' : ''}"><div class="hero"><div class="hero-h"><h3>Barcha ilovalarda bugun</h3><span class="live ${sum('online') ? '' : 'zero'}"><i></i>${fmt(sum('online'))} onlayn</span></div>
-      <div class="big" data-n="${sum('visitorsToday')}">${fmt(sum('visitorsToday'))}</div><p class="hero-s">Jami hisob <b>${fmt(sum('users'))}</b>, bugun <b>+${fmt(sum('newToday'))}</b> yangi</p></div>
-      <div class="card"><div class="card-h"><h3>Ilovalar</h3></div><table class="sumt"><tr><th></th>${cols.map((c) => `<th>${c[0]}</th>`).join('')}</tr>${APPS.map((a) => `<tr><td>${a.name}</td>${cols.map((c) => `<td>${data[a.id] ? fmt(data[a.id][c[1]]) : '\u2013'}</td>`).join('')}</tr>`).join('')}</table>
-      ${got.length < APPS.length ? '<p class="hero-s" style="margin-top:12px">Chiziqcha: server hozircha javob bermadi.</p>' : ''}</div></section>`;
+    const cols = [[tr('Onlayn'), 'online'], [tr('Bugun'), 'visitorsToday'], [tr('Hisob'), 'users'], [tr('Obuna'), 'supers']], got = APPS.filter((a) => data[a.id]), sum = (k) => got.reduce((t, a) => t + Number(data[a.id][k] || 0), 0);
+    return `<section class="app ${first && !calm ? 'in' : ''}"><div class="hero"><div class="hero-h"><h3>${tr('Barcha ilovalarda bugun')}</h3><span class="live ${sum('online') ? '' : 'zero'}"><i></i>${tr('{0} onlayn', fmt(sum('online')))}</span></div>
+      <div class="big" data-n="${sum('visitorsToday')}">${fmt(sum('visitorsToday'))}</div><p class="hero-s">${tr('Jami hisob <b>{0}</b>, bugun <b>+{1}</b> yangi', fmt(sum('users')), fmt(sum('newToday')))}</p></div>
+      <div class="card"><div class="card-h"><h3>${tr('Ilovalar')}</h3></div><table class="sumt"><tr><th></th>${cols.map((c) => `<th>${c[0]}</th>`).join('')}</tr>${APPS.map((a) => `<tr><td>${a.name}</td>${cols.map((c) => `<td>${data[a.id] ? fmt(data[a.id][c[1]]) : '\u2013'}</td>`).join('')}</tr>`).join('')}</table>
+      ${got.length < APPS.length ? `<p class="hero-s" style="margin-top:12px">${tr('Chiziqcha: server hozircha javob bermadi.')}</p>` : ''}</div></section>`;
   }
 
   // ---------- Diagramma: bitta o'q, bitta qator; barmoq yoki sichqoncha bilan kun tanlanadi
@@ -179,12 +203,12 @@
     const anchor = (i) => (x(i) < 26 ? 'start' : x(i) > W - 26 ? 'end' : 'middle'), ax = (i) => (x(i) < 26 ? 0 : x(i) > W - 26 ? W : x(i));
     el.innerHTML = `<svg viewBox="0 0 ${W} ${H}"><line x1="0" x2="${W}" y1="${B + .5}" y2="${B + .5}" stroke="var(--grid)"/>${marks}
       ${v[top] ? `<text class="pk" x="${ax(top)}" y="${y(v[top]) - 9}" text-anchor="${anchor(top)}">${fmt(v[top])}</text>` : ''}
-      <text x="0" y="${H - 4}">${days[0]}</text><text x="${W / 2}" y="${H - 4}" text-anchor="middle">${days[Math.floor(n / 2)]}</text><text x="${W}" y="${H - 4}" text-anchor="end">bugun</text>
+      <text x="0" y="${H - 4}">${days[0]}</text><text x="${W / 2}" y="${H - 4}" text-anchor="middle">${days[Math.floor(n / 2)]}</text><text x="${W}" y="${H - 4}" text-anchor="end">${tr('bugun')}</text>
       <line class="cur" y1="${T - 8}" y2="${B}" stroke="var(--muted)" stroke-width="1" opacity="0"/></svg><div class="tip"></div>`;
     const tip = el.querySelector('.tip'), cur = el.querySelector('.cur');
     const show = (e) => {
       const i = Math.max(0, Math.min(n - 1, Math.round((e.clientX - el.getBoundingClientRect().left - x(0)) / step)));
-      tip.innerHTML = `${fmt(v[i])} ${el.dataset.u}<small>${i === n - 1 ? 'bugun' : days[i]}</small>`;
+      tip.innerHTML = `${fmt(v[i])} ${el.dataset.u}<small>${i === n - 1 ? tr('bugun') : days[i]}</small>`;
       const half = tip.offsetWidth / 2; tip.style.transform = `translateX(${Math.max(0, Math.min(W - half * 2, x(i) - half))}px)`; tip.style.opacity = 1;
       cur.setAttribute('x1', x(i)); cur.setAttribute('x2', x(i)); cur.setAttribute('opacity', bar ? 0 : .7);
       el.querySelectorAll('path[data-i]').forEach((p) => p.setAttribute('opacity', p.dataset.i === String(i) ? 1 : .4));
@@ -211,22 +235,22 @@
   }
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => charts.forEach(chart), 120); });
 
-  const message = (h, t, retry) => { $('apps').innerHTML = `<div class="card off"><b>${h}</b>${t}${retry ? '<br><button type="button" id="retry">Qayta urinish</button>' : ''}</div>`; if (retry) $('retry').onclick = () => load(true); };
+  const message = (h, t, retry) => { $('apps').innerHTML = `<div class="card off"><b>${h}</b>${t}${retry ? `<br><button type="button" id="retry">${tr('Qayta urinish')}</button>` : ''}</div>`; if (retry) $('retry').onclick = () => load(true); };
   async function load(fresh) {
     $('refresh').classList.toggle('busy', !!fresh);
     try {
       const q = new URLSearchParams(); if (fresh) q.set('fresh', '1'); if (ONLY && API.startsWith('/api/admin')) q.set('only', ONLY);
       const r = await fetch(`${API}${q.toString() ? '?' + q : ''}`, { credentials: 'include', headers: { accept: 'application/json', ...(INIT ? { 'x-tg-init': initData() } : {}) } });
       if (r.status === 423) { location.replace('/?next=' + encodeURIComponent(location.pathname + location.search)); return; }   // PIN so'raladi, keyin shu yerga qaytadi
-      if (r.status === 403) { $('upd').textContent = 'Ruxsat yo\'q'; message('Faqat admin uchun', 'Admin hisobi bilan kiring.'); return; }
+      if (r.status === 403) { $('upd').textContent = tr("Ruxsat yo'q"); message(tr('Faqat admin uchun'), tr('Admin hisobi bilan kiring.')); return; }
       if (!r.ok) throw new Error(r.status);
       data = await r.json();
-      $('upd').textContent = `${clock(Date.now())} da yangilandi`;
+      $('upd').textContent = tr('{0} da yangilandi', clock(Date.now()));
       const now = JSON.stringify(data, (k, v) => (k === 'at' && typeof v === 'number' && v > Date.now() - 6e5 ? 0 : v));
       if (now !== sig) { sig = now; tabs(); draw(); }   // o'zgarish bo'lmasa sahifa qayta chizilmaydi
     } catch {
-      if (data) $('upd').textContent = "Aloqa yo'q, oxirgi ma'lumot ko'rinib turibdi";
-      else { $('upd').textContent = "Aloqa yo'q"; message("Ma'lumot yuklanmadi", "Internetni tekshirib, qayta urinib ko'ring.", true); }
+      if (data) $('upd').textContent = tr("Aloqa yo'q, oxirgi ma'lumot ko'rinib turibdi");
+      else { $('upd').textContent = tr("Aloqa yo'q"); message(tr("Ma'lumot yuklanmadi"), tr("Internetni tekshirib, qayta urinib ko'ring."), true); }
     } finally { $('refresh').classList.remove('busy'); }
   }
   $('refresh').onclick = () => load(true);

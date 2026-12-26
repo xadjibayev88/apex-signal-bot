@@ -9,7 +9,7 @@ describe('birinchi ekran fayllari', () => {
   });
   it('oldindan so\'raladigan rasmlar kun va tun uchun joyida', () => {
     const names = [...html.matchAll(/'\.\/ui\/([\w/-]+)-' \+ skin/g)].map((m) => m[1]);
-    expect(names).toEqual(['fon', 'qirra', 'art/candles']);
+    expect(names).toEqual(['fon-keng', 'fon', 'qirra', 'art/candles']);
     for (const n of names) for (const s of ['kun', 'tun']) expect(existsSync(`public/ui/${n}-${s}.webp`)).toBe(true);
   });
 });

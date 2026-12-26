@@ -92,7 +92,7 @@ def me(request: Request, s=Depends(M.db)):
     plan = bl.active_plan(s, u)
     out = {"user": None, "plan": "free", "admin": False, "expiresAt": None,
            "googleClientId": au.GOOGLE_CLIENT_ID or None,
-           "auth": {"appleClientId": None, "facebookAppId": None, "telegramBot": au.BOT_USERNAME or None},
+           "auth": {"appleClientId": None, "facebookAppId": None, "telegramBot": au.BOT_USERNAME or None, "telegramApp": au.HAS_MAIN_APP},
            "billing": _billing(), "mode": "live" if compliance.live_for(s, u.id if u else None) else "virtual"}
     if u:
         out["user"] = {"id": str(u.id), "email": None if u.email.endswith("@telegram.local") else u.email,

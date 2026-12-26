@@ -1,5 +1,6 @@
 // Apexory qobig'i: sahifalar, pastki menyu (Dock), AI, chat, tortib yangilash. Ko'rinishi — ui/ papkasida («Aurora shisha», egasi 2026-12-26).
-import { lazy, memo, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { lazy, memo, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useMedia } from './nx/useMedia';
 import { Ic, type IconName } from './components/Icons';
 import { useAccount } from './state/account';
 import { RollNum } from './components/fx60/RollNumber';
@@ -8,6 +9,7 @@ import { reloadAll, useStats } from './state/data';
 import { PullToRefresh } from './components/PullToRefresh';
 import { useTelegramChrome } from './engine/tgui';
 import { Dock, type DockItem } from './nx/Dock';
+import { SideAi } from './nx/SideAi';
 import { CopyWizardHost } from './nx/CopyWizard';
 import { Chat, ChatButton, CHAT_EVENT } from './nx/Chat';
 import { loadVoice, VOICE_EVENT, type VoiceOpen } from './voice/open';
@@ -23,24 +25,11 @@ const loaders = {
   Profile: () => import('./screens/Profile').then((m) => ({ default: m.Profile })),
 };
 const VoiceScene = lazy(loadVoice);
-const CalcSheet = lazy(() => import('./screens/SignalTools').then((m) => ({ default: m.CalcSheet })));
 const MarketPage = lazy(loaders.Market);
 const StatsPage = lazy(loaders.Stats);
 const WalletPage = lazy(loaders.Wallet);
 const Profile = lazy(loaders.Profile);
 whenCalm(() => [...Object.values(loaders), loadVoice].forEach((l) => void l().catch(() => undefined)));
-
-function useMedia(q: string): boolean {
-  return useSyncExternalStore(
-    (cb) => {
-      const m = window.matchMedia(q);
-      m.addEventListener('change', cb);
-      return () => m.removeEventListener('change', cb);
-    },
-    () => window.matchMedia(q).matches,
-    () => false,
-  );
-}
 
 const Loading = () => <div className="page-loading" aria-busy="true" />;
 
@@ -153,7 +142,6 @@ export function App() {
     return () => window.removeEventListener(VOICE_EVENT, on);
   }, []);
   const [closeVoice] = useState(() => () => setVoice(null));
-  const [calc, setCalc] = useState(false);
   const [chat, setChat] = useState(false);
   const [openChat] = useState(() => () => setChat(true));
   const [closeChat] = useState(() => () => setChat(false));
@@ -176,6 +164,7 @@ export function App() {
             <Ic name={t.icon} size={24} /><span>{t.label}</span>
           </button>
         ))}
+        {wide && <SideAi open={!!voice} />}
       </nav>
 
       <div className="main">
@@ -193,13 +182,12 @@ export function App() {
       )}
 
       <CopyWizardHost />
-      <Dock items={NAV_TABS} active={navTab} onSelect={goStable} aiOpen={!!voice} />
+      {!wide && <Dock items={NAV_TABS} active={navTab} onSelect={goStable} aiOpen={!!voice} />}
       {voice && (
         <Suspense fallback={null}>
-          <VoiceScene from={voice} onClose={closeVoice} onGo={(p) => { if (p === 'calc') setCalc(true); else if (p === 'chat') setChat(true); else goStable(p); }} />
+          <VoiceScene from={voice} onClose={closeVoice} onGo={(p) => { if (p === 'chat') setChat(true); else goStable(p); }} />
         </Suspense>
       )}
-      {calc && <Suspense fallback={null}><CalcSheet onClose={() => setCalc(false)} /></Suspense>}
       <ChatButton onOpen={openChat} open={chat} home={navTab === 'signals'} />
       {chat && <Chat onClose={closeChat} />}
       <PullToRefresh onRefresh={refreshAll} />

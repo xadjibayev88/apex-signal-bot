@@ -2,7 +2,7 @@
 // Buyurtma yuboradigan tugmalar faqat server ruxsat bergan bo'lsa (manual) chiqadi va har safar PIN so'raydi.
 import { locale, lookup, tr } from '../i18n';
 import { T } from '../i18n/T';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
 import { CoinLogo } from '../components/CoinLogo';
@@ -141,13 +141,13 @@ function Track({ p }: { p: Pos }) {
 }
 
 function Detail({ p, manual, onAct }: { p: Pos; manual: boolean; onAct: (m: 'close' | 'tpsl') => void }) {
-  const rows: [string, string, string?][] = [
+  const rows: [string, ReactNode, string?][] = [
     ['Kirish narxi', fmtPx(p.entry)], ['Hajm', money(p.size)], ['Marja', money(p.margin)],
     ['Likvidatsiyagacha', p.liqPct == null ? '—' : `${p.liqPct}%`, p.near ? 'neg' : ''],
     ['Stop', !p.known ? "O'qilmadi" : p.stop == null ? "Yo'q" : fmtPx(p.stop), p.known && p.stop == null ? 'neg' : ''],
     ['Stop urilsa', p.stop == null ? '—' : money(atPrice(p, p.stop), true), p.stop == null ? '' : tone(atPrice(p, p.stop))],
     ['Take Profit', p.takes.length ? p.takes.map(fmtPx).join(' · ') : p.known ? "Yo'q" : "O'qilmadi"],
-    ['Funding', p.funding == null ? '—' : `${sign(p.funding, 4)}%${p.nextFunding ? `, ${left(p.nextFunding)}dan keyin` : ''}`],
+    ['Funding', p.funding == null ? '—' : <>{`${sign(p.funding, 4)}%`}{p.nextFunding ? `, ${left(p.nextFunding)}dan keyin` : ''}</>], // ikki bo'lak: har biri alohida tarjima qilinadi
   ];
   return (
     <div className="ct-more">

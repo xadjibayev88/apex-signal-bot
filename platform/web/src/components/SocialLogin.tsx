@@ -2,7 +2,7 @@
 import { T } from '../i18n/T';
 import { useEffect, useRef, useState } from 'react';
 import { useAccount } from '../state/account';
-import { tgInitData } from '../engine/telegram';
+import { inTgShell, openBot, tgInitData } from '../engine/telegram';
 
 type FB = { init: (o: Record<string, unknown>) => void; login: (cb: (r: { authResponse?: { accessToken?: string } }) => void, o?: Record<string, unknown>) => void };
 type AppleAuth = { auth: { init: (o: Record<string, unknown>) => void; signIn: () => Promise<{ authorization?: { id_token?: string }; user?: { name?: { firstName?: string } } }> } };
@@ -38,7 +38,7 @@ function loadScript(src: string): Promise<void> {
 }
 
 export function SocialLogin({ onDone, onError }: { onDone: () => void; onError: (m: string) => void }) {
-  const { me, signInSocial } = useAccount();
+  const { me, signInSocial, rejoin } = useAccount();
   const cfg = me.auth;
   const [busy, setBusy] = useState<string | null>(null);
   const tgWebApp = typeof window !== 'undefined' && !!tgInitData();
@@ -64,12 +64,23 @@ export function SocialLogin({ onDone, onError }: { onDone: () => void; onError: 
     if (cfg?.telegramBot && !tgWebApp && !prefetched.current) prefetched.current = newCode();
   }, [cfg?.telegramBot, tgWebApp]); // eslint-disable-line react-hooks/exhaustive-deps
   const tgLink = (w: { code: string; bot: string }) => `https://t.me/${w.bot}?start=login_${w.code}`;
-  const openTelegram = (w: { code: string; bot: string }) => {
-    // tg:// — o'rnatilgan Telegram ilovasini sahifani tark etmasdan ochadi; ochilmasa pastdagi havola bor.
-    location.href = `tg://resolve?domain=${w.bot}&start=login_${w.code}`;
+  /** Telegram ichida: hisob ma'lum, bir bosishda kiradi. Ma'lumoti eskirgan bo'lsa (ilova bir kundan beri ochiq) — bot orqali tasdiqlanadi. */
+  const inside = async () => {
+    setBusy('telegram');
+    const err = await signInSocial('telegram', { initData: tgInitData() });
+    setBusy(null);
+    if (err) void telegram();
+    else onDone();
   };
+  const tried = useRef(false);
   const telegram = async () => {
     setBusy('telegram');
+    // Telegram ichida, lekin hisob noma'lum: tasdiq so'ralmaydi, ilova o'zini hisob bilan qayta ochadi. Bo'lmasa keyingi bosish — bot orqali.
+    if (cfg?.telegramApp && inTgShell() && !tried.current) {
+      tried.current = true;
+      if (await rejoin()) return onDone();
+      return setBusy(null);
+    }
     let w = await (prefetched.current ?? newCode());
     prefetched.current = null;
     if (!w) w = await newCode();
@@ -78,7 +89,7 @@ export function SocialLogin({ onDone, onError }: { onDone: () => void; onError: 
       return onError("Telegram bilan kirish hozir ishlamayapti — boshqa usul bilan kiring");
     }
     setTgWait(w);
-    openTelegram(w);
+    openBot(w.bot, `login_${w.code}`); // ochilmasa pastdagi havola bor
   };
   useEffect(() => {
     if (!tgWait) return;
@@ -166,7 +177,7 @@ export function SocialLogin({ onDone, onError }: { onDone: () => void; onError: 
           type="button"
           className="btn btn-social tg"
           disabled={!!busy}
-          onClick={() => (tgWebApp ? void finish('telegram', { initData: tgInitData() }) : void telegram())}
+          onClick={() => void (tgWebApp ? inside() : telegram())}
         >
           <svg className="si" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M21.4 4.3 18.3 19c-.2 1-.9 1.3-1.8.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2l-11 6.9-4.7-1.5c-1-.3-1-1 .2-1.5l18.5-7.1c.9-.3 1.6.2 1.4 1.4z" /></svg>
           {tgWait ? "Telegram'da tasdiqlang…" : busy === 'telegram' ? 'Kuting…' : 'Telegram bilan davom etish'}

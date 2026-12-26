@@ -10,6 +10,14 @@ export const SKIN_EVENT = 'apex:skin';
 /** Fon rasmining tepasi va pasti (ui/fon-*.webp) — telefon va Telegram panellari shu rangda, chok bilinmaydi. */
 export const SKIN_BG: Record<Skin, string> = { light: '#E0EDFB', dark: '#2A447F' };
 export const SKIN_FOOT: Record<Skin, string> = { light: '#D6E8FB', dark: '#0C2038' };
+/** Keng ekran (kompyuter): fonning yotiq nusxasi olinadi, telefonniki cho'zilib xiralashmasin. Shu shart index.html, ui/tokens.css
+    va app/static/shisha.css da ham bor. */
+export const WIDE_WALL = '(min-width: 900px) and (orientation: landscape)';
+const wideNow = (): boolean => !!window.matchMedia?.(WIDE_WALL).matches;
+export const wallSrc = (skin: Skin, wide = wideNow()): string => {
+  const file = `${skin === 'dark' ? 'tun' : 'kun'}.webp`;
+  return wide ? `./ui/fon-keng-${file}` : `./ui/fon-${file}`;
+};
 const KEY = 'apex.skin'; // eski 'salut.theme' ishlatilmaydi: u boshqa mavzular davridan qolgan
 const mq = () => window.matchMedia?.('(prefers-color-scheme: dark)');
 
@@ -56,7 +64,7 @@ let warmed: Promise<unknown> | null = null;
 export function warmSkins(): Promise<unknown> {
   if (warmed) return warmed;
   window.dispatchEvent(new Event(WARM_EVENT));
-  const all = ['fon', 'qirra', 'raqam', 'raqam-pos', 'raqam-neg'].flatMap((n) => ['kun', 'tun'].map((k) => `./ui/${n}-${k}.webp`));
+  const all = [wallSrc('light'), wallSrc('dark'), ...['qirra', 'raqam', 'raqam-pos', 'raqam-neg'].flatMap((n) => ['kun', 'tun'].map((k) => `./ui/${n}-${k}.webp`))];
   return (warmed = Promise.all(all.map((src) => { const im = new Image(); im.src = src; return im.decode().catch(() => undefined); })));
 }
 

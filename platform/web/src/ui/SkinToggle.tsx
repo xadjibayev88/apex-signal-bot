@@ -5,11 +5,10 @@ import { memo, useEffect, useRef, useState } from 'react';
 import { Ic } from '../components/Icons';
 import { reducedMotion } from '../engine/reduce-motion';
 import { haptic } from '../engine/tgui';
-import { SKIN_MS, currentSkin, revealTheme, warmSkins } from '../engine/theme';
+import { SKIN_MS, currentSkin, revealTheme, wallSrc, warmSkins } from '../engine/theme';
 import { clamp } from '../engine/life';
 import { useSkin } from '../nx/useSkin';
 import { DIAL, SkinDial, TRAVEL } from './skinDial';
-import { wallSrc } from './Wall';
 
 const DRAG_PX = 6;
 const MAX_DPR = 3;

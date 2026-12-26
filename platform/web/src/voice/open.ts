@@ -1,5 +1,7 @@
 // Ovozli Apex AI'ni ochish: menyudagi tomchi. Bir marta bosilsa — jonli suhbat, bosib turilsa — qo'yib yuborilguncha gapiriladi.
 export const VOICE_EVENT = 'apex:voice';
+/** Shuncha bosib turilsa — savol qo'yib yuborilganda tugaydi, qisqa bosish — jonli suhbat. */
+export const HOLD_MS = 260;
 /** `hold` — barmoq hali ekranda (qo'yib yuborilganda savol tugaydi), aks holda jonli suhbat boshlanadi. */
 export interface VoiceOpen { hold: boolean }
 /** Barmoq hali ekrandami: sahna ochilib ulgurmasdan qo'yib yuborilgan bo'lsa ham bilinadi. */
@@ -24,6 +26,13 @@ export const agree = () => write(OK, '1');
 /** Ovozli suhbat bir marta ishlatilgan bo'lsa, menyu ustidagi eslatma boshqa chiqmaydi. */
 export const usedVoice = () => read(USED) === '1';
 export const markVoice = () => write(USED, '1');
+const KEPT = 'apex.voice.mic';
+/** Mikrofon oyna yopilganda ham jim turib qolishi bir marta aytiladi. Natija — hali aytilmaganmi. */
+export function tellKept(): boolean {
+  if (read(KEPT) === '1') return false;
+  write(KEPT, '1');
+  return true;
+}
 const TIP = 'apex.voice.tip', TIPS = 3;
 /** Eslatma ko'pi bilan uch ochilishda, ovozli suhbat ishlatilguncha chiqadi. */
 export function takeTip(): boolean {

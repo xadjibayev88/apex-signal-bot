@@ -45,4 +45,15 @@ function box(message: string, buttons: { label: string; kind: string; value: boo
 export const askGlass = (message: string, danger = true): Promise<boolean> =>
   box(message, [{ label: tr("Yo'q"), kind: 'ghost', value: false }, { label: tr('Ha'), kind: danger ? 'danger' : '', value: true }]);
 
+/** Qisqa xabar: tepadan tushadi, o'zi ketadi (chiqish harakati — engine/leave.ts), bosilsa darhol yopiladi. */
+export function sayGlass(message: string, ms = 5200): void {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.setAttribute('role', 'status');
+  el.appendChild(document.createElement('span')).textContent = message;
+  const go = () => el.remove(), t = window.setTimeout(go, ms);
+  el.onclick = () => { clearTimeout(t); go(); };
+  document.body.appendChild(el);
+}
+
 export const tellGlass = (message: string): Promise<void> => box(message, [{ label: tr('Tushunarli'), kind: '', value: true }]).then(() => undefined);

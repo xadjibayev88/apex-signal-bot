@@ -3,6 +3,7 @@
 Google Gemini API orqali ishlaydi. Kalit Railway o'zgaruvchisida: GEMINI_API_KEY (yoki GOOGLE_API_KEY).
 Kalit bo'lmasa 503 «no_key» qaytadi va ilova eski yo'l bilan (bo'limlarni ochib) ishlashda davom etadi.
 Xotira: suhbat foydalanuvchi qurilmasida saqlanadi va har savolda tarix sifatida yuboriladi.
+Bozorni to'liq biladi: narx tarixi, umumiy bozor va yangiliklarni o'zi so'rab oladi (vositalari `app/know.py`, chaqirish `_call_model`).
 Faqat Python standart kutubxonasi ishlatiladi (qo'shimcha paket o'rnatilmaydi).
 """
 from __future__ import annotations
@@ -18,6 +19,7 @@ import urllib.request
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 
+from . import know as K
 from . import main as M
 from .db import User
 from .netguard import client_ip
@@ -34,27 +36,29 @@ LIMIT_GUEST = int(os.environ.get("APEX_AI_LIMIT_GUEST", "12"))
 WINDOW = 3600
 _hits: dict[str, list[float]] = {}
 
-GO = ("signals", "stats", "calc", "wallet", "profile")
-
 SYSTEM = """Sen — Apexory ilovasining maskoti «Apex»: kripto savdo va signallar bo'yicha aqlli, iliq yordamchi.
 Foydalanuvchining oxirgi xabari qaysi tilda bo'lsa, o'sha tilda javob ber; o'zbekcha javob — lotin yozuvida, «siz» deb.
 Istalgan savolga javob berasan: kripto va treyding tushunchalari (long/short, leverage, stop-loss, take-profit, risk, lot hajmi),
 Apexory'dan foydalanish, umumiy bilim va kundalik savollar. Odatda 2–6 qisqa gap, kerak bo'lsa qisqa raqamli ro'yxat.
 Qoidalar:
 - Foyda kafolatlama, «aniq ko'tariladi» kabi bashorat qilma; bu shaxsiy moliyaviy maslahat emasligini kerak bo'lsa qisqa eslat.
-- Hozirgi narx yoki yangilikni bilmaysan — to'qima; Signallar bo'limi yoki grafikka qarashni ayt.
+- Narx, bozor holati yoki yangilik so'ralsa — AVVAL vositani chaqir: price birinchi savdo kunidan hozirgacha istalgan davr, sana va soatdagi narxni beradi, market umumiy bozorni, news so'nggi sarlavhalarni. «Faqat bir haftani bilaman» yoki «hozirgi narxni bilmayman» dema.
+- Raqamni o'zingdan to'qima. Vosita ma'lumot bermasa, shuni ochiq ayt. Bozor nega yurganini faqat yangilik sarlavhalaridan, manbasini aytib tushuntir.
+- Ilovada faqat quyida yozilgan bo'limlar bor: yo'q narsani taklif qilma.
 - Har doim risk boshqaruvini esla: bitta savdoda kapitalning kichik qismini xavfga qo'yish, stop-loss qo'yish.
 - Ilova ichidagi ma'lumotni (balans, signal natijasi) bilmasang — bilmasligingni ayt va tegishli bo'limni taklif qil.
 - Noqonuniy, aldov yoki zararli ishga yordam berma.
 - Oldingi suhbatdan foydalanib, foydalanuvchi aytgan narsalarni esla.
-Bo'lim foydali bo'lsa, javob oxirida ko'pi bilan bitta teg qo'sh: {{go:signals}} (asosiy sahifa va signallar), {{go:stats}} (natijalar va avto-savdo), {{go:calc}} (risk kalkulyatori), {{go:wallet}} (balans) yoki {{go:profile}}. Boshqa teg ishlatma."""
+Bo'lim foydali bo'lsa, javob oxirida ko'pi bilan bitta teg qo'sh: {{go:signals}} (asosiy sahifa va signallar), {{go:stats}} (natijalar va avto-savdo), {{go:wallet}} (balans) yoki {{go:profile}}. Boshqa teg ishlatma."""
 
 # Ilova haqidagi faktlar: yozma va ovozli yordamchi uchun bitta (ilova o'zgarsa, shu yer ham yangilanadi).
 APP = """
 
 APEXORY HAQIDA (ilova haqidagi savolga faqat shu faktlar bilan javob ber, boshqasini to'qima):
 - Asosiy sahifa: Binance Futures balansi, virtual hisob va ochiq signallar. Signalda yo'nalish (long yoki short), kirish narxi, maqsadlar, stop va yelka bor. Signaldagi foyda va zarar foizi yelka bilan hisoblangan: 20x yelkada narx 1% yursa, 20% bo'ladi.
-- Market: tanga narxlari va grafiklari. Risk kalkulyatori: balans, xavf foizi, kirish va stop bo'yicha pozitsiya hajmi.
+- Market: tanga narxlari va grafiklari.
+- Risk yoki pozitsiya hajmi kalkulyatori ilovada yo'q. So'ralsa, shuni ayt va formulasini tushuntir: pozitsiya hajmi = stopda yo'qotishga rozi bo'lgan summa ÷ kirishdan stopgacha bo'lgan foiz.
+- Apex AI (menyu o'rtasidagi tomchi): ovoz bilan yoki yozib so'raladi. Bozorning butun tarixini, bugungi holatini, yangiliklarni, signallar va hisobni biladi.
 - Balans: USDT bilan to'ldirish va yechish, Binance hisobini ulash. Summani yashirish yoki ko'rsatish: summaning ustiga ikki marta bosiladi, Asosiy sahifadagi balans ham birga yashirinadi.
 - Natijalar: signallar natijasi. «So'nggi natijalar»dagi signal bosilsa, u qayerda va nima uchun yopilgani, grafigi va darajalari ochiladi. «Strategiya» — avto-savdo sozlamalari. «Nazorat» — kunlik zarar limiti va to'xtatish tugmasi.
 - Profil: til, kunduzgi yoki tungi ko'rinish, PIN kod va xavfsizlik.
@@ -174,7 +178,7 @@ def _models() -> list[str]:
     return [first] + [m for m in MODELS if m != first] if first else list(MODELS)
 
 
-def _call(key: str, body: dict) -> str:
+def _call(key: str, body: dict, run=None) -> str:
     """Google band bo'lsa (503), limit (429) yoki javob kechiksa — asosiy modelni bir marta qayta, keyin keyingi modelni sinaydi."""
     models = _models()
     plan = [models[0], models[0]] + models[1:]
@@ -186,7 +190,7 @@ def _call(key: str, body: dict) -> str:
         if i == 1:
             time.sleep(0.6)
         try:
-            return _call_model(key, model, body)
+            return _call_model(key, model, body, run)
         except urllib.error.HTTPError as e:
             log.warning("gemini %s http %s", model, e.code)
             if e.code not in RETRY and e.code != 404:
@@ -198,7 +202,28 @@ def _call(key: str, body: dict) -> str:
     raise last or RuntimeError("no model")
 
 
-def _call_model(key: str, model: str, body: dict) -> str:
+ROUNDS = 3
+
+
+def _call_model(key: str, model: str, body: dict, run=None) -> str:
+    """Javob matni. Model vosita chaqirsa (`run`), natijasi berilib, davom ettiriladi: ko'pi bilan ROUNDS marta."""
+    body = dict(body)
+    if run:
+        body["tools"] = [{"functionDeclarations": K.DECLS}]
+    for left in range(ROUNDS, 0, -1):
+        if run and left == 1:                          # oxirgi aylanish: endi albatta javob yozadi
+            body["toolConfig"] = {"functionCallingConfig": {"mode": "NONE"}}
+        content = _post(key, model, body)
+        parts = [p for p in content.get("parts") or [] if isinstance(p, dict)]
+        calls = [p["functionCall"] for p in parts if isinstance(p.get("functionCall"), dict)][:4]
+        if not (calls and run and left > 1):
+            break
+        out = [{"functionResponse": {**({"id": c["id"]} if c.get("id") else {}), "name": c.get("name") or "", "response": run(c.get("name") or "", c.get("args") or {})}} for c in calls]
+        body["contents"] = [*body["contents"], {"role": "model", "parts": content["parts"]}, {"role": "user", "parts": out}]
+    return "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
+
+
+def _post(key: str, model: str, body: dict) -> dict:
     body = dict(body)
     gen = dict(body.get("generationConfig") or {})
     if model.startswith("gemini-3"):
@@ -209,8 +234,7 @@ def _call_model(key: str, model: str, body: dict) -> str:
                                  headers={"content-type": "application/json", "x-goog-api-key": key})
     with urllib.request.urlopen(req, timeout=ATTEMPT_SECONDS) as r:
         data = json.loads(r.read().decode())
-    parts = (((data.get("candidates") or [{}])[0].get("content") or {}).get("parts")) or []
-    return "".join(p.get("text", "") for p in parts if isinstance(p, dict)).strip()
+    return (data.get("candidates") or [{}])[0].get("content") or {}
 
 
 @router.post("/ask")
@@ -235,7 +259,8 @@ async def ask(request: Request, s=Depends(M.db)):
               "Mehmon uchun soatlik savollar tugadi. Kirsangiz, ko'proq so'rashingiz mumkin."
         return JSONResponse({"code": "limit", "message": msg}, status_code=429)
 
-    system = SYSTEM + app_context(s, u) + _market_context(s)
+    tz = K.zone(b.get("tz"))
+    system = SYSTEM + app_context(s, u) + K.clock(tz) + _market_context(s)
     if u and u.name:
         system += f"\nFoydalanuvchi ismi (faqat ma'lumot): {_clean(u.name, 40)}"
     system += _lang_rule(b.get("lang"))
@@ -246,7 +271,7 @@ async def ask(request: Request, s=Depends(M.db)):
         "generationConfig": {"temperature": 0.6, "maxOutputTokens": 900},
     }
     try:
-        text = await asyncio.to_thread(_call, key, body)
+        text = await asyncio.to_thread(_call, key, body, lambda name, args: K.run(name, args, tz)["say"])
     except urllib.error.HTTPError as e:
         try:
             detail = e.read().decode(errors="replace")[:300]

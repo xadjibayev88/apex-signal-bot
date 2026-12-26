@@ -26,4 +26,4 @@ Yuz, kayfiyatlar va harakat hammasida bir xil.
 
 ## Boshqa ilovaga qo'shish
 Shu papkani `src/shared/ziyo` ga ko'chiring va ilova qobig'ida `<ZiyoCard theme="zy-theme-…" … />` ni chizing
-(namuna: Safar AI — `src/components/SafarAssistant.tsx`, Apexory — `src/components/ApexAssistant.tsx`).
+(namuna: Safar AI — `src/components/SafarAssistant.tsx`, Apexory — `src/_parked/ApexAssistant.tsx.txt`).

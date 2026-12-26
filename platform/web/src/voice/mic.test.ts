@@ -9,11 +9,20 @@ const ctx = {
 };
 vi.mock('../engine/uisound', () => ({ audioCtx: () => ctx }));
 
-const track = () => { const f: Record<string, () => void> = {}; return { enabled: true, stopped: false, stop() { this.stopped = true; }, addEventListener: (k: string, x: () => void) => { f[k] = x; }, fire: (k: string) => f[k]?.() }; };
+const track = () => { const f: Record<string, () => void> = {}; return { enabled: true, stopped: false, muted: false, readyState: 'live', stop() { this.stopped = true; }, addEventListener: (k: string, x: () => void) => { f[k] = x; }, fire: (k: string) => f[k]?.() }; };
 let tracks: ReturnType<typeof track>[], ask: ReturnType<typeof vi.fn>;
 const sound = () => proc.onaudioprocess?.({ inputBuffer: { getChannelData: () => Float32Array.of(0.1, 0.2) } });
 
-describe('mikrofon: bitta oyna — bitta ruxsat', () => {
+/** Telegram ichi: u har so'rovda ruxsat oynasini qaytadan chiqaradi. */
+function telegram() {
+  const doc = Object.assign(new EventTarget(), { hidden: false });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  vi.stubGlobal('document', doc);
+  vi.stubGlobal('window', Object.assign(new EventTarget(), { TelegramWebviewProxy: {}, setTimeout: (f: () => void, ms: number) => setTimeout(f, ms) }));
+  return { hide: (on: boolean) => { doc.hidden = on; doc.dispatchEvent(new Event('visibilitychange')); }, leave: () => window.dispatchEvent(new Event('pagehide')) };
+}
+
+describe('mikrofon: bir marta berilgan ruxsat butun ochilishga yetadi', () => {
   let m: typeof import('./mic');
   beforeEach(async () => {
     vi.resetModules();
@@ -22,7 +31,54 @@ describe('mikrofon: bitta oyna — bitta ruxsat', () => {
     vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: ask } });
     m = await import('./mic');
   });
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  it('Telegram ichida oyna yopilib ochilsa ruxsat qayta so\'ralmaydi, orada ovoz olinmaydi (egasi 2026-12-26)', async () => {
+    telegram();
+    const hear = vi.fn();
+    for (let i = 0; i < 4; i++) {
+      await m.openMic(hear, () => true);
+      sound();
+      m.restMic(); // oyna yopildi
+      sound();
+      expect(tracks[0].enabled).toBe(false);
+      expect(tracks[0].stopped).toBe(false);
+      expect(src.on).toBe(false);
+    }
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(hear).toHaveBeenCalledTimes(4);
+  });
+
+  it('ilova orqada qolsa, uzoq ishlatilmasa yoki yopilsa, saqlangan mikrofon ham butunlay yopiladi', async () => {
+    const tg = telegram();
+    const kept = async () => { await m.askMic(); m.restMic(); expect(m.warm()).toBe(true); };
+    await kept(); tg.hide(true); vi.advanceTimersByTime(5000); tg.hide(false); vi.advanceTimersByTime(60_000);
+    expect(m.warm()).toBe(true); // bir zum chiqib qaytdi
+    tg.hide(true); vi.advanceTimersByTime(13_000);
+    expect(m.warm()).toBe(false);
+    tg.hide(false);
+    await kept(); vi.advanceTimersByTime(16 * 60_000);
+    expect(m.warm()).toBe(false);
+    await kept(); tg.leave();
+    expect(m.warm()).toBe(false);
+    expect(tracks.every((t) => t.stopped)).toBe(true);
+  });
+
+  it('saqlab turilganda boshqa ilova olib qo\'ygan bo\'lsa, yangi oqim ochiladi', async () => {
+    telegram();
+    await m.askMic();
+    m.restMic();
+    tracks[0].muted = true;
+    await m.openMic(() => undefined, () => true);
+    expect(ask).toHaveBeenCalledTimes(2);
+    expect(tracks[0].stopped).toBe(true);
+  });
+
+  it('oddiy brauzer ruxsatni o\'zi eslaydi: oyna yopilishi bilan mikrofon ham yopiladi', async () => {
+    await m.askMic();
+    m.restMic();
+    expect(tracks[0].stopped).toBe(true);
+  });
 
   it('savollar orasida ruxsat qayta so\'ralmaydi, tinglanmayotganda ovoz olinmaydi', async () => {
     const hear = vi.fn();

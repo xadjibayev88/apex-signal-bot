@@ -18,12 +18,12 @@ const KEY = 'voila.lang';
 const EVENT = 'voila:lang';
 const loaders = import.meta.glob<Record<string, string>>('./locales/*.json', { import: 'default' });
 
-/** Standart til — English (egasi 2026-12-23). Til tanlanmagan qurilmada shu til ochiladi. */
+/** Standart til — English. Odam o'zi boshqa til tanlamaguncha ilova hamma qurilmada doim shu tilda (egasi 2026-12-26). */
 export const DEFAULT_LANG: Lang = 'en';
+/** Tilni odamning o'zi tanlaganini bildiradi (i18n/choose.ts). */
+const OWN = 'apex.lang.own';
 const TITLE_UZ = "Apexory — kripto signallari";
 const TITLE = "Apexory — crypto signals";
-/** Ilovadan avval foydalanilganini bildiradigan yozuv («apex.device» birinchi kirishdayoq yoziladi, shuning uchun settleLang main.tsx da eng birinchi chaqiriladi). */
-const USED = /^apex\./;
 
 export function readLang(): Lang {
   try {
@@ -35,17 +35,20 @@ export function readLang(): Lang {
   return DEFAULT_LANG;
 }
 
-/** Birinchi ochilishda til bir marta yozib qo'yiladi: yangi odamga English, avvaldan ishlatayotganga — ko'rib yurgan tili. */
+/** Til yozilmagan bo'lsa — standart til. Eski versiya avvalgi foydalanuvchilarga o'zbekchani o'zi yozib qo'ygan: odam tanlamagan bo'lsa u ham standartga qaytadi.
+ *  index.html boshidagi skript ham shu qoida bilan til faylini oldindan so'raydi. */
 export function settleLang(): Lang {
   try {
-    if (!localStorage.getItem(KEY)) {
-      const used = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i) ?? '').some((k) => USED.test(k));
-      localStorage.setItem(KEY, used ? 'uz' : DEFAULT_LANG);
-    }
+    const v = localStorage.getItem(KEY);
+    if (!v || (v === 'uz' && localStorage.getItem(OWN) !== '1')) localStorage.setItem(KEY, DEFAULT_LANG);
   } catch {
     /* saqlash bloklangan */
   }
   return readLang();
+}
+/** Odam tilni o'zi tanladi: endi shu til qoladi. */
+export function ownLang(): void {
+  try { localStorage.setItem(OWN, '1'); } catch { /* saqlash bloklangan */ }
 }
 
 // ---------- Tarjimon ----------

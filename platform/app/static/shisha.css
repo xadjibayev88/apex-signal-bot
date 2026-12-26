@@ -44,6 +44,12 @@
     --s1: #6A52F0; --s2: #0B8EA6; --s3: #CF3F7C;
   }
 }
+/* Kompyuter: fonning yotiq nusxasi (ilovadagi bilan bir xil shart, web/src/ui/tokens.css) */
+@media (min-width: 900px) and (orientation: landscape) {
+  :root { --fon: url(/ui/fon-keng-tun.webp); }
+  :root[data-skin='light'] { --fon: url(/ui/fon-keng-kun.webp); }
+}
+@media (min-width: 900px) and (orientation: landscape) and (prefers-color-scheme: light) { :root:not([data-skin]) { --fon: url(/ui/fon-keng-kun.webp); } }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--bg); -webkit-text-size-adjust: 100%; }

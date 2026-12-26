@@ -1,27 +1,34 @@
 // Ovozli AI vositalari: Gemini nimani ko'rsatishni so'raydi, ilova esa haqiqiy raqamni oladi, ekranda karta ochadi va shu raqamlarni
 // AI'ga qaytaradi. AI hech qachon raqamni o'zi to'qimaydi. Nomlari va parametrlari serverda e'lon qilingan (app/voice.py TOOLS).
-import { fmtUsd, type Coin } from '../screens/Market';
-import { calc, type CalcOut } from '../screens/SignalTools';
+// Narx tarixi, umumiy bozor va yangiliklar bitta so'rov bilan serverdan keladi (app/know.py): yozma AI ham o'shandan foydalanadi.
 import { fresh, type Balance, type Period, type Sig, type Stats, type Virtual } from '../state/data';
 
-export type Page = 'signals' | 'market' | 'wallet' | 'stats' | 'profile' | 'calc' | 'chat';
-const PAGES: readonly Page[] = ['signals', 'market', 'wallet', 'stats', 'profile', 'calc', 'chat'];
+export type Page = 'signals' | 'market' | 'wallet' | 'stats' | 'profile' | 'chat';
+const PAGES: readonly Page[] = ['signals', 'market', 'wallet', 'stats', 'profile', 'chat'];
+/** Signallar natijasi davri va bozor tarixi davri. */
 export type Span = 'day' | 'week' | 'month' | 'all';
+export type Era = 'day' | 'week' | 'month' | 'quarter' | 'half' | 'year' | 'all';
+
+/** `at` — aniq sana so'ralgan: o'sha paytdagi narx, `change` esa o'shandan hozirgacha. */
+export interface PriceInfo { sym: string; name: string; img?: string | null; price: number; change: number | null; span: Era; high: number; low: number; line: number[]; at: { t: number; unit: 'minute' | 'day' | 'month' | 'year'; p: number } | null }
+export interface MarketCoin { id: string; sym: string; img?: string | null; ch: number }
+export interface MarketInfo { span: Era; up: number; down: number; top: MarketCoin[]; low: MarketCoin[]; cap: number | null; ch: number | null; mood: number | null }
+export interface NewsItem { title: string; url: string; source: string; at: number }
 
 export type CardData =
-  | { kind: 'price'; sym: string; name: string; img?: string; price: number; ch24: number | null; high?: number; low?: number; line: number[] }
+  | ({ kind: 'price' } & PriceInfo)
+  | ({ kind: 'market' } & MarketInfo)
+  | { kind: 'news'; list: NewsItem[] }
   | { kind: 'signals'; coin?: string; list: Sig[]; total: number }
   | { kind: 'account'; bal?: Balance; virt?: Virtual }
   | { kind: 'results'; span: Span; p: Period }
-  | { kind: 'market'; up: number; down: number; top: Coin[]; low: Coin[] }
-  | { kind: 'risk'; balance: number; riskPct: number; entry: number; stop: number; out: CalcOut }
   | { kind: 'page'; page: Page };
 export type Kind = CardData['kind'];
 /** `say` — AI'ga qaytadigan raqamlar, `data` — ekrandagi karta. `data` bo'lmasa karta xatoni ko'rsatadi. */
 export interface Result { data?: CardData; say: Record<string, unknown> }
 
 /** Vosita nomi → karta turi: karta natija kelmasdan oldin ochiladi. */
-export const KIND: Record<string, Kind> = { price: 'price', signals: 'signals', account: 'account', results: 'results', market: 'market', risk: 'risk', open_page: 'page' };
+export const KIND: Record<string, Kind> = { price: 'price', market: 'market', news: 'news', signals: 'signals', account: 'account', results: 'results', open_page: 'page' };
 
 const NAMES: Record<string, string> = {
   BITCOIN: 'BTC', BITKOIN: 'BTC', ETHEREUM: 'ETH', EFIRIUM: 'ETH', EFIR: 'ETH', SOLANA: 'SOL', RIPPLE: 'XRP', DOGECOIN: 'DOGE', TONCOIN: 'TON', BINANCECOIN: 'BNB', CARDANO: 'ADA', LITECOIN: 'LTC', TRON: 'TRX', AVALANCHE: 'AVAX', CHAINLINK: 'LINK', POLKADOT: 'DOT',
@@ -30,34 +37,34 @@ export function symOf(v: unknown): string {
   const s = String(v ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/(?<=.)(USDT|USD|PERP)$/, '').slice(0, 15);
   return NAMES[s] ?? s;
 }
-const num = (v: unknown): number => (typeof v === 'number' ? v : Number(String(v ?? '').replace(/[\s,]/g, '')));
 const round = (v: number, d = 2) => Number(v.toFixed(d));
 
-async function json<T>(url: string): Promise<T | null> {
-  try {
-    const r = await fetch(url, { credentials: 'include', headers: { accept: 'application/json' } });
-    return r.ok ? ((await r.json()) as T) : null;
-  } catch {
-    return null;
-  }
+type Known = { card?: unknown; say?: Record<string, unknown> };
+/** Bozor xotirasi: /api/know/price, market, news. Sana va soat foydalanuvchining vaqti bilan so'raladi. */
+async function know(name: string, a: Record<string, unknown>): Promise<Known & { say: Record<string, unknown> }> {
+  const q = new URLSearchParams({ tz: String(-new Date().getTimezoneOffset()) });
+  for (const [k, v] of Object.entries(a)) if (v !== undefined && v !== null && v !== '') q.set(k, String(v).slice(0, 40));
+  const r = await fetch(`./api/know/${name}?${q}`, { credentials: 'include', headers: { accept: 'application/json' } });
+  const b = (await r.json().catch(() => null)) as Known | null;
+  return b?.say ? { card: b.card, say: b.say } : { say: { error: 'the data could not be loaded' } };
 }
-const coins = async () => (await json<{ coins?: Coin[] }>('./api/market'))?.coins ?? [];
 
 export const RUN: Record<string, (a: Record<string, unknown>) => Promise<Result>> = {
   price: async (a) => {
-    const sym = symOf(a.coin);
-    if (!sym) return { say: { error: 'coin not given' } };
-    const [list, line, live] = await Promise.all([coins(), json<{ c?: number[]; h?: number; l?: number }>(`./api/spark/${sym}USDT`), json<{ price?: number }>(`./api/price/${sym}USDT`)]);
-    const c = list.find((x) => x.sym.toUpperCase() === sym);
-    const price = Number(live?.price) || c?.price || 0;
-    if (!(price > 0)) return { say: { error: 'this coin was not found' } };
-    const pts = line?.c?.length ? line.c : (c?.spark ?? []);
-    const ch24 = c?.ch24 ?? (line?.c?.length ? (price / line.c[0] - 1) * 100 : null);
-    const high = line?.h || c?.high, low = line?.l || c?.low;
-    return {
-      data: { kind: 'price', sym, name: c?.name ?? sym, img: c?.img || undefined, price, ch24, high, low, line: pts },
-      say: { coin: c?.name ?? sym, price_usd: price, change_24h_percent: ch24 === null ? null : round(ch24), high_24h: high, low_24h: low, change_7d_percent: c?.ch7 == null ? null : round(c.ch7) },
-    };
+    const coin = symOf(a.coin);
+    if (!coin) return { say: { error: 'coin not given' } };
+    const { card, say } = await know('price', { coin, period: a.period, date: a.date, at: a.time });
+    return { say, data: card ? { kind: 'price', ...(card as PriceInfo) } : undefined };
+  },
+
+  market: async (a) => {
+    const { card, say } = await know('market', { period: a.period });
+    return { say, data: card ? { kind: 'market', ...(card as MarketInfo) } : undefined };
+  },
+
+  news: async (a) => {
+    const { card, say } = await know('news', { coin: symOf(a.coin) });
+    return { say, data: card ? { kind: 'news', list: (card as { list: NewsItem[] }).list } : undefined };
   },
 
   signals: async (a) => {
@@ -96,35 +103,13 @@ export const RUN: Record<string, (a: Record<string, unknown>) => Promise<Result>
     };
   },
 
-  market: async () => {
-    const list = (await coins()).filter((c) => c.ch24 != null);
-    if (!list.length) return { say: { error: 'market data could not be loaded' } };
-    const by = [...list].sort((x, y) => (y.ch24 ?? 0) - (x.ch24 ?? 0)), up = list.filter((c) => (c.ch24 ?? 0) >= 0).length;
-    const brief = (c: Coin) => ({ coin: c.name, symbol: c.sym.toUpperCase(), change_24h_percent: round(c.ch24 ?? 0) });
-    const top = by.slice(0, 3), low = by.slice(-3).reverse();
-    return {
-      data: { kind: 'market', up, down: list.length - up, top, low },
-      say: { coins_up: up, coins_down: list.length - up, leaders: top.map(brief), losers: low.map(brief), bitcoin: list.filter((c) => c.sym === 'btc').map((c) => ({ price_usd: c.price, ...brief(c) }))[0] },
-    };
-  },
-
-  risk: async (a) => {
-    const i = { balance: num(a.balance), riskPct: num(a.risk_percent), entry: num(a.entry), stop: num(a.stop) };
-    const out = calc({ ...i, maxLev: num(a.leverage) || 20 });
-    if (!out) return { say: { error: 'balance, risk percent, entry and stop price are needed, and entry must differ from stop' } };
-    return {
-      data: { kind: 'risk', ...i, out },
-      say: { side: out.side, position_size_usdt: round(out.notional), leverage: out.leverage, margin_usdt: round(out.margin), loss_at_stop_usdt: round(out.riskUsd), stop_distance_percent: round(out.stopPct), first_target: out.tps[0] && { price: out.tps[0].price, profit_usdt: round(out.tps[0].profit) } },
-    };
-  },
-
   open_page: async (a) => {
     const page = PAGES.find((p) => p === a.page);
     return page ? { data: { kind: 'page', page }, say: { opened: page } } : { say: { error: 'no such page' } };
   },
 };
 
-const LIMIT_MS = 7000;
+const LIMIT_MS = 6000;
 /** Vositani bajaradi. Javob kechiksa yoki xato bo'lsa ham AI kutib qolmaydi: nima bo'lganini biladi. */
 export async function runTool(name: string, args: Record<string, unknown>): Promise<Result> {
   const f = RUN[name];
@@ -132,5 +117,3 @@ export async function runTool(name: string, args: Record<string, unknown>): Prom
   const late = new Promise<Result>((ok) => { window.setTimeout(() => ok({ say: { error: 'the data did not arrive in time' } }), LIMIT_MS); });
   return Promise.race([f(args).catch((): Result => ({ say: { error: 'the data could not be read' } })), late]);
 }
-
-export { fmtUsd };

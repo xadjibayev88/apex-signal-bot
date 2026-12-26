@@ -7,6 +7,7 @@ Muhit: Python 3.13 (`pip install bpy==5.3.1 numpy scipy pillow opencv-python-hea
 | Nima | Kod | Natija |
 |---|---|---|
 | Fon (suyuq shisha tasmalar) | `fon.py kun\|tun 810 110 chiqish.png 7` → `ton.py` (matn o'qiladigan ravshanlik) | `ui/fon-{kun,tun}.webp` |
+| Fonning kompyuter uchun yotiq nusxasi | `fon.py kun\|tun 1920 100 out/W-kun.png 9` (tun: `W-tun.png`) → `ton.py` | `ui/fon-keng-{kun,tun}.webp` |
 | Tugma va karta qirrasi (9 bo'lak) | `qirra.py kun\|tun chiqish.webp` | `ui/qirra-{kun,tun}.webp` |
 | Jonli shakllar | model: buqa va ayiq — `tozala.py` (silliqlash) → `jon/suyak.py` (yengillashtirish, suyak qo'yish), raketa — `jon/raketa.py`, qolgan hammasi (tanga, logotipli tanga `token`, qalqon, shamlar, strelka, olmos, dasta, vilka, signal, suhbat, halqa, kalit, qulf, gildirak, yulduz, chaqmoq) — `jon/buyum.py [nom,…]` (formuladan yasaladi, `pip install scikit-image meshoptimizer`); keyin `jon/joyla.py`; yorug'lik: `jon/osmon.py` (keyin yana `joyla.py`: versiya raqami yangilanadi) | `ui/3d/*` va `src/ui/beastRig.ts` |
 | Ularning zaxira rasmi | `node jon/sahna/poster.cjs [bull,coin,…]` | `ui/art/*-{kun,tun}.webp` |

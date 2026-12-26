@@ -29,7 +29,7 @@ function loadGisOnce(): Promise<void> {
   return new Promise((resolve, reject) => {
     if (window.google?.accounts?.id) return resolve();
     const s = document.createElement('script');
-    s.src = `https://accounts.google.com/gsi/client${gisTry ? `?r=${gisTry}` : ''}`;
+    s.src = `https://accounts.google.com/gsi/client?hl=${currentLang()}${gisTry ? `&r=${gisTry}` : ''}`; // tugma yozuvi ilova tilida
     s.async = true;
     const t = window.setTimeout(() => { s.remove(); reject(new Error('gis-timeout')); }, 9000);
     s.onload = () => { clearTimeout(t); window.google?.accounts?.id ? resolve() : reject(new Error('gis-empty')); };

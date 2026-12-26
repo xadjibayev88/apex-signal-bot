@@ -28,7 +28,7 @@ def test_me_register_login(c):
     cl, main = c
     me = cl.get("/api/me").json()
     assert me["user"] is None and me["billing"]["plans"][0]["usd"] == 9 and "card" not in me["billing"]["providers"]
-    assert me["auth"]["telegramBot"] == "apex_bot"
+    assert me["auth"]["telegramBot"] == "apex_bot" and me["auth"]["telegramApp"] is False
     assert cl.post("/api/auth/register", json={"email": "a@b.uz", "password": "short"}).status_code == 400
     assert cl.post("/api/auth/register", json={"email": "a@b.uz", "password": "12345678", "name": "Ali"}).json()["ok"]
     me = cl.get("/api/me").json()

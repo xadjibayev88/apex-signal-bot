@@ -1,6 +1,7 @@
 // Belgilar to'plami: Phosphor Icons, chiziqli nusxa (MIT, © 2023 Phosphor Icons, phosphoricons.com).
 // Fayl skript bilan yig'ilgan. Chiziqlar alohida turadi: har belgining harakati ui/icons.css da qismlarga beriladi.
 export const GLYPHS = {
+  news: '<line x1="96" y1="112" x2="176" y2="112"/><line x1="96" y1="144" x2="176" y2="144"/><path d="M32,200a16,16,0,0,0,16-16V64a8,8,0,0,1,8-8H216a8,8,0,0,1,8,8V184a16,16,0,0,1-16,16Z"/><path d="M32,200a16,16,0,0,1-16-16V88"/>',
   close: '<line x1="200" y1="56" x2="56" y2="200"/><line x1="200" y1="200" x2="56" y2="56"/>',
   check: '<polyline points="40 144 96 200 224 72"/>',
   lock: '<rect x="40" y="88" width="176" height="128" rx="8"/><path d="M88,88V56a40,40,0,0,1,80,0V88"/>',

@@ -95,10 +95,12 @@ async def lifespan(app: FastAPI):
     equity_stop = pf.start(eng._client_for) if os.environ.get("ENGINE_DISABLED") != "1" else None
     from . import control as _control
     control_stop = _control.start() if os.environ.get("ENGINE_DISABLED") != "1" else None
+    know_stop = None
     if os.environ.get("ENGINE_DISABLED") != "1":
         _voice.start()
+        know_stop = _know.start()
     yield
-    for ev in (stop, tg, auto_stop, alert_stop, hike_stop, equity_stop, control_stop, backup_stop):
+    for ev in (stop, tg, auto_stop, alert_stop, hike_stop, equity_stop, control_stop, backup_stop, know_stop):
         if ev:
             ev.set()
 
@@ -1483,6 +1485,9 @@ app.include_router(_assistant_router)
 from . import voice as _voice  # noqa: E402  ovozli Apex AI (Gemini Live)
 
 app.include_router(_voice.router)
+from . import know as _know  # noqa: E402  AI biladigan bozor: narx tarixi, umumiy bozor, yangiliklar
+
+app.include_router(_know.router)
 app.include_router(applock.router)
 from .coins_market import router as _market_router  # noqa: E402  Market: top 100 kripto
 

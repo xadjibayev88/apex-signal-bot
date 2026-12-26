@@ -164,7 +164,10 @@ def svg(sig, rows: list, lang: str = "uz", closed: bool = False, auto: bool = Tr
         out.append(f'<rect x="{X1 + 10}" y="{ty - 21:.1f}" width="{1018 - X1 - 10}" height="42" rx="21" fill="{col}"/>')
         out.append(f'<text x="1002" y="{ty + 9:.1f}" text-anchor="end" font-family="Onest" font-size="25" font-weight="600" fill="{DARK}"><tspan>{name}</tspan><tspan dx="{8 if name else 0}">{px(v)}</tspan></text>')
     # pastki plitkalar
-    pct = lambda v: f"{'+' if (v > entry) == long else '−'}{abs(v / entry - 1) * 100:.2f}%"   # noqa: E731
+    def pct(v: float) -> str:                                    # yelka bilan: ilovadagi (nx/ladder.ts `roi`) va Binance'dagidek
+        r = abs(v / entry - 1) * 100 * max(1, sig.leverage)
+        return f"{'+' if (v > entry) == long else '−'}{r:.{0 if r >= 99.95 else 1}f}%"
+
     if closed:
         mins = max(0, (e_ms or c_ms) - c_ms) // 60_000
         move = float(sig.result_pct) / 100 / max(1, sig.leverage) * (1 if long else -1)

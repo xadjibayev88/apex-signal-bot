@@ -9,7 +9,7 @@ import { DockDrop } from '../ui/Drop';
 import { popDrop } from '../ui/dropLive';
 import { useLens } from '../ui/lens';
 import { whenCalm } from '../engine/calm';
-import { loadVoice, openVoice, takeTip } from '../voice/open';
+import { HOLD_MS, loadVoice, openVoice, takeTip } from '../voice/open';
 
 export type DockItem<T extends string> = { id: T; label: string; icon: IconName };
 
@@ -17,8 +17,6 @@ const AI_SLOT = 2;
 const PAD = 5;
 /** Shuncha piksel yonga surilsa — bosish emas, tomchini sudrash. */
 const DRAG_PX = 9;
-/** Tomchi bir marta bosilsa — jonli ovozli suhbat; shuncha bosib turilsa — savol qo'yib yuborilganda tugaydi. */
-const HOLD_MS = 260;
 /** «Bosing va gapiring» eslatmasi: birinchi ekran tinchigach chiqadi, o'zi ketadi. */
 const TIP_AFTER_MS = 2400, TIP_MS = 5200;
 

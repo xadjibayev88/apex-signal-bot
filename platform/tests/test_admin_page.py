@@ -19,3 +19,15 @@ def test_both_skins_define_the_same_text_and_surface_tokens():
 def test_page_does_not_wait_for_third_parties():
     assert "fonts.googleapis.com" not in HTML
     assert '<script src="https://telegram.org' not in HTML and "js.async = true" in HTML
+
+
+def test_page_follows_the_language_chosen_in_the_app():
+    """Egasi 2026-12-26: «ilova tili doim default bo'lsin har bir joyida» — panel ham ilova tilida (sukut ingliz)."""
+    assert '<html lang="en"' in HTML and "voila.lang" in HTML and "apex.lang.own" in HTML
+    table = HTML[HTML.index("const EN = {"):HTML.index("const tr = ")]
+    keys = {a or b for a, b in re.findall(r"""\btr\((?:'((?:[^'\\]|\\.)*)'|"([^"]*)")""", HTML)}
+    assert len(keys) > 60
+    for k in keys:
+        assert f"'{k}': " in table or f'"{k}": ' in table, k
+    for uz, en in re.findall(r"""['"]([^'"]*\{\d\}[^'"]*)['"]: '([^']*)'""", table):
+        assert set(re.findall(r"\{\d\}", uz)) == set(re.findall(r"\{\d\}", en)), uz

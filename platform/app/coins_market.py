@@ -30,12 +30,37 @@ def _get(url: str, timeout: float = 8.0):
         return json.loads(r.read().decode())
 
 
-def cached(key: str, ttl: float, fetch):
-    """Keshdan oladi; muddati o'tgan bo'lsa yangilaydi, xato bo'lsa eski nusxani qaytaradi."""
+_busy: set[str] = set()
+
+
+def _renew(key: str, fetch) -> None:
+    try:
+        val = fetch()
+        with _lock:
+            _cache[key] = (time.time(), val)
+    except Exception:
+        pass                                           # eski nusxa turaveradi, keyingi so'rov yana urinadi
+    finally:
+        with _lock:
+            _busy.discard(key)
+
+
+def cached(key: str, ttl: float, fetch, stale: float = 0):
+    """Keshdan oladi; muddati o'tgan bo'lsa yangilaydi, xato bo'lsa eski nusxani qaytaradi.
+    `stale` — muddatidan shuncha soniya o'tgan nusxa darhol qaytadi, yangisi orqa fonda olinadi (hech kim kutmaydi)."""
     now = time.time()
     with _lock:
         hit = _cache.get(key)
-    if hit and now - hit[0] < ttl:
+        fresh = bool(hit) and now - hit[0] < ttl
+        soon = bool(hit) and not fresh and now - hit[0] < ttl + stale
+        first = soon and key not in _busy
+        if first:
+            _busy.add(key)
+    if fresh:
+        return hit[1]
+    if soon:
+        if first:
+            threading.Thread(target=_renew, args=(key, fetch), daemon=True, name="market-renew").start()
         return hit[1]
     try:
         val = fetch()
@@ -56,6 +81,7 @@ def _slim(c: dict) -> dict:
         "img": c.get("image"), "rank": c.get("market_cap_rank"), "price": c.get("current_price"),
         "ch24": c.get("price_change_percentage_24h_in_currency", c.get("price_change_percentage_24h")),
         "ch7": c.get("price_change_percentage_7d_in_currency"),
+        "ch30": c.get("price_change_percentage_30d_in_currency"), "ch1y": c.get("price_change_percentage_1y_in_currency"),
         "cap": c.get("market_cap"), "vol": c.get("total_volume"),
         "high": c.get("high_24h"), "low": c.get("low_24h"),
         "spark": [round(x, 8) for x in spark[::step]],
@@ -65,9 +91,9 @@ def _slim(c: dict) -> dict:
 def top100() -> list[dict]:
     def fetch():
         q = urllib.parse.urlencode({"vs_currency": "usd", "order": "market_cap_desc", "per_page": 100, "page": 1,
-                                    "sparkline": "true", "price_change_percentage": "24h,7d"})
+                                    "sparkline": "true", "price_change_percentage": "24h,7d,30d,1y"})
         return [_slim(c) for c in _get(f"{CG}/coins/markets?{q}")]
-    return cached("top100", 90, fetch)
+    return cached("top100", 90, fetch, stale=600)
 
 
 BINANCE = ("https://data-api.binance.vision", "https://api.binance.com")
@@ -132,7 +158,7 @@ def _err() -> JSONResponse:
 @router.get("")
 def api_top():
     try:
-        return {"coins": top100(), "at": int(time.time())}
+        return {"coins": [{k: v for k, v in c.items() if k not in ("ch30", "ch1y")} for c in top100()], "at": int(time.time())}
     except Exception:
         return _err()
 

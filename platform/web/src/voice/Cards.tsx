@@ -5,33 +5,43 @@ import { Ic, type IconName } from '../components/Icons';
 import { CoinLogo } from '../components/CoinLogo';
 import { RollNum } from '../components/fx60/RollNumber';
 import { reducedMotion } from '../engine/reduce-motion';
+import { openSite } from '../engine/telegram';
+import { dateText } from '../i18n';
 import { T } from '../i18n/T';
 import { place, sample, smooth } from '../nx/chart';
-import { fmtPx, sign, type Sig } from '../state/data';
-import type { Card } from './talk';
-import type { CardData, Kind, Page, Span } from './tools';
+import { ago, fmtPx, sign, type Sig } from '../state/data';
+import type { Card } from './deck';
+import type { CardData, Era, Kind, Page, PriceInfo, Span } from './tools';
 
-const ICON: Record<Kind, IconName> = { price: 'candles', signals: 'signal', account: 'wallet', results: 'bars', market: 'market', risk: 'target', page: 'arrow' };
-const TITLE: Record<Kind, string> = { price: 'Narx', signals: 'Ochiq signallar', account: 'Hisobim', results: 'Signallar natijasi', market: 'Bozor', risk: 'Pozitsiya hajmi', page: "Bo'lim" };
-const WORK: Record<Kind, string> = { price: 'Narx olinmoqda', signals: 'Tekshirilmoqda', account: 'Ochilmoqda', results: 'Hisoblanmoqda', market: "Ko'rilmoqda", risk: 'Hisoblanmoqda', page: 'Ochilmoqda' };
+const ICON: Record<Kind, IconName> = { price: 'candles', signals: 'signal', account: 'wallet', results: 'bars', market: 'market', news: 'news', page: 'arrow' };
+const TITLE: Record<Kind, string> = { price: 'Narx', signals: 'Ochiq signallar', account: 'Hisobim', results: 'Signallar natijasi', market: 'Bozor', news: 'Yangiliklar', page: "Bo'lim" };
+const WORK: Record<Kind, string> = { price: 'Narx olinmoqda', signals: 'Tekshirilmoqda', account: 'Ochilmoqda', results: 'Hisoblanmoqda', market: "Ko'rilmoqda", news: "Ko'rilmoqda", page: 'Ochilmoqda' };
 const SPAN: Record<Span, string> = { day: 'Bugun', week: 'Bu hafta', month: 'Bu oy', all: 'Hammasi' };
-const PAGE: Record<Page, string> = { signals: 'Asosiy sahifa', market: 'Market', wallet: 'Balans', stats: 'Natijalar', profile: 'Profil', calc: 'Risk kalkulyatori', chat: 'Umumiy chat' };
+const ERA: Record<Era, string> = { day: '24 soat', week: '7 kun', month: '30 kun', quarter: '3 oy', half: '6 oy', year: '1 yil', all: 'Butun tarix' };
+const PAGE: Record<Page, string> = { signals: 'Asosiy sahifa', market: 'Market', wallet: 'Balans', stats: 'Natijalar', profile: 'Profil', chat: 'Umumiy chat' };
 
 const usd = (v: number) => `$${Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US').replace(/,/g, ' ') : v.toFixed(2)}`;
 const money = (v: number) => `${v < 0 ? '−' : '+'}${usd(Math.abs(v))}`;
 const pct = (v: number, d = 2) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}%`;
 const tone = (v: number) => (v > 0 ? 'pos' : v < 0 ? 'neg' : '');
+/** So'ralgan sana: «26-noyabr 2026», «26-noyabr, 09:00», «2021». */
+function moment({ t, unit }: NonNullable<PriceInfo['at']>): string {
+  const d = new Date(t), full = dateText(d, true);
+  if (unit === 'year') return String(d.getFullYear());
+  if (unit === 'month') return full.replace(/^1[-\s]+/, '');
+  return unit === 'day' ? full : `${dateText(d)}, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
 
 /** Yig'ilgan qatordagi qisqa natija. */
 function brief(d: CardData | undefined): ReactNode {
   if (!d) return null;
   switch (d.kind) {
-    case 'price': return <span data-no-i18n="">${fmtPx(d.price)}{d.ch24 === null ? '' : ` · ${pct(d.ch24)}`}</span>;
+    case 'price': return <span data-no-i18n="">${fmtPx(d.at ? d.at.p : d.price)}{d.at ? ` · ${moment(d.at)}` : d.change === null ? '' : ` · ${pct(d.change)}`}</span>;
     case 'signals': return <T s="{0} ta" v={[d.total]} />;
     case 'account': return <span data-no-i18n="">{d.bal?.ok && d.bal.equity !== undefined ? usd(d.bal.equity) : d.virt ? usd(d.virt.equity) : '—'}</span>;
     case 'results': return <span data-no-i18n="">{sign(d.p.sum)}%</span>;
     case 'market': return <T s="{0} o'sdi · {1} tushdi" v={[d.up, d.down]} />;
-    case 'risk': return <span data-no-i18n="">{usd(d.out.notional)} · {d.out.leverage}x</span>;
+    case 'news': return <span data-no-i18n="" lang="en">{d.list[0]?.title}</span>;
     default: return null;
   }
 }
@@ -72,9 +82,11 @@ function Body({ d }: { d: CardData }) {
   switch (d.kind) {
     case 'price': return (
       <>
-        <p className="vc-big"><RollNum text={`$${fmtPx(d.price)}`} from0 />{d.ch24 !== null && <span className={`vc-tag ${tone(d.ch24)}`} data-no-i18n="">{pct(d.ch24)}</span>}</p>
-        <Line pts={d.line} up={(d.line[d.line.length - 1] ?? 0) >= (d.line[0] ?? 0)} />
-        {!!d.high && !!d.low && <p className="vc-facts"><Fact label="24 soatda eng past">${fmtPx(d.low)}</Fact><Fact label="Eng yuqori">${fmtPx(d.high)}</Fact></p>}
+        <p className="vc-big"><RollNum text={`$${fmtPx(d.at ? d.at.p : d.price)}`} from0 />{!d.at && d.change !== null && <span className={`vc-tag ${tone(d.change)}`} data-no-i18n="">{pct(d.change)}</span>}</p>
+        <Line key={d.span + (d.at?.t ?? '')} pts={d.line} up={(d.line[d.line.length - 1] ?? 0) >= (d.line[0] ?? 0)} />
+        {d.at
+          ? <p className="vc-facts"><Fact label="Hozir">${fmtPx(d.price)}</Fact>{d.change !== null && <Fact label="O'shandan beri"><span className={tone(d.change)}>{pct(d.change)}</span></Fact>}</p>
+          : !!d.high && !!d.low && <p className="vc-facts"><Fact label="Eng past">${fmtPx(d.low)}</Fact><Fact label="Eng yuqori">${fmtPx(d.high)}</Fact></p>}
       </>
     );
     case 'signals': return d.list.length ? (
@@ -122,18 +134,28 @@ function Body({ d }: { d: CardData }) {
     case 'market': return (
       <>
         <span className="vc-tube" aria-hidden="true"><i style={{ '--w': d.up / Math.max(1, d.up + d.down) } as React.CSSProperties} /></span>
-        <p className="vc-facts"><Fact label="O'sdi"><span className="pos">{d.up}</span></Fact><Fact label="Tushdi"><span className="neg">{d.down}</span></Fact></p>
-        <ul className="vc-top">{d.top.map((c) => <li key={c.id}><CoinLogo sym={c.sym} src={c.img} size={30} /><b data-no-i18n="">{c.sym.toUpperCase()}</b><span className={tone(c.ch24 ?? 0)} data-no-i18n="">{pct(c.ch24 ?? 0, 1)}</span></li>)}</ul>
+        <p className="vc-facts"><Fact label="O'sdi"><span className="pos">{d.up}</span></Fact><Fact label="Tushdi"><span className="neg">{d.down}</span></Fact>{d.ch !== null && <Fact label="Bozor qiymati"><span className={tone(d.ch)}>{pct(d.ch, 1)}</span></Fact>}</p>
+        <ul className="vc-top">{d.top.map((c) => <li key={c.id}><CoinLogo sym={c.sym} src={c.img ?? undefined} size={30} /><b data-no-i18n="">{c.sym.toUpperCase()}</b><span className={tone(c.ch)} data-no-i18n="">{pct(c.ch, 1)}</span></li>)}</ul>
       </>
     );
-    case 'risk': return (
-      <>
-        <p className="vc-big"><RollNum text={usd(d.out.notional)} from0 /><span className={`vc-tag ${d.out.side === 'LONG' ? 'pos' : 'neg'}`}>{d.out.side === 'LONG' ? 'Long' : 'Short'} <span data-no-i18n="">{d.out.leverage}x</span></span></p>
-        <p className="vc-facts"><Fact label="Marja">{usd(d.out.margin)}</Fact><Fact label="Stopda yo'qotish">{usd(d.out.riskUsd)}</Fact><Fact label="Stopgacha">{d.out.stopPct.toFixed(2)}%</Fact></p>
-      </>
+    case 'news': return (
+      <ul className="vc-news">
+        {d.list.map((n) => (
+          <li key={n.url}><button type="button" onClick={() => openSite(n.url)}>
+            <b data-no-i18n="" lang="en">{n.title}</b><small><span data-no-i18n="">{n.source}</span><span>{ago(n.at * 1000)}</span></small>
+          </button></li>
+        ))}
+      </ul>
     );
     default: return null;
   }
+}
+
+/** Kartaning o'ng burchagidagi izoh: qaysi davr yoki sana. */
+function mark(d: CardData | undefined): ReactNode {
+  if (d?.kind === 'price' && d.at) return <span data-no-i18n="">{moment(d.at)}</span>;
+  if (d?.kind === 'price' || d?.kind === 'market') return ERA[d.span];
+  return d?.kind === 'results' ? SPAN[d.span] : d?.kind === 'news' ? null : 'Hozir';
 }
 
 const title = (c: Card): ReactNode => {
@@ -149,16 +171,16 @@ const VoiceCard = memo(function VoiceCard({ card: c }: { card: Card }) {
       <i className="vc-bg" aria-hidden="true" />
       {small ? (
         <div className="vc-row" key="s">
-          <span className="vc-ic">{d?.kind === 'price' ? <CoinLogo sym={d.sym} src={d.img} size={36} /> : <Ic name={ICON[c.kind]} size={20} />}</span>
+          <span className="vc-ic">{d?.kind === 'price' ? <CoinLogo sym={d.sym} src={d.img ?? undefined} size={36} /> : <Ic name={ICON[c.kind]} size={20} />}</span>
           <span className="n"><b>{title(c)}</b><small>{c.state === 'fail' ? "Ma'lumot olinmadi" : c.state === 'work' ? WORK[c.kind] : c.kind === 'page' ? 'Tayyor' : brief(d)}</small></span>
           {c.state === 'work' ? <i className="vc-spin" /> : <Ic name={c.state === 'fail' ? 'warning' : 'check'} size={20} className={c.state === 'fail' ? 'neg' : 'pos'} />}
         </div>
       ) : (
         <div className="vc-full" key="f">
           <header>
-            {d?.kind === 'price' && <CoinLogo sym={d.sym} src={d.img} size={30} />}
+            {d?.kind === 'price' && <CoinLogo sym={d.sym} src={d.img ?? undefined} size={30} />}
             <b>{title(c)}</b>
-            <span className="vc-st" key={c.state}>{c.state === 'work' ? <><i className="vc-spin" />{WORK[c.kind]}</> : d?.kind === 'results' ? SPAN[d.span] : d?.kind === 'market' ? '24 soat' : 'Hozir'}</span>
+            <span className="vc-st" key={c.state}>{c.state === 'work' ? <><i className="vc-spin" />{WORK[c.kind]}</> : mark(d)}</span>
           </header>
           {d ? <div className="vc-body"><Body d={d} /></div> : <div className="vc-wait" aria-hidden="true"><i /><i /><i /></div>}
         </div>

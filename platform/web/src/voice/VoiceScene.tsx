@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as RPointer } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
+import { sayGlass } from '../engine/dialog';
 import { haptic } from '../engine/tgui';
 import { reducedMotion } from '../engine/reduce-motion';
 import { uiSound } from '../engine/uisound';
@@ -16,8 +17,8 @@ import { freeDrop, popDrop, pullDrop } from '../ui/dropLive';
 import { Aura } from './aura';
 import { Cards } from './Cards';
 import { dropAway, foldScene, landDrop, liftDrop } from './fold';
-import { askMic } from './mic';
-import { agree, agreed, finger, markVoice, type VoiceOpen } from './open';
+import { askMic, keepsMic, warm } from './mic';
+import { agree, agreed, finger, markVoice, tellKept, type VoiceOpen } from './open';
 import { words } from './pace';
 import { Talk, type Phase, type Trouble } from './talk';
 import type { Page } from './tools';
@@ -33,13 +34,14 @@ const TROUBLE: Record<Trouble, string> = {
   denied: "Mikrofonga ruxsat berilmadi. Yana bosib ruxsat bering. So'ralmasa, uni telefon sozlamalaridan yoqing.",
   nomic: 'Mikrofon ochilmadi. Uni boshqa ilova band qilgan bo\'lishi mumkin.',
   limit: 'Bu soatdagi ovozli vaqt tugadi. Savolingizni yozib yuborishingiz mumkin.',
+  busy: 'Ovozli yordamchi hozir band. Savolingizni yozib yuboring yoki bir daqiqadan keyin gapiring.',
   net: 'Aloqa uzildi. Yana bir marta bosib gapiring.',
   off: 'Ovozli suhbat hali ulanmagan. Savolingizni yozib yuborishingiz mumkin.',
   quiet: 'Ovozingiz eshitilmadi. Telefonga yaqinroq gapiring.',
 };
 /** Ovoz bilan davom etib bo'lmaydi: yozish qatori o'zi ochiladi. */
-const TYPE_FOR: readonly (Trouble | null)[] = ['denied', 'nomic', 'limit', 'off'];
-const ASK = ['Bitkoin narxi qancha?', 'Ochiq signallar qanday?', 'Bu haftalik natija qanday?', 'Avto-savdo qanday ishlaydi?'];
+const TYPE_FOR: readonly (Trouble | null)[] = ['denied', 'nomic', 'limit', 'busy', 'off'];
+const ASK = ['Bitkoin narxi qancha?', "Bozor bir oyda qanday o'zgardi?", 'Ochiq signallar qanday?', 'Bugun qanday yangiliklar bor?'];
 const BYE_MS = 240;
 /** Boshqa bo'limga o'tilsa: avval sahifa oyna ortida almashadi, keyin oyna yig'iladi. */
 const SWAP_MS = 90;
@@ -112,6 +114,7 @@ export function VoiceScene({ from, onClose, onGo }: { from: VoiceOpen; onClose: 
     if (kept.current) return;
     kept.current = talk.snap;
     talk.still();
+    if (warm() && keepsMic() && tellKept()) sayGlass(tr("Mikrofon jim turibdi, hech narsa tinglanmaydi. Ilovani yopsangiz, u ham o'chadi."));
     (document.activeElement as HTMLElement | null)?.blur?.();
     if (!el || reducedMotion()) return done.current();
     light.current?.fold();
@@ -238,7 +241,7 @@ export function VoiceScene({ from, onClose, onGo }: { from: VoiceOpen; onClose: 
           <h1>Apex bilan gaplashing</h1>
           <p>Bozor, signallar va hisobingiz haqida so'rang, Apex ovoz bilan javob beradi va kerakli raqamni ko'rsatadi.</p>
           <ul>
-            <li><Ic name="mic" size={20} /><span>Mikrofon faqat shu oyna ochiq paytda yoqiladi</span></li>
+            <li><Ic name="mic" size={20} /><span>{keepsMic() ? "Apex faqat shu oyna ochiqligida tinglaydi. Telegram ruxsatni qayta-qayta so'ramasligi uchun ilova ochiq turganda mikrofon jim holatda tayyor turadi" : 'Mikrofon faqat shu oyna ochiq paytda yoqiladi'}</span></li>
             <li><Ic name="shield" size={20} /><span>Ovozingiz javob berish uchun Google Gemini'ga yuboriladi, biz uni saqlamaymiz</span></li>
           </ul>
           {note && <p className="neg" role="alert">{note}</p>}

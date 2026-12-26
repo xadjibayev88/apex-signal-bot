@@ -19,9 +19,8 @@ export function splitAnswer(raw: string): { text: string; go: string[] } {
 }
 
 /** Yozilgan so'rovdan bo'limni topadi (o'zbek, rus va ingliz so'zlari). */
-export function routeAsk(text: string): Go | 'calc' | null {
+export function routeAsk(text: string): Go | null {
   const t = text.toLowerCase();
-  if (/risk|lot|hisobla|kalkul|marja|margin|leverage|плеч|риск/.test(t)) return 'calc';
   if (/natija|statist|foyda|zarar|win|pnl|результат|стат/.test(t)) return 'stats';
   if (/balans|hamyon|karta|pul|binance|wallet|баланс|кошел/.test(t)) return 'wallet';
   if (/premium|obuna|pro\b|подпис/.test(t)) return 'premium';
@@ -32,16 +31,15 @@ export function routeAsk(text: string): Go | 'calc' | null {
 
 /** Javobdagi bo'lim tugmalari. */
 export const GO_LABEL: Record<string, string> = {
-  signals: 'Signallarni ochish', stats: 'Natijalarni ochish', wallet: 'Balansni ochish', profile: 'Profil', calc: 'Risk kalkulyatori',
+  signals: 'Signallarni ochish', stats: 'Natijalarni ochish', wallet: 'Balansni ochish', profile: 'Profil',
 };
-export const GO_IDS = ['signals', 'stats', 'calc', 'wallet', 'premium', 'profile'] as const;
 
 /** Serverdagi aql javob bera olmasa (kalit yo'q) — kalit so'z bo'yicha bo'lim taklif qilinadi. */
 export function offlineAnswer(text: string): string {
   const where = routeAsk(text);
   return where
     ? `Hozircha savollarga to‘liq javob bera olmayman, lekin kerakli bo‘limni ochib beraman. {{go:${where}}}`
-    : 'Hozircha savollarga to‘liq javob bera olmayman. Signallar, natijalar, balans yoki risk hisobini ochib bera olaman.';
+    : 'Hozircha savollarga to‘liq javob bera olmayman. Signallar, natijalar yoki balansni ochib bera olaman.';
 }
 
 export const askApex: ZiyoAsk = async (q, history, onDelta, signal) => {
@@ -51,7 +49,7 @@ export const askApex: ZiyoAsk = async (q, history, onDelta, signal) => {
       method: 'POST',
       credentials: 'include',
       headers: { 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({ message: q, lang: currentLang(), history: history.map((t) => ({ role: t.role === 'user' ? 'user' : 'model', text: t.text })) }),
+      body: JSON.stringify({ message: q, lang: currentLang(), tz: -new Date().getTimezoneOffset(), history: history.map((t) => ({ role: t.role === 'user' ? 'user' : 'model', text: t.text })) }),
       signal,
     });
   } catch (e) {

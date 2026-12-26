@@ -524,7 +524,9 @@ MENU_PAGES = {MENU["signals"]: "signals", MENU["wallet"]: "wallet", MENU["stats"
 
 
 def menu_keyboard(admin: bool = False) -> dict | None:
-    """Pastki doimiy menyu. «Ilovani ochish» — Mini App tugmasi; qolganlari bosilganda bot o'sha bo'limni ochadigan tugma yuboradi."""
+    """Pastki doimiy menyu. «Ilovani ochish» — Mini App tugmasi; qolganlari bosilganda bot o'sha bo'limni ochadigan tugma yuboradi.
+    Telegram pastki klaviaturadan ochilgan ilovaga hisobni aytmaydi (initData bo'sh, core.telegram.org/bots/webapps): ilova buni ko'rib,
+    o'zini `?startapp` havolasi bilan qayta ochadi va kirish avtomatik bo'ladi (web/src/state/account.tsx `rejoin`)."""
     if not PUBLIC_URL:
         return None
     # Egasi (2026-12-19): foydalanuvchiga faqat «Ilovani ochish» va «Aloqa»; adminga yana «Dashboard».

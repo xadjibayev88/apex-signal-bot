@@ -1,6 +1,6 @@
-// Standart til — English (egasi 2026-12-23): yangi odamga English, avvaldan ishlatayotganga ko'rib yurgan tili.
+// Ilova doim standart tilda (English) ochiladi, odam o'zi boshqa til tanlamaguncha (egasi 2026-12-26: «ilova tili doim default bo'lsin har bir joyida»).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { readLang, settleLang } from './index';
+import { ownLang, readLang, settleLang } from './index';
 
 const box = new Map<string, string>();
 beforeEach(() => {
@@ -16,18 +16,22 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('standart til', () => {
-  it('yangi qurilmada English, telefon tili boshqa bo‘lsa ham', () => {
+  it('yangi va eski qurilmada bir xil: English, telefon yoki kompyuter tili boshqa bo\u2018lsa ham', () => {
     expect(settleLang()).toBe('en');
-    box.set('apex.device', '1'); // keyingi ochilishda ham almashib ketmaydi
-    expect(settleLang()).toBe('en');
-  });
-  it('avvaldan ishlatayotgan odamning tili o‘zgarmaydi', () => {
+    box.clear();
     box.set('apex.device', '1');
-    expect(settleLang()).toBe('uz');
+    expect(settleLang()).toBe('en');
   });
-  it('tanlangan til saqlanadi', () => {
+  it('eski versiya o\u2018zi yozib qo\u2018ygan o\u2018zbekcha standartga qaytadi', () => {
+    box.set('voila.lang', 'uz');
+    expect(settleLang()).toBe('en');
+    expect(readLang()).toBe('en');
+  });
+  it('odam o\u2018zi tanlagan til saqlanadi', () => {
     box.set('voila.lang', 'ru');
     expect(settleLang()).toBe('ru');
-    expect(readLang()).toBe('ru');
+    ownLang();
+    box.set('voila.lang', 'uz');
+    expect(settleLang()).toBe('uz');
   });
 });

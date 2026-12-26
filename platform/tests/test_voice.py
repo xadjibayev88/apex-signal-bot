@@ -86,6 +86,47 @@ def test_app_can_run_every_tool(c):
         assert f"  {f['name']}:" in src or f"  async {f['name']}(" in src or f"  {f['name']}(" in src, f["name"]
     for page in live.PAGES:
         assert f"'{page}'" in src, page
+    names = [f["name"] for f in live.TOOLS]
+    assert len(set(names)) == len(names) and {"price", "market", "news"} < set(names)
+    assert "risk" not in names and "calc" not in live.PAGES and "calc" not in src          # kalkulyator olib tashlangan (egasi 2026-12-26)
+
+
+def test_ai_knows_history_and_users_clock(c, monkeypatch):
+    """Egasi: «1 oy oldingi ma'lumotlarni bilmayman deyapti» — vosita davr va sanani oladi, ko'rsatma esa bugungi kunni aytadi."""
+    cl, live = c
+    monkeypatch.setattr(live.K.time, "time", lambda: 1798318800.0)                       # 2026-12-26 21:00 UTC
+    b = cl.post("/api/assistant/live", json={"tz": 300}).json()
+    text = b["setup"]["systemInstruction"]["parts"][0]["text"]
+    assert "2026-12-27, yakshanba, soat 02:00" in text and "bilmayman" in text and "kalkulyator" in text
+    price = next(f for f in b["setup"]["tools"][0]["functionDeclarations"] if f["name"] == "price")
+    assert {"period", "date", "time"} <= set(price["parameters"]["properties"]) and "year" in price["parameters"]["properties"]["period"]["enum"]
+
+
+def test_model_waits_for_the_tool(c):
+    """BLOCKING bo'lmasa model bitta savolga vositani ikki marta chaqiradi (ekranda ikkita bir xil karta) va kechroq gapiradi."""
+    _, live = c
+    for m in live.MODELS:
+        kinds = {f.get("behavior") for f in live.setup(m, "x", "uz")["tools"][0]["functionDeclarations"]}
+        assert kinds == ({None} if m.startswith("gemini-3.1") else {"BLOCKING"}), m
+    assert all("behavior" not in f for f in live.TOOLS)
+
+
+def test_busy_model_is_skipped(c, monkeypatch, caplog):
+    """Google bitta modelni cheklasa, ilova darhol keyingisi bilan davom etadi va boshqalar ham uni chetlab o'tadi."""
+    cl, live = c
+    first, second = live.MODELS[0], live.MODELS[1]
+    ask = lambda **b: cl.post("/api/assistant/live", json=b)  # noqa: E731
+    assert ask().json()["model"] == first
+    r = ask(skip=[first], busy=first, why=1011).json()
+    assert r["model"] == second and r["setup"]["model"] == f"models/{second}" and "band (1011)" in caplog.text
+    assert ask().json()["model"] == second                                                # boshqa odam ham kutib qolmaydi
+    t = live.time.time() + live.BUSY + 1
+    monkeypatch.setattr(live.time, "time", lambda: t)
+    assert ask().json()["model"] == first                                                 # muddat o'tdi
+    r = ask(skip=list(live.MODELS))
+    assert r.status_code == 503 and r.json()["code"] == "busy"
+    ask(busy="gpt; DROP", why="x")                                                        # begona nom hech narsani o'zgartirmaydi
+    assert ask().json()["model"] == first
 
 
 def test_self_check_picks_a_working_model(c, monkeypatch, caplog):

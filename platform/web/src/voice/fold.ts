@@ -11,11 +11,13 @@ const PARTS = '.vs-cards > *, .vs-words, .vs-mid > *, .vs-hint, .vs-bar > .nx-ic
 
 export interface Spot { x: number; y: number; d: number }
 
-/** Menyudagi tomchining joyi (menyu hozir pastga cho'kkan bo'lsa ham). */
+/** Tomchining uyi: telefonda pastki menyu (nx/Dock.tsx), kompyuterda yon panel (nx/SideAi.tsx). */
+const home = (): HTMLElement | null => Array.from(document.querySelectorAll<HTMLElement>('.dropd')).find((d) => d.offsetWidth > 0) ?? null;
+/** Uyidagi tomchining joyi (menyu hozir pastga cho'kkan bo'lsa ham). */
 export function dockSpot(): Spot | null {
-  const nav = document.querySelector<HTMLElement>('.nx-dock'), drop = nav?.querySelector<HTMLElement>('.dropd');
-  if (!nav || !drop || !drop.offsetWidth) return null;
-  const r = drop.getBoundingClientRect(), t = getComputedStyle(nav).transform;
+  const drop = home(), nav = drop?.closest('.nx-dock');
+  if (!drop) return null;
+  const r = drop.getBoundingClientRect(), t = nav ? getComputedStyle(nav).transform : 'none';
   const down = t && t !== 'none' ? new DOMMatrixReadOnly(t).m42 : 0;
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 - down, d: drop.offsetWidth };
 }
@@ -68,7 +70,7 @@ const done = (a: Animation, ms: number) => Promise.race([a.finished.then(() => u
 
 /** Tomchi menyuga tushdi: suvdagidek bir sakraydi. */
 export function landDrop(): void {
-  const b = document.querySelector<HTMLElement>('.nx-dock-ai');
+  const b = home()?.closest<HTMLElement>('button');
   if (!b || reducedMotion()) return;
   b.dataset.land = '';
   window.setTimeout(() => { delete b.dataset.land; }, 760);

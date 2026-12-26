@@ -24,7 +24,8 @@ def sig(**k):
 
 @pytest.mark.parametrize("s,closed,words", [
     (sig(), False, ["Kirish", "LONG 10x", "TP2", "1 : 1.7", "Moliyaviy maslahat emas"]),
-    (sig(side="SHORT", stop=114.0, targets=[109.0, 107.0]), False, ["SHORT 10x", "+1.80%"]),
+    (sig(side="SHORT", stop=114.0, targets=[109.0, 107.0]), False, ["SHORT 10x", "+18.0%", "+36.0%", "−27.0%"]),   # foizlar yelka bilan
+    (sig(leverage=50), False, ["LONG 50x", "+90.1%", "+225%", "−135%"]),
     (sig(status="tp2", result_pct=45.0, closed=datetime.now(timezone.utc)), True, ["+45.0%", "Barcha targetlar olindi", "45 daqiqa"]),
     (sig(status="stopped", result_pct=-27.0, closed=datetime.now(timezone.utc)), True, ["−27.0%", "Stop urildi"]),
 ])

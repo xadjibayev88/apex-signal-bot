@@ -40,10 +40,10 @@ html.lite .tab-pane.go:not([hidden]) > .page > * { animation-duration: .16s; --f
 .nx-dock-ai.on .dropd { transform: translateY(-6px) scale(1.08); }
 .nx-dock-ai.swell .dropd { transform: translateY(-7px) scale(1.2); transition: transform .3s cubic-bezier(.3, 0, .2, 1); } .nx-dock-ai { -webkit-touch-callout: none; }
 /* Ovozli oyna ochiq: tomchi oynada (voice/fold.ts), menyuda joyi bo'sh turadi */
-html[data-drop='away'] .nx-dock-ai .dropd { visibility: hidden; transition: none; transform: none; }
+html[data-drop='away'] .dropd { visibility: hidden; transition: none; transform: none; }
 .nx-tip { position: absolute; left: 50%; bottom: calc(100% + 24px); z-index: 2; padding: 10px 17px; border-radius: 20px; white-space: nowrap; font-size: 14.5px; font-weight: 500; line-height: 1.3; color: var(--t1); background: #26246E; box-shadow: 0 14px 28px -10px rgba(6, 6, 44, .6), inset 0 0 0 .8px rgba(255, 255, 255, .3); pointer-events: none; animation: tip 5.2s ease both; } [data-skin='light'] .nx-tip { background: #FFFFFF; box-shadow: 0 14px 28px -12px rgba(52, 50, 170, .5), inset 0 0 0 .8px rgba(52, 58, 150, .16); } .nx-tip::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 0 0 3px 0; background: inherit; transform: rotate(45deg); } @keyframes tip { 0% { opacity: 0; transform: translate3d(-50%, 12px, 0) scale(.9); } 7%, 93% { opacity: 1; transform: translate3d(-50%, 0, 0); } 100% { opacity: 0; transform: translate3d(-50%, 6px, 0); } }
 .vs.bye { pointer-events: none; animation: vs-out .2s ease-out forwards; } .vs.bye canvas { display: none; } @keyframes vs-out { to { opacity: 0; } }
-.nx-dock-ai[data-play] .dropd { animation: drop-hop .8s var(--ease); } .nx-dock-ai[data-land] .dropd { animation: drop-land .74s cubic-bezier(.3, 0, .3, 1); }
+.nx-dock-ai[data-play] .dropd { animation: drop-hop .8s var(--ease); } :is(.nx-dock-ai, .side-ai)[data-land] .dropd { animation: drop-land .74s cubic-bezier(.3, 0, .3, 1); }
 @keyframes drop-land { 0% { transform: none; } 18% { transform: translateY(6px) scale(1.17, .8); } 44% { transform: translateY(-9px) scale(.9, 1.13); } 68% { transform: translateY(2px) scale(1.06, .94); } 86% { transform: scale(.985, 1.02); } 100% { transform: none; } }
 @keyframes drop-hop { 14% { transform: scale(1.16, .78) translateY(7px); } 40% { transform: scale(.88, 1.16) translateY(-12px); } 64% { transform: scale(1.08, .92) translateY(2px); } 82% { transform: scale(.98, 1.03); } }
 /* Oyna yoki yozish maydoni ochilsa menyu pastga cho'kadi */
@@ -72,16 +72,17 @@ html[data-sheet] { overflow: hidden; }
 @keyframes scrim-out { 70% { opacity: 1; } to { opacity: 0; } }
 @keyframes sheet-down { to { transform: translate3d(0, calc(100% + 40px), 0); } }
 
-/* Savol oynasi: tomchidan ochiladi */
-.modal-back.ask { align-items: center; }
+/* Savol oynasi: tomchidan ochiladi. To'liq ekranli oynalar (sozlash ustasi 360, kirish 380, ovozli AI 400, PIN 420) ustida turadi:
+   ortida qolsa «Yopish» ishlamayotgandek ko'rinadi (qatlamlar sinovi: ui/layers.test.ts). */
+.modal-back.ask { z-index: 880 !important; align-items: center; }
 .dlg { width: min(340px, 100%); padding: 24px 20px 20px; border-radius: 34px; --gr: 34px; text-align: center; background: var(--body), var(--pane); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: 0 30px 60px -20px rgba(8, 8, 50, .6); -webkit-backdrop-filter: var(--pane-blur); backdrop-filter: var(--pane-blur); animation: dlg-in .5s var(--jelly); }
 @keyframes dlg-in { from { opacity: 0; transform: scale(.72, .5); border-radius: 90px; } }
 .modal-back.bye .dlg { animation: dlg-out .2s ease-in forwards !important; } @keyframes dlg-out { to { opacity: 0; transform: scale(.86, .72); } }
 .dlg p { font-size: 17px; line-height: 1.42; } .dlg-b { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; margin-top: 20px; } .dlg-b .nx-btn { min-height: 52px; margin: 0; padding: 0 12px; font-size: 16px; }
 
 /* Xabar: tomchi yuqoridan tushib, kapsulaga yoyiladi */
-.toast { position: fixed; z-index: 900; left: 50%; top: calc(var(--safe-t) + 14px); max-width: calc(100vw - 32px); min-height: 50px; display: flex; align-items: center; gap: 10px; padding: 10px 20px 10px 14px; border-radius: 25px; --gr: 25px; font-weight: 500; font-size: 15px; line-height: 1.3; translate: -50% 0; animation: toast-in .62s var(--ease); }
-.toast > span { animation: scrim .3s .22s backwards; } .toast.bad { color: var(--neg); } .toast.good .ic { color: var(--pos); }
+.toast { position: fixed; z-index: 900; left: 50%; top: calc(var(--safe-t) + 14px); width: max-content; max-width: min(calc(100vw - 32px), 460px); min-height: 50px; display: flex; align-items: center; gap: 10px; padding: 10px 20px 10px 14px; border-radius: 25px; --gr: 25px; font-weight: 500; font-size: 15px; line-height: 1.3; translate: -50% 0; animation: toast-in .62s var(--ease); }
+.toast > span { animation: scrim .3s .22s backwards; } .toast > span:only-child { margin-left: 6px; text-wrap: pretty; } .toast.bad { color: var(--neg); } .toast.good .ic { color: var(--pos); }
 @keyframes toast-in { 0% { transform: translateY(-90px) scale(.16, .9); } 42% { transform: translateY(0) scale(.2, .96); } 62% { transform: scale(1.05, .94); } 100% { transform: none; } }
 .toast.bye { animation: toast-out .26s ease-in forwards; } @keyframes toast-out { to { transform: translateY(-90px) scale(.5, .9); opacity: 0; } }
 

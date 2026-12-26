@@ -1,11 +1,12 @@
 # Suyuq shisha fon: aurora nuri ustida haqiqiy shisha tasmalar va tomchilar (Blender Cycles).
-# v/bin/python fon.py <kun|tun> <eni> <namuna> <chiqish.png> [variant]
+# v/bin/python fon.py <kun|tun> <eni> <namuna> <chiqish.png> [variant]   (variant 9 — kompyuter uchun keng, 16:9)
 import bpy, sys, math, numpy as np
 from mathutils import Vector
 mode, W, spp, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
 var = int(sys.argv[5]) if len(sys.argv) > 5 else 1
-H = round(W * 1948 / 900); day = mode == 'kun'
-FW, FH = 4.5, 4.5 * 1948 / 900
+wide = var == 9; ratio = 9 / 16 if wide else 1948 / 900
+H = round(W * ratio); day = mode == 'kun'
+FW = 10.4 if wide else 4.5; FH = FW * ratio
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene; r = sc.render
 r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = W, H; r.resolution_percentage = 100
@@ -18,7 +19,7 @@ dist = FH / 2 / math.tan(math.atan(36 / 2 / 85)); cam.location = (0, 0, dist)
 def lin(c): c = np.asarray(c, float) / 255; return np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
 # orqa parda: yumshoq aurora dog'lari
 def backdrop():
-    w, h = 180, 390; v, u = np.mgrid[0:h, 0:w]; u = u / w; v = 1 - v / h
+    w, h = (390, 220) if wide else (180, 390); v, u = np.mgrid[0:h, 0:w]; u = u / w; v = 1 - v / h
     def blob(cx, cy, sx, sy): return np.exp(-(((u - cx) / sx) ** 2 + ((v - cy) / sy) ** 2))[..., None]
     if day:
         img = np.ones((h, w, 3)) * lin([243, 246, 255])
@@ -46,7 +47,8 @@ for l, co in zip(bkp.data.uv_layers[0].data, ((-20, -30), (20, -30), (20, 30), (
 def soft(w, h, loc, col, s):
     o = plane('L', w, h, loc, emit('L', col, s), cam_vis=False); d = Vector((0, 0, 0)) - Vector(loc); o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); o.visible_diffuse = False; o.visible_transmission = False; return o
 K = 1.0 if day else .72
-soft(.9, 12, (-6.0, 5.0, 6.0), (255, 255, 255), 17 * K); soft(.35, 12, (-7.6, 3.0, 3.0), (255, 255, 255), 15 * K); soft(.8, 12, (7, -2.5, 4.6), (150, 240, 255), 11 * K); soft(8, .7, (1.5, -9.5, 4.6), (200, 176, 255), 9 * K); soft(6, .6, (3.0, 9.8, 5.4), (255, 255, 255), 14 * K)
+if wide: soft(1.2, 14, (-11.0, 4.0, 6.0), (255, 255, 255), 17 * K); soft(.5, 14, (-13.6, 2.0, 3.0), (255, 255, 255), 15 * K); soft(1.1, 14, (12.5, -2.0, 4.6), (150, 240, 255), 11 * K); soft(15, .7, (2.5, -7.5, 4.6), (200, 176, 255), 9 * K); soft(12, .6, (4.5, 7.8, 5.4), (255, 255, 255), 14 * K)
+else: soft(.9, 12, (-6.0, 5.0, 6.0), (255, 255, 255), 17 * K); soft(.35, 12, (-7.6, 3.0, 3.0), (255, 255, 255), 15 * K); soft(.8, 12, (7, -2.5, 4.6), (150, 240, 255), 11 * K); soft(8, .7, (1.5, -9.5, 4.6), (200, 176, 255), 9 * K); soft(6, .6, (3.0, 9.8, 5.4), (255, 255, 255), 14 * K)
 wd = bpy.data.worlds.new('w'); sc.world = wd; wd.use_nodes = True; bg = wd.node_tree.nodes.get('Background') or wd.node_tree.nodes.new('ShaderNodeBackground'); bg.inputs[0].default_value = (*lin((206, 216, 255) if day else (34, 36, 104)), 1); bg.inputs[1].default_value = 1.0 if day else .55
 def glass(tint, ior=1.36, film=0):
     m = bpy.data.materials.new('g'); m.use_nodes = True; nt = m.node_tree; n = nt.nodes; n.clear(); o = n.new('ShaderNodeOutputMaterial'); add = None
@@ -110,6 +112,10 @@ elif var in (6, 7, 8):  # diagonal oqim
             if o_.type == 'MESH' and o_.name[:3] in ('rib', 'bk'): o_.visible_camera = False
         r.film_transparent = True; r.image_settings.color_mode = 'RGBA'
     if var != 7: drop((-1.35, 1.0, .5), .42, mat=B, seed=1); drop((1.5, 1.9, .7), .27, mat=A, seed=3); drop((-.55, .45, .3), .13, mat=A, seed=5, wob=.02); drop((1.35, -1.75, .5), .36, mat=A, seed=2); drop((-1.7, -3.1, .4), .17, mat=B, seed=7, wob=.03)
+elif var == 9:  # diagonal oqim, keng ekran
+    ribbon([(-7.6, .7, -1.0), (-3.7, 1.5, -.1), (-.1, 2.35, .2), (3.5, 3.0, .1), (7.6, 4.3, -.9)], [2.0, 2.1, 1.85, 2.0, 2.3], [1.1, 1.2, 1.05, 1.15, 1.25], [-10, 14, 36, 10, -12], A, p=2.12, nu=700)
+    ribbon([(-7.6, -2.3, -1.5), (-3.8, -1.35, -.7), (-.2, -.45, -.6), (3.3, .3, -.6), (7.6, 1.7, -1.5)], [1.5, 1.65, 1.4, 1.6, 1.8], [.9, 1.0, .85, .95, 1.05], [16, -12, -36, -12, 14], B, p=2.12, nu=700)
+    ribbon([(-7.6, -4.7, -.8), (-3.6, -3.6, .0), (0, -2.75, .3), (3.7, -1.85, .1), (7.6, -.6, -.8)], [2.0, 2.15, 1.85, 2.1, 2.3], [1.1, 1.2, 1.05, 1.15, 1.25], [-12, 12, 34, 10, -14], Cc, p=2.12, nu=700)
 elif var == 2:  # katta quyma tomchilar, chetlarda
     drop((2.0, 3.9, -.3), 1.75, (1, .82, .55), A, .16, 2); drop((-2.3, 1.3, -.6), 1.35, (.95, 1.15, .55), B, .15, 4); drop((2.2, -.9, -.6), 1.15, (.9, 1.2, .55), Cc, .15, 1); drop((-1.5, -4.0, -.3), 1.9, (1.1, .8, .55), B, .16, 6); drop((1.5, -3.2, .5), .42, mat=A, seed=3); drop((-.2, 1.9, .5), .34, mat=A, seed=5); drop((-1.9, 4.2, .2), .45, mat=B, seed=8); drop((.2, .3, .2), .16, mat=A, seed=9, wob=.02)
 bpy.ops.render.render(write_still=True); print('tayyor', out)
