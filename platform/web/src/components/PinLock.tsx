@@ -8,7 +8,7 @@ import { PIN_LEN, pinProblem } from '../engine/pin';
 import { currentSkin } from '../engine/theme';
 import { failed, haptic, succeeded } from '../engine/tgui';
 import { uiSound } from '../engine/uisound';
-import { useSkin } from '../nx/Art3D';
+import { useSkin } from '../nx/useSkin';
 import { pinStage, type PinStage } from '../ui/pinStage';
 import { Ic } from './Icons';
 

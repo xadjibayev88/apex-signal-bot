@@ -1,0 +1,38 @@
+// Buqa (Long, kirish) va ayiq (Short, zararli davr): jonli 3D. Dvigatel (ui/beast.ts) birinchi ekran tinchigach yuklanadi;
+// u kelmaguncha, WebGL yo'q bo'lsa yoki «kam harakat» yoqilgan bo'lsa — o'sha holatdagi tayyor rasm turadi.
+import { memo, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { whenCalm } from '../engine/calm';
+import { reducedMotion } from '../engine/reduce-motion';
+import type { BeastKind } from '../ui/beastRig';
+import { useSkin } from './useSkin';
+
+type Engine = typeof import('../ui/beast');
+let engine: Engine | null = null;
+let coming: Promise<Engine> | null = null;
+const load = (): Promise<Engine> => (coming ??= import('../ui/beast').then(async (m) => { await m.warm(); engine = m; return m; }).catch((e: unknown) => { coming = null; throw e; }));
+
+/** Trafik tejash yoqilgan telefonda oldindan emas, jonivor chiqqanda yuklanadi. */
+const saver = () => !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+whenCalm(() => { if (!reducedMotion() && !saver()) void load().catch(() => undefined); });
+
+/** `run` — yugurib ketadi (masalan, kirish muvaffaqiyatli bo'lganda). */
+export const Beast = memo(function Beast({ kind, size, className = '', style, run = false }: { kind: BeastKind; size: number; className?: string; style?: CSSProperties; run?: boolean }) {
+  const host = useRef<HTMLSpanElement>(null);
+  const skin = useSkin();
+  // Dvigatel tayyor bo'lsa rasm bir lahza ham ko'rinmaydi: jonivor ekran chetidan o'zi yugurib kiradi
+  const [enter] = useState(() => !reducedMotion() && !!engine?.ready(kind));
+  useLayoutEffect(() => {
+    const el = host.current;
+    if (!el || reducedMotion()) return;
+    if (enter && engine?.ready(kind)) return engine.show(el, kind, true);
+    let gone = false;
+    let off = () => {};
+    void load().then((m) => { if (!gone) off = m.show(el, kind, false); }).catch(() => undefined);
+    return () => { gone = true; off(); };
+  }, [kind, enter]);
+  return (
+    <span ref={host} className={`art beast art-${kind} ${className} ${enter ? 'live in' : ''}`} style={{ '--s': `${size}px`, ...style } as CSSProperties} data-run={run ? '' : undefined} aria-hidden="true">
+      <img src={`./ui/art/${kind}-${skin === 'dark' ? 'tun' : 'kun'}.webp`} alt="" decoding="async" draggable={false} />
+    </span>
+  );
+});

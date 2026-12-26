@@ -223,7 +223,7 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
             <h1>{login ? 'Xush kelibsiz' : title ?? 'Profil yarating'}</h1>
             <p>{login ? "Signallar osmonini ochish uchun hisobingizga kiring." : 'Bir daqiqada hisob oching va signallarni oling.'}</p>
           </div>
-          <Art3D key={login ? 'b' : 'r'} kind={login ? 'bull' : 'rocket'} size={176} />
+          <Art3D key={login ? 'b' : 'r'} kind={login ? 'bull' : 'rocket'} size={176} run={done} />
         </div>
         <div className="aur-card-wrap">
           <section className={`aur-card ${shake ? 'shake-' + (shake % 2) : ''}`}>

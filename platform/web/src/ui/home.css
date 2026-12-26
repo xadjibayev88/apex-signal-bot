@@ -45,10 +45,11 @@
 .vt-sheet-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; } .vt-sheet-h h3 { font-size: 24px; letter-spacing: -.026em; }
 .vt-sheet h4 { margin: 20px 0 4px; } .vt-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: .8px solid var(--line); } .vt-row:last-child { border: 0; } .vt-coin { width: 40px; height: 40px; }
 .vt-row-t { flex: 1; min-width: 0; } .vt-row-t b, .vt-row-v b { display: block; font-weight: 500; } .vt-row-t em { font-size: 14px; } .vt-row small { display: block; color: var(--t2); font-size: 13.5px; line-height: 1.35; } .vt-row-v { text-align: right; flex: none; }
-.vt-pair { display: flex; align-items: center; gap: 8px; } .vt-pair em { font-weight: 500; } .vt-pair .vt-tag { position: relative; z-index: 1; margin-left: 2px; }
+/* O'ng chet jonivorniki: uzun nomda belgi keyingi qatorga tushadi, yozuv ustiga hech narsa chiqmaydi */
+.vt-pair { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding-right: 84px; } .vt-pair em { font-weight: 500; } .vt-pair .vt-tag { position: relative; z-index: 1; margin-left: 2px; }
 .vt-amt { position: relative; display: block; margin: 14px 0 12px; }
 /* Buqa (long) yoki ayiq (short) summa maydonining qirrasiga chiqib oladi */
-.vt-beast { position: absolute; right: 12px; bottom: 69px; pointer-events: none; animation: bull-in .95s .22s var(--ease) backwards; } .art-bear.vt-beast { width: 84px; height: 84px; }
+.vt-beast { position: absolute; right: -4px; bottom: 69px; pointer-events: none; animation: bull-in .95s .22s var(--ease) backwards; } .art-bull.vt-beast { width: 92px; height: 92px; } .art-bear.vt-beast { right: -8px; width: 80px; height: 80px; }
 .vt-amt > span:first-child { display: block; margin: 0 4px 7px; font-size: 14.5px; color: var(--t2); } .vt-amt-in { display: flex; align-items: center; gap: 4px; height: 72px; padding: 0 20px; border-radius: 24px; font-size: 34px; font-weight: 500; letter-spacing: -.03em; } .vt-amt-in i { color: var(--t3); } .vt-amt-in input { flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: 0; }
 .vt-calc + .nx-btn, .nx-err + .nx-btn { margin-top: 14px; }
 

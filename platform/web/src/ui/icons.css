@@ -56,3 +56,6 @@
 [data-play] .ic-candles > rect:nth-of-type(1) { animation: i-grow .5s var(--jelly) backwards; } [data-play] .ic-candles > rect:nth-of-type(2) { animation: i-grow .5s .1s var(--jelly) backwards; }
 [data-play] .ic-reply { animation: i-goback .5s var(--ease); } [data-play] .ic-power > line { animation: i-up .5s var(--ease); } [data-play] :is(.ic-warning, .ic-info, .ic-help) { animation: i-ring .7s var(--ease-io); transform-origin: 50% 80%; }
 [data-play] .ic-image > path { animation: i-body .6s var(--ease); transform-origin: 128px 216px; } [data-play] .ic-calendar > line { animation: i-up .5s var(--ease); } [data-play] .ic-phone { animation: i-ring .6s var(--ease-io); }
+
+/* Jonli buqa va ayiq (nx/Beast.tsx): rasm zaxira, tuval tayyor bo'lgach o'rnini oladi. O'rni ekran uslubida beriladi */
+.beast { position: relative; width: var(--s); height: var(--s); } .art.beast { filter: none; } .beast.in { animation: none !important; } .beast img { position: absolute; inset: 0; width: 100%; height: 100%; } .beast.live img { opacity: 0; transition: opacity .16s; }

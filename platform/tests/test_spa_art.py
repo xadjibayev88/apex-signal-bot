@@ -11,7 +11,7 @@ WEB = ROOT / "web"
 
 def test_media_types_are_registered_for_every_public_file():
     """Docker'dagi yengil Python .webp ni bilmaydi: ro'yxat main.py da, papkadagi har bir tur unda bo'lsin yoki standart bo'lsin."""
-    known = {".svg", ".png", ".jpg", ".js", ".json", ".css", ".html", ".mp3", ".mp4", ".txt", ".ico"}
+    known = {".svg", ".png", ".jpg", ".js", ".json", ".css", ".html", ".mp3", ".mp4", ".txt", ".ico", ".bin"}
     found = {f.suffix for d in (WEB / "public", ROOT / "app" / "static") for f in d.rglob("*") if f.is_file()} - {""}
     assert found <= known | set(app.main.MIME), found - known - set(app.main.MIME)
     assert mimetypes.guess_type("a.webp")[0] == "image/webp" and mimetypes.guess_type("a.avif")[0] == "image/avif"
