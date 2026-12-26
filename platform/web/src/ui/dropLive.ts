@@ -2,7 +2,7 @@
 // tuvalning o'zi oynaga ko'chadi, yopilsa menyuga qaytadi: tutun uzilmaydi va ikkinchi WebGL ochilmaydi.
 // Tuval ekranda turgan paytda hech qachon bo'shatilmaydi: Android yo'qolgan tuvalni oq to'rtburchak qilib ko'rsatadi. Kontekstni
 // telefonning o'zi olib qo'ysa, tuval darhol yashirinadi, tagidagi tayyor rasm ko'rinib qoladi va keyinroq qayta quriladi.
-// Kuchsiz telefon (`lite`, `weak`) va «Kam harakat»da faqat rasm.
+// Kuchsiz telefonda ham jonli, faqat mayinroq chiziladi; «Kam harakat»da faqat rasm.
 import { reducedMotion } from '../engine/reduce-motion';
 import { CANVAS, DropPainter, POSTER } from './dropPaint';
 
@@ -33,7 +33,8 @@ let painter: DropPainter | null = null;
 let making = false, watching = false;
 let raf = 0, seen = 0, drawn = 0, touched = 0, spring = 0, slow = 0, q = 0, lost = 0;
 
-const allowed = () => !reducedMotion() && !/\b(lite|weak)\b/.test(document.documentElement.className);
+const allowed = () => !reducedMotion();
+const lite = () => document.documentElement.classList.contains('lite');
 
 function paint(): void {
   const h = top();
@@ -72,6 +73,7 @@ async function make(): Promise<void> {
   making = false;
   if (!p) return;
   painter = p;
+  if (lite()) q = Math.max(q, 1);
   watch();
   if (top()) { look.zoom = top()!.zoom; seat(); }
 }

@@ -38,7 +38,7 @@ describe('domino zanjiri', () => {
     expect(TOUCH).toBeCloseTo(lean(0));
     expect(fall(4, hitGap(4) - 1)[1]).toBe(0);
     expect(fall(4, hitGap(4) + 10)[1]).toBeGreaterThan(0);
-    for (const n of [4, 6]) expect(restAt(n)).toBeLessThan(650);
+    for (const n of [4, 6]) expect(restAt(n)).toBeLessThan(820);
     expect(landAt(4)).toBeLessThan(restAt(4));
   });
 });

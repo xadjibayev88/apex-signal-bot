@@ -75,7 +75,7 @@ export const SkinToggle = memo(function SkinToggle() {
 
   useEffect(() => {
     const host = btn.current, canvas = cv.current;
-    if (!host || !canvas || document.documentElement.classList.contains('lite')) return;
+    if (!host || !canvas) return;
     let dial: SkinDial | null = null, dead = false, asked = false;
     const lost = (e: Event) => { e.preventDefault(); if (dead) return; setLive(false); if (round < MAX_LOSSES) window.setTimeout(() => { if (!dead) setRound(round + 1); }, 500); };
     const build = async () => {

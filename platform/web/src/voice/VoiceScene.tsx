@@ -179,7 +179,7 @@ export function VoiceScene({ from, onClose, onGo }: { from: VoiceOpen; onClose: 
   }, [release, close]);
   useEffect(() => () => talk.close(), [talk]);
   useEffect(() => {
-    if (!cv.current || reducedMotion() || document.documentElement.classList.contains('lite')) return setPlain(true);
+    if (!cv.current || reducedMotion()) return setPlain(true);
     const el = cv.current, lost = () => setPlain(true);
     const a = new Aura(el, () => ({ phase: talk.snap.phase, level: talk.level, day: day.current }));
     light.current = a;

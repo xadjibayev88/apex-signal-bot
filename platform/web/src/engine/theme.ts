@@ -52,7 +52,6 @@ export function setThemePref(p: ThemePref) {
 /** Tugma shuncha ms yuradi (ui/SkinToggle.tsx). Sahifa yorug'ligi shu vaqtning ichida so'nadi yoki yoyiladi: [boshlanishi, davomi]. */
 export const SKIN_MS = 1250;
 const LIGHT: Record<Skin, readonly [number, number]> = { dark: [70, 640], light: [430, 680] };
-const LITE_MS = 340;
 /** Yorug'lik chegarasining yumshoqligi, px (ui/base.css dagi niqob bilan bir xil). */
 const SOFT = 240;
 const WARM_LIMIT_MS = 500;
@@ -86,8 +85,9 @@ export async function revealTheme(p: ThemePref, at: { x: number; y: number }, { 
     const far = Math.hypot(Math.max(at.x, innerWidth - at.x), Math.max(at.y, innerHeight - at.y)) + SOFT;
     const [wait, ms] = LIGHT[next], sizes = night ? [`${far}px`, '0px'] : ['0px', `${far}px`];
     html.animate(
-      lite ? { opacity: night ? [1, 0] : [0, 1] } : { '--nur': sizes },
-      { delay: lite ? 0 : delay ?? wait, duration: lite ? LITE_MS : ms, fill: 'both', easing: night ? 'cubic-bezier(.42, 0, .3, 1)' : 'cubic-bezier(.5, 0, .4, 1)', pseudoElement: `::view-transition-${night ? 'old' : 'new'}(root)` },
+      // Kuchsiz telefonda ham o'sha yorug'lik doirasi yuradi, faqat chegarasi yumshoq niqobsiz (yengilroq)
+      lite ? { clipPath: sizes.map((r) => `circle(${r} at ${at.x}px ${at.y}px)`) } : { '--nur': sizes },
+      { delay: delay ?? wait, duration: ms, fill: 'both', easing: night ? 'cubic-bezier(.42, 0, .3, 1)' : 'cubic-bezier(.5, 0, .4, 1)', pseudoElement: `::view-transition-${night ? 'old' : 'new'}(root)` },
     );
   }).catch(() => undefined);
   start();

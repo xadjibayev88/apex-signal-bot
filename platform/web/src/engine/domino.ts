@@ -9,8 +9,8 @@ const RAD = Math.PI / 180;
 export const lean = (next: number): number => next + Math.asin((STEP * Math.cos(next * RAD) - TILE_D) / TILE_H) / RAD;
 /** Tosh keyingisiga shu burchakda tegadi. */
 export const TOUCH = lean(0);
-/** Ikki zarba orasi: 6 ta tosh ham 4 tasidek tez tugasin. */
-export const hitGap = (n: number): number => (n > 4 ? 74 : 100);
+/** Ikki zarba orasi: har bir urilish alohida eshitiladigan qilib (egasi 2026-12-27). */
+export const hitGap = (n: number): number => (n > 4 ? 92 : 124);
 
 const PUSH = 0.68; // zarbadan olgan tezligi (qolgani — og'irlik kuchi)
 const BOUNCE_MS = 110;

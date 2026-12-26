@@ -100,6 +100,7 @@ export class Aura {
     gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
     for (const k of ['uR', 'uS', 'uT', 'uL', 'uO', 'uG', 'uD', 'uC', 'uP']) this.u[k] = gl.getUniformLocation(pr, k);
     this.day = this.state().day ? 1 : 0;
+    if (document.documentElement.classList.contains('lite')) this.q = 1;
     this.size();
     window.addEventListener('resize', this.size);
     return true;

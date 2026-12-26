@@ -26,7 +26,7 @@ describe('interfeys ovozlari', () => {
   });
   it('hamma ovoz fayli joyida va yengil', () => {
     const files = readdirSync('public/sfx/ui');
-    for (const f of ['bosish', 'asosiy', 'tanlov', 'bolim', 'yoqish', 'ochirish', 'ochildi', 'yopildi', 'klavish', 'tosh', 'yutuq', 'xato']) expect(files).toContain(`${f}.wav`);
+    for (const f of ['bosish', 'asosiy', 'tanlov', 'bolim', 'yoqish', 'ochirish', 'ochildi', 'yopildi', 'klavish', 'domino', 'zarba', 'yotdi', 'yutuq', 'xato']) expect(files).toContain(`${f}.wav`);
     expect(files.reduce((n, f) => n + statSync(`public/sfx/ui/${f}`).size, 0)).toBeLessThan(160_000);
   });
 });

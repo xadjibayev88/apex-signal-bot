@@ -30,3 +30,5 @@ Rules:
 - **Server sahifalari** (`/admin`, `/admin/dashboard`, `/welcome`, `/legal`): material `app/static/shisha.css` (ranglar `tokens.css` dan ko'chirilgan, birga yangilanadi), admin tuzilishi `app/static/panel.css`. Bot va kanalga ketadigan signal rasmi — `app/sigcard.py` (`_glass()`, rasmlari `app/static/karta/`).
 - `/ui/`, `/sfx/`, `/3d/` va `/static/` PIN qulfida ham ochiq (`app/applock.py`); yangi ochiq papka shu ro'yxatga ham qo'shiladi.
 - Yangi matndan keyin `node scripts/i18n-extract.mjs`, tarjimalar `src/i18n/locales/` (5 til); 360px telefonda ruscha yozuv sig'ishini ham tekshiring.
+- **Yengil rejim (2026-12-27)**: `html.lite` faqat shisha xiraligini o'chiradi. Tutun (`dropLive`, `aura`), kun/tun tugmasi va yorug'lik doirasi HAMMA telefonda jonli, sifatini o'zi moslaydi: ularni `lite` ga bog'lamang. Quvvat tejashdagi 30 kadr sekinlik emas (`engine/lite.ts` `struggles`).
+- **PIN tovushlari (2026-12-27)**: shar, har bir tosh va oxirgi toshning yotishi alohida chalinadi (`zarba`, `domino`, `yotdi`), muvaffaqiyat ovozi shulardan keyin. Fayllar `tools/shisha/domino_ovoz.py` dan.

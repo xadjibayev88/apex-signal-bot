@@ -1,7 +1,7 @@
 // Interfeys ovozlari (egasi 2026-12-26): yengil bosish tovushlari. Fayllar — public/sfx/ui, hammasi qisqa va bir xil balandlikda.
 // Manbalar: egasi yuborgan Mixkit fayllari — asosiy.wav (Click melodic tone 1129), xato.wav (Negative tone interface tap 2569),
 // yutuq.wav (Quick win 269); qolganlari Pixabay to'plamidan: bosish (202966 — egasining videosidagi bosishga eng yaqini),
-// tanlov (359721), klavish (316482), bolim (360034), yoqish/ochirish (394001), ochildi/yopildi (358894, 358892), tosh (463065).
+// tanlov (359721), klavish (316482), bolim (360034), yoqish/ochirish (394001), ochildi/yopildi (358894, 358892). PIN toshlari (domino, zarba, yotdi) — tools/shisha/domino_ovoz.py.
 // Ikkala litsenziya ham ilova ichida ishlatishga ruxsat beradi. Eski to'plam: src/_parked/sfx-ui.
 // Fayllar oldindan ochib qo'yiladi (dekodlangan), shuning uchun bosilganda kechikmaydi. Hech narsa tasodifiy emas:
 // qaysi element bosilsa — o'sha turdagi ovoz. Profil → Ilova → «Ovoz effektlari» o'chirilsa, hammasi jim.
@@ -10,13 +10,13 @@ import { whenCalm } from './calm';
 
 const FILES = {
   tap: 'bosish', main: 'asosiy', select: 'tanlov', tab: 'bolim', on: 'yoqish', off: 'ochirish', open: 'ochildi', close: 'yopildi',
-  key: 'klavish', stone: 'tosh', correct: 'yutuq', wrong: 'xato',
+  key: 'klavish', stone: 'domino', strike: 'zarba', rest: 'yotdi', correct: 'yutuq', wrong: 'xato',
 } as const;
 export type UiSound = keyof typeof FILES;
 
 const DIR = './sfx/ui/';
 /** Fayllar bir xil cho'qqiga keltirilgan; quloqqa bir tekis eshitilishi uchun har biriga o'z balandligi. */
-const GAIN: Record<UiSound, number> = { tap: 0.44, main: 0.17, select: 0.17, tab: 0.18, on: 0.18, off: 0.13, open: 0.12, close: 0.1, key: 0.19, stone: 0.62, correct: 0.36, wrong: 0.35 };
+const GAIN: Record<UiSound, number> = { tap: 0.44, main: 0.17, select: 0.17, tab: 0.18, on: 0.18, off: 0.13, open: 0.12, close: 0.1, key: 0.19, stone: 0.58, strike: 0.7, rest: 0.68, correct: 0.36, wrong: 0.35 };
 /** Bir bosishda ikki marta chalinmasin (umumiy qatlam va sahifaning o'zi). */
 const GAP_MS = 70;
 
@@ -76,13 +76,15 @@ export function uiSound(kind: UiSound, { rate = 1, delay = 0 }: { rate?: number;
   const soft = kind === 'tap' || kind === 'main' || kind === 'select' || kind === 'tab';
   if (soft && now - lastAt < GAP_MS) return true;
   if (!delay) lastAt = now;
+  // Telefon ovozni biroz kechiktirib chiqaradi: harakatga tushadigan tovush shuncha oldin yuboriladi
+  const lag = Math.min(0.12, (c.outputLatency || c.baseLatency || 0));
   const src = c.createBufferSource();
   const g = c.createGain();
   src.buffer = buf;
   src.playbackRate.value = rate;
   g.gain.value = GAIN[kind];
   src.connect(g).connect(c.destination);
-  src.start(delay ? c.currentTime + delay / 1000 : 0);
+  src.start(delay ? Math.max(c.currentTime, c.currentTime + delay / 1000 - lag) : 0);
   return true;
 }
 

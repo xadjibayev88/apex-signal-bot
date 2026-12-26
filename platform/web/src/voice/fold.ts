@@ -43,10 +43,6 @@ export async function foldScene(root: HTMLElement): Promise<boolean> {
   root.classList.add('fold');
   const drop = root.querySelector<HTMLElement>('.vs-drop');
   if (!drop) dropAway(false);
-  if (html.classList.contains('lite')) {
-    await done(root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out', fill: 'forwards' }), 180);
-    return false;
-  }
   const to = dockSpot() ?? { x: W / 2, y: H - 60, d: 44 };
   const from = drop ? center(drop) : { x: W / 2, y: H - 90, d: to.d };
   for (const el of Array.from(root.querySelectorAll<HTMLElement>(PARTS))) {

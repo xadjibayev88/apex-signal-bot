@@ -32,7 +32,7 @@ const ROPE = 1.15;
 const PIVOT = [-(TILE_D + BALL_R + ROPE * Math.sin(HIT * RAD)), 2.2] as const;
 const POST = -1.72;
 const BEAD = [-0.206, 0.798] as const; // tosh ichidagi munchoqning ko'rinadigan joyi
-const PITCH = [1, 1.122, 1.26, 1.498, 1.682, 2];
+const PITCH = [0.92, 1, 1.08, 1.17, 1.26, 1.36];
 
 const LOOK = {
   dark: { film: 'rgba(214,228,255,.10)', side: 'rgba(8,8,44,.55)', rim: 'rgba(226,238,255,.42)', track: 'rgba(255,255,255,.15)', shade: '2,2,22', shadeA: 0.5, tube: ['rgba(120,134,255,.42)', 'rgba(206,222,255,.62)', 'rgba(255,255,255,.95)'], rope: 'rgba(232,240,255,.8)' },
@@ -299,9 +299,9 @@ export function pinStage(cv: HTMLCanvasElement, n: number, skin0: Skin, calm: bo
     if (phase === 'fall') return;
     phase = 'fall'; since = performance.now(); ballFrom = Math.min(ball, -14); hits = 0; tone = 'yo'; toneAt = Infinity; tint.fill(0); count = n;
     if (!calm) {
-      uiSound('stone', { rate: 0.78, delay: BALL_MS });
+      uiSound('strike', { delay: BALL_MS });
       for (let i = 1; i < n; i++) uiSound('stone', { rate: PITCH[i - 1], delay: BALL_MS + i * hitGap(n) });
-      uiSound('stone', { rate: 0.62, delay: land });
+      uiSound('rest', { delay: land });
     }
     wake();
   };
