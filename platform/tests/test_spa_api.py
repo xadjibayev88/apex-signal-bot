@@ -232,3 +232,38 @@ def test_candles_endpoint_ohlcv_cached_and_stale(monkeypatch):
     sp._CANDLES[("BTCUSDT", "1h")] = (0, d)
     assert sp.candles("BTC", "1h") is d and len(calls) == 2                     # eskirgan bo'lsa ham bo'sh qolmaydi
     assert sp.candles("eth", "7m").status_code == 503 and calls[-1] == ("ETHUSDT", "15m", 300)
+
+
+def test_signal_detail(c):
+    """«So'nggi natijalar» qatori: yopilgan signal qayerda va nima uchun tugagani."""
+    cl, M = c
+    from app import engine
+    from app.db import Session, Signal, Trade
+    M.all_prices = lambda: {}
+
+    def run(prices, close=False):
+        with Session() as s:
+            g = Signal(symbol="BTCUSDT", side="LONG", entry=100, targets=[102.5, 103.75, 105], stop=97.5, leverage=20)
+            s.add(g)
+            s.flush()
+            t = engine.open_trade(s, user=None, symbol="BTCUSDT", side="LONG", leverage=20, stop=97.5, targets=[102.5, 103.75, 105], mode="reference", signal=g, price=100)
+            s.flush()
+            t = t or s.query(Trade).filter_by(signal_id=g.id).one()
+            for p in prices:
+                engine.apply_price(s, t, p)
+                engine._sync_signal(s, t)
+            if close:
+                engine.close_trade(s, t, price=prices[-1] if prices else 101, note="signal muallifi yopdi")
+                engine._sync_signal(s, t)
+            s.commit()
+            return cl.get(f"/api/signals/{g.id}").json()
+    d = run([102.6, 99.9])                       # TP1, keyin kirish narxida
+    assert (d["how"], d["exit"], d["tp"], d["split"]) == ("be", 100, 1, [50, 30, 20]) and 23 < d["result"] < 26
+    d = run([106])                               # hamma maqsad
+    assert (d["how"], d["exit"], d["tp"]) == ("tp", 105, 3) and 64 < d["result"] < 68
+    d = run([97])
+    assert (d["how"], d["exit"], d["tp"]) == ("stop", 97.5, 0) and -53 < d["result"] < -49
+    d = run([101], close=True)
+    assert (d["how"], d["exit"]) == ("manual", 101) and d["closed"] and d["entry"] == 100
+    assert "how" not in run([101])               # hali ochiq
+    assert cl.get("/api/signals/99999").status_code == 404

@@ -1,8 +1,7 @@
 // Bosh sahifa: Binance Futures (Dashboard) + signallar. Signal kartasi — shisha (egasi 2026-12-26): narx suyuqlik naychasida,
 // stop'dan oxirgi maqsadgacha. Bosilsa karta pastga oqib ochiladi (ui/flow.ts): grafik, narx zinapoyasi, savdo tugmalari.
 // Ma'lumot va API o'zgarmagan: /api/signals, signals/{id}/close.
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { T } from '../i18n/T';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { RollNum } from '../components/fx60/RollNumber';
 import { SwipeConfirm } from '../nx/SwipeConfirm';
 import { flow } from '../ui/flow';
@@ -12,6 +11,7 @@ import { Dashboard } from '../components/Dashboard';
 import { ago, fmtPx, reloadAll, sign, useSignals, type Sig } from '../state/data';
 import { accountApi, useAccount } from '../state/account';
 import { Empty } from '../nx/Empty';
+import { Ladder } from '../nx/Ladder';
 import { RealOpen } from '../nx/RealOpen';
 import { SignalCandles } from '../nx/SignalCandles';
 import { VirtualOpen } from '../nx/Virtual';
@@ -111,39 +111,6 @@ function AdminClose({ id }: { id: number }) {
   );
 }
 
-type Step = { key: string; label: ReactNode; px: number; f: number; kind: 'tp' | 'en' | 'sl' | 'now'; hit?: boolean };
-
-/** Foyda yo'nalishidagi narx zinapoyasi: yuqorida eng uzoq TP, pastda SL; hozirgi narx o'z o'rniga qo'yiladi. */
-function Ladder({ g, long }: { g: Sig; long: boolean }) {
-  const entry = g.entry!, stop = g.stop!, targets = g.targets!;
-  const end = targets[targets.length - 1];
-  const span = end - stop || 1;
-  const f = (v: number) => (v - stop) / span;
-  const move = (v: number) => ((long ? v - entry : entry - v) / entry) * 100;
-  const steps: Step[] = [
-    ...targets.map((t, i) => ({ key: `tp${i}`, label: `TP${i + 1}`, px: t, f: f(t), kind: 'tp' as const, hit: i < g.tp })),
-    { key: 'en', label: <T s="Kirish|narx" />, px: entry, f: f(entry), kind: 'en' },
-    { key: 'sl', label: 'SL', px: stop, f: 0, kind: 'sl' },
-  ];
-  if (!g.closed && g.price != null) steps.push({ key: 'now', label: 'Hozir', px: g.price, f: f(g.price), kind: 'now' });
-  steps.sort((a, b) => b.f - a.f || (a.kind === 'now' ? -1 : 1));
-  return (
-    <ol className="nx-lad" aria-label="Narx darajalari">
-      <li className="nx-lad-h" aria-hidden="true"><span className="nx-mono">Daraja</span><span className="nx-mono">Narx</span><span className="nx-mono">Kirishdan</span></li>
-      {steps.map((s) => {
-        const m = s.kind === 'en' ? null : move(s.px);
-        return (
-          <li key={s.key} className={`nx-lad-r ${s.kind} ${s.hit ? 'hit' : ''}`}>
-            <span className="nx-lad-l"><i aria-hidden="true">{s.hit ? <Ic name="check" size={11} /> : null}</i>{s.label}</span>
-            <b>{s.kind === 'now' ? <RollNum text={fmtPx(s.px)} /> : fmtPx(s.px)}</b>
-            <em className={m == null ? '' : m >= 0 ? 'pos' : 'neg'}>{m == null ? '—' : `${m >= 0 ? '+' : ''}${m.toFixed(2)}%`}</em>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-
 /** SL → kirish → oxirgi TP shkalasida hozirgi narx (yo'nalishdan qat'i nazar chapda zarar, o'ngda foyda). */
 function Track({ g }: { g: Sig }) {
   const entry = g.entry!, stop = g.stop!, targets = g.targets!, price = g.price!;
@@ -198,7 +165,6 @@ function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => v
       <div className="nx-sig-chips">
         <span className={`nx-sig-chip st ${s.cls}`}><i aria-hidden="true" />{s.text}</span>
         {g.premium && <span className="nx-sig-chip gold"><Ic name="crown" size={11} /> Premium</span>}
-        {g.stopPct != null && <span className="nx-sig-chip">Stop {+g.stopPct.toFixed(2)}%</span>}
       </div>
 
       {g.locked ? (
@@ -220,7 +186,7 @@ function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => v
               <SignalCandles g={g} />
             </div>
           )}
-          {levels ? <Ladder g={g} long={long} /> : (
+          {levels ? <Ladder g={g} /> : (
             <p className="nx-note">{`Kirish: ${fmtPx(g.entry)} · SL: ${fmtPx(g.stop)}`}</p>
           )}
         </>
@@ -228,7 +194,7 @@ function SignalCard({ g, i, onPremium }: { g: Sig; i: number; onPremium: () => v
 
       {!g.closed && !g.locked && levels && <><RealOpen g={g} /><VirtualOpen g={g} /></>}
       {!g.closed && <AdminClose id={g.id} />}
-      {g.closed && <p className="px-quiet">{`#${g.id} · yopildi ${ago(g.closed)}. Natija marjaga nisbatan hisoblangan.`}</p>}
+      {g.closed && <p className="px-quiet">{`#${g.id} · yopildi ${ago(g.closed)}. Foiz ${g.leverage}x yelka bilan hisoblangan.`}</p>}
       </div>}
     </article>
   );

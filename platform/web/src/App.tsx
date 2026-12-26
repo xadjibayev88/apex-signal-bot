@@ -196,7 +196,7 @@ export function App() {
       <Dock items={NAV_TABS} active={navTab} onSelect={goStable} aiOpen={!!voice} />
       {voice && (
         <Suspense fallback={null}>
-          <VoiceScene from={voice} onClose={closeVoice} onGo={(p) => { setVoice(null); if (p === 'calc') setCalc(true); else if (p === 'chat') setChat(true); else goStable(p); }} />
+          <VoiceScene from={voice} onClose={closeVoice} onGo={(p) => { if (p === 'calc') setCalc(true); else if (p === 'chat') setChat(true); else goStable(p); }} />
         </Suspense>
       )}
       {calc && <Suspense fallback={null}><CalcSheet onClose={() => setCalc(false)} /></Suspense>}

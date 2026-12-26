@@ -2,7 +2,8 @@
 // 1) Barmoq tekkan zahoti element yonga yoyilib, bo'yi pasayadi (100 ms), qo'yib yuborilganda tomchidek tebranib joyiga
 //    qaytadi. Dumaloq tugma ko'proq, tabletka kamroq yoyiladi, keng karta butunicha botadi. Hammasi WAAPI `scale`.
 // 2) Barmoq ostida shisha ichidan yorug'lik yonadi, qo'yib yuborilganda shu nuqtadan suv halqasi tarqaladi. Ikkalasi
-//    body'dagi alohida qatlamda, element shaklida kesiladi.
+//    body'dagi alohida qatlamda, element shaklida kesiladi. Burchaksiz narsa (ro'yxat qatori, havola, ustun) yumshoq
+//    tabletka bo'lib yonadi: `lightShape`. Aks holda ekranda oq katak ko'rinardi (egasi 2026-12-26).
 // 3) Bosilgan tugmadagi belgi o'z harakatini qiladi: `data-play` (ui/icons.css).
 // 4) CSS'dagi eski `:active { transform }` qoidalari olib tashlanadi: Android'da ular 100 ms kech ishlab, uzilib qaytardi.
 // 5) Bosilganda (aylantirishda emas) — turiga mos ovoz (engine/uisound.ts) va yengil tebranish.
@@ -82,17 +83,47 @@ function goneFrom(el: HTMLElement, was: DOMRect): boolean {
   return r.width === 0 || dx > MOVED_PX || dy > MOVED_PX;
 }
 
-interface Ink { box: HTMLElement; follow: (x: number, y: number) => void; release: () => void }
+export interface Box { left: number; top: number; right: number; bottom: number }
+/** Shundan kichik burchak — «burchaksiz»: yorug'lik elementning o'z shaklida emas, tabletka bo'lib yonadi. */
+const SHARP_PX = 10;
+const SOFT_R = 20, SOFT_OUT = 10, SOFT_EDGE = 6, SOFT_MIN_H = 36;
 
-function ink(el: HTMLElement, rect: DOMRect, cs: CSSStyleDeclaration, x: number, y: number): Ink | null {
-  if (rect.width < 8 || rect.height < 8) return null;
-  const rgb = lightOf(cs);
+/** Burchaksiz elementning yorug'ligi: yonlariga biroz chiqadi, lekin kartasining ichida qoladi; juda past bo'lsa bo'yi oshadi.
+    `pad` — elementning o'z chetki bo'shlig'i: u yo'q bo'lsa yorug'lik ichkariga tortilmaydi (belgi tashqarida qolmasin). */
+export function softShape(r: Box, card: Box | null, pad = SOFT_OUT): Box & { radius: number } {
+  const more = Math.max(0, (SOFT_MIN_H - (r.bottom - r.top)) / 2);
+  let left = r.left - SOFT_OUT, right = r.right + SOFT_OUT, top = r.top - more, bottom = r.bottom + more;
+  if (card) {
+    const edge = pad < SOFT_EDGE ? 0 : SOFT_EDGE;
+    left = Math.max(left, card.left + edge); right = Math.min(right, card.right - edge);
+    top = Math.max(top, card.top + SOFT_EDGE); bottom = Math.min(bottom, card.bottom - SOFT_EDGE);
+  }
+  return { left, top, right, bottom, radius: Math.max(0, Math.min(SOFT_R, (bottom - top) / 2, (right - left) / 2)) };
+}
+
+const rounded = (cs: CSSStyleDeclaration): boolean => cs.borderTopLeftRadius.endsWith('%') || (parseFloat(cs.borderTopLeftRadius) || 0) >= SHARP_PX;
+function cardOf(el: HTMLElement): Box | null {
+  for (let p = el.parentElement, n = 0; p && p !== document.body && n < 7; p = p.parentElement, n++) if (rounded(getComputedStyle(p))) return p.getBoundingClientRect();
+  return null;
+}
+
+interface Ink { box: HTMLElement; follow: (x: number, y: number) => void; release: () => void }
+/** Yorug'lik shuncha vaqtdan keyin har qanday holatda ham o'chadi (WebView harakat tugaganini aytmay qolsa ham). */
+const INK_MS = 460, INK_LIMIT_MS = 760;
+/** Oyna ichida bosilsa yorug'lik hammasidan ustda, sahifada bosilsa — menyu ostida (menyu ustiga chiqib ketmasin). */
+const LAYERS = 'body > :not(#root), .ch-fab, .bar, .sidebar';
+
+function ink(el: HTMLElement, own: DOMRect, cs: CSSStyleDeclaration, x: number, y: number): Ink | null {
+  if (own.width < 8 || own.height < 8) return null;
+  const rgb = lightOf(cs), soft = rounded(cs) ? null : softShape(own, cardOf(el), parseFloat(cs.paddingLeft) || 0);
+  const at = soft ?? own, w = at.right - at.left, h = at.bottom - at.top;
+  if (w < 8 || h < 8) return null;
   const box = document.createElement('div');
-  box.className = 'tap-ink-box';
+  box.className = `tap-ink-box ${soft ? 'soft' : ''}`;
   box.setAttribute('aria-hidden', 'true');
-  box.style.cssText = `left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;border-radius:${cs.borderRadius};--l:${rgb};`;
+  box.style.cssText = `left:${at.left}px;top:${at.top}px;width:${w}px;height:${h}px;border-radius:${soft ? `${soft.radius}px` : cs.borderRadius};z-index:${el.closest(LAYERS) ? 9990 : 39};--l:${rgb};`;
   const glow = document.createElement('i');
-  const lx = x - rect.left, ly = y - rect.top;
+  const lx = x - at.left, ly = y - at.top;
   glow.style.left = `${lx}px`;
   glow.style.top = `${ly}px`;
   box.appendChild(glow);
@@ -105,14 +136,15 @@ function ink(el: HTMLElement, rect: DOMRect, cs: CSSStyleDeclaration, x: number,
     release: () => {
       if (gone) return;
       gone = true;
-      const far = Math.hypot(Math.max(lx, rect.width - lx), Math.max(ly, rect.height - ly)) * 1.15;
+      const far = Math.hypot(Math.max(lx, w - lx), Math.max(ly, h - ly)) * 1.15;
       const ring = document.createElement('s');
       ring.style.cssText = `left:${lx - far}px;top:${ly - far}px;width:${far * 2}px;height:${far * 2}px;`;
       box.appendChild(ring);
       ring.animate([{ transform: 'scale(.14)', opacity: 1 }, { transform: 'scale(1)', opacity: 0 }], { duration: 620, easing: 'cubic-bezier(.16, .8, .3, 1)', fill: 'forwards' });
-      glow.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 460, easing: 'ease-out', fill: 'forwards' }).onfinish = () => box.remove();
+      box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: INK_MS, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'forwards' }).onfinish = () => box.remove();
+      window.setTimeout(() => box.remove(), INK_LIMIT_MS);
       // Sahifa almashdi yoki tugma surildi — yorug'lik eski joyda osilib qolmaydi.
-      for (const ms of [40, 120]) window.setTimeout(() => box.isConnected && goneFrom(el, rect) && box.remove(), ms);
+      for (const ms of [40, 120]) window.setTimeout(() => box.isConnected && goneFrom(el, own) && box.remove(), ms);
     },
   };
 }

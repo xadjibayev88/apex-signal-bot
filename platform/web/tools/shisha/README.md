@@ -10,7 +10,8 @@ Muhit: Python 3.13 (`pip install bpy==5.3.1 numpy scipy pillow opencv-python-hea
 | Tugma va karta qirrasi (9 bo'lak) | `qirra.py kun\|tun chiqish.webp` | `ui/qirra-{kun,tun}.webp` |
 | Jonli shakllar | model: buqa va ayiq — `tozala.py` (silliqlash) → `jon/suyak.py` (yengillashtirish, suyak qo'yish), raketa — `jon/raketa.py`, qolgan hammasi (tanga, logotipli tanga `token`, qalqon, shamlar, strelka, olmos, dasta, vilka, signal, suhbat, halqa, kalit, qulf, gildirak, yulduz, chaqmoq) — `jon/buyum.py [nom,…]` (formuladan yasaladi, `pip install scikit-image meshoptimizer`); keyin `jon/joyla.py`; yorug'lik: `jon/osmon.py` (keyin yana `joyla.py`: versiya raqami yangilanadi) | `ui/3d/*` va `src/ui/beastRig.ts` |
 | Ularning zaxira rasmi | `node jon/sahna/poster.cjs [bull,coin,…]` | `ui/art/*-{kun,tun}.webp` |
-| Harakatsiz qo'ng'iroq, raqamlar, AI tomchisi | `buyum/` (three.js) | `ui/art/bell-*.webp`, `ui/raqam-*.webp`, `ui/tomchi*.webp` |
+| Harakatsiz qo'ng'iroq, raqamlar | `buyum/` (three.js) | `ui/art/bell-*.webp`, `ui/raqam-*.webp` |
+| AI tomchisi (ichida aurora tutuni) | `node tomchi.cjs`: ilovadagi jonli tomchi shaderidan (`src/ui/dropPaint.ts`) olinadi. Rasm o'zgarsa, manzilidagi `?v=` raqami ham oshiriladi (`index.html`, `ui/Drop.tsx`, `nx/Art3D.tsx`) | `ui/tomchi*.webp` |
 | PIN toshlari | `pin/hammasi.sh` → `pin/atlas.py` | `ui/pin/*.webp` va `src/ui/pinKadr.ts` |
 | Tovushlar | `ovoz.py` | `sfx/ui/*.wav` |
 

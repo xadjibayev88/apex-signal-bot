@@ -12,8 +12,10 @@ import { tr } from '../i18n';
 import { GO_LABEL } from '../nx/aiApi';
 import { useSkin } from '../nx/useSkin';
 import { LiveDrop } from '../ui/Drop';
+import { freeDrop, popDrop, pullDrop } from '../ui/dropLive';
 import { Aura } from './aura';
 import { Cards } from './Cards';
+import { dropAway, foldScene, landDrop, liftDrop } from './fold';
 import { askMic } from './mic';
 import { agree, agreed, finger, markVoice, type VoiceOpen } from './open';
 import { words } from './pace';
@@ -39,6 +41,8 @@ const TROUBLE: Record<Trouble, string> = {
 const TYPE_FOR: readonly (Trouble | null)[] = ['denied', 'nomic', 'limit', 'off'];
 const ASK = ['Bitkoin narxi qancha?', 'Ochiq signallar qanday?', 'Bu haftalik natija qanday?', 'Avto-savdo qanday ishlaydi?'];
 const BYE_MS = 240;
+/** Boshqa bo'limga o'tilsa: avval sahifa oyna ortida almashadi, keyin oyna yig'iladi. */
+const SWAP_MS = 90;
 
 /** Matn bo'yi o'zgarganda qatorlar sakramaydi, yangi joyiga sirg'alib chiqadi. */
 function useGlide(dep: unknown) {
@@ -92,22 +96,43 @@ function Typing({ focus, onSend, onMic, onClose }: { focus: boolean; onSend: (q:
 
 export function VoiceScene({ from, onClose, onGo }: { from: VoiceOpen; onClose: () => void; onGo: (p: Page) => void }) {
   const talk = useMemo(() => { const t = new Talk(); t.mute = !agreed(); return t; }, []);
-  const s = useSyncExternalStore(talk.sub, talk.get);
+  const now = useSyncExternalStore(talk.sub, talk.get), kept = useRef<typeof now | null>(null);
+  const s = kept.current ?? now; // yopilayotganda ekrandagi yozuv almashmaydi
   const [consent, setConsent] = useState(() => !agreed());
   const [asking, setAsking] = useState(false);
   const [typing, setTyping] = useState<'' | 'open' | 'focus'>('');
   const [plain, setPlain] = useState(false);
+  const root = useRef<HTMLDivElement>(null), light = useRef<Aura | null>(null), done = useRef(onClose);
+  done.current = onClose;
   const cv = useRef<HTMLCanvasElement>(null), skin = useSkin(), day = useRef(skin === 'light');
   day.current = skin === 'light';
+  /** Mikrofon va ovoz darhol to'xtaydi, oyna esa menyudagi tomchiga yig'iladi. */
+  const close = useCallback(() => {
+    const el = root.current;
+    if (kept.current) return;
+    kept.current = talk.snap;
+    talk.still();
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    if (!el || reducedMotion()) return done.current();
+    light.current?.fold();
+    void foldScene(el).then((flew) => { el.dataset.gone = '1'; done.current(); if (flew) landDrop(); });
+  }, [talk]);
+  useLayoutEffect(() => {
+    dropAway(true);
+    if (root.current) liftDrop(root.current);
+    return () => dropAway(false);
+  }, []);
   const go = useRef(onGo);
   go.current = onGo;
-  talk.onGo = useCallback((p: Page) => go.current(p), []);
+  const leaveTo = useCallback((p: Page) => { go.current(p); window.setTimeout(close, SWAP_MS); }, [close]);
+  talk.onGo = leaveTo;
   const level = useCallback(() => talk.level, [talk]);
 
   // Tomchi: tez bosish — jonli suhbat (tinglab turgan bo'lsa yuboradi yoki to'xtatadi), uzoq bosish — savol qo'yib yuborilganda tugaydi
   const held = useRef(0), before = useRef<'' | 'quiet' | 'spoke'>(''), armed = useRef(!finger.down);
   const release = useCallback(() => {
     if (!armed.current) window.setTimeout(() => { armed.current = true; }, ARM_MS);
+    freeDrop();
     if (!held.current) return;
     const tap = performance.now() - held.current < TAP_MS;
     held.current = 0;
@@ -133,25 +158,31 @@ export function VoiceScene({ from, onClose, onGo }: { from: VoiceOpen; onClose: 
   }, []);
   useEffect(() => { if (!consent && TYPE_FOR.includes(s.trouble)) setTyping((t) => t || 'open'); }, [s.trouble, consent]);
   useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && close();
+    const back = (e: Event) => { e.preventDefault(); close(); }; // Telegram'ning «orqaga» tugmasi
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     window.addEventListener('pointerup', release);
     window.addEventListener('pointercancel', release);
     window.addEventListener('keydown', esc);
+    window.addEventListener('apex:back', back);
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener('pointerup', release);
       window.removeEventListener('pointercancel', release);
       window.removeEventListener('keydown', esc);
+      window.removeEventListener('apex:back', back);
     };
-  }, [release, onClose]);
+  }, [release, close]);
   useEffect(() => () => talk.close(), [talk]);
   useEffect(() => {
     if (!cv.current || reducedMotion() || document.documentElement.classList.contains('lite')) return setPlain(true);
-    const a = new Aura(cv.current, () => ({ phase: talk.snap.phase, level: talk.level, day: day.current }));
+    const el = cv.current, lost = () => setPlain(true);
+    const a = new Aura(el, () => ({ phase: talk.snap.phase, level: talk.level, day: day.current }));
+    light.current = a;
     void a.ready().then((ok) => (ok ? a.run() : setPlain(true)));
-    return () => a.free();
+    el.addEventListener('webglcontextlost', lost);
+    return () => { el.removeEventListener('webglcontextlost', lost); light.current = null; a.free(); };
   }, [talk]);
 
   const allow = async () => {
@@ -174,7 +205,12 @@ export function VoiceScene({ from, onClose, onGo }: { from: VoiceOpen; onClose: 
     uiSound('on');
     converse();
   };
-  const down = (e: RPointer) => { if (e.isPrimary && !e.button) press(); };
+  const follow = (e: RPointer) => { // tomchi barmoqqa ergashib cho'ziladi
+    if (!e.buttons) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    pullDrop(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2);
+  };
+  const down = (e: RPointer) => { if (!e.isPrimary || e.button) return; press(); popDrop(0.5); follow(e); };
   const key = (e: React.KeyboardEvent, on: boolean) => {
     if (e.key !== ' ' && e.key !== 'Enter') return;
     e.preventDefault();
@@ -191,8 +227,9 @@ export function VoiceScene({ from, onClose, onGo }: { from: VoiceOpen; onClose: 
   }, [fresh]);
   const note = s.trouble ? s.note || TROUBLE[s.trouble] : '';
   return createPortal(
-    <div className={`vs ${s.phase} ${plain ? 'plain' : ''} ${consent ? 'ask' : ''}`} role="dialog" aria-modal="true" aria-label="Apex bilan ovozli suhbat"
+    <div ref={root} className={`vs ${s.phase} ${plain ? 'plain' : ''} ${consent ? 'ask' : ''}`} role="dialog" aria-modal="true" aria-label="Apex bilan ovozli suhbat"
       onClickCapture={(e) => { if (!armed.current) { e.stopPropagation(); e.preventDefault(); } }}>
+      <i className="vs-bg" aria-hidden="true" />
       <canvas className="vs-aura" ref={cv} aria-hidden="true" />
       <Cards cards={s.cards} />
 
@@ -225,7 +262,7 @@ export function VoiceScene({ from, onClose, onGo }: { from: VoiceOpen; onClose: 
                 </div>
               )}
               {s.phase === 'idle' && s.go.some((g) => GO_LABEL[g]) && (
-                <p className="vs-go">{s.go.filter((g) => GO_LABEL[g]).map((g) => <button key={g} type="button" onClick={() => onGo(g as Page)}>{GO_LABEL[g]} <Ic name="arrow" size={16} /></button>)}</p>
+                <p className="vs-go">{s.go.filter((g) => GO_LABEL[g]).map((g) => <button key={g} type="button" onClick={() => leaveTo(g as Page)}>{GO_LABEL[g]} <Ic name="arrow" size={16} /></button>)}</p>
               )}
             </div>
           )}
@@ -233,20 +270,20 @@ export function VoiceScene({ from, onClose, onGo }: { from: VoiceOpen; onClose: 
       )}
       <p className="sr-only" aria-live="polite" data-no-i18n="">{s.phase === 'idle' ? s.ai : ''}</p>
 
-      {!consent && (typing ? <Typing focus={typing === 'focus'} onSend={(q) => talk.write(q)} onMic={speak} onClose={onClose} /> : (
+      {!consent && (typing ? <Typing focus={typing === 'focus'} onSend={(q) => talk.write(q)} onMic={speak} onClose={close} /> : (
         <div className="vs-bar">
           <button type="button" className="nx-icon-btn" onClick={write} aria-label="Yozib so'rash"><Ic name="pencil" size={22} /></button>
           <button
             type="button" className="vs-drop" data-no-press="" data-sfx="off" aria-label={s.phase === 'listen' ? 'Savolni yuborish' : 'Gapirish uchun bosing'} aria-pressed={s.phase === 'listen'}
-            onPointerDown={down} onKeyDown={(e) => key(e, true)} onKeyUp={(e) => key(e, false)} onContextMenu={(e) => e.preventDefault()}
+            onPointerDown={down} onPointerMove={follow} onKeyDown={(e) => key(e, true)} onKeyUp={(e) => key(e, false)} onContextMenu={(e) => e.preventDefault()}
           >
-            <LiveDrop size={108} rich think={s.phase === 'think'} beat={s.turn} level={level} />
+            <LiveDrop size={108} think={s.phase === 'think'} beat={s.turn} level={level} />
           </button>
-          <button type="button" className="nx-icon-btn" onClick={onClose} data-sfx="close" aria-label="Yopish"><Ic name="close" size={24} /></button>
+          <button type="button" className="nx-icon-btn" onClick={close} data-sfx="close" aria-label="Yopish"><Ic name="close" size={24} /></button>
           <p className="vs-hint" key={s.phase + s.latched + s.hot}>{s.phase !== 'listen' ? HINT[s.phase] : !s.hot ? WARMING : s.latched ? LATCHED : HINT.listen}</p>
         </div>
       ))}
-      {consent && <button type="button" className="nx-icon-btn vs-x" onClick={onClose} data-sfx="close" aria-label="Yopish"><Ic name="close" size={22} /></button>}
+      {consent && <button type="button" className="nx-icon-btn vs-x" onClick={close} data-sfx="close" aria-label="Yopish"><Ic name="close" size={22} /></button>}
     </div>,
     document.body,
   );

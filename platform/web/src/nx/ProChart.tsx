@@ -5,7 +5,7 @@ import type { AutoscaleInfo, IChartApi, ISeriesApi, ISeriesPrimitive, MouseEvent
 import { currentLang, monthShort } from '../i18n';
 import { clampRange, legendOf, toBars, withLive, type Row } from './prochart';
 
-export interface Zone { entry: number; stop: number; targets: number[]; hit: number; long: boolean; from?: number }
+export interface Zone { entry: number; stop: number; targets: number[]; hit: number; long: boolean; from?: number; /** Yopilgan savdo: tugagan sham vaqti va chiqish narxi. */ to?: number; exit?: number }
 interface Props { rows: Row[] | null; live?: number | null; zone?: Zone; height?: number; daily?: boolean; label: string; fmt: (n: number) => string; decimals: number; fit?: boolean; credit?: boolean }
 
 /** Har qanday CSS rangni (color-mix, oklch ham) rgba matnga aylantiradi — kanvas kutubxonasi shuni tushunadi. */
@@ -20,17 +20,24 @@ function rgba(color: string, alpha = 1): string {
   return `rgba(${r},${gg},${b},${((a / 255) * alpha).toFixed(3)})`;
 }
 
-/** Kirishdan TP gacha yashil, SL gacha qizil zona — TradingView'dagi Long/Short asbobi kabi. */
-function zonePrimitive(chart: IChartApi, series: ISeriesApi<'Candlestick'>, z: Zone, up: string, down: string): ISeriesPrimitive<Time> {
+/** Kirishdan TP gacha yashil, SL gacha qizil zona — TradingView'dagi Long/Short asbobi kabi. Yopilgan savdoda zona chiqishda tugaydi
+    va kirishdan chiqishgacha chiziq tortiladi. */
+function zonePrimitive(chart: IChartApi, series: ISeriesApi<'Candlestick'>, z: Zone, up: string, down: string, path: string): ISeriesPrimitive<Time> {
   const draw = (target: { useBitmapCoordinateSpace: (f: (s: { context: CanvasRenderingContext2D; bitmapSize: { width: number; height: number }; horizontalPixelRatio: number; verticalPixelRatio: number }) => void) => void }) => {
     target.useBitmapCoordinateSpace(({ context: g, bitmapSize, horizontalPixelRatio: hx, verticalPixelRatio: vx }) => {
       const y = (p: number) => { const c = series.priceToCoordinate(p); return c == null ? null : c * vx; };
       const en = y(z.entry), sl = y(z.stop), tp = y(z.targets[z.targets.length - 1]);
       if (en == null || sl == null || tp == null) return;
       const x0 = z.from ? chart.timeScale().timeToCoordinate(z.from as UTCTimestamp) : null;
-      const x = Math.max(0, (x0 ?? 0) * hx), w = bitmapSize.width - x;
+      const x1 = z.to ? chart.timeScale().timeToCoordinate(z.to as UTCTimestamp) : null;
+      const x = Math.max(0, (x0 ?? 0) * hx), w = (x1 == null ? bitmapSize.width : Math.max(x + 2 * hx, x1 * hx)) - x;
       g.fillStyle = up; g.fillRect(x, Math.min(en, tp), w, Math.abs(tp - en));
       g.fillStyle = down; g.fillRect(x, Math.min(en, sl), w, Math.abs(sl - en));
+      const ex = z.exit == null ? null : y(z.exit);
+      if (ex == null || x1 == null || x0 == null) return;
+      g.strokeStyle = g.fillStyle = path; g.lineWidth = 1.6 * hx; g.setLineDash([5 * hx, 4 * hx]);
+      g.beginPath(); g.moveTo(x0 * hx, en); g.lineTo(x1 * hx, ex); g.stroke(); g.setLineDash([]);
+      for (const [cx, cy] of [[x0 * hx, en], [x1 * hx, ex]]) { g.beginPath(); g.arc(cx, cy, 4 * hx, 0, 7); g.fill(); }
     });
   };
   const view = { zOrder: () => 'bottom' as const, renderer: () => ({ draw }) };
@@ -45,7 +52,7 @@ export function ProChart({ rows, live, zone, height = 236, daily, label, fmt, de
   const [fail, setFail] = useState(false);
   const [pick, setPick] = useState<ReturnType<typeof legendOf> | null>(null);
   const bars = rows ? toBars(rows) : null;
-  const key = `${zone?.entry}|${zone?.stop}|${zone?.targets.join()}|${zone?.hit}|${zone?.from}|${decimals}|${daily}`;
+  const key = `${zone?.entry}|${zone?.stop}|${zone?.targets.join()}|${zone?.hit}|${zone?.from}|${zone?.to}|${zone?.exit}|${decimals}|${daily}`;
 
   useEffect(() => {
     const el = box.current;
@@ -70,14 +77,14 @@ export function ProChart({ rows, live, zone, height = 236, daily, label, fmt, de
       });
       const k = chart.addSeries(L.CandlestickSeries, {
         upColor: up, downColor: dn, wickUpColor: up, wickDownColor: dn, borderVisible: false,
-        priceFormat: { type: 'price', precision: decimals, minMove: 1 / 10 ** decimals }, priceLineStyle: L.LineStyle.Dotted,
+        priceFormat: { type: 'price', precision: decimals, minMove: 1 / 10 ** decimals }, priceLineStyle: L.LineStyle.Dotted, lastValueVisible: !zone?.to, priceLineVisible: !zone?.to,
         autoscaleInfoProvider: (base: () => AutoscaleInfo | null) => clampRange(base(), range.current),
       });
       const v = chart.addSeries(L.HistogramSeries, { priceScaleId: 'hajm', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
       v.priceScale().applyOptions({ scaleMargins: { top: 0.84, bottom: 0 } });
       if (zone) {
         range.current = { lo: Math.min(zone.stop, zone.entry, ...zone.targets), hi: Math.max(zone.stop, zone.entry, ...zone.targets) };
-        k.attachPrimitive(zonePrimitive(chart, k, zone, col('--nx-mint', 0.13), col('--nx-coral', 0.13)));
+        k.attachPrimitive(zonePrimitive(chart, k, zone, col('--nx-mint', 0.13), col('--nx-coral', 0.13), col('--t1')));
         const line = (price: number, color: string, title: string, style: number) => k.createPriceLine({ price, color, title, lineWidth: 1, lineStyle: style, axisLabelVisible: true });
         line(zone.entry, col('--nx-violet'), '', L.LineStyle.Solid);
         line(zone.stop, dn, 'SL', L.LineStyle.Dashed);
@@ -108,7 +115,9 @@ export function ProChart({ rows, live, zone, height = 236, daily, label, fmt, de
     a.k.setData(list.map((b) => ({ ...b, time: b.time as UTCTimestamp })));
     a.v.setData(list.map((b) => ({ time: b.time as UTCTimestamp, value: b.volume, color: b.close >= b.open ? a.up : a.dn })));
     const at = zone?.from ? list.findIndex((b) => b.time >= zone.from!) : -1; // signal boshlangan joy ham ko'rinsin
+    const over = zone?.to ? list.findIndex((b) => b.time >= zone.to!) : -1;
     if (fit) a.chart.timeScale().fitContent();
+    else if (at >= 0 && over >= 0) { const pad = Math.max(10, Math.round((over - at) * 0.35)); a.chart.timeScale().setVisibleLogicalRange({ from: Math.max(-1, at - pad), to: Math.min(list.length + 3, over + pad) }); }
     else a.chart.timeScale().setVisibleLogicalRange({ from: Math.max(-1, Math.min(list.length - 72, at > 0 ? at - 12 : list.length)), to: list.length + 3 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, n, t0, t1]);
@@ -120,7 +129,9 @@ export function ProChart({ rows, live, zone, height = 236, daily, label, fmt, de
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, live]);
 
-  const last = bars?.length ? legendOf(withLive(bars, live)[n - 1], bars[n - 1].time) : null;
+  // Yopilgan savdoda yozuv ham chiqish shamini ko'rsatadi, hozirgi bozorni emas
+  const done = zone?.to && bars ? bars.findIndex((b) => b.time >= zone.to!) : -1;
+  const last = !bars?.length ? null : done >= 0 ? legendOf(bars[done], bars[done].time) : legendOf(withLive(bars, live)[n - 1], bars[n - 1].time);
   const s = pick ?? last;
   const when = (t: number) => { // vaqt allaqachon foydalanuvchi soatida — UTC deb o'qiladi
     const d = new Date(t * 1000), day = `${d.getUTCDate()}${currentLang() === 'uz' ? '-' : ' '}${monthShort(d.getUTCMonth())}`;

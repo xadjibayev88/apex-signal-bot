@@ -153,6 +153,9 @@ export class Talk {
   /** Jonli suhbat tugadi: tinglash to'xtaydi, AI boshlagan gapini aytib bo'ladi. */
   pause(): void { this.free = false; this.quit(); }
 
+  /** Oyna yopilyapti: tinglash ham, gap ham shu zahoti to'xtaydi (aloqani `close` uzadi). */
+  still(): void { this.pause(); if (this.snap.phase === 'speak') this.cut(); }
+
   /** Tez bosib qo'yib yuborildi: tinglash davom etadi, jim bo'lganda o'zi yuboradi. */
   latch(): void { this.free = true; if (this.snap.phase === 'listen') this.set({ latched: true }); }
 

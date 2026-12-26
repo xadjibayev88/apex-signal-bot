@@ -266,6 +266,29 @@ def signals(request: Request, q: str = "", res: str = "", days: int = 0, limit: 
     return {"signals": [_sig(g, refs.get(g.id), prices, see) for g in sigs], "premium": see}
 
 
+def _ending(t: Trade) -> dict:
+    """Signal savdosi qayerda va nima uchun tugagani, har maqsadda qancha qismi yopilgani."""
+    note = t.note or ""
+    how = ("tp" if t.targets and t.tp_hit >= len(t.targets) else "liq" if "likvid" in note else "be" if "zararsiz" in note
+           else "stop" if note.startswith("stop") else "manual")
+    end = {"tp": t.targets[-1][0] if t.targets else t.last_price, "be": t.entry_price, "stop": t.stop}.get(how, t.last_price)
+    return {"how": how, "exit": end, "split": [round(w) for _, w in t.targets]}
+
+
+@router.get("/signals/{sid}")
+def signal_one(sid: int, request: Request, s=Depends(M.db)):
+    """Bitta signal tafsiloti («So'nggi natijalar» qatori bosilganda)."""
+    g = s.get(Signal, sid)
+    if g is None:
+        return _err("Signal topilmadi", 404)
+    u = s.get(User, request.session.get("uid") or 0)
+    ref = s.scalars(select(Trade).where(Trade.mode == "reference", Trade.signal_id == g.id)).first()
+    d = _sig(g, ref, {} if g.closed else M.all_prices(), bl.is_premium(s, u) if u else False)
+    if g.closed and ref is not None and ref.status == "closed":
+        d.update(_ending(ref))
+    return d
+
+
 @router.get("/stats")
 def stats(request: Request, s=Depends(M.db)):
     u = s.get(User, request.session.get("uid") or 0)

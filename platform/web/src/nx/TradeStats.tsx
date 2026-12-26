@@ -78,7 +78,7 @@ function Calendar({ days, pct, children }: { days: Day[]; pct: boolean; children
           return <button key={id} type="button" disabled={!d} className={`${t} ${at === id ? 'on' : ''}`} style={{ '--a': d && t ? .14 + .42 * Math.abs(d.net) / max : 0 } as CSSProperties} aria-label={`${k + 1}-kun${d ? `: ${show(d.net)}` : ''}`} onClick={() => setAt(at === id ? null : id)}><i>{k + 1}</i>{t && <b>{short(d!.net)}</b>}</button>;
         })}
       </div>
-      {pct && <p className="nx-note">Signallar natijasi, marjaga nisbatan foiz yig'indisi. Bu shaxsiy hisobingiz foydasi emas.</p>}
+      {pct && <p className="nx-note">Signallar natijasi: yelka bilan hisoblangan foizlar yig'indisi. Bu shaxsiy hisobingiz foydasi emas.</p>}
     </section>
   );
 }

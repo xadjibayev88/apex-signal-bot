@@ -5,6 +5,8 @@ import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type C
 import { Ic, type IconName } from '../components/Icons';
 import { haptic } from '../engine/tgui';
 import { reducedMotion } from '../engine/reduce-motion';
+import { DockDrop } from '../ui/Drop';
+import { popDrop } from '../ui/dropLive';
 import { useLens } from '../ui/lens';
 import { whenCalm } from '../engine/calm';
 import { loadVoice, openVoice, takeTip } from '../voice/open';
@@ -52,6 +54,7 @@ function DockInner<T extends string>({ items, active, onSelect, aiOpen }: { item
     if (!e.isPrimary || e.button) return;
     setSwell(true);
     setTip(false);
+    popDrop(0.7);
     void loadVoice().catch(() => undefined);
     hold.current = window.setTimeout(() => {
       letGo();
@@ -142,7 +145,7 @@ function DockInner<T extends string>({ items, active, onSelect, aiOpen }: { item
             key="ai" type="button" className={`nx-dock-ai ${aiOpen ? 'on' : ''} ${swell ? 'swell' : ''}`} aria-label="Apex AI bilan ovozli suhbat"
             onPointerDown={pressAi} onContextMenu={(e) => e.preventDefault()} onClick={() => { haptic('light'); openVoice(false); }}
           >
-            <img src="./ui/tomchi-sm.webp" alt="" width={62} height={62} draggable={false} />
+            <DockDrop />
             <span className="nx-dock-l">Apex AI</span>
           </button>
         ),

@@ -1,6 +1,7 @@
 // Signallar, natijalar va balans: serverdan olinadi, xotirada keshlanadi (sahifalar orasida qayta yuklanmaydi).
 import { useEffect, useState } from 'react';
 import type { Control } from '../nx/control';
+import { signed } from '../nx/ladder';
 
 export interface Sig {
   id: number;
@@ -191,7 +192,7 @@ if (typeof window !== 'undefined') {
 
 export const fmtPx = (v?: number | null) =>
   v == null ? '—' : v >= 1000 ? v.toLocaleString('en-US', { maximumFractionDigits: 2 }).replace(/,/g, ' ') : v >= 1 ? String(+v.toPrecision(6)) : String(+v.toPrecision(4));
-export const sign = (v: number, d = 1) => `${v > 0 ? '+' : ''}${v.toFixed(d)}`;
+export const sign = signed;
 export const ago = (ms: number) => {
   const s = Math.max(0, (Date.now() - ms) / 1000);
   if (s < 60) return 'hozirgina';

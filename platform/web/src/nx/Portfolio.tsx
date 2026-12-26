@@ -5,11 +5,11 @@ import { T } from '../i18n/T';
 import { memo, useState, type CSSProperties } from 'react';
 import { Ic } from '../components/Icons';
 import { BnMark } from './BnMark';
-import { Money } from '../components/ao/Money';
 import { useAccount } from '../state/account';
 import { traded, usePortfolio, type Balance } from '../state/data';
 import { AreaChart } from './AreaChart';
 import { series, type PfSpan, type Pt } from './chart';
+import { HideAmount } from './HideAmount';
 
 const SPANS: [PfSpan, string, string][] = [['day', 'Kun', 'bugun'], ['week', 'Hafta', '7 kunda'], ['month', 'Oy', '30 kunda'], ['all', '90 kun', '90 kunda']];
 export const money = (v: number, plus = false) => `${v < 0 ? '−' : plus && v > 0 ? '+' : ''}$${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -42,7 +42,7 @@ export const FuturesHero = memo(function FuturesHero({ b }: { b: Balance }) {
         <p className="nx-err"><Ic name="warning" size={16} /> <span>Binance javob bermadi. Keyinroq yangilanadi. {b.error && <span>{b.error}</span>}</span></p>
       ) : (
         <>
-          <div className="px-eq" aria-live="off"><Money value={hit ? hit.v : eq} quick={!!hit} /></div>
+          <HideAmount className="px-eq" value={hit ? hit.v : eq} quick={!!hit} />
           <p className="px-eq-s">
             {hit ? <><Ic name="clock" size={17} /><span>{when(hit, span)}, <span>{source}</span></span></> : p ? <><Ic name={p.net < -0.004 ? 'trenddown' : 'trendup'} size={18} className={tone(p.net)} /><span><T s="{0} {1}, sof natija" v={[<b className={tone(p.net)}>{money(p.net, true)}</b>, tr(words)]} /></span></> : <span>{pf && !pf.ok ? "Natija tarixi hozir o'qilmadi" : 'Natija hisoblanmoqda…'}</span>}
           </p>

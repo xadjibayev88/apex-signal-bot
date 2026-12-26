@@ -37,5 +37,5 @@
 html.lite :is(.bar, .nx-dock, .nx-ai-input, .toast, .pr, .ch-new, .nx-icon-btn, .ch-title, .nx-ai-id), html.lite .sheet, html.lite .ch-sheet, html.lite .modal-back, html.lite .dlg {
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
-html.lite { --bar: rgba(38, 36, 104, .93); --pane: rgba(28, 27, 82, .97); }
+html.lite, html.lite[data-skin='dark'] { --bar: rgba(38, 36, 104, .93); --pane: rgba(28, 27, 82, .985); }
 html.lite[data-skin='light'] { --bar: rgba(240, 242, 255, .94); --pane: rgba(246, 247, 255, .985); }

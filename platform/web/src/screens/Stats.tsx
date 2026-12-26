@@ -14,6 +14,7 @@ import { CoinLogo } from '../components/CoinLogo';
 import { Ic } from '../components/Icons';
 import { ago, sign, useStats, type Stats } from '../state/data';
 import { AccountDays } from '../nx/Portfolio';
+import { ClosedSignal, warmClosed } from '../nx/ClosedSignal';
 import { StrategiesView } from '../nx/Strategies';
 import { ControlView } from '../nx/Control';
 import { TradeStats } from '../nx/TradeStats';
@@ -72,7 +73,7 @@ export function StatsPage() {
         <Art3D key={sum < 0 ? 'b' : 'a'} kind={sum < 0 ? 'bear' : 'bull'} size={118} />
         <span className="nx-mono"><span>Signallar natijasi</span>, {tr(LBL[p]).toLowerCase()}</span>
         {st ? <GlassNum className="ns-big" text={`${val < 0 ? '−' : val > 0 ? '+' : ''}${Math.abs(val).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`} tone={val < 0 ? 'neg' : 'pos'} quick={!!hit} /> : <span className="ao-skel ns-skel" aria-busy="true" />}
-        <span className="ns-sub">{`${d?.n ?? 0} ta yopilgan signal · marjaga nisbatan, yig'indi`}</span>
+        <span className="ns-sub">{`${d?.n ?? 0} ta yopilgan signal, yelka bilan yig'indi`}</span>
         <div className="ns-curve"><AreaChart liquid pts={pts} height={112} up={sum >= 0} label="Signallar natijasi" fmt={(v) => `${v.toFixed(1)}%`} onPick={setHit} /></div>
         {d && d.n > 0 && (
           <div className="ns-wl" style={{ '--w': d.w / d.n, '--b': be / d.n } as CSSProperties} aria-label={`${d.w} foydali, ${be} zararsiz, ${d.l} stop`}>
@@ -97,7 +98,7 @@ export function StatsPage() {
       {st && <Bars st={st} />}
       {st?.dist && <Dist d={st.dist} />}
       <Recent st={st} />
-      <p className="nx-note ns-note">Natijalar signallar bo'yicha, marjaga nisbatan hisoblangan. O'tgan natija kelajakni kafolatlamaydi; futures savdosi yuqori xavfli.</p>
+      <p className="nx-note ns-note">Natijalar signallar bo'yicha, yelka bilan hisoblangan. O'tgan natija kelajakni kafolatlamaydi; futures savdosi yuqori xavfli.</p>
       </>}
     </div>
   );
@@ -179,6 +180,7 @@ function Dist({ d }: { d: NonNullable<Stats['dist']> }) {
 function Recent({ st }: { st: Stats | undefined }) {
   const rows = st?.recent ?? [];
   const dots = rows.slice(0, DOTS).slice().reverse();
+  const [pick, setPick] = useState<Stats['recent'][number] | null>(null);
   return (
     <section className="nx-card ns-recent" aria-label="So'nggi natijalar">
       <header className="nx-card-h"><b>So'nggi natijalar</b><span className="nx-mono">{`oxirgi ${rows.length} ta`}</span></header>
@@ -193,15 +195,17 @@ function Recent({ st }: { st: Stats | undefined }) {
         <div className="ns-empty"><Ic name="calendar" size={28} /><b>Hali yopilgan signal yo'q</b><small>Birinchi signallar yopilishi bilan natijalar shu yerda chiqadi.</small></div>
       )}
       {rows.map((g) => (
-        <div key={g.id} className="ns-row">
+        <button key={g.id} type="button" className="ns-row" onPointerDown={() => warmClosed(g.id)} onClick={() => setPick(g)}>
           <CoinLogo sym={g.base} src={`./api/coin-icon/${encodeURIComponent(g.base.toLowerCase())}`} className="ns-coin" />
           <span className="ns-row-t">
             <b>{g.base}<em className={g.side === 'LONG' ? 'long' : 'short'}>{g.side === 'LONG' ? 'Long' : 'Short'} {g.leverage}x</em></b>
             <small>{g.tp ? `TP${g.tp}` : g.result < -0.0001 ? 'Stop' : 'Zararsiz'} · {ago(g.closed)}</small>
           </span>
           <span className={`ns-res ${tone(g.result)}`}>{sign(g.result)}%</span>
-        </div>
+          <Ic name="caret" size={16} className="ns-go" />
+        </button>
       ))}
+      {pick && <ClosedSignal r={pick} onClose={() => setPick(null)} />}
     </section>
   );
 }

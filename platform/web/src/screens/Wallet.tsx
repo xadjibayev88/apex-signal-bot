@@ -5,11 +5,10 @@ import { dateText, locale, tr } from '../i18n';
 import { T } from '../i18n/T';
 import { Art3D, type ArtKind } from '../nx/Art3D';
 import { Empty } from '../nx/Empty';
+import { HideAmount } from '../nx/HideAmount';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { CoinLogo } from '../components/CoinLogo';
-import { Money } from '../components/ao/Money';
-import { useHidden } from '../components/fx60/LockMorph';
 import { Ic } from '../components/Icons';
 import { postWithProgress, receiptProblem } from '../components/ReceiptDrop';
 import { todayPnl } from '../components/Dashboard';
@@ -39,7 +38,6 @@ let introDone = false;
 
 export function WalletPage() {
   const { me, refresh } = useAccount();
-  const [hidden, setHidden] = useHidden('apex.hideBalance');
   const [first] = useState(() => { const f = !introDone; introDone = true; return f; });
   const [w, setW] = useState<W | null>(null);
   const [failed, setFailed] = useState(false);
@@ -104,16 +102,11 @@ export function WalletPage() {
   const active = w.balance > 0 && !off;
   return (
     <div className={`page nw ${first ? 'nw-first' : ''}`}>
-      <Head hidden={hidden} onHide={() => setHidden(!hidden)} />
+      <Head />
 
       <section className={`nx-card nw-hero ${rise ? 'rise' : ''}`} aria-label="Umumiy balans">
         <Art3D kind="coin" size={124} />
-        <span className="nx-mono">Umumiy balans, USDT</span>
-        <div className="nw-bal">
-          {hidden ? (
-            <button type="button" className="nw-hidden" onClick={() => setHidden(false)} aria-label="Balansni ko'rsatish">$<i /><i /><i /><i /><i /></button>
-          ) : <Money value={w.balance} />}
-        </div>
+        <HideAmount className="nw-bal" value={w.balance} label="Umumiy balans, USDT" />
         <div className="nw-chips">
           <span className={`nx-state ${active || own ? 'on' : ''}`}><i />{own ? 'Real savdo yoniq' : off ? "Real savdo o'chiq" : active ? 'Avto-savdo faol' : 'Kutilmoqda'}</span>
           {day !== null && <span className={`nx-pill ${day > 0 ? 'pos' : day < 0 ? 'neg' : ''}`}>{`Bugun ${day === 0 ? '$0.00' : signedUsd(day)}`}</span>}
@@ -144,17 +137,8 @@ export function WalletPage() {
   );
 }
 
-function Head({ hidden, onHide }: { hidden?: boolean; onHide?: () => void }) {
-  return (
-    <header className="nw-top">
-      <h1>Balans</h1>
-      {onHide && (
-        <button type="button" className="nx-icon-btn" onClick={onHide} aria-label={hidden ? "Balansni ko'rsatish" : 'Balansni yashirish'}>
-          <Ic name={hidden ? 'eyeoff' : 'eye'} size={24} />
-        </button>
-      )}
-    </header>
-  );
+function Head() {
+  return <header className="nw-top"><h1>Balans</h1></header>;
 }
 
 const TX_FILTERS: [TxFilter, string][] = [['all', 'Hammasi'], ['deposit', "To'ldirish"], ['withdraw', 'Yechish'], ['pnl', 'Savdo']];

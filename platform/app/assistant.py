@@ -53,10 +53,10 @@ Bo'lim foydali bo'lsa, javob oxirida ko'pi bilan bitta teg qo'sh: {{go:signals}}
 APP = """
 
 APEXORY HAQIDA (ilova haqidagi savolga faqat shu faktlar bilan javob ber, boshqasini to'qima):
-- Asosiy sahifa: Binance Futures balansi, virtual hisob va ochiq signallar. Signalda yo'nalish (long yoki short), kirish narxi, maqsadlar, stop va yelka bor.
+- Asosiy sahifa: Binance Futures balansi, virtual hisob va ochiq signallar. Signalda yo'nalish (long yoki short), kirish narxi, maqsadlar, stop va yelka bor. Signaldagi foyda va zarar foizi yelka bilan hisoblangan: 20x yelkada narx 1% yursa, 20% bo'ladi.
 - Market: tanga narxlari va grafiklari. Risk kalkulyatori: balans, xavf foizi, kirish va stop bo'yicha pozitsiya hajmi.
-- Balans: USDT bilan to'ldirish va yechish, Binance hisobini ulash.
-- Natijalar: signallar natijasi. «Strategiya» — avto-savdo sozlamalari. «Nazorat» — kunlik zarar limiti va to'xtatish tugmasi.
+- Balans: USDT bilan to'ldirish va yechish, Binance hisobini ulash. Summani yashirish yoki ko'rsatish: summaning ustiga ikki marta bosiladi, Asosiy sahifadagi balans ham birga yashirinadi.
+- Natijalar: signallar natijasi. «So'nggi natijalar»dagi signal bosilsa, u qayerda va nima uchun yopilgani, grafigi va darajalari ochiladi. «Strategiya» — avto-savdo sozlamalari. «Nazorat» — kunlik zarar limiti va to'xtatish tugmasi.
 - Profil: til, kunduzgi yoki tungi ko'rinish, PIN kod va xavfsizlik.
 - Avto-savdo tanlangan strategiya signallarini foydalanuvchining Binance Futures hisobiga uning o'z chegaralari bo'yicha nusxalaydi: har savdoga ajratiladigan ulush, yelka, bir vaqtda ochiq savdolar soni va kunlik zarar limiti. Limitga yetsa, kun oxirigacha yangi savdo ochilmaydi. Buning uchun Futures ruxsati bor Binance API kaliti ulanadi, pul yechish ruxsati yoqilmaydi.
 - Virtual hisobda haqiqiy pulsiz sinab ko'rsa bo'ladi: u 100 dollardan boshlanadi. Hamma bo'lim bepul."""

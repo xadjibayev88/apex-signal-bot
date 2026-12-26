@@ -12,7 +12,7 @@
 /* Hisob: raqam to'g'ridan-to'g'ri fon ustida, kartasiz */
 .px-acct { position: relative; padding-top: 34px; text-align: center; scroll-margin-top: 20px; }
 .px-acct-h { display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 15.5px; } .px-acct-h > b { font-weight: 500; }
-.px-eq { margin-top: 12px; height: 76px; display: grid; place-items: center; }
+.px-eq { margin-top: 12px; height: 76px; } .px-eq .ha-d { font-size: 64px; }
 .gn.ao-money { font-size: 70px; } .px-eq:has([aria-label*=',']) .gn.ao-money { font-size: 66px; } .px-eq:has(.gn > :nth-child(8)) .gn.ao-money { font-size: 54px; } .px-eq:has(.gn > :nth-child(10)) .gn.ao-money { font-size: 44px; }
 .px-eq-s { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin-top: 10px; padding: 8px 18px 8px 14px; border-radius: 20px; --gr: 20px; font-size: 15px; line-height: 1.3; background: var(--body), var(--tint); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--fall); } .px-eq-s b { font-weight: 600; }
 .px-acct > .px-quiet { max-width: 300px; margin: 12px auto 0; } .px-acct > .nx-err { justify-content: center; text-align: left; }

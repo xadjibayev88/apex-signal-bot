@@ -2,7 +2,7 @@
 // o'z yo'liga chiqib ketadi (ui/shell.css). Shu joyda oyna ochiqligi ham belgilanadi: `html[data-sheet]` — orqadagi sahifa chekinadi.
 import { reducedMotion } from './reduce-motion';
 
-const LEAVING: [string, number][] = [['.modal-back', 260], ['.px-wiz', 300], ['.nx-ai', 320], ['.vs', 300], ['.nm-cp', 320], ['.aur', 420], ['.vault', 420], ['.toast', 260]];
+const LEAVING: [string, number][] = [['.modal-back', 260], ['.px-wiz', 300], ['.nx-ai', 320], ['.vs', 220], ['.nm-cp', 320], ['.aur', 420], ['.vault', 420], ['.toast', 260]];
 const SHEETS = '.modal-back:not(.bye), .px-wiz:not(.bye)';
 
 export function installLeave(): void {

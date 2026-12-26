@@ -244,7 +244,7 @@ export class BeastPainter {
   /** `px` — tuvalning tomoni (piksel). */
   resize(px: number): void {
     const { gl, canvas } = this;
-    if (canvas.width === px) return;
+    if (canvas.width === px && canvas.height === px) return; // yangi tuval 300×150 bo'ladi: eni to'g'ri kelsa ham qatlamlari hali yo'q
     canvas.width = canvas.height = px;
     for (const { fb, tex, depth } of this.layers) {
       gl.bindTexture(gl.TEXTURE_2D, tex);

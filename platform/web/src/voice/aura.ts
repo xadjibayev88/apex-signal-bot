@@ -45,7 +45,7 @@ void main(){
 
 /** Holatga qarab yorug'lik kuchi. */
 const GLOW: Record<Phase, number> = { listen: 1, speak: 0.86, idle: 0.44, think: 0.13 };
-const OPEN_S = 0.95;
+const OPEN_S = 0.95, FOLD_S = 0.3;
 /** O'ylaganda nuqta ekranni shuncha soniyada aylanadi. */
 const LAP_S = 3.4;
 const SCALES = [0.5, 0.36, 0.26];
@@ -74,6 +74,7 @@ export class Aura {
   private t = Math.random() * 40;
   private last = 0;
   private open = 0;
+  private folding = false;
   private glow = 0;
   private level = 0;
   private spot = 0;
@@ -106,6 +107,9 @@ export class Aura {
 
   run() { if (this.gl) this.raf = requestAnimationFrame(this.frame); }
 
+  /** Oyna yopilyapti: yorug'lik kelgan yo'lidan tomchiga qaytib tushadi. */
+  fold() { this.folding = true; }
+
   private size = () => {
     const s = SCALES[this.q];
     this.cv.width = Math.max(2, Math.round(window.innerWidth * s));
@@ -127,7 +131,7 @@ export class Aura {
   step(dt: number) {
     const gl = this.gl, s = this.state(), k = (v: number) => 1 - Math.exp(-dt * v);
     if (!gl) return;
-    this.open = Math.min(1, this.open + dt / OPEN_S);
+    this.open = this.folding ? Math.max(0, this.open - dt / FOLD_S) : Math.min(1, this.open + dt / OPEN_S);
     this.glow += (GLOW[s.phase] - this.glow) * k(s.phase === 'think' ? 3.2 : 6);
     this.level += (s.level - this.level) * k(s.level > this.level ? 16 : 5);
     this.spot += ((s.phase === 'think' ? 1 : 0) - this.spot) * k(4);
@@ -152,7 +156,7 @@ export class Aura {
     window.removeEventListener('resize', this.size);
     const gl = this.gl;
     this.gl = null;
-    // Yopilish harakati tugaguncha oxirgi kadr ko'rinib turadi
+    // Tuval ekrandan ketgandan keyingina bo'shatiladi: yo'qolgan tuval Android'da oq to'rtburchak bo'lib ko'rinadi
     window.setTimeout(() => gl?.getExtension('WEBGL_lose_context')?.loseContext(), 600);
   }
 }

@@ -65,6 +65,7 @@ export function PullToRefresh({ onRefresh, disabled = false }: { onRefresh: () =
     html.classList.add('ptr-on'); // brauzerning o'z overscroll-yangilashini o'chiradi
     const onStart = (e: TouchEvent) => {
       if (busy.current || window.scrollY > 0 || e.touches.length !== 1) return;
+      if (html.dataset.over || html.dataset.sheet) return; // ustida oyna ochiq
       const target = e.target as HTMLElement | null;
       if (target?.closest('.modal-back, .sheet, .bottombar, input, textarea, [data-no-ptr]')) return;
       start.current = { y: e.touches[0].clientY, x: e.touches[0].clientX };
