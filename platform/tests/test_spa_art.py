@@ -3,14 +3,18 @@ import mimetypes
 import re
 from pathlib import Path
 
-import app.main  # noqa: F401  (avif turini ro'yxatga oladi)
+import app.main
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
 
 
-def test_avif_media_type_registered():
-    assert mimetypes.guess_type("gem-light.avif")[0] == "image/avif"
+def test_media_types_are_registered_for_every_public_file():
+    """Docker'dagi yengil Python .webp ni bilmaydi: ro'yxat main.py da, papkadagi har bir tur unda bo'lsin yoki standart bo'lsin."""
+    known = {".svg", ".png", ".jpg", ".js", ".json", ".css", ".html", ".mp3", ".mp4", ".txt", ".ico"}
+    found = {f.suffix for d in (WEB / "public", ROOT / "app" / "static") for f in d.rglob("*") if f.is_file()} - {""}
+    assert found <= known | set(app.main.MIME), found - known - set(app.main.MIME)
+    assert mimetypes.guess_type("a.webp")[0] == "image/webp" and mimetypes.guess_type("a.avif")[0] == "image/avif"
 
 
 def test_every_art_kind_exists_for_both_skins():

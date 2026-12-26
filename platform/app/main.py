@@ -101,7 +101,10 @@ async def lifespan(app: FastAPI):
             ev.set()
 
 
-mimetypes.add_type("image/avif", ".avif")   # Python 3.12 bu turni bilmaydi: 3D halqalar noto'g'ri turda ketardi
+# Yengil Docker rasmida bu turlar ro'yxatda yo'q: rasm "text/plain" bo'lib ketmasin
+MIME = {".avif": "image/avif", ".webp": "image/webp", ".woff2": "font/woff2", ".wav": "audio/wav", ".webmanifest": "application/manifest+json"}
+for _ext, _kind in MIME.items():
+    mimetypes.add_type(_kind, _ext)
 app = FastAPI(title=APP_NAME, lifespan=lifespan, docs_url=None, redoc_url=None)
 app.add_middleware(applock.SessionGuard)   # SessionMiddleware'dan ichkarida: sessiya bekor qilinganmi, PIN qulfimi
 app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY, same_site="lax",
