@@ -15,3 +15,5 @@ platform/web/node_modules/
 graphify-out/cache/
 graphify-out/graph.html
 graphify-out/.graphify_*
+platform/uz-voice/node_modules
+platform/uz-voice/model

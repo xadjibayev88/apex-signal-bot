@@ -145,15 +145,70 @@ describe('jonli suhbat dvigateli', () => {
     expect(ws().flow()).toEqual(['matn: Bitkoin narxi?']);
   });
 
-  it('hamma model band: yozma savolga matn javob beradi, gapirilganida yozish taklif qilinadi', async () => {
-    reply = () => ({ status: 503, body: { code: 'busy', message: 'Hozir band' } });
-    talk.start(false, 'Bitkoin narxi?');
-    await tick(10);
-    expect(ask).toHaveBeenCalledTimes(1);
-    expect(talk.snap.ai).toBe('Yozma javob');
+  /** Oddiy ovozli rejim serveri: savol matni, javob va har gapning ovozi. */
+  function plain(talkBody: object, say = true) {
+    const base = globalThis.fetch as unknown as (u: string, o?: { body: string }) => Promise<unknown>, said: string[] = [], asked: { audio: string }[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: string, o?: { body: string }) => {
+      if (url.endsWith('/talk')) { asked.push(JSON.parse(o!.body)); return { ok: !('code' in talkBody), json: async () => talkBody }; }
+      if (url.endsWith('/say')) { said.push(JSON.parse(o!.body).text); return { ok: say, arrayBuffer: async () => new ArrayBuffer(44 + 4800) }; }
+      return base(url, o);
+    }));
+    return { said, asked };
+  }
+  const HEARD = { heard: 'Bitkoin narxi qancha?', text: "Bitkoin hozir sakson yetti ming dollar atrofida. Bir oyda narx biroz tushgan, lekin bozor hali ham tinch.", cards: [{ kind: 'price', sym: 'BTC', name: 'Bitcoin', price: 87000 }] };
+
+  it('soatlik vaqt tugadi: suhbat to\'xtamaydi, oddiy ovozli rejimda davom etadi', async () => {
+    const { said, asked } = plain(HEARD);
+    reply = () => ({ status: 429, body: { code: 'limit', message: 'Vaqt tugadi' } });
     talk.start(true);
     await tick(10);
-    expect(talk.snap).toMatchObject({ phase: 'idle', trouble: 'busy', note: 'Hozir band' });
+    expect(talk.snap).toMatchObject({ phase: 'listen', trouble: null });
+    await frames(12, true); await frames(17, false);
+    await tick(20);
+    expect(asked).toHaveLength(1);
+    expect(asked[0].audio.length).toBeGreaterThan(10_000);
+    expect(talk.snap).toMatchObject({ phase: 'speak', you: HEARD.heard, ai: HEARD.text });
+    expect(talk.snap.cards.map((c) => [c.kind, c.about, c.state])).toEqual([['price', 'BTC', 'done']]);
+    expect(said).toHaveLength(2);
+    expect(Ws.all).toHaveLength(0);
+    talk.pause(); talk.start(true); // keyingi savol ham darhol oddiy rejimda: server jonli kalit uchun qayta bezovta qilinmaydi
+    await tick(10);
+    expect(tokens).toHaveLength(1);
+    await tick(5 * 60_000 + 1000);
+    talk.quit(); talk.start(true);
+    await tick(10);
+    expect(tokens).toHaveLength(2); // besh daqiqadan keyin jonli rejim yana sinaladi
+  });
+
+  it('hamma jonli model band: yozma savolga ham javob ovoz bilan keladi', async () => {
+    const { said } = plain(HEARD);
+    ask.mockImplementationOnce(async (_q, _h, on) => on('Bozor hozir tinch va narxlar bir joyda turibdi.'));
+    reply = () => ({ status: 503, body: { code: 'busy', message: 'Hozir band' } });
+    talk.start(false, 'Bitkoin narxi?');
+    await tick(20);
+    expect(said).toEqual(['Bozor hozir tinch va narxlar bir joyda turibdi.']);
+    expect(talk.snap.phase).toBe('speak');
+  });
+
+  it('oddiy rejimda ovoz yo\'q bo\'lsa javob yozuv bo\'lib qoladi, server band bo\'lsa sababi aytiladi', async () => {
+    plain(HEARD, false);
+    reply = () => ({ status: 503, body: { code: 'busy' } });
+    talk.start(true);
+    await frames(12, true); await frames(17, false); await tick(20);
+    expect(talk.snap).toMatchObject({ phase: 'speak', ai: HEARD.text });
+    plain({ code: 'limit', message: 'Savollar soni tugadi' });
+    talk.start(true);
+    await frames(12, true); await frames(17, false); await tick(20);
+    expect(talk.snap).toMatchObject({ phase: 'idle', trouble: 'limit', note: 'Savollar soni tugadi' });
+  });
+
+  it('gaplar to\'g\'ri bo\'linadi va o\'zbekcha javob taniladi', async () => {
+    const { isUzbek, sentences } = await import('./spare');
+    expect(sentences('Ha. Bitkoin hozir 87.4 ming dollar turibdi. Bir oyda narx biroz tushgan.')).toEqual(['Ha. Bitkoin hozir 87.4 ming dollar turibdi.', 'Bir oyda narx biroz tushgan.']);
+    expect(isUzbek(HEARD.text)).toBe(true);
+    expect(isUzbek('Bitcoin is trading around eighty seven thousand dollars.')).toBe(false);
+    expect(isUzbek('Биткоин сейчас стоит восемьдесят семь тысяч.')).toBe(false);
+    expect(isUzbek('Bitcoin şu anda seksen yedi bin dolar civarında.')).toBe(false);
   });
 
   it('server foydalanuvchining soatini biladi: «bir oy oldin», «ertalab» shundan hisoblanadi', async () => {

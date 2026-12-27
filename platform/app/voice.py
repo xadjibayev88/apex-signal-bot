@@ -25,6 +25,7 @@ from fastapi.responses import JSONResponse
 
 from . import assistant as A
 from . import know as K
+from . import limits
 from . import main as M
 from .db import User
 from .netguard import client_ip, take
@@ -206,6 +207,8 @@ def mark_busy(b: dict) -> None:
         _busy[m] = time.time() + BUSY
         code = b.get("why")
         log.warning("Jonli AI: %s band (%s), zaxira modelga o'tildi", m, code if isinstance(code, int) else "?")
+        if all(_busy.get(x, 0) > time.time() for x in MODELS):
+            limits.live_gone()
 
 
 def _who(request: Request, s) -> tuple[str, User | None]:
@@ -362,6 +365,14 @@ def check() -> None:
             return
 
 
+def _boot() -> None:
+    from . import spare
+    if A._key():
+        log.warning(limits.trace(A._key()))
+    spare.check()
+
+
 def start() -> None:
+    threading.Timer(4.0, _boot).start()
     if os.environ.get("VOICE_PROBE") != "0":
         threading.Timer(6.0, check).start()

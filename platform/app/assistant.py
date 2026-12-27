@@ -20,6 +20,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 
 from . import know as K
+from . import limits
 from . import main as M
 from .db import User
 from .netguard import client_ip
@@ -193,6 +194,11 @@ def _call(key: str, body: dict, run=None) -> str:
             return _call_model(key, model, body, run)
         except urllib.error.HTTPError as e:
             log.warning("gemini %s http %s", model, e.code)
+            if e.code == 429:
+                try:
+                    limits.refused(model, e.read().decode(errors="replace"))
+                except Exception:  # noqa: BLE001
+                    pass
             if e.code not in RETRY and e.code != 404:
                 raise
             last = e
@@ -230,6 +236,7 @@ def _post(key: str, model: str, body: dict) -> dict:
         gen["thinkingConfig"] = {"thinkingLevel": "minimal"}
     body["generationConfig"] = gen
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    limits.count(model)
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                  headers={"content-type": "application/json", "x-goog-api-key": key})
     with urllib.request.urlopen(req, timeout=ATTEMPT_SECONDS) as r:

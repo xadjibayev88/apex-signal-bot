@@ -1,7 +1,7 @@
-# Graph Report - apex-platform  (2026-12-26)
+# Graph Report - apex-platform  (2026-12-27)
 
 ## Corpus Check
-- 763 files · ~1,107,764 words
+- 763 files · ~1,107,873 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 482 file(s) not represented in the graph (top: .woff2 328, .jsonl 40, .woff 26)
 - WARNING: 482 of 1948 files seen (25%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
@@ -12,7 +12,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e94b6bd2`
+- Built from commit: `e3867bbf`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -491,27 +491,27 @@
 10. `vitest` - 48 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Ilova ko'rinishi: «Aurora Shisha» (egasi 2026-12-26)` --references--> `struggles()`  [INFERRED]
-  CLAUDE.md → platform/web/src/engine/lite.ts
-- `Ilova ko'rinishi: «Aurora Shisha» (egasi 2026-12-26)` --references--> `revealTheme()`  [INFERRED]
-  CLAUDE.md → platform/web/src/engine/theme.ts
 - `Ilova ko'rinishi: «Aurora Shisha» (egasi 2026-12-26)` --references--> `lite()`  [INFERRED]
   CLAUDE.md → platform/web/src/ui/dropLive.ts
-- `Ilova ko'rinishi: «Aurora Shisha» (egasi 2026-12-26)` --references--> `menu_keyboard()`  [INFERRED]
-  CLAUDE.md → platform/app/auth.py
-- `Ilova ko'rinishi: «Aurora Shisha» (egasi 2026-12-26)` --references--> `_glass()`  [INFERRED]
-  CLAUDE.md → platform/app/sigcard.py
+- `Ilova ko'rinishi: «Aurora Shisha» (egasi 2026-12-26)` --references--> `settleLang()`  [INFERRED]
+  CLAUDE.md → platform/web/src/i18n/index.ts
+- `Ilova ko'rinishi: «Aurora Shisha» (egasi 2026-12-26)` --references--> `useKeep()`  [INFERRED]
+  CLAUDE.md → platform/web/src/engine/keep.ts
+- `Ilova ko'rinishi: «Aurora Shisha» (egasi 2026-12-26)` --references--> `whenCalm()`  [INFERRED]
+  CLAUDE.md → platform/web/src/engine/calm.ts
+- `Ilova ko'rinishi: «Aurora Shisha» (egasi 2026-12-26)` --references--> `revealTheme()`  [INFERRED]
+  CLAUDE.md → platform/web/src/engine/theme.ts
 
 ## Import Cycles
-- 2-file cycle: `platform/app/control.py -> platform/app/main.py -> platform/app/control.py`
-- 2-file cycle: `platform/app/engine.py -> platform/app/virtual.py -> platform/app/engine.py`
+- 2-file cycle: `platform/app/main.py -> platform/app/voice.py -> platform/app/main.py`
 - 2-file cycle: `platform/app/main.py -> platform/app/spa_api.py -> platform/app/main.py`
 - 2-file cycle: `platform/app/main.py -> platform/app/virtual.py -> platform/app/main.py`
-- 2-file cycle: `platform/app/main.py -> platform/app/voice.py -> platform/app/main.py`
-- 2-file cycle: `platform/app/compliance.py -> platform/app/engine.py -> platform/app/compliance.py`
-- 2-file cycle: `platform/app/ludo.py -> platform/app/main.py -> platform/app/ludo.py`
 - 2-file cycle: `platform/app/assistant.py -> platform/app/main.py -> platform/app/assistant.py`
 - 2-file cycle: `platform/app/know.py -> platform/app/main.py -> platform/app/know.py`
+- 2-file cycle: `platform/app/control.py -> platform/app/main.py -> platform/app/control.py`
+- 2-file cycle: `platform/app/engine.py -> platform/app/virtual.py -> platform/app/engine.py`
+- 2-file cycle: `platform/app/compliance.py -> platform/app/engine.py -> platform/app/compliance.py`
+- 2-file cycle: `platform/app/ludo.py -> platform/app/main.py -> platform/app/ludo.py`
 - 2-file cycle: `platform/app/chat.py -> platform/app/main.py -> platform/app/chat.py`
 - 3-file cycle: `platform/app/assistant.py -> platform/app/main.py -> platform/app/voice.py -> platform/app/assistant.py`
 - 3-file cycle: `platform/app/know.py -> platform/app/main.py -> platform/app/voice.py -> platform/app/know.py`
@@ -2033,16 +2033,16 @@ Nodes (10): modes(), save(), draw(), box(), ramp(), comp(), enc(), film() (+2 mo
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Ilova ko'rinishi: «Aurora Shisha» (egasi 2026-12-26)` connect `Control.tsx` to `auth.py`, `dropLive.ts`, `index.ts`, `sigcard.py`, `Ic`, `VoiceScene.tsx`, `main.tsx`, `haptic`?**
-  _High betweenness centrality (0.149) - this node is a cross-community bridge._
+  _High betweenness centrality (0.127) - this node is a cross-community bridge._
 - **Are the 80 inferred relationships involving `User` (e.g. with `check()` and `_alert()`) actually correct?**
   _`User` has 80 INFERRED edges - model-reasoned connections that need verification._
 - **Should `entry.py` be split into smaller, more focused modules?**
   _Cohesion score 0.059466848940533154 - nodes in this community are weakly interconnected._
 - **Why does `menu_keyboard()` connect `auth.py` to `Control.tsx`?**
-  _High betweenness centrality (0.101) - this node is a cross-community bridge._
+  _High betweenness centrality (0.085) - this node is a cross-community bridge._
 - **Should `ExchangeError` be split into smaller, more focused modules?**
   _Cohesion score 0.03488996242619431 - nodes in this community are weakly interconnected._
 - **Why does `_glass()` connect `sigcard.py` to `Control.tsx`?**
-  _High betweenness centrality (0.048) - this node is a cross-community bridge._
+  _High betweenness centrality (0.042) - this node is a cross-community bridge._
 - **Should `billing.py` be split into smaller, more focused modules?**
   _Cohesion score 0.05553923009109609 - nodes in this community are weakly interconnected._

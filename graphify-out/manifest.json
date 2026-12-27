@@ -6060,9 +6060,9 @@
     "semantic_hash": ""
   },
   "platform/tests/test_spa_art.py": {
-    "mtime": 1798290906.6369047,
-    "seen": 1798290935.3516328,
-    "ast_hash": "60252aab3df0020d9a8576ef2b9afa86",
+    "mtime": 1798325517.2144482,
+    "seen": 1798343916.0359511,
+    "ast_hash": "031f9d17299b344b876e2001fe15a1cb",
     "semantic_hash": ""
   },
   "platform/web/src/components/ThemeSetting.tsx": {
@@ -8328,9 +8328,9 @@
     "semantic_hash": ""
   },
   "platform/app/voice.py": {
-    "mtime": 1798308926.3928258,
-    "seen": 1798309245.8237183,
-    "ast_hash": "8d3df886ad47cc6d61f03d7ae4ce250b",
+    "mtime": 1798343541.078983,
+    "seen": 1798343916.0358863,
+    "ast_hash": "cdc9355ee3de9b615b984d50dfc8b163",
     "semantic_hash": ""
   },
   "platform/tests/test_voice.py": {

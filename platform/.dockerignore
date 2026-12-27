@@ -4,3 +4,5 @@ __pycache__/
 brand/
 web/node_modules/
 app/spa/
+uz-voice/node_modules/
+uz-voice/model/

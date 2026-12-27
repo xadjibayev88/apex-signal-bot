@@ -5,6 +5,7 @@
 //  · Ulanish kechiksa gap yo'qolmaydi: ovoz yig'ib boriladi va aloqa ochilgan zahoti ketadi. Uzilsa javobsiz savol o'zi qaytariladi;
 //    Google modelni cheklagan yoki model jim qolgan bo'lsa — zaxira model bilan (app/voice.py `pick`).
 //  · AI gapirayotganda bosilsa — darhol jim bo'ladi. 25 soniya jimlikdan keyin aloqa yopiladi: vaqt bekorga sarflanmaydi.
+//  · Jonli vaqt yoki Google limiti tugasa suhbat to'xtamaydi: savol oddiy ovozli rejimda ketadi (`spare`), jonli rejim keyinroq o'zi qayta sinaladi.
 //  · Ovozga rozilik berilmagan yoki soatlik vaqt tugagan bo'lsa (`mute`), yozma savolga server matn bilan javob beradi (nx/aiApi.ts).
 // Ekran — VoiceScene.tsx, server tomoni — app/voice.py.
 import { currentLang, tr } from '../i18n';
@@ -12,8 +13,9 @@ import { audioCtx } from '../engine/uisound';
 import { loadTurns, saveTurns } from '../nx/aiStore';
 import { askApex, splitAnswer } from '../nx/aiApi';
 import { fromBase64, loudness, OUT_RATE, rms, toBase64, toPcm16 } from './pcm';
-import { clean, Pace, words } from './pace';
+import { clean, CPS, Pace, words } from './pace';
 import { fillCard, openCard, restCards, type Card } from './deck';
+import { askAloud, hushPhone, isUzbek, sayPhone, sayUz, sentences } from './spare';
 import { asking, openMic, restMic, warm, type Mic } from './mic';
 import { KIND, runTool, symOf, type Page } from './tools';
 
@@ -51,6 +53,8 @@ interface Msg {
 
 const HOST = 'wss://generativelanguage.googleapis.com/';
 const API = './api/assistant/live';
+/** Oddiy rejimda shuncha turiladi, keyin jonli yana sinaladi: soatlik vaqt tugagan / Google band. */
+const SPARE_LIMIT_MS = 5 * 60_000, SPARE_BUSY_MS = 90_000;
 const LINK_MS = 9000, REPLY_MS = 6500, IDLE_MS = 25_000;
 /** Google aloqani shu kodlar bilan uzsa, muammo modelda (cheklov, band): savol keyingi model bilan qaytariladi. */
 const MODEL_DOWN = [1007, 1008, 1011, 1013], SWAPS = 4;
@@ -83,6 +87,8 @@ export class Talk {
   private linking = false;
   private epoch = 0;
   private session = '';
+  /** Shu paytgacha oddiy ovozli rejim ishlatiladi (jonli aloqa ochilmaydi). */
+  private spareTill = 0;
   private breaks = 0;
   private leaving = false;
   /** Bo'lib qo'yilgan javobning kechikkan bo'laklari: `interrupted` yoki `turnComplete` kelguncha tashlanadi. */
@@ -146,8 +152,10 @@ export class Talk {
       if (typeof m === 'string') { if (this.turn === t) this.fail(m); } else if (m) this.mic = m;
     });
     if (this.leaving) this.unlink();
-    if (this.ready) this.pump(); else if (!this.linking) void this.link();
+    if (this.ready || this.spare) this.pump(); else if (!this.linking) void this.link();
   }
+
+  private get spare(): boolean { return Date.now() < this.spareTill; }
 
   /** Ekran yangi savolga bo'shaydi, oldingi kartalar yig'iladi. */
   private show(t: Turn, p: Partial<Snap>) {
@@ -216,6 +224,7 @@ export class Talk {
     if (t.loud < MORE_MS) return;
     clearTimeout(this.earTimer);
     this.awaitReply(false);
+    this.reader?.abort();
     t.pcm.push(...t.after);
     t.after = [];
     if (t.closed) { t.begun = false; t.owed++; }
@@ -254,7 +263,15 @@ export class Talk {
   /** Navbatdagi ovozni yuboradi. Qayta ulanganda `sent` nolga tushadi — savol boshidan ketadi. */
   private pump() {
     const t = this.turn;
-    if (!t || !this.ready || t.closed || t.plain) return;
+    if (!t || t.closed || t.plain) return;
+    if (this.spare && !this.ready) {
+      if (t.ended) { t.closed = true; void this.aside(t); }
+      return;
+    }
+    if (!this.ready) { // oddiy rejim muddati gap paytida tugagan bo'lsa ham savol yo'qolmaydi
+      if (t.ended && !this.linking) void this.link();
+      return;
+    }
     if (!t.begun && !t.spoke && !t.ended) return; // jimlik yuborilmaydi
     if (t.text) { this.send({ realtimeInput: { text: t.text } }); t.begun = t.closed = true; this.awaitReply(true); return; }
     if (!t.begun) { this.send({ realtimeInput: { activityStart: {} } }); t.begun = true; }
@@ -416,6 +433,7 @@ export class Talk {
     this.sources.forEach((s) => { try { s.stop(); } catch { /* tugagan */ } });
     this.sources.clear();
     this.next = 0;
+    hushPhone();
   }
 
   /** Javobdan necha soniya eshitildi. Brauzer ovozni to'xtatib qo'ygan bo'lsa — oddiy soat bo'yicha. */
@@ -468,18 +486,75 @@ export class Talk {
     }
     if (this.turn !== t) return;
     const { text, go } = splitAnswer(raw);
-    t.pace.add(clean(text).trim());
-    t.pace.sound(t.pace.text.length / READ_CPS);
+    if (!this.mute) return this.voice(t, clean(text).trim(), go, ctl);
+    this.silent(t, clean(text).trim(), go);
+  }
+
+  /** Javob ovozsiz, o'qish tezligida ochiladi. */
+  private silent(t: Turn, text: string, go: string[], cps = READ_CPS) {
+    t.pace.add(text);
+    t.pace.sound(text.length / cps);
     t.pace.end();
     t.heard = t.done = true;
     t.wall = performance.now();
-    this.set({ phase: 'speak', ai: t.pace.text, go });
+    this.set({ phase: 'speak', ai: text, go });
+  }
+
+  /** Oddiy ovozli rejim: butun savol bitta so'rovda ketadi, javobni bepul ovoz o'qiydi. */
+  private async aside(t: Turn): Promise<void> {
+    if (t.text) return this.read(t);
+    this.reader?.abort();
+    const ctl = this.reader = new AbortController();
+    let r;
+    try { r = await askAloud(t.pcm, ctl.signal); } catch { r = { code: 'net' }; }
+    if (this.turn !== t || ctl.signal.aborted) return;
+    this.deaf(t);
+    if (!r.text) {
+      const code = r.code === 'limit' || r.code === 'quiet' || r.code === 'busy' ? r.code : 'net';
+      this.scrap(code);
+      return this.set({ note: code === 'quiet' ? '' : r.message ?? '' });
+    }
+    const { text, go } = splitAnswer(r.text);
+    let { cards } = this.snap;
+    for (const c of r.cards ?? []) {
+      const o = openCard(cards, { id: ++this.cardNo, turn: t.id, kind: c.kind, about: 'sym' in c ? c.sym : '' });
+      cards = fillCard(o.cards, o.id, c);
+    }
+    this.set({ you: r.heard ?? '', cards });
+    await this.voice(t, clean(text).trim(), go, ctl);
+  }
+
+  /** Gaplar navbat bilan so'raladi: birinchisi aytilayotganda keyingisi tayyorlanadi. */
+  private async voice(t: Turn, text: string, go: string[], ctl: AbortController): Promise<void> {
+    if (!isUzbek(text)) return this.silent(t, text, go, sayPhone(text) ? CPS : READ_CPS);
+    const parts = sentences(text), ask = (i: number) => (i < parts.length ? sayUz(parts[i], ctl.signal) : null);
+    let next = ask(0);
+    for (let i = 0; i < parts.length; i++) {
+      const now = next;
+      if (i === 0) next = ask(1);
+      const pcm = await now;
+      if (this.turn !== t || ctl.signal.aborted) return;
+      if (i > 0) next = ask(i + 1);
+      if (!pcm) {
+        const left = parts.slice(i).join(' ');
+        if (!t.heard) return this.silent(t, text, go); // ovoz yo'q: javob yozuv bo'lib qoladi
+        t.pace.add(` ${left}`);
+        t.pace.sound(left.length / READ_CPS);
+        break;
+      }
+      t.pace.add(i ? ` ${parts[i]}` : parts[i]);
+      this.play(t, pcm);
+      this.set({ ai: t.pace.text, go });
+    }
+    this.set({ ai: t.pace.text });
+    t.pace.end();
+    t.done = true;
   }
 
   /** Yangi savol boshlandi: AI jim bo'ladi, aytib ulgurgani suhbatda qoladi. */
   private cut() {
     const t = this.turn;
-    if (t?.closed && !t.done) this.stale = true;
+    if (t?.closed && !t.done && this.ready) this.stale = true;
     this.reader?.abort();
     if (t && this.snap.phase === 'speak') this.keep(`${this.snap.ai.slice(0, this.snap.said).trimEnd()}…`);
     clearTimeout(this.replyTimer);
@@ -502,6 +577,12 @@ export class Talk {
   }
   private fail(trouble: Trouble, note = '') {
     const t = this.turn;
+    if ((trouble === 'limit' || trouble === 'busy') && !this.mute && t) { // jonli rejim tugadi: suhbat oddiy ovozli rejimda davom etadi
+      this.unlink();
+      this.spareTill = Date.now() + (trouble === 'limit' ? SPARE_LIMIT_MS : SPARE_BUSY_MS);
+      t.begun = t.closed = false;
+      return this.pump();
+    }
     if (trouble === 'limit' || trouble === 'off' || trouble === 'busy') this.mute = true;
     if (this.mute && t?.text && !t.plain) { this.unlink(); t.plain = true; return void this.read(t); } // ovozli vaqt tugagan: savol yo'qolmaydi
     this.scrap(trouble);

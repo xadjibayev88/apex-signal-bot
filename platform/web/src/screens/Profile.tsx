@@ -166,6 +166,7 @@ export function Profile(_: { onPremium?: () => void }) {
       <p className="nx-foot">
         Aloqa: <a href="https://t.me/Apexory_bot?start=aloqa" target="_blank" rel="noreferrer" onClick={openTg}>@Apexory_bot</a>
         <br />Futures savdosi yuqori xavfli. Signallar moliyaviy maslahat emas.
+        <br /><small data-no-i18n>O'zbekcha ovoz: <a href="https://gapi.uz" target="_blank" rel="noreferrer">Gapiring by Gapi</a>, an adaptation of <a href="https://huggingface.co/kyutai/pocket-tts" target="_blank" rel="noreferrer">Kyutai Pocket TTS</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></small>
         <span className="nx-foot-links">
           <a href="/legal/terms" target="_blank" rel="noreferrer">Foydalanish shartlari</a>
           <a href="/legal/privacy" target="_blank" rel="noreferrer">Maxfiylik</a>

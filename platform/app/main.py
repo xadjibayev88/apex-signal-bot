@@ -1485,6 +1485,9 @@ app.include_router(_assistant_router)
 from . import voice as _voice  # noqa: E402  ovozli Apex AI (Gemini Live)
 
 app.include_router(_voice.router)
+from . import spare as _spare  # noqa: E402  jonli AI limiti tugagandagi oddiy ovozli rejim
+
+app.include_router(_spare.router)
 from . import know as _know  # noqa: E402  AI biladigan bozor: narx tarixi, umumiy bozor, yangiliklar
 
 app.include_router(_know.router)
