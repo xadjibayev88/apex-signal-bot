@@ -34,7 +34,10 @@ router = APIRouter(prefix="/api/assistant/live")
 
 HOST = "generativelanguage.googleapis.com"
 # Birinchisi asosiy, qolganlari zaxira: har modelning o'z cheklovi bor, biri band bo'lsa keyingisi javob beradi.
-MODELS = tuple(dict.fromkeys(m for m in (os.environ.get("VOICE_MODEL", "").strip(), "gemini-live-1", "gemini-3.8-live", "gemini-4-live", "gemini-3.1-flash-live-preview") if m))
+# Bepul tarifda gemini-live-1 butun ilovaga kuniga 20 ta ulanish beradi, gemini-4-live da kunlik chegara yo'q (ai.google.dev, rate-limits).
+MODELS = tuple(dict.fromkeys(m for m in (os.environ.get("VOICE_MODEL", "").strip(), "gemini-4-live", "gemini-3.8-live", "gemini-live-1", "gemini-3.1-flash-live-preview") if m))
+# Har gapda butun suhbat qayta hisoblanadi (daqiqasiga 65 000 token, hammaga umumiy): eski ovoz siqib turilsa, bir vaqtda ko'proq odam gaplasha oladi.
+MEMORY = {"triggerTokens": 16000, "slidingWindow": {"targetTokens": 8000}}
 BUSY = 90                  # cheklovga tushgan model shuncha soniya chetlab o'tiladi
 VOICE = os.environ.get("VOICE_NAME", "").strip() or "Charon"
 # Sozlamalar nomi VOICE_ bilan boshlanadi: LIVE_ — haqiqiy savdo kalitlari.
@@ -121,6 +124,7 @@ def setup(model: str, instruction: str, lang: str | None) -> dict:
         "inputAudioTranscription": {}, "outputAudioTranscription": {},
         "tools": [{"functionDeclarations": declared(model)}],
         "realtimeInputConfig": {"automaticActivityDetection": {"disabled": True}},
+        "contextWindowCompression": MEMORY,
     }
 
 
@@ -288,7 +292,8 @@ SAMPLE = {"coin": "Bitcoin (BTC)", "price_now_usd": "sakson yetti ming uch yuz d
 
 def hear(ws, until: float) -> dict:
     """Bitta javobni oxirigacha tinglaydi: qaysi vosita chaqirildi, nima eshitildi, nima deyildi, ovozi."""
-    got: dict = {"tools": [], "you": "", "ai": "", "pcm": b""}
+    got: dict = {"tools": [], "you": "", "ai": "", "pcm": b"", "wait": 0.0}
+    asked = time.time()
     while time.time() < until:
         m = json.loads(ws.recv(timeout=max(1.0, until - time.time())))
         for f in (m.get("toolCall") or {}).get("functionCalls") or []:
@@ -297,6 +302,7 @@ def hear(ws, until: float) -> dict:
         sc = m.get("serverContent") or {}
         for part in (sc.get("modelTurn") or {}).get("parts") or []:
             got["pcm"] += base64.b64decode((part.get("inlineData") or {}).get("data") or "")
+            got["wait"] = got["wait"] or time.time() - asked
         got["you"] += (sc.get("inputTranscription") or {}).get("text") or ""
         got["ai"] += (sc.get("outputTranscription") or {}).get("text") or ""
         if sc.get("turnComplete") and got["pcm"]:
@@ -318,7 +324,7 @@ def probe(key: str, c: dict, ask: str = "") -> tuple[bool, str]:
             return True, ""
         send({"realtimeInput": {"text": ask}})
         a = hear(ws, time.time() + 20)
-        note = f"vosita: {', '.join(a['tools']) or 'chaqirilmadi'}; ovoz {len(a['pcm']) / 48000:.1f} s; «{a['ai'].strip()[:160]}»"
+        note = f"vosita: {', '.join(a['tools']) or 'chaqirilmadi'}; birinchi ovoz {a['wait']:.1f} s da; ovoz {len(a['pcm']) / 48000:.1f} s; «{a['ai'].strip()[:160]}»"
         if not a["pcm"]:
             return False, note
         try:  # ilova qanday yuborsa, shunday: boshlandi → 0.1 s li bo'laklar → tugadi
@@ -328,7 +334,7 @@ def probe(key: str, c: dict, ask: str = "") -> tuple[bool, str]:
                 send({"realtimeInput": {"audio": {"data": base64.b64encode(mic[i:i + step]).decode(), "mimeType": "audio/pcm;rate=16000"}}})
             send({"realtimeInput": {"activityEnd": {}}})
             v = hear(ws, time.time() + 20)
-            note += f"; gapirib so'rash: {'ishlaydi' if v['you'].strip() and v['pcm'] else 'JAVOBSIZ'}, eshitgani «{v['you'].strip()[:120]}»"
+            note += f"; gapirib so'rash: {'ishlaydi' if v['you'].strip() and v['pcm'] else 'JAVOBSIZ'}, birinchi ovoz {v['wait']:.1f} s da, eshitgani «{v['you'].strip()[:120]}»"
         except Exception as e:
             note += f"; gapirib so'rash: YIQILDI ({type(e).__name__})"
         return True, note
@@ -339,15 +345,20 @@ def check() -> None:
     key = A._key()
     if not key:
         return
+    every, found = os.environ.get("VOICE_PROBE") == "all", False      # "all": hamma modelni solishtirish uchun bir martalik sinov
     for c in candidates():
+        if every and (c["version"] != "v1alpha" or not c["lang"]):
+            continue
         label = f"{c['model']} ({c['version']}{'' if c['lang'] else ', til kodisiz'})"
         try:
             ok, note = probe(key, c, "Bitkoin narxi qancha?")
         except Exception as e:
             ok, note = False, f"{type(e).__name__} {str(e)[:120]}".replace(key, "***")
         log.warning("Jonli AI sinovi: %s — %s", label, f"ishlaydi; {note}" if ok else f"ishlamadi: {note}")
-        if ok:
+        if ok and not found:
+            found = True
             now_live.update(c)
+        if ok and not every:
             return
 
 
