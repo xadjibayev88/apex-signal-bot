@@ -111,18 +111,26 @@ def _mark(x: str) -> str:
     return hashlib.sha256(x.encode()).hexdigest()[:8]
 
 
+# Yoqilmagan bepul xizmatlar: rad javobida loyiha raqami bo'ladi (faqat o'qish so'rovi, pul ketmaydi).
+ASK = ("https://translation.googleapis.com/language/translate/v2/languages", "https://www.googleapis.com/youtube/v3/videoCategories?part=id&id=1",
+       "https://places.googleapis.com/v1/places/x")
+
+
 def trace(key: str) -> str:
     """Kalit va u turgan Google loyihasining izi (o'zi emas): ilovalar bitta limitni bo'lishayotganini bilish uchun."""
-    project = "nomalum"
-    try:
-        req = urllib.request.Request("https://www.googleapis.com/youtube/v3/videoCategories?part=id&id=1", headers={"x-goog-api-key": key})
+    project, why = "", []
+    for url in ASK:
         try:
-            with urllib.request.urlopen(req, timeout=10) as r:
-                body = r.read().decode(errors="replace")
-        except urllib.error.HTTPError as e:
-            body = e.read().decode(errors="replace")
-        m = re.search(r'projects?[/ :"]+(?:number:)?(\d{6,})', body, re.I)
-        project = _mark(m[1]) if m else project
-    except Exception:  # noqa: BLE001
-        pass
-    return f"Gemini kaliti izi: {_mark(key)}, loyiha izi: {project}"
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers={"x-goog-api-key": key}), timeout=10) as r:
+                    code, body = r.status, r.read().decode(errors="replace")
+            except urllib.error.HTTPError as e:
+                code, body = e.code, e.read().decode(errors="replace")
+            m = re.search(r'projects?[/ :"]+(?:number:)?(\d{6,})', body, re.I)
+            if m:
+                project = _mark(m[1])
+                break
+            why.append(f"{code} {','.join(re.findall(r'[A-Z]{3,}_[A-Z_]{3,}', body)[:2])}")
+        except Exception as e:  # noqa: BLE001
+            why.append(type(e).__name__)
+    return f"Gemini kaliti izi: {_mark(key)}, loyiha izi: {project or 'nomalum (' + '; '.join(why) + ')'}"

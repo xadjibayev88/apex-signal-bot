@@ -96,3 +96,16 @@ def test_owner_is_warned_before_and_when_the_limit_ends(c, monkeypatch):
     assert len(sent) == 2 and "8 / 10" in sent[1]
     L.live_gone(); L.live_gone()
     assert len(sent) == 3
+
+
+def test_key_trace_never_shows_the_key_or_project(monkeypatch):
+    import io
+    import urllib.error
+
+    from app import limits as L
+
+    def no(req, timeout=0):
+        raise urllib.error.HTTPError(req.full_url, 403, "x", {}, io.BytesIO(b'{"error":{"details":[{"metadata":{"consumer":"projects/123456789012"}}]}}'))
+    monkeypatch.setattr(L.urllib.request, "urlopen", no)
+    t = L.trace("SIRLI-KALIT")
+    assert "loyiha izi: " in t and "nomalum" not in t and "SIRLI" not in t and "123456789012" not in t
