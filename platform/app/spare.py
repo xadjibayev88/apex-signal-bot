@@ -31,10 +31,11 @@ MAX_SECONDS = 46
 MAX_BODY = int(MAX_SECONDS * RATE * 2 * 4 / 3) + 60_000
 SAYS = (60, 60)                # bir odamga daqiqasiga shuncha gap o'qiladi
 CARDS = ("price", "market", "news")
+NOTHING = re.compile(r"SAVOL\W*[-–]?\s*$", re.I)   # model gap eshitmaganini aytdi
 HEAR = """
 
 OVOZLI SAVOL: oxirgi xabar — foydalanuvchining ovozi, javobing esa ovoz chiqarib o'qiladi.
-Javobning BIRINCHI qatorida faqat «SAVOL: » va uning gapini aynan, o'zi aytgan tilda yoz (o'zbekcha gap — lotin yozuvida; turkcha yoki qozoqchaga o'xshab eshitilsa ham o'zbekcha deb yoz). Tushunarli gap bo'lmasa «SAVOL: -» deb yoz va to'xta.
+Vosita kerak bo'lsa avval uni chaqir. Keyin yozadigan yakuniy javobingning BIRINCHI qatorida faqat «SAVOL: » va uning gapini aynan, o'zi aytgan tilda yoz (o'zbekcha gap — lotin yozuvida; turkcha yoki qozoqchaga o'xshab eshitilsa ham o'zbekcha deb yoz). Tushunarli gap bo'lmasa «SAVOL: -» deb yoz va to'xta.
 IKKINCHI qatordan javob: 1–3 qisqa gap, jonli so'zlashuv ohangida, ro'yxat, belgi, emoji va havolasiz. Narx va foizni yaxlitlab ayt.
 """
 
@@ -84,7 +85,7 @@ async def talk(request: Request, s=Depends(M.db)):
     system = A.SYSTEM + A.app_context(s, u) + K.clock(tz) + A._market_context(s) + A._lang_rule(b.get("lang")) + HEAR
     if u and u.name:
         system += f"\nFoydalanuvchi ismi (faqat ma'lumot): {A._clean(u.name, 40)}"
-    rows = A._contents(b.get("history") if isinstance(b.get("history"), list) else [], "(ovozli savol)")
+    rows = A._contents(b.get("history") if isinstance(b.get("history"), list) else [], "Savolim shu ovozda:")
     rows[-1]["parts"].append({"inlineData": {"mimeType": "audio/wav", "data": base64.b64encode(wav16(pcm)).decode()}})
     body = {"systemInstruction": {"parts": [{"text": system}]}, "contents": rows, "generationConfig": {"temperature": 0.5, "maxOutputTokens": 700}}
     cards: list[dict] = []
@@ -95,14 +96,16 @@ async def talk(request: Request, s=Depends(M.db)):
             cards.append({"kind": name, **r["card"]})
         return r["say"]
     try:
-        heard, text = split(await asyncio.to_thread(A._call, key, body, run))
+        raw = await asyncio.to_thread(A._call, key, body, run)
+        heard, text = split(raw)
     except urllib.error.HTTPError as e:
         log.warning("oddiy ovozli rejim: http %s", e.code)
         return JSONResponse({"code": "busy", "message": "Apex hozir band. Birozdan keyin qayta so'rang."}, status_code=503)
     except Exception as e:
         log.warning("oddiy ovozli rejim: %s", type(e).__name__)
         return JSONResponse({"code": "net", "message": "Apex hozir javob bera olmadi. Qayta urinib ko'ring."}, status_code=503)
-    if not heard or not text:
+    if not text or (not heard and NOTHING.search(raw)):
+        log.warning("oddiy ovozli rejim: gap tushunilmadi (%.1f s ovoz, javob %d belgi, SAVOL qatori %s)", len(pcm) / RATE / 2, len(raw), "bor" if "SAVOL" in raw else "yo'q")
         return JSONResponse({"code": "quiet", "message": "Ovozingiz eshitilmadi. Telefonga yaqinroq gapiring."}, status_code=422)
     return {"heard": heard[:400], "text": text[:2000], "cards": cards}
 

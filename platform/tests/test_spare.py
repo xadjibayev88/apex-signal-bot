@@ -109,3 +109,9 @@ def test_key_trace_never_shows_the_key_or_project(monkeypatch):
     monkeypatch.setattr(L.urllib.request, "urlopen", no)
     t = L.trace("SIRLI-KALIT")
     assert "loyiha izi: " in t and "nomalum" not in t and "SIRLI" not in t and "123456789012" not in t
+
+
+def test_answer_without_the_transcript_line_is_not_lost(c, monkeypatch):
+    cl, sp = c
+    monkeypatch.setattr(sp.A, "_call", lambda *a: "Bitkoin hozir sakson yetti ming dollar.")
+    assert cl.post("/api/assistant/live/talk", json={"audio": AUDIO}).json() == {"heard": "", "text": "Bitkoin hozir sakson yetti ming dollar.", "cards": []}
