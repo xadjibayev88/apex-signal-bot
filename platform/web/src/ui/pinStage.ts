@@ -4,7 +4,7 @@
 import { fall, hitGap, landAt, restAt, STEP, TILE_D, TILE_H } from '../engine/domino';
 import type { Skin } from '../engine/theme';
 import { haptic } from '../engine/tgui';
-import { uiSound, warmPinSound } from '../engine/uisound';
+import { uiSound, warmPinSound, type UiSound } from '../engine/uisound';
 import { BOYI, BURCHAK, ENI, LANGAR, QATOR, TOSH, TOSH_PX, YIQIL, YIQIL_PX, type Kadr } from './pinKadr';
 
 export interface PinStage {
@@ -65,6 +65,13 @@ const out3 = (p: number) => 1 - (1 - clamp(p)) ** 3;
 const io = (p: number) => { const q = clamp(p); return q < 0.5 ? 4 * q * q * q : 1 - (-2 * q + 2) ** 3 / 2; };
 const wait = (ms: number) => new Promise<void>((r) => { window.setTimeout(r, Math.max(0, ms)); });
 const nearest = (deg: number) => { let b = 0; for (let i = 1; i < BURCHAK.length; i++) if (Math.abs(BURCHAK[i] - deg) < Math.abs(BURCHAK[b] - deg)) b = i; return b; };
+
+/** Oxirgi raqamdagi tovushlar: shar, har bir tosh va oxirgisining yotishi. «Kam harakat»da toshlar yiqilmaydi — bitta zarba. */
+export function hitSounds(n: number, calm: boolean): [UiSound, { rate?: number; delay?: number }][] {
+  if (calm) return [['stone', {}]];
+  const row = Array.from({ length: n - 1 }, (_, i): [UiSound, { rate: number; delay: number }] => ['stone', { rate: PITCH[i], delay: BALL_MS + (i + 1) * hitGap(n) }]);
+  return [['strike', { delay: BALL_MS }], ...row, ['rest', { delay: BALL_MS + landAt(n) }]];
+}
 
 export function pinStage(cv: HTMLCanvasElement, n: number, skin0: Skin, calm: boolean): PinStage {
   const g = cv.getContext('2d') as CanvasRenderingContext2D;
@@ -299,11 +306,7 @@ export function pinStage(cv: HTMLCanvasElement, n: number, skin0: Skin, calm: bo
   const go = () => {
     if (phase === 'fall') return;
     phase = 'fall'; since = performance.now(); ballFrom = Math.min(ball, -14); hits = 0; tone = 'yo'; toneAt = Infinity; tint.fill(0); count = n;
-    if (!calm) {
-      uiSound('strike', { delay: BALL_MS });
-      for (let i = 1; i < n; i++) uiSound('stone', { rate: PITCH[i - 1], delay: BALL_MS + i * hitGap(n) });
-      uiSound('rest', { delay: land });
-    }
+    for (const [kind, o] of hitSounds(n, calm)) uiSound(kind, o);
     wake();
   };
 

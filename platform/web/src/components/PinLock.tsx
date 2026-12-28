@@ -3,8 +3,8 @@
 // yig'iladi; xato — qizarib silkinadi va qayta turadi. PIN hech qachon ochiq ko'rsatilmaydi. Sahna — ui/pinStage.ts, ko'rinish — ui/pin.css.
 import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { uiMotionAllowed as motionAllowed } from '../engine/motion';
 import { PIN_LEN, pinProblem } from '../engine/pin';
+import { reducedMotion } from '../engine/reduce-motion';
 import { currentSkin } from '../engine/theme';
 import { failed, haptic, succeeded } from '../engine/tgui';
 import { uiSound } from '../engine/uisound';
@@ -30,14 +30,14 @@ export function VaultScreen({ label, children, top, onCancel, cancelText = 'Beko
 /** Klavish ohangi har raqamda bir pog'ona ko'tariladi. */
 const STEPS = [1, 1.122, 1.26, 1.498, 1.682, 2];
 
-/** Toshlar sahnasi. Faqat bezak: holat ekrandagi matn va yashirin maydonda aytiladi. */
+/** Toshlar sahnasi: yengil rejimda ham jonli, faqat «Kam harakat» tinchitadi. Faqat bezak: holat ekrandagi matn va yashirin maydonda aytiladi. */
 function Stones({ n, lit, stage }: { n: number; lit: number; stage: MutableRefObject<PinStage | null> }) {
   const cv = useRef<HTMLCanvasElement>(null);
   const skin = useSkin();
   useEffect(() => {
     const el = cv.current;
     if (!el) return;
-    const s = pinStage(el, n, currentSkin(), !motionAllowed());
+    const s = pinStage(el, n, currentSkin(), reducedMotion());
     stage.current = s;
     const ro = new ResizeObserver(() => s.resize());
     ro.observe(el);
@@ -88,7 +88,7 @@ export function PinPad({
     if (gone.current) return;
     setStage('ok');
     succeeded();
-    at(motionAllowed() ? 560 : 420, onSuccess);
+    at(reducedMotion() ? 420 : 560, onSuccess);
   };
   const submit = async (value: string) => {
     setStage('checking');

@@ -73,10 +73,11 @@ export function warmPinSound(): void {
   if (typeof window !== 'undefined' && enabled) preload(PIN);
 }
 
-/** Klavish fayli hali kelmagan bo'lsa (sekin internet) — shu yerda yasalgan qisqa, unga o'xshash «tiq». */
-function spareKey(c: AudioContext): AudioBuffer {
-  const rate = c.sampleRate, b = c.createBuffer(1, Math.ceil(rate * 0.07), rate), d = b.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = 0.89 * Math.min(1, i / (rate * 0.002)) * Math.exp(-i / (rate * 0.014)) * Math.sin((2 * Math.PI * 540 * i) / rate);
+/** PIN fayllari hali kelmagan bo'lsa (sekin internet) — shu yerda yasalgan qisqa, ularga o'xshash zarba: [Hz, so'nishi, davomi] (soniya). */
+const SPARE: Partial<Record<UiSound, [number, number, number]>> = { key: [540, 0.014, 0.07], strike: [1900, 0.04, 0.2], stone: [1390, 0.03, 0.15], rest: [340, 0.05, 0.24] };
+function spare(c: AudioContext, [hz, fade, len]: [number, number, number]): AudioBuffer {
+  const rate = c.sampleRate, b = c.createBuffer(1, Math.ceil(rate * len), rate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = 0.89 * Math.min(1, i / (rate * 0.002)) * Math.exp(-i / (rate * fade)) * Math.sin((2 * Math.PI * hz * i) / rate);
   return b;
 }
 
@@ -87,8 +88,9 @@ function spareKey(c: AudioContext): AudioBuffer {
 export function uiSound(kind: UiSound, { rate = 1, delay = 0 }: { rate?: number; delay?: number } = {}): boolean {
   if (!enabled) return false;
   const ready = buffers.get(kind);
-  const c = ready || kind === 'key' ? audioCtx() : null;
-  const buf = ready ?? (c && spareKey(c));
+  const own = SPARE[kind];
+  const c = ready || own ? audioCtx() : null;
+  const buf = ready ?? (c && own && spare(c, own));
   if (!buf || !c) return false;
   const now = performance.now();
   const soft = kind === 'tap' || kind === 'main' || kind === 'select' || kind === 'tab';
