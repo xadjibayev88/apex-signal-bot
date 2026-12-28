@@ -23,7 +23,7 @@ const GAP_MS = 70;
 const KEY = 'apex.sound';
 let enabled = (() => { try { return localStorage.getItem(KEY) !== 'off'; } catch { return true; } })();
 let ctx: AudioContext | null = null;
-let loading = false;
+const asked = new Set<UiSound>(); // yuklanyapti yoki yuklangan
 let lastAt = 0;
 const buffers = new Map<string, AudioBuffer>();
 
@@ -49,18 +49,35 @@ export function setUiSound(on: boolean): void {
   if (on) preload();
 }
 
-function preload(): void {
+const ALL = Object.keys(FILES) as UiSound[];
+/** PIN ekrani tovushlari: klavish birinchi. */
+const PIN: UiSound[] = ['key', 'strike', 'stone', 'rest', 'wrong', 'correct'];
+
+function preload(kinds: UiSound[] = ALL): void {
   const O = window.OfflineAudioContext ?? (window as Win).webkitOfflineAudioContext;
-  if (loading || !O) return;
-  loading = true;
+  const need = kinds.filter((k) => !asked.has(k));
+  if (!O || !need.length) return;
   const dec = new O(1, 1, 44100);
-  for (const [name, file] of Object.entries(FILES)) {
-    void fetch(`${DIR}${file}.wav`)
+  for (const name of need) {
+    asked.add(name);
+    void fetch(`${DIR}${FILES[name]}.wav`)
       .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
       .then((b) => dec.decodeAudioData(b))
       .then((b) => buffers.set(name, b))
-      .catch(() => undefined); // ovozsiz ham hammasi ishlaydi
+      .catch(() => asked.delete(name)); // ovozsiz ham hammasi ishlaydi; keyingi safar qayta so'raladi
   }
+}
+
+/** PIN — ilovaning birinchi ekrani: uning tovushlari `whenCalm` ni kutmaydi, aks holda raqamlar jim teriladi. */
+export function warmPinSound(): void {
+  if (typeof window !== 'undefined' && enabled) preload(PIN);
+}
+
+/** Klavish fayli hali kelmagan bo'lsa (sekin internet) — shu yerda yasalgan qisqa, unga o'xshash «tiq». */
+function spareKey(c: AudioContext): AudioBuffer {
+  const rate = c.sampleRate, b = c.createBuffer(1, Math.ceil(rate * 0.07), rate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = 0.89 * Math.min(1, i / (rate * 0.002)) * Math.exp(-i / (rate * 0.014)) * Math.sin((2 * Math.PI * 540 * i) / rate);
+  return b;
 }
 
 /**
@@ -69,8 +86,9 @@ function preload(): void {
  */
 export function uiSound(kind: UiSound, { rate = 1, delay = 0 }: { rate?: number; delay?: number } = {}): boolean {
   if (!enabled) return false;
-  const buf = buffers.get(kind);
-  const c = buf && audioCtx();
+  const ready = buffers.get(kind);
+  const c = ready || kind === 'key' ? audioCtx() : null;
+  const buf = ready ?? (c && spareKey(c));
   if (!buf || !c) return false;
   const now = performance.now();
   const soft = kind === 'tap' || kind === 'main' || kind === 'select' || kind === 'tab';
@@ -115,8 +133,17 @@ function watchSheets(): void {
   }).observe(document.body, { childList: true });
 }
 
+/**
+ * Sensorli ekranda brauzer ovozga barmoq KO'TARILGANDA ruxsat beradi, PIN tugmasi esa bosilgan zahoti chalinadi: birinchi
+ * tovush navbatda kutib qoladi. Shu yerda uyg'otiladi (kontekst ochilmagan bo'lsa — hech narsa qilinmaydi).
+ */
+function wakeCtx(): void {
+  if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') void ctx.resume().catch(() => undefined);
+}
+
 export function installUiSound(): void {
   if (typeof window === 'undefined') return;
+  for (const e of ['pointerup', 'keydown']) window.addEventListener(e, wakeCtx, { capture: true, passive: true });
   whenCalm(() => { if (enabled) preload(); });
   watchSheets();
 }

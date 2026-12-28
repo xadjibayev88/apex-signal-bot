@@ -4,7 +4,7 @@
 import { fall, hitGap, landAt, restAt, STEP, TILE_D, TILE_H } from '../engine/domino';
 import type { Skin } from '../engine/theme';
 import { haptic } from '../engine/tgui';
-import { uiSound } from '../engine/uisound';
+import { uiSound, warmPinSound } from '../engine/uisound';
 import { BOYI, BURCHAK, ENI, LANGAR, QATOR, TOSH, TOSH_PX, YIQIL, YIQIL_PX, type Kadr } from './pinKadr';
 
 export interface PinStage {
@@ -57,8 +57,8 @@ function load(name: string): Promise<HTMLImageElement | null> {
   return p;
 }
 const fileOf = (s: Skin) => (s === 'dark' ? 'tun' : 'kun');
-/** Rasmlarni oldindan olib qo'yish (PIN ekrani ochilishidan oldin). */
-export function warmPin(s: Skin): void { void load(`tosh-${fileOf(s)}`); void load(`yiqil-${fileOf(s)}`); }
+/** Rasm va tovushlarni oldindan olib qo'yish (PIN ekrani ochilishidan oldin). */
+export function warmPin(s: Skin): void { warmPinSound(); void load(`tosh-${fileOf(s)}`); void load(`yiqil-${fileOf(s)}`); }
 
 const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const out3 = (p: number) => 1 - (1 - clamp(p)) ** 3;
@@ -290,6 +290,7 @@ export function pinStage(cv: HTMLCanvasElement, n: number, skin0: Skin, calm: bo
     if (!dead && f === fileOf(skin) && late) { sheet = late; wake(); }
   }
 
+  warmPinSound();
   paintBlob();
   resize();
   void art(true);
