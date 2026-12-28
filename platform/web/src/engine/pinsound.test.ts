@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 // PIN tovushi: birinchi raqamdan eshitiladi — fayl kelmagan, brauzer ovozni hali ochmagan yoki internet uzilgan bo'lsa ham.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -41,6 +42,26 @@ describe('PIN tovushi', () => {
     expect(uiSound('key')).toBe(true);
     expect(ctxs[0].played).toHaveLength(1);
     expect(ctxs[0].played[0]).toMatchObject({ started: true, buffer: { from: 'zaxira' } });
+  });
+  it('toshlar fayli kelmagan bo\'lsa ham zarba, tosh va yotish chalinadi', async () => {
+    vi.stubGlobal('fetch', vi.fn(never));
+    const { uiSound } = await import('./uisound');
+    for (const k of ['strike', 'stone', 'rest'] as const) expect(uiSound(k, { delay: 170 })).toBe(true);
+    expect(ctxs[0].played.map((s) => s.buffer?.from)).toEqual(['zaxira', 'zaxira', 'zaxira']);
+    expect(uiSound('correct')).toBe(false);
+  });
+  it('har bir tosh alohida chalinadi; «Kam harakat»da bitta zarba qoladi', async () => {
+    const { hitSounds } = await import('../ui/pinStage');
+    for (const n of [4, 6]) {
+      const all = hitSounds(n, false);
+      expect(all.map(([k]) => k)).toEqual(['strike', ...new Array(n - 1).fill('stone'), 'rest']);
+      const at = all.map(([, o]) => o.delay ?? 0);
+      expect(at).toEqual([...at].sort((a, b) => a - b));
+    }
+    expect(hitSounds(4, true)).toEqual([['stone', {}]]);
+  });
+  it("PIN sahnasi yengil rejimga (`lite`) bog'lanmagan: sekin telefonda ham toshlar yiqiladi va ovoz beradi", () => {
+    expect(readFileSync('src/components/PinLock.tsx', 'utf8')).not.toMatch(/uiMotionAllowed|engine\/motion'/);
   });
   it("PIN tovushlari ekran tinchishini kutmay so'raladi, klavish birinchi; kelgach fayl chalinadi", async () => {
     const f = vi.fn(wav);
